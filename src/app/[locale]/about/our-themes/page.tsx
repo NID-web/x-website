@@ -10,7 +10,7 @@ import { Title } from "@/components/spine/Title";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
-import { VISIBLE_THEMES } from "@/lib/theme-constants";
+import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
 
 const PATH = "/about/our-themes";
 
@@ -29,9 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * card scoped to its own palette with the stream's icon. The hidden themes are
  * not listed (STAGE-0-NOTES §110).
  *
- * No body copy. Each palette's story in messages/en.json (OurThemes) is about
- * its craft name, and three of those are national symbols, which the site does
- * not use. TODO(review): content — a line per stream, if the page wants one.
+ * Each card names the theme (Kiln) and, under it, its faculty stream (Industrial
+ * Design). The old palette stories were about craft names, three of them
+ * national symbols, which the site does not use (§110). TODO(review): content —
+ * a line per theme, if the page wants one.
  */
 export default async function OurThemesPage() {
   const response = await getPage(PATH);
@@ -49,8 +50,15 @@ export default async function OurThemesPage() {
 
           <BackNav />
 
+          {/* The theme's name, and under it the faculty stream it belongs to,
+              so the link is not lost (§118). */}
           {VISIBLE_THEMES.map((theme) => (
-            <ThemeCard key={theme} theme={theme} label={THEME_LABELS[theme]} />
+            <ThemeCard
+              key={theme}
+              theme={theme}
+              label={THEME_LABELS[theme]}
+              body={FACULTY_BY_THEME[theme]?.name}
+            />
           ))}
         </GridItem>
 

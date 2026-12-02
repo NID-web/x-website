@@ -198,10 +198,11 @@ export function routeTitle(route: string): string | undefined {
 // The "Apply" CTA in the header points at the admissions flow.
 export const APPLY_HREF = "/study/admission";
 
-// Display names. A theme the picker offers is named for its faculty stream
-// (theme-constants.ts); the hidden ones keep their craft names for when they
-// return. No national symbol is ever a visible name: Peacock, Lotus and Tiger
-// are internal ids only (STAGE-0-NOTES §110).
+// Display names. A theme the picker offers has its own short name, oblique to
+// its faculty stream (Kiln for Industrial Design; theme-constants.ts, STAGE-0-
+// NOTES §118); the hidden ones keep their craft names for when they return. No
+// national symbol is ever a visible name: Peacock, Lotus and Tiger are internal
+// ids only (§110).
 const CRAFT_LABELS: Record<Theme, string> = {
   peacock: "Peacock",
   lotus: "Lotus",
@@ -216,7 +217,7 @@ const CRAFT_LABELS: Record<Theme, string> = {
 };
 
 export const THEME_LABELS: Record<Theme, string> = Object.fromEntries(
-  THEMES.map((t) => [t, FACULTY_BY_THEME[t]?.name ?? CRAFT_LABELS[t]]),
+  THEMES.map((t) => [t, FACULTY_BY_THEME[t]?.themeName ?? CRAFT_LABELS[t]]),
 ) as Record<Theme, string>;
 
 // Re-exported so header components import the ordered lists from one place.

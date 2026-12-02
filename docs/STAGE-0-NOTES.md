@@ -8223,3 +8223,26 @@ The grids in `design/assets/faculty-icons/` are the source of record. The Figma 
 - At about 2s, everything is open and `data-fabric` is gone.
 - A second visit in the session plays nothing.
 - No console errors.
+
+## 118. The six themes get names of their own
+
+The project owner asked (2 Dec 2026) for the themes to have their own names: one or two words, a little creative, not direct. Each name looks at its stream sideways, and at its palette:
+
+| Theme | Faculty stream | Palette (internal id) |
+|---|---|---|
+| Kiln | Industrial Design | red clay (`terracotta`) |
+| Lantern | Communication Design | ochre gold (`tanjore`) |
+| Loom | Textile, Apparel & Lifestyle Design | deep blue (`indigo`) |
+| Circuit | Design for Digital Futures | teal (`peacock`) |
+| Threshold | Spatial Experience Design | earth brown (`henna`) |
+| Confluence | Interdisciplinary Design Studies | plum (`lotus`) |
+
+**Where the names are used.**
+- The names are `themeName` in `design/assets/faculty-icons/faculties.json`, beside the stream's own `name`.
+- `THEME_LABELS` uses them, so the theme menu shows them.
+- The Our Themes cards show the theme's name, with its faculty stream under it.
+- With names this short, the menu row is back to the board's one-line 48px row (NID-CONTEXT §3.5), undoing §110's `min-h`.
+
+**Unchanged.**
+- The internal ids stay as they were. No visitor sees them.
+- The faculty icons and the components named for the streams keep the streams' names.

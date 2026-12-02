@@ -26,7 +26,10 @@ export type Theme = (typeof THEMES)[number];
  *  icons/faculties.json, copied to src/lib by `npm run generate:faculty-icons`). */
 export interface Faculty {
   slug: string;
+  /** The stream's own name, as NID gives it. */
   name: string;
+  /** The theme's name, one or two words and oblique to the stream (STAGE-0-NOTES §118). */
+  themeName: string;
   theme: Theme;
 }
 export const FACULTIES = facultiesRaw as Faculty[];
