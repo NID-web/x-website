@@ -1,4 +1,4 @@
-// TEMPORARY — the static-content markers (STAGE-0-NOTES §109). A red dot in the
+// TEMPORARY — the static-content markers (STAGE-0-NOTES §119). A red dot in the
 // top-right corner of every box whose content did not come from the CMS in
 // this build. Remove the whole feature with the recipe in DEVELOPER-MANUAL,
 // "Removing the static-content markers", once the build summary reads
@@ -22,7 +22,7 @@ import { cmsMode, report } from "@/lib/api/build-mode";
 export const STATIC_MARKERS: boolean = process.env.NEXT_PUBLIC_STATIC_MARKERS === "on";
 
 /** Slot id → where its content comes from ("fixture:history.ts#…",
- *  "static:home-content.ts#pride", "messages:OurThemes", "public:/…").
+ *  "static:home-content.ts#pride", "static:resources.ts#LAB_GROUPS", "public:/…").
  *
  *  Slot ids: "title", "hero", "intro", "keyInfo", "keyInfo:<row label>",
  *  "contacts", "railLinks", "backNav", "derived.subPageLinks",
@@ -159,8 +159,6 @@ function rendered(path: string, slots: StaticSlots, { page, derived, railLinks }
     // Pull quotes exist only on fixtures (EditorialSection), beside a CMS body.
     if ((s as { pullQuote?: string }).pullQuote) out[`quote:${s.id}`] = "fixture";
   }
-  // Boxes the route draws itself from no field of the page (Our Themes' cards).
-  for (const [slot, source] of Object.entries(slots)) if (slot.startsWith("card:")) out[slot] = source;
   // The page contacts in column 4 of the first text section (SecondaryTemplate,
   // Campuses): part of that section's box, or of its column.
   const first = page.sections[0];

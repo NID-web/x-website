@@ -133,7 +133,7 @@ if (menu) {
 line(`GATE       ${withheld} links withheld by the route gate across ${gates.size} pages`);
 const worst = [...gates.values()].filter((g) => g.unlinked + g.dropped).sort((a, b) => b.unlinked + b.dropped - (a.unlinked + a.dropped)).slice(0, 4);
 if (worst.length) line(`           most: ${worst.map((g) => `${g.page} ${g.unlinked + g.dropped}`).join(" · ")}`);
-// TEMPORARY — the static-content markers (STAGE-0-NOTES §109, src/lib/static-markers.ts),
+// TEMPORARY — the static-content markers (STAGE-0-NOTES §119, src/lib/static-markers.ts),
 // counted from the loaders' provenance, so they read the same with the markers off.
 // Remove the markers when both lines read 0 (DEVELOPER-MANUAL).
 const statics = [...byKey("static", "path").values()];

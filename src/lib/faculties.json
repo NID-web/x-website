@@ -1,0 +1,8 @@
+[
+  { "slug": "industrial-design", "name": "Industrial Design", "themeName": "Kiln", "theme": "terracotta" },
+  { "slug": "communication-design", "name": "Communication Design", "themeName": "Lantern", "theme": "tanjore" },
+  { "slug": "textile-apparel-lifestyle-design", "name": "Textile, Apparel & Lifestyle Design", "themeName": "Loom", "theme": "indigo" },
+  { "slug": "design-for-digital-futures", "name": "Design for Digital Futures", "themeName": "Circuit", "theme": "peacock" },
+  { "slug": "spatial-experience-design", "name": "Spatial Experience Design", "themeName": "Threshold", "theme": "henna" },
+  { "slug": "interdisciplinary-design-studies", "name": "Interdisciplinary Design Studies", "themeName": "Confluence", "theme": "lotus" }
+]

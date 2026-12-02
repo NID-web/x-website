@@ -7865,7 +7865,389 @@ TODO(review): backend.
 - `npm run verify:a11y`: 27 passed, 0 failed, on 89 pages including this one (one `<h1>`, no
   skipped heading level, one contentinfo, no clamp hiding a line).
 
-## 109. Static-content markers: a red dot on every box the CMS did not fill (temporary)
+## 109. The Foundation Programme is not a discipline, and two stray discipline records are gone
+
+The project owner confirmed on 2 Dec 2026 that NID has **five design faculties**:
+
+- Communication Design;
+- Industrial Design;
+- Textile, Apparel, Lifestyle & Accessory Design;
+- IT Integrated Design;
+- Interdisciplinary Design.
+
+Their disciplines are the whole list. The **Foundation Programme** (the B.Des common first year) is neither a discipline nor a faculty. The CMS stores it as both: a `discipline` record, `foundation-programme-bdes` (128 seats), filed under an `academic_faculty` record of its own. Code that trusted the data published it as one:
+
+| Page | What it showed | Now |
+|---|---|---|
+| `/people/faculty/by/faculty` | a "Foundation Programme" faculty heading | gone |
+| `/people/faculty` (by discipline) | a Foundation Programme discipline group | gone |
+| A Foundation teacher's profile | "Foundation Programme" among their faculties | gone |
+| `/about/campuses/ahmedabad` | Foundation Programme among the campus's disciplines | gone |
+| `/programmes/bdes` | already excluded it (getDisciplines.ts) | unchanged |
+
+One set, `NOT_A_DISCIPLINE` in `src/lib/content/not-disciplines.ts`, now feeds all three readers:
+
+- `getDisciplines.ts`, which already excluded it;
+- `getFaculty.ts`, the faculty directory;
+- `page-adapter.ts`, a campus page's `detail.disciplines`.
+
+**Who lands in "Other faculty".** Three people in the faculty list are listed by the Foundation record and by no other discipline: Ritesh Kumar, Vibhu Mittal and Vijaya Rajendra Barge. They now appear in the directory under "Other faculty", beside Shilpa Das, who was already there. The record also lists Sneha Mundari, who is not in the faculty list and was never shown. Grouping these people under a real discipline is a content question.
+
+**The floor.** The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
+
+**Two stray records deleted from the CMS** (2 Dec 2026, with the owner's go-ahead). Both were discipline records without a programme suffix:
+
+- `digital-game-design` (id 39 on the old CMS) filed Digital Game Design under Interdisciplinary Design. The discipline belongs to IT Integrated Design, as `digital-game-design-mdes` says.
+- `film-and-video-communication` (id 38) listed a placeholder faculty member, `jane-doe`.
+
+The faculty directory and the programme pages already skipped both, by suffix. The campus pages did not: each record also sat in a campus's `detail.disciplines`, so "Film and Video Communication" appeared three times on Ahmedabad and "Digital Game Design" twice on Bengaluru. The records went through Payload's local API, so their campus links and versions went with them (the foreign keys cascade). The suffix test in `getFaculty.ts` stays, in case one comes back with the next import.
+
+**Not changed.** The Foundation Programme still exists in the CMS: its records hold its seats and members, and a page about the first year may want them. The fixtures never listed it.
+
+## 110. Six faculty themes: four palettes hidden, a faculty icon for each stream, tiled in the pattern fields
+
+NID has **six faculty streams**, as NID told the project owner on 2 Dec 2026:
+
+1. Industrial Design
+2. Communication Design
+3. Textile, Apparel & Lifestyle Design
+4. Design for Digital Futures
+5. Spatial Experience Design
+6. Interdisciplinary Design Studies
+
+The site now offers one theme per stream. The palettes are the six most varied of the ten. Each palette was compared in OKLab on its page tint, mid and deep primary steps, weighted double, and its four accents, and the six chosen keep the smallest pairwise distance largest. Yoga was left out: all its accents are one grey, so a multi-colour icon loses its colours there.
+
+| Stream | Theme | Icon (`design/assets/faculty-icons/`) |
+|---|---|---|
+| Industrial Design | Terracotta | a lota |
+| Communication Design | Tanjore | a film strip around a lens aperture |
+| Textile, Apparel & Lifestyle Design | Indigo | bandhani dots in a diamond |
+| Design for Digital Futures | Peacock | a kolam on a 3×3 dot grid |
+| Spatial Experience Design | Henna | a stepwell, terraces down to water |
+| Interdisciplinary Design Studies | Lotus | two interlocking squares |
+
+### Hidden, not removed
+
+Khadi, Ikkat, Tiger and Yoga keep their tokens, their motifs and their craft pattern fields. They come back by adding a line to `faculties.json`, or by widening `VISIBLE_THEMES`.
+
+| Piece | Behaviour |
+|---|---|
+| `VISIBLE_THEMES` (`theme-constants.ts`) | The themes the picker offers, the stored choices `THEME_SCRIPT` accepts, and the themes `ThemeProvider` adopts. A visitor whose saved theme is now hidden gets the default, Peacock. |
+| `THEMES` | Still all ten. The token layer, `/swatch` and `verify:tokens` (667 assertions) are unchanged. |
+| Yoga | Still painted under the Accessibility panel's Dark contrast (`CONTRAST_THEME`). Its pattern fields stay craft, because it belongs to no stream. |
+
+### No national symbols
+
+The project owner's rule, 2 Dec 2026: nothing on the site may read as a national symbol.
+
+- **Names.** Peacock, Lotus and Tiger are the national bird, flower and animal. A theme a visitor can choose is named for its stream (`THEME_LABELS`), so these survive only as internal ids in `data-theme`. Hidden themes keep their craft labels in `CRAFT_LABELS`, for when they return.
+- **Our Themes page.** It lists the six streams with no body copy. The ten palette stories (the `OurThemes` messages) were removed, since three of them opened on a national symbol. TODO(review): content — a line per stream, if the page wants one.
+- **The CMS still says ten.** The live `our-themes` document's summary line reads "Ten palettes … ten voices". The fixture now says six. Edit the CMS line once this merges, or the page will contradict itself.
+
+### The icons
+
+The six icons are 32×32 pixel grids with the same rules as the theme motifs:
+
+- Each letter of a grid is an accent token: P primary, S secondary, T tertiary, Q quaternary, F pentenary.
+- `accent/primary` carries the silhouette, because it is the only accent that clears 3:1.
+- The other accents only fill the shape.
+
+`npm run generate:faculty-icons` turns the grids into three files:
+
+| Output | What it is |
+|---|---|
+| `src/components/faculty/icons.tsx` | One component per stream, plus `FacultyIconDefs`, a `<symbol>` sprite the locale layout renders once |
+| `src/styles/faculty-fields.css` | The CSS that picks which layer a pattern field paints |
+| `src/lib/faculties.json` | The stream list, for TypeScript |
+
+`ThemeMotif` draws the stream's icon for a stream theme and the craft motif for any other theme. That covers the header trigger, the picker rows and the Our Themes cards.
+
+The icons were first drawn in the Figma file *Foundations - Colour*, as components named `Faculty Icon/<stream>` beside the theme motifs. Those components are round-1 drafts named for the old five faculties. Spatial Experience Design is new here, and the grids in the repo are now the source of record.
+
+### Tiled like the craft motifs
+
+A pattern field (`PatternField1`/`2`/`3`, `PatternFieldAlumni`) is a fixed grid of 81px units (§41).
+
+- `generate-patterns.py` now emits two kinds of layer in each field: the craft composition, wrapped in `.nid-field-craft`, and one `<g class="nid-field-<theme>">` per stream.
+- Each stream layer tiles that stream's `<symbol>` once per unit, at the full 81px unit, on the same 4×4 grid (2×2 for the alumni bed).
+- The two scatter fields are not tiles and are unchanged.
+
+**Which layer shows** is set by custom properties on the nearest `[data-theme]`, in `faculty-fields.css`. It is not set with `[data-theme=x] .layer` selectors. A card scoped to its own theme sits inside the page's theme, and a descendant selector would match both, painting two layers. A property set on the nearer ancestor simply wins.
+
+**No shimmer.** The craft units still shimmer on hover; the faculty tiles have no frames and are static. TODO(designer): frames for the faculty tiles, if they should animate too.
+
+### The picker row
+
+The board draws a 268×48 row with a one-line name (NID-CONTEXT §3.5). Craft names always fit one line, but "Textile, Apparel & Lifestyle Design" does not. The row is now `min-h-12` and its name wraps rather than truncating. TODO(designer): confirm, or set shorter labels.
+
+### Not yet changed
+
+- **CMS faculty records.** The CMS's `academic_faculty` records still list the old five faculties, under the old names. Moving disciplines into Design for Digital Futures and Spatial Experience Design is NID's call.
+- **Figma.** The Figma file's Theme collection still has ten modes, and its components are still named for five faculties.
+
+### Verified
+
+- `tsc` and `npm run lint` pass.
+- In `next dev`, under Terracotta, every pattern field on `/en` painted only `.nid-field-terracotta`, and the sprite was present.
+- The theme menu lists the six streams, each icon in its own palette.
+- `/en/about/our-themes` shows six cards with no console errors.
+- A stored hidden theme (`tiger`) loads as `peacock`.
+
+## 111. The streams' motifs fill the pattern fields; the faculty icons only name the streams
+
+The project owner's direction (2 Dec 2026) is in two parts:
+
+- **Icons name, motifs fill.** A faculty icon only names its stream, in the picker, the header and the Our Themes cards. The pattern fields are filled by **motifs derived from the icons**, with rotational symmetry like the craft fields.
+- **Replaces part of §110.** In §110 every field tiled the icon itself. That stops here.
+
+### The motifs
+
+Each stream has a **seed**: a small shape taken from its icon.
+
+| Stream | Seed |
+|---|---|
+| Industrial Design | the lota |
+| Communication Design | a lens aperture, the round lens with four blades curling to the centre |
+| Textile, Apparel & Lifestyle Design | a bandhani dot |
+| Design for Digital Futures | a kolam loop round a dot |
+| Spatial Experience Design | stepwell terraces |
+| Interdisciplinary Design Studies | two interlocking diamonds |
+
+`scripts/compose-faculty-motifs.py` composes each seed three ways on the craft fields' own unit, a 24×24 cell grid of 81px. There is one composition per field:
+
+| Composition | Field | Symmetry |
+|---|---|---|
+| Pinwheel | `PatternField1` | The seed off-centre, turned four times. Rotational and unmirrored, like the craft Field 1. |
+| Lattice | `PatternField2` and the static alumni bed | Whole seeds where four units meet, one at the centre, and dotted diagonals. Its corners join when the field tiles. |
+| Mandala | `PatternField3` | The seed upright at the top, turned four times so it faces out on every side. |
+
+The seeds are widened to even sides by doubling their middle column and row. A symmetric seed therefore stays symmetric about the unit's centre line, which falls between cells, as in the craft fields.
+
+Like the craft fields, the motifs use only the three decorative accents (a/b/c → secondary, tertiary, quaternary). `accent/primary` stays reserved for meaning.
+
+The 18 grids in `design/assets/faculty-icons/motifs/` are the source of record. You can edit a seed and rerun the composer, or hand-edit a grid and not rerun it. The composer overwrites the grids.
+
+### How a field paints them
+
+`npm run generate:faculty-icons` emits `FacultyMotifDefs` and the field CSS.
+
+**The sprite.** `FacultyMotifDefs` is a sprite the locale layout renders once. It holds three `<symbol>`s, one per composition. Each symbol holds all six streams' motifs, each in its own `.nid-field-<theme>` group. The fills are `var(--nid-motif-a|b|c)`.
+
+**The field.** `generate-patterns.py` gives every field a `.nid-field-motif` layer on the craft field's unit grid.
+
+- An animated field's units copy the craft units' structure: a hit rect plus four `<use class="nid-pattern-frame nid-motif-f0…f3">`. The existing shimmer (`globals.css`) runs on them unchanged.
+- The alumni bed has one `<use class="nid-motif-f0">` per unit and no shimmer, like its craft field.
+
+**Which stream shows.** Nothing in the field names a stream. `faculty-fields.css` decides it from the nearest `[data-theme]`:
+
+1. A stream's theme hides `.nid-field-craft` and shows `.nid-field-motif`.
+2. It also shows its own `.nid-field-<theme>` group inside the symbol. Custom properties inherit into a `<use>`'s shadow tree, and the document's class rules match the clones.
+3. The shimmer frames recolour the same cells. `.nid-motif-f1…f3` turn the three accents round, while the craft frames move a few cells.
+
+Verified in Chrome. In `next dev`, under Terracotta (light) and Indigo (dark):
+
+- the craft layer is `display: none` and the motif layer `inline`;
+- one stream's motif is painted;
+- hovering a unit runs the shimmer, one frame visible at a time, with no console errors.
+
+### Weight
+
+**The rejected version.** The first version gave each frame its own symbols. That repeated every path four times, about 106 KB of markup on every page.
+
+**What shipped.** The frames are now CSS recolourings of one `<use>`. The sprite is about 15 KB.
+
+| Measure | Value |
+|---|---|
+| Built `/en` (LIVE, 2 Dec 2026) | 479 KB, 73 KB gzipped |
+| `patterns.tsx` | 75 KB, down from 81 KB with §110's six icon layers |
+
+### Open
+
+- **Communication redrawn (2 Dec 2026).** Its first seed, a lens in a dotted square, read as Spatial's stepwell. It is now an aperture: a round lens with four blades turning to the centre, so it is round where Spatial's is square.
+- **Figma.** The board "Faculty Motifs — round 1 review" and the components `Faculty Motif/<stream>/<kind>` (Foundations - Colour, Main page) are the review copies. The grids here are the source of record.
+
+## 112. The brand strips carry the streams' motifs too
+
+**The direction.** The project owner (2 Dec 2026) asked for the brand strip below the header and the one above the footer to repeat the motifs, as the pattern fields do (§111).
+
+**Where the strip is used.** One component, `BrandStrip`, draws all of them:
+- the strip under the title on every template;
+- the footer strip, with the wordmark;
+- the strip in the menu drawer.
+
+**How it was drawn.** It is a 48px band filled with an SVG `<pattern>`: a 24-cell quadrant at 2px a cell, turned four ways.
+
+**How it is drawn now.** It has the fields' two layers:
+
+| Layer | Class | What it draws |
+|---|---|---|
+| Craft | `.nid-field-craft` | The quadrant pattern, unchanged, for a theme with no stream |
+| Motif | `.nid-field-motif` | A second `<pattern>` whose tile is one `<use>` of `#nid-motif-pinwheel` (from `FacultyMotifDefs`) at 48×48 |
+
+- **Fit.** A motif unit is 24 cells, so at 2px a cell it is exactly one strip tile. The motif is drawn at the same density as the craft quadrant.
+- **Which composition.** The pinwheel, because the craft strip is itself a quadrant turned four ways.
+- **Which stream.** As in the fields, `faculty-fields.css` picks the layer and the stream from the nearest `[data-theme]`. A pattern's content inherits from the `<pattern>` element's own ancestors, and that element sits inside the strip.
+- **No shimmer.** The strip never had one.
+
+**Verified.**
+- In `next dev` on `/en/about`: under Terracotta (light), the header strip repeats the lota pinwheel. Under Henna (dark), the footer strip repeats the stepwell pinwheel. All three strips' motif layers are `inline`.
+- No console errors.
+
+## 113. The portrait beds put the stream's seed in their four corners
+
+The project owner's direction (2 Dec 2026): the frame around the portraits on Notable Alumni and Pride of NID should carry part of the motif on its four corners, for each theme.
+
+**The beds.**
+- The frame is the portrait bed: `PatternScatterAlumni` or `PatternScatterPride`, a 48-cell square behind a circular photograph 4/5 of its width.
+- The bed appears on the home tiles (`PortraitTile`) and on the Pride page's cards (`AlumniCard`).
+- Its craft version scatters pixels round the circle.
+
+**The corners composition.** `scripts/compose-faculty-motifs.py` adds a fourth composition, `corners`, a 48×48 grid per stream:
+- The stream's seed sits one cell in from a corner and is turned four times, like the other motifs.
+- A cell the photograph would cover is left out, rather than drawn underneath it. That means cells within the circle's radius plus 1.5 cells.
+
+**Wiring.**
+- `FacultyMotifDefs` gains `#nid-motif-corners`, with a 48-cell viewBox.
+- Each bed wraps its craft cells in `.nid-field-craft` and adds one `<use class="nid-field-motif nid-motif-f0">` of it.
+- The nearest `[data-theme]` picks the layer and the stream, as in §111.
+- Both beds take the same corners. The craft Pride bed is the denser of the two; a different composition per bed is a TODO(designer) if they should differ.
+
+**Verified** in `next dev`:
+- Under Tanjore, the Notable Alumni tile's bed shows the lens aperture in its four corners round the portrait.
+- Both beds on `/en` paint the motif layer.
+
+## 114. The portrait bed continues the alumni field round the photograph
+
+The project owner asked (2 Dec 2026) for the portrait frames on Notable Alumni and Pride of NID to blend with the motifs to their left. **This replaces §113's corners**, which put the stream's seed in each corner.
+
+**Why it can blend.** The tile is two equal squares on the same 48-cell grid at the same size:
+
+| Half | What it draws |
+|---|---|
+| Left: the alumni field (`PatternFieldAlumni`) | The stream's lattice, 2×2 |
+| Right: the portrait bed | The photograph, a circle 4/5 wide, on its bed |
+
+**What the bed draws now.** The `corners` composition (`scripts/compose-faculty-motifs.py`) is that same lattice tiled 2×2 on the bed, with every cell inside the photograph's radius plus 1.5 cells taken out.
+
+- **No seam.** The bed starts on a unit boundary (48 ≡ 0 mod 24), so the field runs on into it.
+- **Whole seeds.** The quarter seeds where the squares meet join into whole ones, and the lattice shows all round the portrait.
+
+**The alternative.** I also built a version with only the corner quarters. The owner chose the continued lattice.
+
+**Unchanged.** The composition's name and its wiring (`#nid-motif-corners`, one `<use>` per bed) stay as §113 set them up.
+
+## 115. Sparser motifs: no two filled cells share an edge
+
+**The rule.** The project owner asked (2 Dec 2026) for less dense motifs: no two adjoining cells filled. Read as: no two filled cells share an edge. Diagonal neighbours are allowed, which is how the craft fields draw their dotted lines. The rule applies to every composition, the fields, the strips and the portrait beds, and the edge-touching count across the grids is 0.
+
+`scripts/compose-faculty-motifs.py` enforces it in two steps:
+
+1. **Thin each seed to a checkerboard.** An odd-sided seed's mirror and quarter-turns keep every cell's parity, so a square seed stays symmetric. Of the two parities, the one that keeps more of the drawing wins. Seeds are no longer widened to even sides, which §111 did, because widening doubles the middle column and so makes touching pairs.
+2. **`sparse()` cleans up where copies meet.** After composing, it removes any cells that still touch, where seed copies or dots meet. Cells go a whole quarter-turn orbit at a time, most crowded first, so a four-way-symmetric composition stays four-way symmetric.
+
+**The cost.** Solid shapes become dotted outlines. The lota reads as a lota of dots, which suits the craft fields' register.
+
+## 116. The fields carry the disciplines; the faculty icons are evened out
+
+### Motifs that stand for the disciplines
+
+The three pattern fields now draw three of the stream's **disciplines**, one each. The brand strips, the alumni square and its portrait bed keep the **stream's** own seed, so each theme reads as a family.
+
+The discipline seeds are drawn like the stream seeds, 7 cells across. Each is a hint of the discipline, not an illustration of it. They are mapped in `STREAM_DISCIPLINES`:
+
+| Stream | Pinwheel (Field 1) | Lattice (Field 2) | Mandala (Field 3) |
+|---|---|---|---|
+| Industrial | Product (an exploded box) | Furniture & Interior (a moodha) | Ceramic & Glass (a cup and a bottle) |
+| Communication | Graphic (a letter on its grid) | Animation (a bouncing ball) | Film & Video (a clapperboard) |
+| Textile, Apparel & Lifestyle | Textile (warp, weft, shuttle) | Apparel (a kurta) | Lifestyle Accessory (a potli) |
+| Design for Digital Futures | Interaction (a tap ripple) | Information (a line through its data) | Digital Game (a maze) |
+| Spatial Experience | the stepwell | the stepwell | the stepwell |
+| Interdisciplinary | Retail Experience (an awning) | Strategic Design Management (a target) | Retail Experience |
+
+**Where the mapping comes from.**
+- The CMS faculty records, except that Design for Digital Futures takes IT Integrated Design's disciplines.
+- Spatial Experience has none until NID says which programmes it holds.
+- TODO(review): content — confirm each stream's disciplines with NID.
+
+**Which compositions are new.** The composer now emits `strip` and `alumni` as well, both 24-cell, from the stream's seed:
+- `BrandStrip` tiles `#nid-motif-strip`.
+- `PatternFieldAlumni` tiles `#nid-motif-alumni`.
+- `corners` still continues that lattice round the portrait (§114).
+
+**Not built yet.** A discipline's own page drawing its own seed. Six seeds (Toy & Game, Transportation, Universal, Exhibition, Photography, New Media) are not yet drawn, since no field shows them.
+
+### The faculty icons at one weight
+
+Measured as inked pixels and bounding box, the icons ran from 168 to 612 pixels: Textile thin, Spatial and Communication dense. They now sit within 212–372, five of them in a 24–26px square box:
+
+| Icon | Change |
+|---|---|
+| Communication | The 3px sprocket band became a 1px frame with sprocket dots; the lens is a little smaller |
+| Spatial | Its terraces are dotted treads between solid landings |
+| Textile | Thirteen whole 4×4 dots on a 5px pitch, symmetric both ways |
+| Design for Digital Futures | Larger dots inside the kolam loops |
+| Interdisciplinary | Two square-on squares, open, interlocked, the overlap in a third accent |
+| Industrial | The lota is unchanged, 20×26 by nature |
+
+The grids in `design/assets/faculty-icons/` are the source of record. The Figma components still show the earlier drawings.
+
+## 117. The home page's motifs weave in
+
+**The direction.** The project owner asked (2 Dec 2026) for the motifs to appear gradually when the home page loads, "as if a fabric is slowly spreading over the homepage". The weaving version was chosen over an unrolling cloth or a dye spreading from the centre.
+
+**What it does.** On the first home visit of a session:
+- Every motif unit fills row by row, top to bottom, in twelve steps of two cells, like weft laid on a loom.
+- The units start in order down the viewport, then a little left to right: 1.1s down, 0.35s across, 0.45s per unit, about 1.9s in all.
+- The brand strips unroll left to right.
+- Text and photographs are never held back, and nothing moves or scales. Only which cells show changes, so it stays inside the motion rules (CLAUDE.md, Icons and motion).
+
+**How.**
+
+| Piece | Role |
+|---|---|
+| `THEME_SCRIPT` | Sets `<html data-fabric="pending">` before first paint, so no motif flashes and then vanishes. It does this only on the home page (one path segment, `/en`), only if `sessionStorage['nid-fabric']` is unset or the URL carries `?fabric`, and never under `prefers-reduced-motion: reduce`. |
+| `globals.css` | While `data-fabric` is set, every motif piece is clipped shut: field units, the alumni square's `<use>`s, the portrait beds, and the strips' motif `<rect>`. |
+| `FabricReveal` (`src/components/home/FabricReveal.tsx`, mounted by `HomeGrid`) | Stamps each piece's `--nid-weave-delay` from its place in the viewport, switches to `"weaving"`, records the session, and removes the attribute once the last piece is done. |
+
+**Safety.**
+- If `FabricReveal` never runs, `"pending"` opens everything after 3s on its own, so a failed script can only delay the motifs, never hide them.
+- Its clean-up timer is not cleared on unmount. React runs effects twice in development, and a cleared timer left the page in `"weaving"`.
+
+**Replay.** Add `?fabric` to the home URL.
+
+**Template-string trap.** The first draft matched the home path with a regex inside `THEME_SCRIPT`. In the template literal, `\/` loses its backslash, the inline script threw a SyntaxError, and the theme code stopped running too. The path test is now `pathname.split("/").filter(Boolean).length === 1`, which has nothing to escape.
+
+**Verified** in `next dev` under Indigo (light):
+- The first frame shows text and photographs with no motifs.
+- Mid-way, fields are half-woven.
+- At about 2s, everything is open and `data-fabric` is gone.
+- A second visit in the session plays nothing.
+- No console errors.
+
+## 118. The six themes get names of their own
+
+The project owner asked (2 Dec 2026) for the themes to have their own names: one or two words, a little creative, not direct. Each name looks at its stream sideways, and at its palette:
+
+| Theme | Faculty stream | Palette (internal id) |
+|---|---|---|
+| Kiln | Industrial Design | red clay (`terracotta`) |
+| Lantern | Communication Design | ochre gold (`tanjore`) |
+| Loom | Textile, Apparel & Lifestyle Design | deep blue (`indigo`) |
+| Circuit | Design for Digital Futures | teal (`peacock`) |
+| Threshold | Spatial Experience Design | earth brown (`henna`) |
+| Confluence | Interdisciplinary Design Studies | plum (`lotus`) |
+
+**Where the names are used.**
+- The names are `themeName` in `design/assets/faculty-icons/faculties.json`, beside the stream's own `name`.
+- `THEME_LABELS` uses them, so the theme menu shows them.
+- The Our Themes cards show the theme's name, with its faculty stream under it.
+- With names this short, the menu row is back to the board's one-line 48px row (NID-CONTEXT §3.5), undoing §110's `min-h`.
+
+**Unchanged.**
+- The internal ids stay as they were. No visitor sees them.
+- The faculty icons and the components named for the streams keep the streams' names.
+
+## 119. Static-content markers: a red dot on every box the CMS did not fill (temporary)
 
 **Decided 1 Dec 2026 (the user), built 1 Dec 2026.** While the custom CMS is built and the
 content is moved, reviewers need to see which boxes on a page are still the front end's. A box
@@ -7883,20 +8265,22 @@ the default. The whole feature is temporary and comes out with the recipe in DEV
   kmc.ts; research-centres.ts / regulatory.ts / resources.ts where they put labels or groups on
   screen; editorial extras that exist only on fixtures (pull quotes, `KEY_INFO`, the APPLY
   table's URL).
-- Page copy in `messages/en.json`: the `Home` and `OurThemes` namespaces. **Refined (decision 3):**
+- Page copy in `messages/en.json`: the `Home` namespace (and `OurThemes`, until §110 removed it).
+  **Refined (decision 3):**
   inside `Home`, generic labels — overlines, CTA labels such as "All news" — are interface
   strings; tile copy (titles, bios, quotes, body text, dates, book titles) is content, and static.
 - An image served from `public/` in a CMS-fed slot (Home's hero still, decision 2).
 
 **Not static:** interface strings (every other namespace), design (pattern tiles, motifs,
-palettes, layout, the §77 placeholder boxes), values computed from CMS data (archive years,
+palettes, layout, the §77 placeholder boxes, the six themes' names and streams — decision 6),
+values computed from CMS data (archive years,
 faculty grouping, sorting), and route tables that put nothing on screen (pages.ts, links.ts).
 In a FIXTURE build everything is static, so every box has a dot; the dots mean something in LIVE.
 
 **Two counts.** The build summary prints them, markers on or off:
 
 ```
-STATIC     142 content boxes on 52 pages (markers on|off) + site-wide on every page: footer.social
+STATIC     132 content boxes on 51 pages (markers on|off) + site-wide on every page: footer.social
 NAV        216 navigation boxes (back links, sibling bands, sub-page rails) on 176 pages
 ```
 
@@ -7954,11 +8338,19 @@ or deploy. No client component imports the module: BackNav and the header receiv
   holds on photos, raised, accent and inverse surfaces. The Accessibility panel's invert and
   saturation modes turn it cyan and grey; accepted.
 
-### Step 0's inventory (LIVE, 1 Dec 2026, after decisions 1–4)
+### The inventory (LIVE, 1 Dec 2026 after decisions 1–4; 2 Dec 2026 after decision 6)
 
 Decisions: navigation boxes on their own line (1); Home's hero dotted, its still is
 `public:/home/hero-forest.jpg` whatever the log says (2); the news tile not dotted (3); a dot on
 each of 22 board titles over CMS bodies (4); in the footer, the social row only (5).
+
+**Decision 6 (2 Dec 2026, on merging main's §109–118): no dot on the Our Themes cards.** The six
+themes, their names and their streams are design-owned: `faculties.json`, generated by the design
+scripts (`npm run generate:faculty-icons`), like the header's theme menu, which has no dot either.
+The CMS has nowhere to send them (the `our-themes` document has no sections), so a dot there could
+never clear and STATIC could never reach 0. The ten `messages:OurThemes` cards counted before were
+the palette stories §110 removed. For the backend clean-up list: the CMS's `/public/themes` still
+lists the old palettes (Peacock, Default), and its `our-themes` intro still says "Ten palettes".
 
 | Page | Static content boxes | n |
 |---|---|---|
@@ -7971,7 +8363,6 @@ each of 22 board titles over CMS bodies (4); in the footer, the social row only 
 | /about/history | key info; The India Report, The Sarabhais, Convocation Through the Years, Past Directors, Faculty Stalwarts | 6 |
 | /about/news-events | the Archive row's "Older" link | 1 |
 | /about/news-events/archive | title | 1 |
-| /about/our-themes | the ten theme cards (`messages:OurThemes`) | 10 |
 | /about/student-awards | 2 rows' portraits | 2 |
 | /careers | Important | 1 |
 | /people/pride-of-nid | title, standfirst, 7 sections | 9 |
@@ -7996,7 +8387,7 @@ each of 22 board titles over CMS bodies (4); in the footer, the social row only 
 | /study/notifications | key info; title "Downloads"; its contacts column | 3 |
 | /study/pm-vidyalaxmi | standfirst; key info; title "About the Scheme" | 3 |
 | /study/young-designers | standfirst; key info | 2 |
-| **Total** | **52 pages** | **142** |
+| **Total** | **51 pages** | **132** |
 
 Plus the footer's social row on every page, and **NAV 216** on 176 pages: 170 back links (every
 page with a `derived.backNav`, the articles, archive, gallery, the four faculty views), 40
@@ -8007,7 +8398,8 @@ columns, contacts and partner logos.
 adds 22 (137). Step 1 found five more that Step 0 missed, all by the rule that a CMS section's
 column that is wholly static is its own box: /programmes (Curriculum's "Read more"), B.Des
 (Apply's link), FDP (About's CTL link), Life at NID (Hostel's email and phone), Academic
-Notifications (Downloads' contacts). **142.**
+Notifications (Downloads' contacts). **142.** Decision 6 takes away Our Themes' ten cards, the
+page's only content boxes (its back link is NAV): **132 on 51 pages**.
 
 ### The 16 board titles over CMS bodies (decision 4) — each is a backend/content ask
 
@@ -8051,14 +8443,14 @@ Not fixed here, by decision: the logs stay as they are, and nothing makes them r
 11. Articles: `static=…,siblingLink(feed),allNewsLink` names the CMS's next article and an interface string; events print `static=none`, but their back link is static.
 12. Labs: the "Faculty" key-info row — static, not logged.
 13. Faculty members: `derived.backNav` is the CMS directory's title, but the rendered back link is nav-content.ts's — not logged.
-14. /sitemap and /about/our-themes: the nine nav sections and the ten cards — not logged.
+14. /sitemap: the nine nav sections — not logged.
 15. CTL, Pride of NID and the Resources landing print no `[cms]` line at all; the 16 board titles above are logged as `api=section:…`.
 
-### Removal footprint (51 files)
+### Removal footprint (50 files)
 
 `src/lib/static-markers.ts` (delete); eleven loaders (`markStatic` calls, `staticSlots` fields,
 one `staticSlots` parameter on getPage's later steps); three templates, seven section components,
-SiblingBand and parts.tsx, six spine components, three card components, ThemeCard, Header and
+SiblingBand and parts.tsx, six spine components, three card components, Header and
 MainMenu, HomeGrid, the root layout and eight page files (a `staticMark` prop or spread each);
 the CSS block; the summary block; three `package.json` scripts; `.env.example`; CLAUDE.md. Every
 added line outside the three whole blocks (CSS, summary, `.env.example`) names the feature, so the
@@ -8108,3 +8500,36 @@ rule for LIVE. The comparer caught five planted changes before it was trusted.
   marker name left in any output. Two wording gaps found and fixed in the manual: `.env.example`'s
   block takes the blank line before it, and the "names `static-markers`" rule must not take the
   `<html>` line in `[locale]/layout.tsx`.
+
+### After merging main's §109–118 (2 Dec 2026)
+
+PR #15 was merged with main at `a9124f1` (PRs #5–#14), not rebased. This section was §109 and
+collided with main's Foundation Programme §109; it is §119 now, and every citation of the markers
+(`.env.example`, CLAUDE.md, DEVELOPER-MANUAL, build-summary.mjs, globals.css, getHome.ts,
+static-markers.ts) says §119. Main's own §109 citations (cms-floors.ts, getFaculty.ts,
+not-disciplines.ts) are unchanged. Conflicts: this section against main's ten; `[locale]/layout.tsx`
+(main's `FacultyMotifDefs` beside the header's mark), `HomeGrid.tsx` (two imports), and Our Themes,
+which takes main's six cards and keeps only its title and back-link marks (decision 6). Removed with
+the cards: getPage.ts's `card:` mark and its `THEMES` import, `staticSlotsOf`'s `card:` loop, and
+ThemeCard's prop (ThemeCard is main's file again; the footprint is 50 files).
+
+Main's other changes add no static box: the Foundation filter (getFaculty, getDisciplines, the
+campus disciplines) regroups CMS records, a computed value; the motifs, the weave (§117), the strips
+and the portrait beds are design; the theme menu's names are interface.
+
+- `tsc` clean, `npm run lint` clean (lint-notes: 119 sections). FIXTURE and LIVE builds exit 0,
+  every `[locale]` route `●`/`○`. LIVE: 248 documents, 0 failed, 94 floors, 0 short.
+- **Flag off**, R against `a9124f1` (origin/main, its own git worktree), §100's normalisation and
+  §73's head rule for LIVE: FIXTURE 634 of 634 files, LIVE 1285 of 1285. The comparer caught five
+  planted changes (HTML text, a `data-static` attribute, an RSC class name, a segment's text, a
+  `.meta` field) and left no RSC reference unresolved. No page file carries a marker name; no client
+  JS has `data-static`; the CSS block is in the CSS and matches nothing.
+- **Flag on, LIVE:** `STATIC 132 content boxes on 51 pages`, `NAV 216 … on 176 pages`. The branch
+  before the merge (`3302631`), built against the same CMS the same day, still reads 142 / 216, so
+  the CMS did not move: per page, the loaders' slots differ only by Our Themes' ten `card:` slots.
+- **Screenshots**, Home and Our Themes at 1440 and 390, reduced motion on (so the §117 weave does
+  not run; `data-fabric` absent), Chrome's GPU raster off: with the dots' `::after` hidden, flag on
+  equals flag off pixel for pixel, and two flag-off captures equal each other. Dots shown: Home 16
+  (15 tiles, the social row), Our Themes 1 (the social row; no back link on a direct visit).
+- `npm run verify:a11y` (markers forced off): 27 passed, 0 failed. The removal grep finds every
+  added line outside the three whole blocks (383 of 383 against origin/main).

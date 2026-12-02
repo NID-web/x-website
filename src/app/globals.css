@@ -2,6 +2,7 @@
    Order matters: raw tokens first, then Tailwind, then the mapping. */
 
 @import "../styles/themes.css";
+@import "../styles/faculty-fields.css";
 @import "tailwindcss";
 
 /* The appearance axis. Components should rarely need `dark:` — the token layer
@@ -677,6 +678,76 @@
   }
 }
 
+/* ---- the home page's weave ------------------------------------------------
+   On the first home visit of a session the motifs weave in (FabricReveal,
+   STAGE-0-NOTES §117). THEME_SCRIPT sets <html data-fabric="pending"> before
+   first paint, which clips every motif piece shut; FabricReveal stamps each
+   piece's --nid-weave-delay and switches to "weaving".
+
+   A motif unit fills ROW BY ROW, top to bottom, in twelve steps (two cells a
+   step), so it reads as weft laid on a loom rather than a fade. A brand strip
+   unrolls left to right. Only the motif layers are touched: text, photographs
+   and the craft fields of a hidden theme are never held back.
+
+   Not a transform and nothing moves: what changes is which cells are shown.
+   Gated on prefers-reduced-motion, and THEME_SCRIPT never sets "pending" under
+   it. If FabricReveal never runs, "pending" opens itself after 3s, so a failed
+   script can only delay the motifs, never hide them. */
+html[data-fabric] .nid-field-motif .nid-pattern-unit,
+html[data-fabric] g.nid-field-motif > use,
+html[data-fabric] use.nid-field-motif {
+  clip-path: inset(0 0 100% 0);
+}
+
+html[data-fabric] rect.nid-field-motif {
+  clip-path: inset(0 100% 0 0);
+}
+
+html[data-fabric="pending"] .nid-field-motif .nid-pattern-unit,
+html[data-fabric="pending"] g.nid-field-motif > use,
+html[data-fabric="pending"] use.nid-field-motif,
+html[data-fabric="pending"] rect.nid-field-motif {
+  animation: nid-weave-open 1ms linear 3s forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fabric="weaving"] .nid-field-motif .nid-pattern-unit,
+  html[data-fabric="weaving"] g.nid-field-motif > use,
+  html[data-fabric="weaving"] use.nid-field-motif {
+    animation: nid-weave var(--nid-weave-duration, 0.45s) steps(12, end)
+      var(--nid-weave-delay, 0s) forwards;
+  }
+
+  html[data-fabric="weaving"] rect.nid-field-motif {
+    animation: nid-unroll calc(var(--nid-weave-duration, 0.45s) * 3) steps(30, end)
+      var(--nid-weave-delay, 0s) forwards;
+  }
+}
+
+@keyframes nid-weave {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nid-unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nid-weave-open {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* ---- the Accessibility panel's modes ----------------------------------------
    The header's accessibility button opens a panel of eight controls (NID-CONTEXT
    §12; STAGE-0-NOTES §97 for where this departs from the board). Each writes an
@@ -753,7 +824,7 @@ html[data-a11y~="cursor"] * {
     auto;
 }
 
-/* ---- static-content markers (TEMPORARY, STAGE-0-NOTES §109) ------------------
+/* ---- static-content markers (TEMPORARY, STAGE-0-NOTES §119) ------------------
    Delete this block whole with the recipe in DEVELOPER-MANUAL, "Removing the
    static-content markers". A red dot in the top-right corner of every box whose
    content did not come from the CMS (`data-static`, src/lib/static-markers.ts),
@@ -762,7 +833,7 @@ html[data-a11y~="cursor"] * {
 
    The dot is not content: no text at rest, and the hover label's alternative
    text is empty, so nothing reaches the accessibility tree. `position: relative`
-   is only ever on an element that was not positioned (§109 lists them). z-index
+   is only ever on an element that was not positioned (§119 lists them). z-index
    30: above a card's own z-10, below the sticky header (40) and the drawer (50).
    The hover label is a colour and size change, instant, never a transform. */
 html[data-static-markers] {

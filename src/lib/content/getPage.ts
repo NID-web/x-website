@@ -76,7 +76,6 @@ import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
 import { PAGE_ID, cmsSlugOf, pagePath } from "@/lib/content/pages";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
-import { THEMES } from "@/lib/theme-constants"; // static-markers: Our Themes' cards
 
 const FIXTURES: Record<string, PageResponse> = {
   "/about": ABOUT,
@@ -902,7 +901,6 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const staticSlots: StaticSlots = merged?.staticSlots ?? {};
   // markStatic: a page with no document is its fixture, whole (CTL, Pride of NID, §103, §108).
   if (!merged) markStatic(staticSlots, "*", "fixture");
-  if (path === "/about/our-themes") markStatic(staticSlots, THEMES.map((theme) => `card:${theme}`), "messages:OurThemes");
   const built = merged?.response ?? fixture;
   // The listing's Archive row names the archive's own years (getArchive.ts);
   // About's award winners are the gallery's records (getAwards.ts).

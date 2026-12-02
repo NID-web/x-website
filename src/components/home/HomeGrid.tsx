@@ -17,6 +17,7 @@ import { RosterTile } from "@/components/home/tiles/RosterTile";
 import { SpineTile } from "@/components/home/tiles/SpineTile";
 import { Footer } from "@/components/spine/Footer";
 import { BrandStrip } from "@/components/spine/BrandStrip";
+import { FabricReveal } from "@/components/home/FabricReveal";
 import { staticMark } from "@/lib/static-markers";
 
 // The statement is Home's <h1> (StatementTile), so every tile heading sits one
@@ -69,6 +70,7 @@ export async function HomeGrid() {
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
+      <FabricReveal />
       {/* Craft band, full-bleed directly under the header — outside the
           PageGrid shell on purpose: it runs edge to edge, so a GridItem would
           inset it by the shell margin. Its clearance is two grid row-gaps, not a

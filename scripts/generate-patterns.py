@@ -35,6 +35,8 @@ FIELD_UNITS = {"PatternFieldAlumni": 2}
 SOURCE = os.path.join(ROOT, "design", "assets", "patterns", "home-patterns.json")
 OUT = os.path.join(ROOT, "src", "components", "home", "patterns.tsx")
 THEMES_CSS = os.path.join(ROOT, "src", "styles", "themes.css")
+# The faculty streams' motifs replace the craft field when a stream's theme is on
+# (scripts/generate-faculty-icons.py, src/styles/faculty-fields.css, §111).
 
 # Same preference order as scripts/generate-motifs.py.
 SEMANTIC_BY_PRIMITIVE = [
@@ -95,6 +97,38 @@ def main():
             out.append(f'{indent}<path fill="{fill}" d="{d}" />')
         return chr(10).join(out)
 
+    # The streams' motifs (STAGE-0-NOTES §111): which composition fills which
+    # field. The alumni bed is the lattice, static like its craft field.
+    # The three fields draw the stream's disciplines; the alumni square draws the
+    # stream itself, and its portrait bed (corners) continues it (§116).
+    FIELD_KIND = {"PatternField1": "pinwheel", "PatternField2": "lattice",
+                  "PatternField3": "mandala", "PatternFieldAlumni": "alumni"}
+
+    def motif_layer(label, units, animated):
+        """The motif layer, on the craft field's own unit grid. Each unit <use>s
+        the kind's <symbol> (FacultyMotifDefs), once per frame,, which holds every stream's
+        motif; CSS paints the one for the nearest theme. Animated fields carry
+        the craft units' structure (a hit rect, four frames), so the existing
+        shimmer (globals.css) runs on them unchanged."""
+        kind = FIELD_KIND[label]
+        if not animated:
+            uses = chr(10).join(
+                f'        <use href="#nid-motif-{kind}" className="nid-motif-f0" x="{c * unit_px:g}" y="{r * unit_px:g}" '
+                f'width="{unit_px:g}" height="{unit_px:g}" />'
+                for r in range(units) for c in range(units)
+            )
+            return f'      <g className="nid-field-motif">' + chr(10) + uses + chr(10) + "      </g>"
+        cells = chr(10).join(
+            f'''        <g className="nid-pattern-unit" transform="translate({c * unit_px:g} {r * unit_px:g})">
+          <rect width="{unit_px:g}" height="{unit_px:g}" fill="transparent" />
+''' + chr(10).join(
+                f'          <use href="#nid-motif-{kind}" width="{unit_px:g}" height="{unit_px:g}" className="nid-pattern-frame nid-motif-f{i}" />'
+                for i in range(4)
+            ) + chr(10) + "        </g>"
+            for r in range(units) for c in range(units)
+        )
+        return f'      <g className="nid-field-motif">' + chr(10) + cells + chr(10) + "      </g>"
+
     for field in data["fields"]:
         label = field["label"]
         by_colour = field["rects"]
@@ -124,7 +158,8 @@ export function {label}({{ className }}: PatternFieldProps) {{
           </g>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#{pid})" />
+      <rect className="nid-field-craft" width="100%" height="100%" fill="url(#{pid})" />
+{motif_layer(label, units, False)}
     </svg>
   );
 }}''')
@@ -170,7 +205,10 @@ export function {label}({{ className }}: PatternFieldProps) {{
       <defs>
 {defs}
       </defs>
+      <g className="nid-field-craft">
 {cells}
+      </g>
+{motif_layer(label, units, True)}
     </svg>
   );
 }}''')
@@ -183,7 +221,7 @@ export function {label}({{ className }}: PatternFieldProps) {{
         for colour, boxes in sorted(by_colour.items(), key=lambda kv: -len(kv[1])):
             fill = token_for(colour, ramp, warnings)
             d = "".join(f"M{x:g} {y:g}h{w:g}v{w:g}h-{w:g}z" for x, y, w in boxes)
-            paths.append(f'      <path fill="{fill}" d="{d}" />')
+            paths.append(f'        <path fill="{fill}" d="{d}" />')
 
         components.append(f'''
 export function {label}({{ className }}: PatternFieldProps) {{
@@ -194,7 +232,12 @@ export function {label}({{ className }}: PatternFieldProps) {{
       preserveAspectRatio="xMidYMid meet"
       className={{className}}
     >
+      <g className="nid-field-craft">
 {chr(10).join(paths)}
+      </g>
+      {{/* A stream's theme shows its seed in the bed's four corners instead
+          (FacultyMotifDefs, STAGE-0-NOTES §113). */}}
+      <use href="#nid-motif-corners" width="{edge}" height="{edge}" className="nid-field-motif nid-motif-f0" />
     </svg>
   );
 }}''')

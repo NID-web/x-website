@@ -115,6 +115,17 @@ The consequence is worth stating plainly: **a component only ever names a layer-
 
 ### 3.2 The ten themes
 
+> **2 Dec 2026: six are offered, one per faculty stream.** NID's six faculty streams each have a theme. The theme is named for the stream in the picker, and the stream's icon replaces its craft motif. Four themes are hidden but not removed: Khadi, Ikkat, Tiger and Yoga. Yoga is still Dark contrast. The site never shows a national symbol as a name, so Peacock, Lotus and Tiger survive only as internal ids. All ten palettes and every token stay as they are. The mapping is `design/assets/faculty-icons/faculties.json`, and STAGE-0-NOTES §110 has the reasoning. The icons only name the streams. The pattern fields are filled by motifs derived from them (§111).
+>
+> | Stream | Theme name (§118) | Palette |
+> |---|---|---|
+> | Industrial Design | Kiln | Terracotta |
+> | Communication Design | Lantern | Tanjore |
+> | Textile, Apparel & Lifestyle Design | Loom | Indigo |
+> | Design for Digital Futures | Circuit | Peacock |
+> | Spatial Experience Design | Threshold | Henna |
+> | Interdisciplinary Design Studies | Confluence | Lotus |
+
 | # | Theme | Figma mode id | Character |
 |---|---|---|---|
 | 1 | Peacock | `3131:3` | Teal / cyan. **The default.** |

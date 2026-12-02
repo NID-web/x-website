@@ -1,6 +1,5 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
 import { GridItem } from "@/components/layout/GridItem";
@@ -11,24 +10,10 @@ import { Title } from "@/components/spine/Title";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
-import { THEMES, type Theme } from "@/lib/theme-constants";
+import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/our-themes";
-
-/** Maps each theme to its translation key in the "OurThemes" message namespace. */
-const BODY_KEY: Record<Theme, string> = {
-  peacock: "peacock",
-  lotus: "lotus",
-  indigo: "indigo",
-  henna: "henna",
-  yoga: "yoga",
-  tanjore: "tanjore",
-  khadi: "khadi",
-  terracotta: "terracotta",
-  ikkat: "ikkat",
-  tiger: "tiger",
-};
 
 export async function generateMetadata(): Promise<Metadata> {
   const response = await getPage(PATH);
@@ -41,13 +26,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Our Themes secondary landing page presenting all ten theme palettes.
+ * Our Themes: the themes a visitor can choose, one per faculty stream, each
+ * card scoped to its own palette with the stream's icon. The hidden themes are
+ * not listed (STAGE-0-NOTES §110).
+ *
+ * Each card names the theme (Kiln) and, under it, its faculty stream (Industrial
+ * Design). The old palette stories were about craft names, three of them
+ * national symbols, which the site does not use (§110). TODO(review): content —
+ * a line per theme, if the page wants one.
  */
 export default async function OurThemesPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
   const { page, staticSlots: slots } = response;
-  const t = await getTranslations("OurThemes");
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
@@ -60,13 +51,14 @@ export default async function OurThemesPage() {
 
           <BackNav {...staticMarkProp(slots.backNav)} />
 
-          {THEMES.map((theme) => (
+          {/* The theme's name, and under it the faculty stream it belongs to,
+              so the link is not lost (§118). */}
+          {VISIBLE_THEMES.map((theme) => (
             <ThemeCard
               key={theme}
               theme={theme}
               label={THEME_LABELS[theme]}
-              body={t(BODY_KEY[theme])}
-              staticMark={staticMark(slots[`card:${theme}`])}
+              body={FACULTY_BY_THEME[theme]?.name}
             />
           ))}
         </GridItem>

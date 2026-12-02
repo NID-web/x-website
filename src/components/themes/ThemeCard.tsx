@@ -1,7 +1,6 @@
 import { ThemeMotif } from "@/components/header/ThemeMotif";
 import { GridItem } from "@/components/layout/GridItem";
 import type { Theme } from "@/lib/theme-constants";
-import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Theme card on the Our Themes page displaying a theme's motif, name, and description.
@@ -11,15 +10,13 @@ export function ThemeCard({
   theme,
   label,
   body,
-  staticMark,
 }: {
   theme: Theme;
   label: string;
   body?: string;
-  staticMark?: StaticMark;
 }) {
   return (
-    <GridItem span={4} {...staticMark}>
+    <GridItem span={4}>
       <article
         data-theme={theme}
         className="flex flex-wrap items-center gap-x-gutter gap-y-4 bg-surface-raised px-margin py-6 desktop:flex-nowrap"

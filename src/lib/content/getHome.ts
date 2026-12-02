@@ -231,7 +231,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   else fromStatic.push("seo(no metaTitle or metaDescription)");
 
   const { tiles, audit } = gateHome(merged);
-  // markStatic: a tile kept as it was is static; the hero's still is its own unit (§109).
+  // markStatic: a tile kept as it was is static; the hero's still is its own unit (§119).
   const staticSlots: StaticSlots = {};
   for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
   console.info(

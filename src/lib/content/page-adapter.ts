@@ -18,6 +18,7 @@ import { toMediaAsset, type MediaResult } from "@/lib/api/media";
 import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import type { CmsFileLink } from "@/lib/content/documents";
 import { contactCta } from "@/lib/content/links";
+import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
@@ -905,7 +906,9 @@ export function toPageResponse(
     const LISTS: DetailList[] = ["disciplines", "serviceCentres", "labAndFacilities"];
     const hold = config.detail?.hold ?? {};
     for (const list of LISTS) {
-      const entries = detail[list];
+      // A campus record lists the Foundation Programme among its disciplines;
+      // it is not one (not-disciplines.ts).
+      const entries = list === "disciplines" ? detail[list].filter((e) => !NOT_A_DISCIPLINE.has(e.slug)) : detail[list];
       const held = hold[list];
       if (held) {
         if (entries.length) {
