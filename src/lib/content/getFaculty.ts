@@ -33,6 +33,7 @@ import {
   type FacultyPersonSource,
 } from "@/lib/content/fixtures/faculty";
 import { disciplineList } from "@/lib/content/getDisciplines";
+import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
@@ -114,15 +115,17 @@ async function readDirectory(): Promise<Directory> {
   });
   if (noPhoto.length) notes.push(`no portrait ${noPhoto.join(",")}`);
 
-  // The programme records (`-bdes`, `-mdes`), the Foundation Programme among
-  // them. Two records carry no programme suffix ("digital-game-design",
-  // "film-and-video-communication"): they duplicate the suffixed ones, list
-  // nobody those don't, and the first contradicts its -mdes record's design
-  // faculty — skipped, never fetched. TODO(review): backend.
+  // The programme records (`-bdes`, `-mdes`), less the Foundation Programme:
+  // not a discipline, and its record's faculty is not a design faculty
+  // (not-disciplines.ts). The people only it lists fall to "Other faculty".
+  // A record with no programme suffix is a stray duplicate ("digital-game-design"
+  // filed under the wrong faculty, "film-and-video-communication"; both deleted
+  // from the CMS 2 Dec 2026, §109) — skipped, never fetched, should one return.
   const listed = (await disciplineList()) ?? [];
-  const programme = listed.filter((i) => /-(bdes|mdes)$/.test(i.slug));
-  const skipped = listed.filter((i) => !/-(bdes|mdes)$/.test(i.slug)).map((i) => i.slug);
-  if (skipped.length) notes.push(`skipped ${skipped.join(",")} (no programme suffix)`);
+  const isProgramme = (slug: string) => /-(bdes|mdes)$/.test(slug) && !NOT_A_DISCIPLINE.has(slug);
+  const programme = listed.filter((i) => isProgramme(i.slug));
+  const skipped = listed.filter((i) => !isProgramme(i.slug)).map((i) => i.slug);
+  if (skipped.length) notes.push(`skipped ${skipped.join(",")} (no programme suffix, or not a discipline)`);
   const records = await Promise.all(
     programme.map((i) => cmsFetch(`/public/content/${i.slug}`, isPublicContentResponse)),
   );

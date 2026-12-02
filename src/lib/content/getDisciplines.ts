@@ -12,6 +12,7 @@ import { cmsFetch } from "@/lib/api/client";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isContentItems, isPublicContentResponse, type CardRef } from "@/lib/api/types";
 import { CMS_FLOORS } from "@/lib/content/cms-floors";
+import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import type { DisciplineCard } from "@/lib/content/editorial";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 
@@ -26,12 +27,9 @@ const PROGRAMME_PAGE: Record<ProgrammeLevel, UUID> = {
   mdes: PAGE_ID.programmeMdes,
 };
 
-// The Foundation Programme is the common first year every B.Des student takes,
-// not a discipline anyone chooses, so it is not a card among the disciplines.
-// TODO(review): content — it is a `discipline` record with its own faculty
-// ("Foundation Programme", 128 seats); whether the B.Des page mentions it at
-// all, and where, is an editorial call.
-const EXCLUDED = new Set(["foundation-programme-bdes"]);
+// The Foundation Programme is not a card among the disciplines
+// (not-disciplines.ts). TODO(review): content — whether the B.Des page mentions
+// it at all, and where, is an editorial call.
 
 export interface DisciplineGroup {
   label: string;
@@ -65,8 +63,8 @@ export async function programmeDisciplines(
   const listed = await listAll();
   if (!listed) return null;
   const notes: string[] = [];
-  const mine = listed.filter((item) => item.slug.endsWith(`-${level}`) && !EXCLUDED.has(item.slug));
-  const excluded = listed.filter((item) => EXCLUDED.has(item.slug) && item.slug.endsWith(`-${level}`));
+  const mine = listed.filter((item) => item.slug.endsWith(`-${level}`) && !NOT_A_DISCIPLINE.has(item.slug));
+  const excluded = listed.filter((item) => NOT_A_DISCIPLINE.has(item.slug) && item.slug.endsWith(`-${level}`));
   if (excluded.length) notes.push(`excluded ${excluded.map((e) => e.slug).join(",")}`);
 
   const records = await Promise.all(
