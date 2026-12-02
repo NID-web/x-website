@@ -9,6 +9,8 @@ three ways on the craft fields' 24x24 cell unit, one per field the site tiles:
   lattice   PatternField2  whole seeds where four units meet, one at the
                            centre, dotted diagonals; also the alumni bed
   mandala   PatternField3  the seed upright at the top, turned four times
+  corners   the portrait beds (PatternScatterAlumni/Pride): the seed in each
+            corner of a 48-cell bed, turned four times, clear of the photo
 
 Letters a/b/c are the decorative accents (secondary, tertiary, quaternary),
 which is all the craft fields use; accent/primary is kept for meaning.
@@ -155,7 +157,25 @@ def mandala(slug):
     put(g, 11, 11, "b"); put(g, 11, 9, "a")
     return rotate_all(g)
 
-COMPOSE = {"pinwheel": pinwheel, "lattice": lattice, "mandala": mandala}
+def corners(slug):
+    """The portrait beds (Notable Alumni, Pride of NID): the seed in each corner
+    of the bed, turned four times, on the beds' own 48-cell grid. The portrait
+    is a circle 4/5 of the bed wide, so only the corners show; a cell the
+    circle would cover is left out rather than drawn under the photograph."""
+    n = 2 * N
+    cells, w, h = seed(slug)
+    g = [["."] * n for _ in range(n)]
+    c = (n - 1) / 2
+    clear = 0.4 * n + 1.5               # the portrait's radius, plus a margin
+    for x, y, ch in cells:
+        X, Y = x + 1, y + 1
+        for _ in range(4):
+            if ((X - c) ** 2 + (Y - c) ** 2) ** 0.5 >= clear:
+                g[Y][X] = ch
+            X, Y = n - 1 - Y, X
+    return g
+
+COMPOSE = {"pinwheel": pinwheel, "lattice": lattice, "mandala": mandala, "corners": corners}
 
 if __name__ == "__main__":
     import os
