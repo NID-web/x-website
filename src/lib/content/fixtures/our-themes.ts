@@ -15,12 +15,12 @@ export const OUR_THEMES: PageResponse = {
     keyInfo: [],
     hero: [],
     intro:
-      "Ten palettes drawn from Indian craft, colour and creature — one system, ten voices.",
+      "One palette for each of NID's six faculty streams.",
     sections: [],
     contacts: [],
     seoTitle: "Our Themes",
     seoDescription:
-      "The ten craft palettes behind the National Institute of Design's identity — peacock, lotus, indigo, henna, yoga, tanjore, khadi, terracotta, ikkat and tiger.",
+      "The colour themes of the National Institute of Design's website, one for each of its six faculty streams.",
     publishedAt: PUBLISHED,
   },
   derived: {

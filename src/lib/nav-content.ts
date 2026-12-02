@@ -1,7 +1,7 @@
 /**
  * Header navigation static content and route hierarchy.
  */
-import { THEMES, type Theme } from "@/lib/theme-constants";
+import { FACULTY_BY_THEME, THEMES, VISIBLE_THEMES, type Theme } from "@/lib/theme-constants";
 import { KMC } from "@/lib/kmc";
 
 export interface NavLink {
@@ -198,9 +198,11 @@ export function routeTitle(route: string): string | undefined {
 // The "Apply" CTA in the header points at the admissions flow.
 export const APPLY_HREF = "/study/admission";
 
-// Display names for the ten themes (the constant is lower-case keys). Every
-// theme name is a single proper noun, so this is just presentation casing.
-export const THEME_LABELS: Record<Theme, string> = {
+// Display names. A theme the picker offers is named for its faculty stream
+// (theme-constants.ts); the hidden ones keep their craft names for when they
+// return. No national symbol is ever a visible name: Peacock, Lotus and Tiger
+// are internal ids only (STAGE-0-NOTES §110).
+const CRAFT_LABELS: Record<Theme, string> = {
   peacock: "Peacock",
   lotus: "Lotus",
   indigo: "Indigo",
@@ -213,5 +215,9 @@ export const THEME_LABELS: Record<Theme, string> = {
   tiger: "Tiger",
 };
 
-// Re-exported so header components import the ordered list from one place.
-export { THEMES };
+export const THEME_LABELS: Record<Theme, string> = Object.fromEntries(
+  THEMES.map((t) => [t, FACULTY_BY_THEME[t]?.name ?? CRAFT_LABELS[t]]),
+) as Record<Theme, string>;
+
+// Re-exported so header components import the ordered lists from one place.
+export { THEMES, VISIBLE_THEMES };

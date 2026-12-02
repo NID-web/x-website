@@ -13,6 +13,8 @@ import {
   APPEARANCES,
   CONTRAST_APPEARANCE,
   CONTRAST_THEME,
+  DEFAULT_THEME,
+  VISIBLE_THEMES,
   type Theme,
   type Appearance,
 } from "@/lib/theme-constants";
@@ -35,8 +37,10 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+// Only a theme the picker offers is adopted; a hidden one (theme-constants.ts)
+// leaves the default, as THEME_SCRIPT does.
 function isTheme(value: string | null): value is Theme {
-  return value !== null && (THEMES as readonly string[]).includes(value);
+  return value !== null && (VISIBLE_THEMES as readonly string[]).includes(value);
 }
 
 function paint(theme: Theme, appearance: Appearance) {
@@ -48,7 +52,7 @@ function paint(theme: Theme, appearance: Appearance) {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // The visitor's own choice. Contrast paints over it without replacing it, so
   // switching contrast off returns to exactly this.
-  const [theme, setThemeState] = useState<Theme>("peacock");
+  const [theme, setThemeState] = useState<Theme>(DEFAULT_THEME);
   const [appearance, setAppearanceState] = useState<Appearance>("light");
   const [contrast, setContrastState] = useState(false);
 

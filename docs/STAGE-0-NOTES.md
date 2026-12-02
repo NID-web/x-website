@@ -7864,3 +7864,92 @@ TODO(review): backend.
   The `/people` rail's "Pride of NID" row links to the page.
 - `npm run verify:a11y`: 27 passed, 0 failed, on 89 pages including this one (one `<h1>`, no
   skipped heading level, one contentinfo, no clamp hiding a line).
+
+## 110. Six faculty themes: four palettes hidden, a faculty icon for each stream, tiled in the pattern fields
+
+NID has **six faculty streams**, as NID told the project owner on 2 Dec 2026:
+
+1. Industrial Design
+2. Communication Design
+3. Textile, Apparel & Lifestyle Design
+4. Design for Digital Futures
+5. Spatial Experience Design
+6. Interdisciplinary Design Studies
+
+The site now offers one theme per stream. The palettes are the six most varied of the ten. Each palette was compared in OKLab on its page tint, mid and deep primary steps, weighted double, and its four accents, and the six chosen keep the smallest pairwise distance largest. Yoga was left out: all its accents are one grey, so a multi-colour icon loses its colours there.
+
+| Stream | Theme | Icon (`design/assets/faculty-icons/`) |
+|---|---|---|
+| Industrial Design | Terracotta | a lota |
+| Communication Design | Tanjore | a film strip around a lens aperture |
+| Textile, Apparel & Lifestyle Design | Indigo | bandhani dots in a diamond |
+| Design for Digital Futures | Peacock | a kolam on a 3×3 dot grid |
+| Spatial Experience Design | Henna | a stepwell, terraces down to water |
+| Interdisciplinary Design Studies | Lotus | two interlocking squares |
+
+### Hidden, not removed
+
+Khadi, Ikkat, Tiger and Yoga keep their tokens, their motifs and their craft pattern fields. They come back by adding a line to `faculties.json`, or by widening `VISIBLE_THEMES`.
+
+| Piece | Behaviour |
+|---|---|
+| `VISIBLE_THEMES` (`theme-constants.ts`) | The themes the picker offers, the stored choices `THEME_SCRIPT` accepts, and the themes `ThemeProvider` adopts. A visitor whose saved theme is now hidden gets the default, Peacock. |
+| `THEMES` | Still all ten. The token layer, `/swatch` and `verify:tokens` (667 assertions) are unchanged. |
+| Yoga | Still painted under the Accessibility panel's Dark contrast (`CONTRAST_THEME`). Its pattern fields stay craft, because it belongs to no stream. |
+
+### No national symbols
+
+The project owner's rule, 2 Dec 2026: nothing on the site may read as a national symbol.
+
+- **Names.** Peacock, Lotus and Tiger are the national bird, flower and animal. A theme a visitor can choose is named for its stream (`THEME_LABELS`), so these survive only as internal ids in `data-theme`. Hidden themes keep their craft labels in `CRAFT_LABELS`, for when they return.
+- **Our Themes page.** It lists the six streams with no body copy. The ten palette stories (the `OurThemes` messages) were removed, since three of them opened on a national symbol. TODO(review): content — a line per stream, if the page wants one.
+- **The CMS still says ten.** The live `our-themes` document's summary line reads "Ten palettes … ten voices". The fixture now says six. Edit the CMS line once this merges, or the page will contradict itself.
+
+### The icons
+
+The six icons are 32×32 pixel grids with the same rules as the theme motifs:
+
+- Each letter of a grid is an accent token: P primary, S secondary, T tertiary, Q quaternary, F pentenary.
+- `accent/primary` carries the silhouette, because it is the only accent that clears 3:1.
+- The other accents only fill the shape.
+
+`npm run generate:faculty-icons` turns the grids into three files:
+
+| Output | What it is |
+|---|---|
+| `src/components/faculty/icons.tsx` | One component per stream, plus `FacultyIconDefs`, a `<symbol>` sprite the locale layout renders once |
+| `src/styles/faculty-fields.css` | The CSS that picks which layer a pattern field paints |
+| `src/lib/faculties.json` | The stream list, for TypeScript |
+
+`ThemeMotif` draws the stream's icon for a stream theme and the craft motif for any other theme. That covers the header trigger, the picker rows and the Our Themes cards.
+
+The icons were first drawn in the Figma file *Foundations - Colour*, as components named `Faculty Icon/<stream>` beside the theme motifs. Those components are round-1 drafts named for the old five faculties. Spatial Experience Design is new here, and the grids in the repo are now the source of record.
+
+### Tiled like the craft motifs
+
+A pattern field (`PatternField1`/`2`/`3`, `PatternFieldAlumni`) is a fixed grid of 81px units (§41).
+
+- `generate-patterns.py` now emits two kinds of layer in each field: the craft composition, wrapped in `.nid-field-craft`, and one `<g class="nid-field-<theme>">` per stream.
+- Each stream layer tiles that stream's `<symbol>` once per unit, at the full 81px unit, on the same 4×4 grid (2×2 for the alumni bed).
+- The two scatter fields are not tiles and are unchanged.
+
+**Which layer shows** is set by custom properties on the nearest `[data-theme]`, in `faculty-fields.css`. It is not set with `[data-theme=x] .layer` selectors. A card scoped to its own theme sits inside the page's theme, and a descendant selector would match both, painting two layers. A property set on the nearer ancestor simply wins.
+
+**No shimmer.** The craft units still shimmer on hover; the faculty tiles have no frames and are static. TODO(designer): frames for the faculty tiles, if they should animate too.
+
+### The picker row
+
+The board draws a 268×48 row with a one-line name (NID-CONTEXT §3.5). Craft names always fit one line, but "Textile, Apparel & Lifestyle Design" does not. The row is now `min-h-12` and its name wraps rather than truncating. TODO(designer): confirm, or set shorter labels.
+
+### Not yet changed
+
+- **CMS faculty records.** The CMS's `academic_faculty` records still list the old five faculties, under the old names. Moving disciplines into Design for Digital Futures and Spatial Experience Design is NID's call.
+- **Figma.** The Figma file's Theme collection still has ten modes, and its components are still named for five faculties.
+
+### Verified
+
+- `tsc` and `npm run lint` pass.
+- In `next dev`, under Terracotta, every pattern field on `/en` painted only `.nid-field-terracotta`, and the sprite was present.
+- The theme menu lists the six streams, each icon in its own palette.
+- `/en/about/our-themes` shows six cards with no console errors.
+- A stored hidden theme (`tiger`) loads as `peacock`.

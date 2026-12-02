@@ -3,6 +3,8 @@
 // imports a constant (not a component) from one gets a proxy object instead
 // of the array at prerender time. Shared constants live here instead;
 // ThemeProvider re-exports them for client-side call sites.
+import facultiesRaw from "@/lib/faculties.json";
+
 export const THEMES = [
   "peacock",
   "lotus",
@@ -19,6 +21,25 @@ export const THEMES = [
 export const APPEARANCES = ["light", "dark"] as const;
 
 export type Theme = (typeof THEMES)[number];
+
+/** A faculty stream and the theme that is its colour (design/assets/faculty-
+ *  icons/faculties.json, copied to src/lib by `npm run generate:faculty-icons`). */
+export interface Faculty {
+  slug: string;
+  name: string;
+  theme: Theme;
+}
+export const FACULTIES = facultiesRaw as Faculty[];
+
+// The themes a visitor can choose: one per faculty stream, in NID's order. The
+// rest keep their tokens, motifs and craft fields and are hidden, not removed —
+// they may come back (STAGE-0-NOTES §110). A stored choice of a hidden theme
+// falls back to the default. Yoga stays in use as the Dark contrast palette.
+export const VISIBLE_THEMES: readonly Theme[] = FACULTIES.map((f) => f.theme);
+export const DEFAULT_THEME: Theme = "peacock";
+export const FACULTY_BY_THEME: Partial<Record<Theme, Faculty>> = Object.fromEntries(
+  FACULTIES.map((f) => [f.theme, f]),
+);
 export type Appearance = (typeof APPEARANCES)[number];
 
 // The Accessibility panel's settings (NID-CONTEXT §12). Dark contrast is a

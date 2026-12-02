@@ -2,14 +2,14 @@
 
 import clsx from "clsx";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { THEMES, THEME_LABELS } from "@/lib/nav-content";
+import { VISIBLE_THEMES, THEME_LABELS } from "@/lib/nav-content";
 import type { Theme, Appearance } from "@/lib/theme-constants";
 import { ThemeMotif } from "@/components/header/ThemeMotif";
 import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
 
 /**
- * Theme switcher dropdown allowing selection of any of the ten themes in light or dark mode.
+ * Theme switcher dropdown: the themes a visitor can choose, one per faculty stream, each in light or dark.
  */
 
 function ModeButton({
@@ -56,11 +56,11 @@ export function ThemeMenu({ id }: { id: string }) {
       aria-label="Choose a theme"
       className="flex w-71 max-h-[568px] flex-col gap-0.5 overflow-y-auto rounded-pill bg-surface-page p-2 shadow-lg ring-1 ring-border-subtle"
     >
-      {THEMES.map((t) => {
+      {VISIBLE_THEMES.map((t) => {
         const isActiveTheme = t === theme;
         return (
           // A named group per row, so its Light and Dark buttons are heard as
-          // Lotus's light and dark rather than as twenty bare "Light"/"Dark".
+          // a stream's light and dark rather than as twenty bare "Light"/"Dark".
           <div
             key={t}
             role="group"
@@ -68,7 +68,9 @@ export function ThemeMenu({ id }: { id: string }) {
             data-theme={t}
             data-appearance={appearance}
             className={clsx(
-              "flex h-12 items-center gap-3 rounded-pill py-2 pl-3 pr-2",
+              // min-h, not h: a faculty stream's name can take two lines, where
+              // the board's craft names always fit one (STAGE-0-NOTES §110).
+              "flex min-h-12 items-center gap-3 rounded-pill py-2 pl-3 pr-2",
               "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
               isActiveTheme && "bg-surface-raised",
             )}
@@ -82,7 +84,7 @@ export function ThemeMenu({ id }: { id: string }) {
               className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong"
             >
               <ThemeMotif theme={t} />
-              <span className="truncate font-primary text-label text-text-primary">
+              <span className="min-w-0 font-primary text-label text-text-primary">
                 {THEME_LABELS[t]}
               </span>
             </button>
