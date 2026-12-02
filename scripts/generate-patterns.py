@@ -106,10 +106,11 @@ def main():
 
     def motif_layer(label, units, animated):
         """The motif layer, on the craft field's own unit grid. Each unit <use>s
-        the kind's <symbol> (FacultyMotifDefs), once per frame,, which holds every stream's
+        the kind's <symbol> (FacultyMotifDefs), once per frame, which holds every stream's
         motif; CSS paints the one for the nearest theme. Animated fields carry
-        the craft units' structure (a hit rect, four frames), so the existing
-        shimmer (globals.css) runs on them unchanged."""
+        the craft units' structure (a hit rect, four frames). Frame 0 is the
+        resting motif and never animates; frames 1-3 (.nid-motif-frame) lie
+        on top of it and crossfade in, ring by ring, on hover (§121)."""
         kind = FIELD_KIND[label]
         if not animated:
             uses = chr(10).join(
@@ -122,7 +123,8 @@ def main():
             f'''        <g className="nid-pattern-unit" transform="translate({c * unit_px:g} {r * unit_px:g})">
           <rect width="{unit_px:g}" height="{unit_px:g}" fill="transparent" />
 ''' + chr(10).join(
-                f'          <use href="#nid-motif-{kind}" width="{unit_px:g}" height="{unit_px:g}" className="nid-pattern-frame nid-motif-f{i}" />'
+                f'          <use href="#nid-motif-{kind}" width="{unit_px:g}" height="{unit_px:g}" '
+                + ('className="nid-motif-f0" />' if i == 0 else f'className="nid-motif-frame nid-motif-f{i}" />')
                 for i in range(4)
             ) + chr(10) + "        </g>"
             for r in range(units) for c in range(units)

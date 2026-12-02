@@ -3,20 +3,31 @@
 import { useEffect } from "react";
 
 /**
- * Global document event listener that manages hover shimmer animation cycles for craft pattern units.
+ * Global document event listener that keeps a hovered pattern unit's run going
+ * to its end: the craft units' shimmer, and the stream motifs' ripple (§121).
  */
 
 const RUNNING = "nid-pattern-unit--running";
 const UNIT = ".nid-pattern-unit";
 const FRAME = ".nid-pattern-frame";
 const NAME = "nid-pattern-shimmer";
+const MOTIF = ".nid-field-motif";
 
 export function PatternShimmer() {
   useEffect(() => {
     const start = (event: Event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      target.closest(UNIT)?.classList.add(RUNNING);
+      const unit = target.closest(UNIT);
+      if (!unit || unit.classList.contains(RUNNING)) return;
+      unit.classList.add(RUNNING);
+      // A stream motif unit's ripple runs inside its <use>s' shadow trees, and
+      // animationend from there is not something to rely on, so it ends on a timer
+      // (--nid-ripple-total, globals.css; STAGE-0-NOTES §121).
+      if (unit.closest(MOTIF)) {
+        const total = parseFloat(getComputedStyle(unit).getPropertyValue("--nid-ripple-total")) || 4200;
+        window.setTimeout(() => unit.classList.remove(RUNNING), total);
+      }
     };
 
     const finish = (event: AnimationEvent) => {

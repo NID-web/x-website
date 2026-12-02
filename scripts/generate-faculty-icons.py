@@ -34,6 +34,7 @@ Run with: npm run generate:faculty-icons
 import json
 import os
 import shutil
+import zlib
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -171,6 +172,36 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
     open(OUT_DISCIPLINES, "w", encoding="utf-8").write(tsx)
 
 
+# Each motif cell belongs to one of six timing groups (STAGE-0-NOTES §121): its
+# ring, by distance from the unit's centre (the hover ripple recolours the
+# centre first), and one of two stitch passes, scattered by a fixed hash (the
+# home weave lays one pass across the whole unit, then the other). The class
+# is nid-mw{ring * 2 + stitch}; globals.css turns it into the two delays.
+RING_EDGES = (5.0, 8.5)  # in cells of a 24-cell unit
+
+
+def timing_group(x, y, n):
+    c = (n - 1) / 2
+    d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 * 24 / n
+    ring = sum(d >= e for e in RING_EDGES)
+    stitch = zlib.crc32(f"{x},{y}".encode()) & 1
+    return ring * 2 + stitch
+
+
+def motif_paths(grid, indent):
+    """paths() for a motif: one <path> per timing group and colour."""
+    n = len(grid)
+    by = {}
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            if c != ".":
+                by.setdefault((timing_group(x, y, n), c), []).append(f"M{x} {y}h1v1h-1z")
+    return "\n".join(
+        f'{indent}<path className="nid-mw{w}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
+        for (w, c), d in sorted(by.items())
+    )
+
+
 def pascal(slug):
     return "".join(p.capitalize() for p in slug.split("-"))
 
@@ -193,13 +224,12 @@ export function {pascal(f["slug"])}Icon({{ className }}: FacultyIconProps) {{
     # .nid-field-<theme> group; faculty-fields.css shows one, from the nearest
     # [data-theme] of the <use> (custom properties inherit into a <use>'s
     # shadow tree, and the document's rules match the clones).
-    motif_fill = lambda c: f"var(--nid-motif-{c})"
     symbols = "\n".join(
         f'''        <symbol id="nid-motif-{kind}" viewBox="0 0 {MOTIF_SIZE[kind]} {MOTIF_SIZE[kind]}">
 '''
         + "\n".join(
             f'''          <g className="nid-field-{f["theme"]}">
-{paths(f["motifs"][kind], "            ", fill=motif_fill)}
+{motif_paths(f["motifs"][kind], "            ")}
           </g>'''
             for f in faculties
         )
