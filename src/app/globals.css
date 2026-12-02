@@ -693,23 +693,29 @@
    cannot reach; inheritance does. The unit sets --nid-shuffle-name and the
    cells read their own ring's delay and set's direction. Changing the name
    from `none` to a keyframes name is what starts the run, so it is set only
-   while the unit is hovered or running. PatternShimmer keeps
-   .nid-pattern-unit--running on for --nid-shuffle-total, so a run finishes if
-   the pointer leaves.
+   while the unit is hovered or running.
+
+   A run is up to --nid-shuffle-count loops of --nid-shuffle-loop each. When
+   the pointer leaves, PatternShimmer lowers the unit's count to the loop in
+   progress: a running animation takes a new iteration count live, so every
+   square finishes the loop it is on and stops at home, with no snap. It keeps
+   .nid-pattern-unit--running on until then.
 
    A deliberate exception to "hover is a colour change, never a transform"
    (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
    hover state, and it is gated on prefers-reduced-motion. Distances are in the
    symbol's own units, so 2px is two cells at any size. */
 .nid-pattern-unit {
-  --nid-shuffle-total: 2300ms;
+  --nid-shuffle-loop: 1.2s;
+  --nid-shuffle-count: 10;
 }
 
 .nid-mr0,
 .nid-mr1,
 .nid-mr2 {
   animation-name: var(--nid-weave-name, none), var(--nid-shuffle-name, none);
-  animation-duration: 1.3s, 2s;
+  animation-duration: 1.3s, var(--nid-shuffle-loop, 1.2s);
+  animation-iteration-count: 1, var(--nid-shuffle-count, 10);
   animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 0.3, 1);
   animation-fill-mode: both, none;
@@ -740,7 +746,8 @@
 }
 
 /* The timing function applies to each leg, so every square eases into each
-   corner of the loop and out of it again. */
+   corner of the loop and out of it again. The outer ring starts 0.2s after
+   the centre (.nid-mr2); PatternShimmer's RING_LAG must match. */
 @keyframes nid-shuffle {
   0% {
     transform: translate(0, 0);
