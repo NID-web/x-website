@@ -39,8 +39,10 @@ OUT_CSS = os.path.join(ROOT, "src", "styles", "faculty-fields.css")
 OUT_JSON = os.path.join(ROOT, "src", "lib", "faculties.json")
 N = 32
 TOKEN = {"P": "primary", "S": "secondary", "T": "tertiary", "Q": "quaternary", "F": "pentenary"}
-MOTIF_N = 24
-KINDS = ["pinwheel", "lattice", "mandala"]
+# Cells per side of each composition: the fields' 24-cell unit, and the
+# portrait beds' 48-cell square (§113).
+MOTIF_SIZE = {"pinwheel": 24, "lattice": 24, "mandala": 24, "corners": 48}
+KINDS = list(MOTIF_SIZE)
 # A motif's letters are the decorative accents, painted through three custom
 # properties. Its four shimmer frames are one <use> each of the same shape with
 # the properties turned round (the craft fields' frames move a few cells; these
@@ -70,8 +72,9 @@ def load():
         for kind in KINDS:
             path = os.path.join(SRC, "motifs", f"{f['slug']}.{kind}.txt")
             m = open(path, encoding="utf-8").read().split()
-            if len(m) != MOTIF_N or any(len(r) != MOTIF_N for r in m):
-                sys.exit(f"{path}: not a {MOTIF_N}x{MOTIF_N} grid")
+            size = MOTIF_SIZE[kind]
+            if len(m) != size or any(len(r) != size for r in m):
+                sys.exit(f"{path}: not a {size}x{size} grid")
             if {c for r in m for c in r} - set("abc."):
                 sys.exit(f"{path}: only a, b, c and . are allowed")
             f["motifs"][kind] = m
@@ -125,7 +128,7 @@ export function {pascal(f["slug"])}Icon({{ className }}: FacultyIconProps) {{
     # shadow tree, and the document's rules match the clones).
     motif_fill = lambda c: f"var(--nid-motif-{c})"
     symbols = "\n".join(
-        f'''        <symbol id="nid-motif-{kind}" viewBox="0 0 {MOTIF_N} {MOTIF_N}">
+        f'''        <symbol id="nid-motif-{kind}" viewBox="0 0 {MOTIF_SIZE[kind]} {MOTIF_SIZE[kind]}">
 '''
         + "\n".join(
             f'''          <g className="nid-field-{f["theme"]}">

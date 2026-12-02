@@ -8092,3 +8092,26 @@ Verified in Chrome. In `next dev`, under Terracotta (light) and Indigo (dark):
 **Verified.**
 - In `next dev` on `/en/about`: under Terracotta (light), the header strip repeats the lota pinwheel. Under Henna (dark), the footer strip repeats the stepwell pinwheel. All three strips' motif layers are `inline`.
 - No console errors.
+
+## 113. The portrait beds put the stream's seed in their four corners
+
+The project owner's direction (2 Dec 2026): the frame around the portraits on Notable Alumni and Pride of NID should carry part of the motif on its four corners, for each theme.
+
+**The beds.**
+- The frame is the portrait bed: `PatternScatterAlumni` or `PatternScatterPride`, a 48-cell square behind a circular photograph 4/5 of its width.
+- The bed appears on the home tiles (`PortraitTile`) and on the Pride page's cards (`AlumniCard`).
+- Its craft version scatters pixels round the circle.
+
+**The corners composition.** `scripts/compose-faculty-motifs.py` adds a fourth composition, `corners`, a 48×48 grid per stream:
+- The stream's seed sits one cell in from a corner and is turned four times, like the other motifs.
+- A cell the photograph would cover is left out, rather than drawn underneath it. That means cells within the circle's radius plus 1.5 cells.
+
+**Wiring.**
+- `FacultyMotifDefs` gains `#nid-motif-corners`, with a 48-cell viewBox.
+- Each bed wraps its craft cells in `.nid-field-craft` and adds one `<use class="nid-field-motif nid-motif-f0">` of it.
+- The nearest `[data-theme]` picks the layer and the stream, as in §111.
+- Both beds take the same corners. The craft Pride bed is the denser of the two; a different composition per bed is a TODO(designer) if they should differ.
+
+**Verified** in `next dev`:
+- Under Tanjore, the Notable Alumni tile's bed shows the lens aperture in its four corners round the portrait.
+- Both beds on `/en` paint the motif layer.

@@ -219,7 +219,7 @@ export function {label}({{ className }}: PatternFieldProps) {{
         for colour, boxes in sorted(by_colour.items(), key=lambda kv: -len(kv[1])):
             fill = token_for(colour, ramp, warnings)
             d = "".join(f"M{x:g} {y:g}h{w:g}v{w:g}h-{w:g}z" for x, y, w in boxes)
-            paths.append(f'      <path fill="{fill}" d="{d}" />')
+            paths.append(f'        <path fill="{fill}" d="{d}" />')
 
         components.append(f'''
 export function {label}({{ className }}: PatternFieldProps) {{
@@ -230,7 +230,12 @@ export function {label}({{ className }}: PatternFieldProps) {{
       preserveAspectRatio="xMidYMid meet"
       className={{className}}
     >
+      <g className="nid-field-craft">
 {chr(10).join(paths)}
+      </g>
+      {{/* A stream's theme shows its seed in the bed's four corners instead
+          (FacultyMotifDefs, STAGE-0-NOTES §113). */}}
+      <use href="#nid-motif-corners" width="{edge}" height="{edge}" className="nid-field-motif nid-motif-f0" />
     </svg>
   );
 }}''')
