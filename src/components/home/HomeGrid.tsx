@@ -18,6 +18,7 @@ import { SpineTile } from "@/components/home/tiles/SpineTile";
 import { Footer } from "@/components/spine/Footer";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { FabricReveal } from "@/components/home/FabricReveal";
+import { staticMark } from "@/lib/static-markers";
 
 // The statement is Home's <h1> (StatementTile), so every tile heading sits one
 // level higher than the tile's own default: a section-like tile's <h3> is an
@@ -58,7 +59,7 @@ const SPAN_BY_KIND: Partial<Record<HomeTile["kind"], GridSpan>> = {
 };
 
 export async function HomeGrid() {
-  const [raw, { tiles, copy }] = await Promise.all([
+  const [raw, { tiles, copy, staticSlots }] = await Promise.all([
     getTranslations("Home"),
     getLocale().then(getHome),
   ]);
@@ -81,7 +82,7 @@ export async function HomeGrid() {
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
           {tiles.map((tile) => (
-            <GridItem key={tile.id} span={SPAN_BY_KIND[tile.kind] ?? 1}>
+            <GridItem key={tile.id} span={SPAN_BY_KIND[tile.kind] ?? 1} {...staticMark(staticSlots[tile.id])}>
               {renderTile(tile, t)}
             </GridItem>
           ))}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { GridItem } from "@/components/layout/GridItem";
 import { Title } from "@/components/spine/Title";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * A titled list of LinkedRows: the h2 in column 1 and the `<ul>` in the rows'
@@ -15,6 +16,7 @@ export function RowGroup({
   title,
   id,
   anchored = false,
+  staticMark,
   children,
 }: {
   title: string;
@@ -22,6 +24,7 @@ export function RowGroup({
   id: string;
   /** The h2 is a link target (the listing links each archive year). */
   anchored?: boolean;
+  staticMark?: StaticMark;
   children: ReactNode;
 }) {
   return (
@@ -32,7 +35,7 @@ export function RowGroup({
       {/* span="hero" reuses the GEOMETRY — full, then 2 of 3 columns, then
           3 of 4 — not the meaning. These rows are not a hero; no other span has
           this shape, and adding a duplicate would not change a pixel. */}
-      <GridItem as="ul" span="hero" start={2} aria-labelledby={id} className="flex flex-col gap-6">
+      <GridItem as="ul" span="hero" start={2} aria-labelledby={id} className="flex flex-col gap-6" {...staticMark}>
         {children}
       </GridItem>
     </>

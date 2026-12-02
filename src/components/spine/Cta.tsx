@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Icon, type IconName } from "@/components/spine/Icon";
 import { SiteLink } from "@/components/spine/SiteLink";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Call to Action link component supporting 'uppercase' and 'primary' variants.
@@ -45,7 +46,8 @@ export function Cta({
   variant = "uppercase",
   hoverLabel = true,
   className,
-}: CtaProps) {
+  staticMark,
+}: CtaProps & { staticMark?: StaticMark }) {
   const iconName = icon === "none" ? null : icon;
   const primary = variant === "primary";
   const filled = variant === "filled";
@@ -110,7 +112,7 @@ export function Cta({
   );
 
   return (
-    <SiteLink href={href} external={external} className={classes}>
+    <SiteLink href={href} external={external} className={classes} {...staticMark}>
       {inner}
     </SiteLink>
   );

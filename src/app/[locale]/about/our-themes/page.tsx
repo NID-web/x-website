@@ -11,6 +11,7 @@ import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
 import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/our-themes";
 
@@ -37,18 +38,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OurThemesPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page } = response;
+  const { page, staticSlots: slots } = response;
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page" subtitle={page.intro}>
+          <Title variant="page" subtitle={page.intro} staticMark={staticMark(slots.title ?? slots.intro)}>
             {page.title}
           </Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {/* The theme's name, and under it the faculty stream it belongs to,
               so the link is not lost (§118). */}

@@ -133,6 +133,23 @@ if (menu) {
 line(`GATE       ${withheld} links withheld by the route gate across ${gates.size} pages`);
 const worst = [...gates.values()].filter((g) => g.unlinked + g.dropped).sort((a, b) => b.unlinked + b.dropped - (a.unlinked + a.dropped)).slice(0, 4);
 if (worst.length) line(`           most: ${worst.map((g) => `${g.page} ${g.unlinked + g.dropped}`).join(" · ")}`);
+// TEMPORARY — the static-content markers (STAGE-0-NOTES §119, src/lib/static-markers.ts),
+// counted from the loaders' provenance, so they read the same with the markers off.
+// Remove the markers when both lines read 0 (DEVELOPER-MANUAL).
+const statics = [...byKey("static", "path").values()];
+if (statics.length) {
+  const onPages = statics.filter((e) => e.path !== "(site-wide)");
+  const siteWide = statics.find((e) => e.path === "(site-wide)");
+  const sum = (key) => onPages.reduce((n, e) => n + e[key], 0);
+  const pagesWith = (key) => onPages.filter((e) => e[key] > 0).length;
+  line(
+    `STATIC     ${sum("content")} content boxes on ${pagesWith("content")} pages (markers ${statics[0].markers ? "on" : "off"})` +
+      (siteWide?.slots.length ? ` + site-wide on every page: ${siteWide.slots.join(", ")}` : ""),
+  );
+  const most = onPages.filter((e) => e.content > 0).sort((a, b) => b.content - a.content).slice(0, 5);
+  if (most.length) line(`           most: ${most.map((e) => `${e.path} ${e.content}`).join(" · ")}`);
+  line(`NAV        ${sum("nav")} navigation boxes (back links, sibling bands, sub-page rails) on ${pagesWith("nav")} pages`);
+}
 console.log(`└${"─".repeat(W)}`);
 
 process.exit(bad ? 1 : 0);

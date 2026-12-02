@@ -9,6 +9,7 @@ import { BrandStrip } from "@/components/spine/BrandStrip";
 import { MAIN_ID } from "@/components/spine/Main";
 import { SiteLink } from "@/components/spine/SiteLink";
 import type { NavSection } from "@/lib/nav-content";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Drawer navigation menu.
@@ -121,6 +122,7 @@ export function MainMenu({
   onClose,
   sections,
   returnFocusTo,
+  staticMark,
 }: {
   id: string;
   open: boolean;
@@ -131,6 +133,7 @@ export function MainMenu({
    *  "use client" module must not reach for the static fallback itself, or the
    *  CMS menu would never reach the browser. */
   sections: NavSection[];
+  staticMark?: StaticMark;
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [wasOpen, setWasOpen] = useState(open);
@@ -231,7 +234,7 @@ export function MainMenu({
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
-        <nav aria-label="Main menu" className="flex flex-col gap-4 px-6 pb-8">
+        <nav aria-label="Main menu" className="flex flex-col gap-4 px-6 pb-8" {...staticMark}>
           <div className="flex h-14 shrink-0 items-center gap-2">
             <IconButton
               ref={closeRef}

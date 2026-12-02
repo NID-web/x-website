@@ -11,6 +11,7 @@ import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { AWARDS_SECTION, getAwards } from "@/lib/content/getAwards";
+import { staticMark } from "@/lib/static-markers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await getAwards();
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * (getAwards.ts); nothing here sorts or buckets.
  */
 export default async function StudentAwardsPage() {
-  const { page, derived, groupedItems, siblingBandParent } = await getAwards();
+  const { page, derived, groupedItems, siblingBandParent, staticSlots: slots } = await getAwards();
   const groups = groupedItems[AWARDS_SECTION] ?? [];
 
   return (
@@ -36,17 +37,17 @@ export default async function StudentAwardsPage() {
         <GridItem as={Main} span={4} subgrid>
           {/* Before the title in the DOM, as on the archive (STAGE-0-NOTES §66). */}
           {derived.backNav && (
-            <GridItem span="full-then-1" place="page-utility">
+            <GridItem span="full-then-1" place="page-utility" {...staticMark(slots.backNav)}>
               <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />
             </GridItem>
           )}
 
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
           {groups.map((group, i) => (
-            <RowGroup key={group.label} title={group.label} id={`awards-${i + 1}`}>
+            <RowGroup key={group.label} title={group.label} id={`awards-${i + 1}`} staticMark={staticMark(i === 0 ? slots[`section:${AWARDS_SECTION}`] : undefined)}>
               {group.items.map((item) => (
-                <AwardRow key={item.id} item={item} />
+                <AwardRow key={item.id} item={item} staticMark={staticMark(slots[`item:${AWARDS_SECTION}:${item.id}`])} />
               ))}
             </RowGroup>
           ))}
@@ -56,7 +57,7 @@ export default async function StudentAwardsPage() {
               <Separator />
               {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
                   board stacks these one per row. Shared component, left alone. */}
-              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} />
+              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
             </>
           )}
 

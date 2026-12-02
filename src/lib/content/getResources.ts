@@ -9,6 +9,7 @@ import type { PageResponse } from "@/lib/content-model";
 import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { FIXTURE_LABS, labPage, resourcesLanding } from "@/lib/content/fixtures/resources";
 import { registerBuiltParams } from "@/lib/content/links";
+import { markStatic, type StaticSlots } from "@/lib/static-markers";
 import type { PageMergeConfig } from "@/lib/content/page-adapter";
 import { labPageId } from "@/lib/content/pages";
 import {
@@ -111,7 +112,10 @@ export function labConfig(path: string): PageMergeConfig | undefined {
 
 /** A lab's parts from the list: its Faculty row (none for Other Resources)
  *  ahead of the CMS's key info, and its band, the other labs of its group. */
-export async function withLabParts(path: string, response: PageResponse): Promise<PageResponse> {
+export async function withLabParts(path: string, response: PageResponse, staticSlots: StaticSlots): Promise<PageResponse> {
+  // markStatic: the landing's rows are the CMS's lab list; its words and group headings are resources.ts's.
+  if (path === RESOURCES_PATH) markStatic(staticSlots, "*", null);
+  if (path === RESOURCES_PATH) markStatic(staticSlots, ["title", "intro", "derived.siblingBand", ...response.page.sections.map((s) => `title:${s.id}`)], "static:resources.ts");
   const slug = labSlugOf(path);
   if (!slug) return response;
   const group = labGroupOf(slug);
@@ -122,5 +126,8 @@ export async function withLabParts(path: string, response: PageResponse): Promis
   const keyInfo = group.faculty
     ? [{ label: FACULTY_LABEL, value: group.faculty }, ...response.page.keyInfo]
     : response.page.keyInfo;
+  // markStatic: the Faculty row is resources.ts's; the band is the CMS's lab list.
+  markStatic(staticSlots, group.faculty ? `keyInfo:${FACULTY_LABEL}` : [], "static:resources.ts#LAB_GROUPS");
+  markStatic(staticSlots, "derived.siblingBand", null);
   return { ...response, page: { ...response.page, keyInfo }, derived: { ...response.derived, siblingBand } };
 }

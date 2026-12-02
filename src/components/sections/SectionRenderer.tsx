@@ -8,6 +8,7 @@ import { LinksSection } from "@/components/sections/LinksSection";
 import { NoticesSection } from "@/components/sections/NoticesSection";
 import { RailSection } from "@/components/sections/RailSection";
 import { TextSection } from "@/components/sections/TextSection";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 /** The model's rule: a section with no body, image, links or items renders
  *  nothing (NID-CONTEXT §8.3). Exported so a page can skip the separator too. */
@@ -36,6 +37,7 @@ export function SectionRenderer({
   railOverline,
   split,
   utilityLinks,
+  staticSlots,
 }: {
   section: Section;
   lead?: "wide" | "feature";
@@ -62,6 +64,8 @@ export function SectionRenderer({
   split?: boolean;
   /** Passed to TextSection (the primary template's sections). */
   utilityLinks?: boolean;
+  /** The page's static slots (src/lib/static-markers.ts), passed through. */
+  staticSlots?: StaticSlots;
 }) {
   if (!hasContent(section)) return null;
   switch (section.type) {
@@ -76,21 +80,22 @@ export function SectionRenderer({
           filledLinks={filledLinks}
           split={split}
           utilityLinks={utilityLinks}
+          staticSlots={staticSlots}
         />
       );
     case "links":
-      return <LinksSection section={section} layout={linksLayout} />;
+      return <LinksSection section={section} layout={linksLayout} staticSlots={staticSlots} />;
     case "cards":
       // A discipline's student works (editorial.ts): the feature and thumbs.
       {
         const works = (section.items as unknown[]).filter(isStudentWorkCard);
         if (works.length && works.length === section.items.length) {
-          return <StudentWorkSection title={section.title} body={section.body} works={works} />;
+          return <StudentWorkSection title={section.title} body={section.body} works={works} staticMark={staticMark(staticSlots?.[`section:${section.id}`])} />;
         }
         // A list of notices (editorial.ts), /study's Academic Notifications.
         const notices = (section.items as unknown[]).filter(isNoticeEntry);
         if (notices.length && notices.length === section.items.length) {
-          return <NoticesSection title={section.title} notices={notices} links={section.links} />;
+          return <NoticesSection title={section.title} notices={notices} links={section.links} staticMark={staticMark(staticSlots?.[`section:${section.id}`])} />;
         }
       }
       if (groups?.length) {
@@ -109,11 +114,12 @@ export function SectionRenderer({
           clamp={clamp}
           thumbs={thumbs}
           thumbMeta={thumbMeta}
+          staticSlots={staticSlots}
         />
       );
     case "rail":
       return (
-        <RailSection section={section} clamp={clamp} threeUp={railThreeUp} overline={railOverline} groups={groups} />
+        <RailSection section={section} clamp={clamp} threeUp={railThreeUp} overline={railOverline} groups={groups} staticSlots={staticSlots} />
       );
     case "files":
     case "mosaic":

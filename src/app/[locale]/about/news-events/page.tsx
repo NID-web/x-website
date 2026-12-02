@@ -12,6 +12,7 @@ import { Title } from "@/components/spine/Title";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/news-events";
 
@@ -45,22 +46,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewsEventsPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {page.sections.map((section, i) => (
             <Fragment key={section.id}>
               {i > 0 && <Separator />}
               <SectionRenderer
                 section={section}
+                staticSlots={slots}
                 lead={section.id === FEATURED_SECTION ? "feature" : "wide"}
                 patternSeed={SECTION_PATTERN[section.id]}
               />
@@ -73,6 +75,7 @@ export default async function NewsEventsPage() {
             <>
               <Separator />
               <SiblingBand
+                staticMark={staticMark(slots["derived.siblingBand"])}
                 items={derived.siblingBand}
                 parentTitle={derived.backNav?.label ?? page.title}
               />

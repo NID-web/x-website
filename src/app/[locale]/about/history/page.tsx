@@ -17,6 +17,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/history";
 
@@ -66,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HistoryPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
 
   return (
@@ -74,23 +75,23 @@ export default async function HistoryPage() {
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {/* 4683:398284: the key-info rail, column 1 beside the hero; a band
               after the title below 3 columns. `start={1}` keeps it out of the
               free cell of row 1, beside the page title. */}
           {page.keyInfo.length > 0 && (
             <GridItem span="full-then-1" start={1}>
-              <ContactList contacts={page.keyInfo} />
+              <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />
             </GridItem>
           )}
 
-          <PageHero hero={page.hero} />
+          <PageHero hero={page.hero} staticMark={staticMark(slots.hero)} />
 
           {page.intro && (
-            <GridItem span={2} start={2}>
+            <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={page.intro} seeMore={t("seeMore")} />
             </GridItem>
           )}
@@ -102,6 +103,7 @@ export default async function HistoryPage() {
                 <Separator />
                 <SectionRenderer
                   section={section}
+                  staticSlots={slots}
                   clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
                   imagePlaceholder={IMAGED.has(section.id)}
                   // TODO(review): designer — Charter pairs each section image with
@@ -119,6 +121,7 @@ export default async function HistoryPage() {
             <>
               <Separator />
               <SiblingBand
+                staticMark={staticMark(slots["derived.siblingBand"])}
                 items={derived.siblingBand}
                 parentTitle={derived.backNav?.label ?? page.title}
                 // No craft tile here either (4315:276234); same TODO as above.

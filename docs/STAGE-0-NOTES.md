@@ -8246,3 +8246,290 @@ The project owner asked (2 Dec 2026) for the themes to have their own names: one
 **Unchanged.**
 - The internal ids stay as they were. No visitor sees them.
 - The faculty icons and the components named for the streams keep the streams' names.
+
+## 119. Static-content markers: a red dot on every box the CMS did not fill (temporary)
+
+**Decided 1 Dec 2026 (the user), built 1 Dec 2026.** While the custom CMS is built and the
+content is moved, reviewers need to see which boxes on a page are still the front end's. A box
+whose content did not come from the CMS in this build carries a small red dot in its top-right
+corner; hovering it shows where the content comes from. One flag turns every dot off, and off is
+the default. The whole feature is temporary and comes out with the recipe in DEVELOPER-MANUAL,
+"Removing the static-content markers".
+
+### What counts as static
+
+- Anything a page shows from a fixture (`src/lib/content/fixtures/*`): a fixture slot the merge
+  keeps beside CMS slots, a held section (`hold`, Charter's Mandate), a fixture card photo
+  (`photoFallback`, award portraits), and the fixture-only pages (CTL, Pride of NID).
+- The static modules: home-content.ts, nav-content.ts, footer-content.ts, academic-calendar.ts,
+  kmc.ts; research-centres.ts / regulatory.ts / resources.ts where they put labels or groups on
+  screen; editorial extras that exist only on fixtures (pull quotes, `KEY_INFO`, the APPLY
+  table's URL).
+- Page copy in `messages/en.json`: the `Home` namespace (and `OurThemes`, until §110 removed it).
+  **Refined (decision 3):**
+  inside `Home`, generic labels — overlines, CTA labels such as "All news" — are interface
+  strings; tile copy (titles, bios, quotes, body text, dates, book titles) is content, and static.
+- An image served from `public/` in a CMS-fed slot (Home's hero still, decision 2).
+
+**Not static:** interface strings (every other namespace), design (pattern tiles, motifs,
+palettes, layout, the §77 placeholder boxes, the six themes' names and streams — decision 6),
+values computed from CMS data (archive years,
+faculty grouping, sorting), and route tables that put nothing on screen (pages.ts, links.ts).
+In a FIXTURE build everything is static, so every box has a dot; the dots mean something in LIVE.
+
+**Two counts.** The build summary prints them, markers on or off:
+
+```
+STATIC     132 content boxes on 51 pages (markers on|off) + site-wide on every page: footer.social
+NAV        216 navigation boxes (back links, sibling bands, sub-page rails) on 176 pages
+```
+
+NAV is apart because it cannot reach 0 through content work: the CMS sends no parent or sibling
+relationship (NID-CONTEXT §8.1), so every back link (its label is nav-content.ts's route table),
+sibling band and sub-page rail is the front end's until the backend sends the page tree. **The
+markers come out when both read 0.**
+
+### The flag: no production guard, by decision
+
+`NEXT_PUBLIC_STATIC_MARKERS=on` turns them on; anything else, or unset, is off. It is read in one
+module, `src/lib/static-markers.ts`, and inlined at build time (the pages are static), so local,
+Vercel Preview and Vercel Production behave alike and a changed value applies at the next build
+or deploy. No client component imports the module: BackNav and the header receive a prop. Off,
+`staticMark()` returns `{}` and nothing reaches a page: no attribute, no `data-static-markers` on
+`<html>`, and the CSS block matches nothing. `npm run screenshot`, `screenshot:live` and
+`verify:a11y` force it off.
+
+### How it works
+
+- **Provenance is the loaders'.** Each records a slot through `markStatic(staticSlots, slot,
+  source)` and returns `staticSlots` beside the model (PageData, HomeContent, SiteChrome, the
+  article, awards, archive, discipline and faculty responses), as `railLinks` and `groupedItems`
+  already ride; content-model.ts is untouched. page-adapter.ts records what the merge **kept by
+  reference** from the fixture: the fixtures are snapshots of the CMS and often equal it word for
+  word, so equality would mark CMS text as static; a value the adapter replaced is a new object.
+  The steps after the merge (B.Des key info, the disciplines swap, the award records, the archive
+  years, the photo fallback, the lab parts, the Sitemap) mark or unmark where they run.
+- `staticSlotsOf()` keeps only boxes that render, gives a whole static section one dot and no
+  more, turns page contacts that a template draws in the first text section's column into that
+  column, and reports the counts. Slot ids: `title`, `hero`, `intro`, `keyInfo`,
+  `keyInfo:<label>`, `contacts`, `railLinks`, `backNav`, `derived.subPageLinks`,
+  `derived.siblingBand`, `section:<id>`, `title:<sectionId>`, `column:<sectionId>`,
+  `quote:<sectionId>`, `item:<sectionId>:<itemId>`, Home's tile ids, and the chrome's `menu` and
+  `footer.<unit>`.
+- **The dot never adds an element.** Components spread `staticMark(source)` onto an element they
+  already render. A text or links section is a run of sibling cells with no root (§33), so its
+  dot is on its first cell, the title; a cards, rail, notices or student-work section has a
+  subgrid root, which takes it. Home's tiles take it on HomeGrid's cell, not the Tile, whose
+  `overflow-hidden rounded-pill` would clip it. The menu takes it on the drawer's `<nav>`, never
+  the dialog panel (`absolute`) or the header (`sticky`). Making a marked element `relative`
+  moves nothing: every absolutely positioned descendant (TileImage, a card's stretched link, the
+  campus card's photo) already has a nearer positioned ancestor (a Tile, ThumbCard, PersonCard,
+  AlumniCard, TileImage's own box), and no marked element was positioned before.
+- **CSS**, one block at the end of globals.css: a 10px circle 6px from the top and right,
+  `--nid-static-marker: red` (the one non-token colour in `src/`, a named colour that
+  lint-tokens.mjs passes), a 2px ring in `surface-page`, `z-index: 30` (above a card's `z-10`,
+  below the sticky header's 40 and the drawer's 50), `pointer-events: none`,
+  `forced-color-adjust: none` (forced colours would otherwise erase it). `content: "" / ""` at
+  rest and `attr(data-static) / ""` on hover: empty alternative text, so nothing reaches the
+  accessibility tree. On hover the dot becomes a caption-size label on `surface-page` with a red
+  ring and `text-primary` text (caption text on red fails 4.5:1), instantly, no transform.
+- **Colour.** No red, error or danger token exists in design/tokens. Red against the ring reads
+  3.34:1 to 4.97:1 in all twenty theme × appearance states (lowest: Peacock dark), so the dot
+  holds on photos, raised, accent and inverse surfaces. The Accessibility panel's invert and
+  saturation modes turn it cyan and grey; accepted.
+
+### The inventory (LIVE, 1 Dec 2026 after decisions 1–4; 2 Dec 2026 after decision 6)
+
+Decisions: navigation boxes on their own line (1); Home's hero dotted, its still is
+`public:/home/hero-forest.jpg` whatever the log says (2); the news tile not dotted (3); a dot on
+each of 22 board titles over CMS bodies (4); in the footer, the social row only (5).
+
+**Decision 6 (2 Dec 2026, on merging main's §109–118): no dot on the Our Themes cards.** The six
+themes, their names and their streams are design-owned: `faculties.json`, generated by the design
+scripts (`npm run generate:faculty-icons`), like the header's theme menu, which has no dot either.
+The CMS has nowhere to send them (the `our-themes` document has no sections), so a dot there could
+never clear and STATIC could never reach 0. The ten `messages:OurThemes` cards counted before were
+the palette stories §110 removed. For the backend clean-up list: the CMS's `/public/themes` still
+lists the old palettes (Peacock, Default), and its `our-themes` intro still says "Ten palettes".
+
+| Page | Static content boxes | n |
+|---|---|---|
+| / | hero still; statement, study, academic, national-importance, alumni, drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research, young-designers, kmc | 15 |
+| /about | contacts; News and Campuses sections; 2 award cards' portraits | 5 |
+| /about/campuses | column of About (the page contacts); titles "The Three Campuses", "Visiting NID" | 3 |
+| ahmedabad · bengaluru · gandhinagar | the "Programmes" key-info row; title "About the Campus"; Services (held) · Research · Workshops | 3 each |
+| /about/charter | contacts; Mandate (held); The Ten Mandates | 3 |
+| /about/directors-message | 2 pull quotes | 2 |
+| /about/history | key info; The India Report, The Sarabhais, Convocation Through the Years, Past Directors, Faculty Stalwarts | 6 |
+| /about/news-events | the Archive row's "Older" link | 1 |
+| /about/news-events/archive | title | 1 |
+| /about/student-awards | 2 rows' portraits | 2 |
+| /careers | Important | 1 |
+| /people/pride-of-nid | title, standfirst, 7 sections | 9 |
+| /programmes | the six programme cards; column of Curriculum Objectives ("Read more") | 2 |
+| /programmes/bdes | key info (`BDES_KEY_INFO`); Apply URL; title "Apply"; Apply's column | 4 |
+| /programmes/mdes | Apply URL | 1 |
+| /programmes/fdp | About's column (the CTL link, §103) | 1 |
+| /programmes/ctl | title, standfirst, About | 3 |
+| /programmes/bdes/animation-film-design | the demo's Resources | 1 |
+| /programmes/resources | title, standfirst, 5 group headings | 7 |
+| 14 labs | the "Faculty" key-info row | 14 |
+| /regulatory/rti | On this website | 1 |
+| /research | hero; Natural Fiber's and Railway's card photos | 3 |
+| bamboo · handloom · icic | title Activities · Purpose · Approach | 1 each |
+| ipr | titles "Role of NID's IPR Cell", "Recognition" | 2 |
+| natural-fiber · railway | key info; title Mission & Vision · Focus Areas | 2 each |
+| nid-press | Catalogue | 1 |
+| /sitemap | 9 sections from nav-content.ts; title "Resources" | 10 |
+| /study | Academic Notifications, Life at NID, PM Vidyalaxmi | 3 |
+| /study/admission | key info; B.Des, M.Des, Ph.D; title "How to Apply" | 5 |
+| /study/life-at-nid | key info; Hostel's column (email, phone) | 2 |
+| /study/notifications | key info; title "Downloads"; its contacts column | 3 |
+| /study/pm-vidyalaxmi | standfirst; key info; title "About the Scheme" | 3 |
+| /study/young-designers | standfirst; key info | 2 |
+| **Total** | **51 pages** | **132** |
+
+Plus the footer's social row on every page, and **NAV 216** on 176 pages: 170 back links (every
+page with a `derived.backNav`, the articles, archive, gallery, the four faculty views), 40
+sibling bands, 6 sub-page rails. The header menu is the CMS's (no dot); so are the footer's link
+columns, contacts and partner logos.
+
+**Count, before and after.** Step 0 reported 114 content boxes; decision 2 adds 1, decision 4
+adds 22 (137). Step 1 found five more that Step 0 missed, all by the rule that a CMS section's
+column that is wholly static is its own box: /programmes (Curriculum's "Read more"), B.Des
+(Apply's link), FDP (About's CTL link), Life at NID (Hostel's email and phone), Academic
+Notifications (Downloads' contacts). **142.** Decision 6 takes away Our Themes' ten cards, the
+page's only content boxes (its back link is NAV): **132 on 51 pages**.
+
+### The 16 board titles over CMS bodies (decision 4) — each is a backend/content ask
+
+The CMS's section is titled otherwise; the page shows the board's name. The ask in each case:
+the CMS title should be the designed one (or the section split, where one CMS section feeds
+several board sections).
+
+| Page | Board title | CMS section |
+|---|---|---|
+| /about/campuses | The Three Campuses; Visiting NID | About (blocks 4, 5) |
+| ahmedabad, bengaluru, gandhinagar | About the Campus | About |
+| /programmes/bdes | Apply | About (after the standfirst) |
+| /research/bamboo | Activities | About (block 2) |
+| /research/handloom | Purpose | About (block 2) |
+| /research/icic | Approach | About (block 2) |
+| /research/ipr | Role of NID's IPR Cell; Recognition | About (blocks 2, 3) |
+| /research/natural-fiber | Mission & Vision | About (block 2) |
+| /research/railway | Focus Areas | About (block 2) |
+| /study/admission | How to Apply | Admissions |
+| /study/notifications | Downloads | Notifications |
+| /study/pm-vidyalaxmi | About the Scheme | About |
+
+Plus the five lab group headings (resources.ts) and the Sitemap's "Resources" (getSitemap.ts),
+which have no CMS source at all.
+
+### Where the `[cms]` logs and the boxes disagree — TODO(review), the logs
+
+Not fixed here, by decision: the logs stay as they are, and nothing makes them read
+`staticSlots` (that would tie them to a module that will be deleted). Each is a follow-up:
+
+1. Home: `api=hero(film from api; still: no altText)` — the visible still is static.
+2. /about: `static=section:student-awards` — the cards are the CMS's records; only two portraits are the fixture's.
+3. /programmes/bdes: `static=section:disciplines` — the CMS's eight discipline records replace it.
+4. /programmes/bdes: key info (`BDES_KEY_INFO`) and the B.Des/M.Des Apply URL — static, not logged.
+5. /programmes/phd: "dropped 1 LINK block" — that block is the Apply button's URL.
+6. Ahmedabad: Services & Centres is held on the fixture, logged as a note, not under `static=`.
+7. The campus pages' "Programmes" key-info row — static, not logged.
+8. The Study children's key info, Natural Fiber's and Railway's — no config touches key info, so it is never logged.
+9. /about/news-events: `static=section:archive(no link model)` — its year links are computed from CMS items.
+10. Director's Message: the pull quotes ride beside CMS bodies, not logged.
+11. Articles: `static=…,siblingLink(feed),allNewsLink` names the CMS's next article and an interface string; events print `static=none`, but their back link is static.
+12. Labs: the "Faculty" key-info row — static, not logged.
+13. Faculty members: `derived.backNav` is the CMS directory's title, but the rendered back link is nav-content.ts's — not logged.
+14. /sitemap: the nine nav sections — not logged.
+15. CTL, Pride of NID and the Resources landing print no `[cms]` line at all; the 16 board titles above are logged as `api=section:…`.
+
+### Removal footprint (50 files)
+
+`src/lib/static-markers.ts` (delete); eleven loaders (`markStatic` calls, `staticSlots` fields,
+one `staticSlots` parameter on getPage's later steps); three templates, seven section components,
+SiblingBand and parts.tsx, six spine components, three card components, Header and
+MainMenu, HomeGrid, the root layout and eight page files (a `staticMark` prop or spread each);
+the CSS block; the summary block; three `package.json` scripts; `.env.example`; CLAUDE.md. Every
+added line outside the three whole blocks (CSS, summary, `.env.example`) names the feature, so the
+grep finds all of it, and the recipe was rehearsed (below).
+
+### Verification (2 Dec 2026)
+
+Baseline `a31a91d`, FIXTURE and LIVE, each built in its own git worktree; the marker tree and the
+removal dry run in two more. LIVE is nidapi.smartdiner.co. R is §100's normalisation (build id,
+chunk and media names; DOM with scripts removed; the payload resolved as one tree), with §73's head
+rule for LIVE. The comparer caught five planted changes before it was trusted.
+
+- `tsc` clean, `npm run lint` clean, both builds exit 0, every `[locale]` route `●`/`○`. LIVE: 181
+  pages, 249 documents, 0 failed, 94 floors, 0 short.
+- **Flag off.** R against the baseline: FIXTURE 634 of 634 files, LIVE 1285 of 1285. No page file
+  (HTML, RSC, segments) carries a marker name. Client JS has no `data-static` or `static-markers`.
+  Six chunks keep the prop *name* `staticMark` (BackNav, Cta, Header, MainMenu), which renders
+  nothing. The CSS block is in the CSS and matches nothing. The server chunks hold the module.
+- **Flag on, LIVE.** The summary reads `STATIC 142 content boxes on 52 pages` and `NAV 216 … on 176
+  pages`. The loaders' count equals the inventory above on all 52 pages. In the browser every page
+  matches the loaders, except that nine pages draw no back link on a direct visit: Director's
+  Message, Campuses, Charter, History, Our Themes, News & Events and the three campus pages render
+  BackNav without a fallback, so with no previous page there is no box and no dot (§45). Reached
+  from their parent, all nine match, back link dotted. NAV counts those back links either way.
+  The static HTML has one dot fewer on 162 pages for the same reason: BackNav draws after hydration.
+  Header: no dot on any page. Footer: the social row only.
+- Spot checks: History dots key info, The India Report, The Sarabhais, Convocation, Past Directors,
+  Faculty Stalwarts, not Origins. Home dots the hero still and 14 tiles, not news, not the patterns.
+  CTL and Pride of NID: every box.
+- `VERCEL_ENV=production` with the flag on: the dots render, same 373 attributes. No guard.
+- **Screenshots.** Seven pages (Home, History, CTL, Pride of NID, Senate, an article, a lab) at 1440
+  and 390, light and dark, Peacock and Tanjore: 56 a side. With the dots' `::after` hidden, every
+  shot equals its flag-off shot pixel for pixel. Chrome's GPU raster had to be turned off first:
+  with it, two flag-off captures differed from each other. The two Senate shots that still moved
+  (its portraits) match a second flag-off capture byte for byte.
+- **Accessibility.** axe on the same seven pages, 28 runs a side: the same rules on the same nodes,
+  flag on and off (`color-contrast` only, already there). verify:a11y's checks on the LIVE flag-on
+  build: 26 pass. One fails, "one `<h1>` per page", on three LIVE redirect aliases
+  (`drawing-dialogues-calibration-…`, `north-east-artisans`,
+  `shifting-paradigms-design-education-next`). Their prerendered HTML has no `<h1>` at `a31a91d`
+  either, flag off. The check reads files, not the 308, and was written for FIXTURE builds, which
+  have no aliases. `npm run verify:a11y` (markers forced off): 27 passed, 0 failed.
+  `npm run screenshot`: 200 shots, exit 0, no `data-static` in its build.
+- **Removal dry run**, the recipe applied as written: the grep finds nothing; `src/`, `scripts/`,
+  `package.json`, CLAUDE.md and DEVELOPER-MANUAL come back byte-identical to `a31a91d`. `tsc` and lint
+  clean, both builds exit 0, R against the baseline: FIXTURE 634 of 634, LIVE 1285 of 1285, and no
+  marker name left in any output. Two wording gaps found and fixed in the manual: `.env.example`'s
+  block takes the blank line before it, and the "names `static-markers`" rule must not take the
+  `<html>` line in `[locale]/layout.tsx`.
+
+### After merging main's §109–118 (2 Dec 2026)
+
+PR #15 was merged with main at `a9124f1` (PRs #5–#14), not rebased. This section was §109 and
+collided with main's Foundation Programme §109; it is §119 now, and every citation of the markers
+(`.env.example`, CLAUDE.md, DEVELOPER-MANUAL, build-summary.mjs, globals.css, getHome.ts,
+static-markers.ts) says §119. Main's own §109 citations (cms-floors.ts, getFaculty.ts,
+not-disciplines.ts) are unchanged. Conflicts: this section against main's ten; `[locale]/layout.tsx`
+(main's `FacultyMotifDefs` beside the header's mark), `HomeGrid.tsx` (two imports), and Our Themes,
+which takes main's six cards and keeps only its title and back-link marks (decision 6). Removed with
+the cards: getPage.ts's `card:` mark and its `THEMES` import, `staticSlotsOf`'s `card:` loop, and
+ThemeCard's prop (ThemeCard is main's file again; the footprint is 50 files).
+
+Main's other changes add no static box: the Foundation filter (getFaculty, getDisciplines, the
+campus disciplines) regroups CMS records, a computed value; the motifs, the weave (§117), the strips
+and the portrait beds are design; the theme menu's names are interface.
+
+- `tsc` clean, `npm run lint` clean (lint-notes: 119 sections). FIXTURE and LIVE builds exit 0,
+  every `[locale]` route `●`/`○`. LIVE: 248 documents, 0 failed, 94 floors, 0 short.
+- **Flag off**, R against `a9124f1` (origin/main, its own git worktree), §100's normalisation and
+  §73's head rule for LIVE: FIXTURE 634 of 634 files, LIVE 1285 of 1285. The comparer caught five
+  planted changes (HTML text, a `data-static` attribute, an RSC class name, a segment's text, a
+  `.meta` field) and left no RSC reference unresolved. No page file carries a marker name; no client
+  JS has `data-static`; the CSS block is in the CSS and matches nothing.
+- **Flag on, LIVE:** `STATIC 132 content boxes on 51 pages`, `NAV 216 … on 176 pages`. The branch
+  before the merge (`3302631`), built against the same CMS the same day, still reads 142 / 216, so
+  the CMS did not move: per page, the loaders' slots differ only by Our Themes' ten `card:` slots.
+- **Screenshots**, Home and Our Themes at 1440 and 390, reduced motion on (so the §117 weave does
+  not run; `data-fabric` absent), Chrome's GPU raster off: with the dots' `::after` hidden, flag on
+  equals flag off pixel for pixel, and two flag-off captures equal each other. Dots shown: Home 16
+  (15 tiles, the social row), Our Themes 1 (the social row; no back link on a direct visit).
+- `npm run verify:a11y` (markers forced off): 27 passed, 0 failed. The removal grep finds every
+  added line outside the three whole blocks (383 of 383 against origin/main).

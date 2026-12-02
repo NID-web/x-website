@@ -31,6 +31,7 @@ import { RAIL_LINK_ORDER, type RailLink } from "@/lib/content/editorial";
 import { ARTICLE_CMS_SLUG, ARTICLES, EVENT_ARTICLES, type ArticleFixture } from "@/lib/content/fixtures/articles";
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export const NEWS_ROUTE = "/about/news-events/[slug]";
 const PARENT = normalise(pathOf(PAGE_ID.newsEvents) ?? "/about/news-events");
@@ -425,7 +426,7 @@ type ArticleKey =
 
 /** An article or event page: the PageResponse, plus the detail links the rail
  *  draws as buttons (the model has no slot for a page-level link, §33). */
-export type ArticleResponse = PageResponse & { railLinks: RailLink[] };
+export type ArticleResponse = PageResponse & { railLinks: RailLink[]; staticSlots?: StaticSlots };
 
 function toArticle(
   api: PublicContentResponse,
@@ -680,5 +681,8 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
     console.info(`[cms] ${path}: ${source} · all slots static · ${auditSummary(gated.audit)}`);
   }
   logMissingRoutes(path, gated.audit);
-  return { ...gated.response, railLinks: response.railLinks };
+  const staticSlots: StaticSlots = {};
+  // markStatic: a fixture article is its fixture, whole; an event's back link is BackNav's (§85).
+  markStatic(staticSlots, [...(api || !fixture ? [] : ["*"]), ...(events ? ["backNav"] : [])], "fixture");
+  return { ...gated.response, railLinks: response.railLinks, staticSlots: staticSlotsOf(path, staticSlots, { ...gated.response, railLinks: response.railLinks }) };
 });

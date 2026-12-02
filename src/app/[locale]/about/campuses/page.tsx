@@ -17,6 +17,7 @@ import { LinkStack } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/campuses";
 
@@ -47,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CampusesPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
 
   // The model surfaces page contacts "in column 4 of the first text section"
@@ -67,23 +68,23 @@ export default async function CampusesPage() {
           {/* The board draws a 150px gradient square behind the H1 (4932:576902):
               the page-title wash §44 removed on the design owner's call, not a
               new treatment. Left out, as on Charter (§52). */}
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {/* 4140:246912: the children in column 1 of row 2, About's rail shape.
               `start={1}` keeps it out of row 1 beside the title. Empty — and so
               absent — while the route gate withholds all three unbuilt pages. */}
           {derived.subPageLinks.length > 0 && (
-            <GridItem span="full-then-1" start={1} as="nav" aria-label={t("subPages")}>
+            <GridItem span="full-then-1" start={1} as="nav" aria-label={t("subPages")} {...staticMark(slots["derived.subPageLinks"])}>
               <LinkStack links={derived.subPageLinks} twoUp="tablet-only" />
             </GridItem>
           )}
 
-          <PageHero hero={page.hero} />
+          <PageHero hero={page.hero} staticMark={staticMark(slots.hero)} />
 
           {page.intro && (
-            <GridItem span={2} start={2}>
+            <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={page.intro} seeMore={t("seeMore")} />
             </GridItem>
           )}
@@ -95,6 +96,7 @@ export default async function CampusesPage() {
                 <Separator />
                 <SectionRenderer
                   section={section}
+                  staticSlots={slots}
                   clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
                   // Every section draws a campus photograph (4140:246909–11);
                   // none has an asset yet.
@@ -111,6 +113,7 @@ export default async function CampusesPage() {
             <>
               <Separator />
               <SiblingBand
+                staticMark={staticMark(slots["derived.siblingBand"])}
                 items={derived.siblingBand}
                 parentTitle={derived.backNav?.label ?? page.title}
                 pattern={false}

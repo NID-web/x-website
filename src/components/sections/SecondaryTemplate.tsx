@@ -27,6 +27,7 @@ import { Portrait } from "@/components/cards/PersonCard";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage, type PageData } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 /** Per-page presentation the model has no field for, named by section id (the
  *  §40 / §52 precedent). */
@@ -114,7 +115,7 @@ export async function SecondaryTemplate({
 } & SecondaryLayout) {
   const response = given ?? (await getPage(path));
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
   // The rail's filled buttons, labelled by the events rail's keys. The labels
   // load only where there are buttons, so a campus page awaits exactly what it
@@ -144,7 +145,7 @@ export async function SecondaryTemplate({
         <GridItem as={Main} span={4} subgrid>
           {/* The boards' gradient triangle / square behind the H1 is the title
               wash §44 removed; closed, §56. */}
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
           {/* BackNav is a client component: a fallback prop that is merely
               undefined still reaches its serialized props, so a page without one
@@ -163,7 +164,7 @@ export async function SecondaryTemplate({
                   inline-flex row sits in a line box one pixel taller than itself.
                   With JavaScript off the row stays empty. */}
               <div className="min-h-[calc(max(var(--text-h5--line-height),var(--spacing)*6)+var(--spacing)*3.5+2px)] *:flex">
-                {backFallback ? <BackNav fallback={backFallback} /> : <BackNav />}
+                {backFallback ? <BackNav fallback={backFallback} {...staticMarkProp(slots.backNav)} /> : <BackNav {...staticMarkProp(slots.backNav)} />}
               </div>
               {utility}
             </GridItem>
@@ -172,12 +173,13 @@ export async function SecondaryTemplate({
               <BackNav
                 fallback={backFallback}
                 titles={Object.fromEntries(derived.siblingBand.map((item) => [item.href, item.title]))}
+                {...staticMarkProp(slots.backNav)}
               />
             ) : (
-              <BackNav fallback={backFallback} />
+              <BackNav fallback={backFallback} {...staticMarkProp(slots.backNav)} />
             )
           ) : (
-            <BackNav />
+            <BackNav {...staticMarkProp(slots.backNav)} />
           )}
 
           {/* The rail: key info, then the filled buttons (the events rail's
@@ -187,26 +189,26 @@ export async function SecondaryTemplate({
             // Director's Message's single portrait (§60): eager, no placeholder.
             <GridItem span="full-then-1" start={1} className="flex flex-col gap-6">
               <Portrait photo={portrait} name={page.title} priority />
-              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} />}
+              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />}
             </GridItem>
           ) : buttons.length > 0 ? (
             <GridItem span="full-then-1" start={1} className="flex flex-col gap-6">
-              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} />}
+              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />}
               {buttons.map((button) => (
-                <Cta key={button.key} variant="filled" label={button.label} href={button.url} external />
+                <Cta key={button.key} variant="filled" label={button.label} href={button.url} external staticMark={staticMark(slots.railLinks)} />
               ))}
             </GridItem>
           ) : (
             page.keyInfo.length > 0 && (
               <GridItem span="full-then-1" start={1}>
-                <ContactList contacts={page.keyInfo} />
+                <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />
               </GridItem>
             )
           )}
 
           {/* TODO(review): designer — the B.Des board's hero is 1200:628, its
               photo's own ratio; PageHero keeps the secondary crop (2.2:1 at 1440). */}
-          <PageHero hero={page.hero} placeholder={heroPlaceholder} />
+          <PageHero hero={page.hero} placeholder={heroPlaceholder} staticMark={staticMark(slots.hero)} />
 
           {/* TODO(review): designer — the B.Des board sets the standfirst in
               Body/Large/Bold; Standfirst is Regular from 768 up, as every page. */}
@@ -218,12 +220,12 @@ export async function SecondaryTemplate({
                 <Title key="intro-title" variant="section" start={1}>
                   {introTitle}
                 </Title>,
-                <GridItem key="intro" span={2} start={2}>
+                <GridItem key="intro" span={2} start={2} {...staticMark(slots.intro)}>
                   <Standfirst text={page.intro} seeMore={t("seeMore")} />
                 </GridItem>,
               ]
             ) : (
-              <GridItem span={2} start={2}>
+              <GridItem span={2} start={2} {...staticMark(slots.intro)}>
                 <Standfirst text={page.intro} seeMore={t("seeMore")} />
               </GridItem>
             ))}
@@ -246,6 +248,7 @@ export async function SecondaryTemplate({
                   railThreeUp={railThreeUp}
                   railOverline={railThreeUp}
                   split={section.id === split}
+                  staticSlots={slots}
                 />
               </Fragment>
             );
@@ -259,6 +262,7 @@ export async function SecondaryTemplate({
                 parentTitle={siblingParent ?? derived.backNav?.label ?? page.title}
                 title={siblingTitle ? t(siblingTitle) : undefined}
                 pattern={false}
+                staticMark={staticMark(slots["derived.siblingBand"])}
               />
             </>
           )}

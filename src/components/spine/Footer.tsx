@@ -7,6 +7,7 @@ import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
 import { type FooterLink } from "@/lib/footer-content";
 import { getSiteChrome } from "@/lib/content/getSiteChrome";
+import { staticMark } from "@/lib/static-markers";
 
 /**
  * The site footer: one <footer> that is a subgrid row of the page's PageGrid,
@@ -55,7 +56,7 @@ export async function Footer({
   /** Display format for collaboration logos: "column" (default for editorial) or "row" (Home). */
   collaborations?: "row" | "column";
 } = {}) {
-  const [raw, { footer, copy }] = await Promise.all([
+  const [raw, { footer, copy, staticSlots: slots }] = await Promise.all([
     getTranslations("Footer"),
     getLocale().then(getSiteChrome),
   ]);
@@ -65,11 +66,11 @@ export async function Footer({
     <GridItem span={4} subgrid as="footer">
       {/* Two link landmarks in the same footer need distinguishing names, or a
           screen reader offers "navigation" twice with nothing to choose by. */}
-      <GridItem span={1} as="nav" aria-label={t("primaryNav")}>
+      <GridItem span={1} as="nav" aria-label={t("primaryNav")} {...staticMark(slots["footer.primary"])}>
         <LinkColumn links={footer.primaryLinks} t={t} />
       </GridItem>
 
-      <GridItem span={1} as="nav" aria-label={t("secondaryNav")}>
+      <GridItem span={1} as="nav" aria-label={t("secondaryNav")} {...staticMark(slots["footer.secondary"])}>
         <LinkColumn links={footer.secondaryLinks} t={t} weight="medium" />
       </GridItem>
 
@@ -77,7 +78,7 @@ export async function Footer({
         <Overline withRule={false} dark={true}>
           {t(footer.contactOverlineKey)}
         </Overline>
-        <ul className="mt-4 flex flex-col gap-1.5">
+        <ul className="mt-4 flex flex-col gap-1.5" {...staticMark(slots["footer.contacts"])}>
           {/* By position: the CMS can repeat a contact; never reordered here. */}
           {footer.contacts.map((contact, i) => (
             <li key={i}>
@@ -90,7 +91,7 @@ export async function Footer({
             </li>
           ))}
         </ul>
-        <ul className="mt-5 flex items-center gap-4">
+        <ul className="mt-5 flex items-center gap-4" {...staticMark(slots["footer.social"])}>
           {footer.social.map((social) => (
             <li key={social.platform}>
               <a
@@ -107,7 +108,7 @@ export async function Footer({
         </ul>
       </GridItem>
 
-      <GridItem span={fullRow ? "full-then-1" : "full-at-laptop"}>
+      <GridItem span={fullRow ? "full-then-1" : "full-at-laptop"} {...staticMark(slots["footer.collaborations"])}>
         <div
           className={clsx(
             "grid grid-cols-4 gap-4",

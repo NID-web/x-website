@@ -26,6 +26,7 @@ import { builtHref } from "@/lib/content/links";
 import { labPageId, pageIdOf, routePageId } from "@/lib/content/pages";
 import { labPath } from "@/lib/content/resources";
 import { MENU_SECTIONS, UNLISTED_PAGES } from "@/lib/nav-content";
+import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
 export const SITEMAP_PATH = "/sitemap";
 
@@ -51,6 +52,7 @@ type Row = { label: string; href: string };
 export async function withSitemapSections(
   response: PageResponse,
   rail: (landing: string) => Promise<ReadonlyArray<{ label: string; href: string }>>,
+  staticSlots: StaticSlots,
 ): Promise<PageResponse> {
   const seen = new Set<string>([SITEMAP_PATH]);
   const keep = (rows: Row[], row: Row) => {
@@ -92,6 +94,10 @@ export async function withSitemapSections(
 
   const page = response.page;
   const rendered = groups.filter((g) => g.rows.length > 0);
+  // markStatic: the menu's sections, and Quick Links unless a footer row (the CMS's in LIVE) joined it, are nav-content.ts's;
+  // markStatic: Resources' rows are the CMS's lab list, under a heading of this file's.
+  markStatic(staticSlots, rendered.filter((g) => g.id !== RESOURCES.id && (g.id !== QUICK_LINKS.id || quick.every((row) => UNLISTED_PAGES.some((p) => p.href === row.href)))).map((g) => `section:${sectionId(g.id)}`), "static:nav-content.ts");
+  markStatic(staticSlots, `title:${sectionId(RESOURCES.id)}`, "static:getSitemap.ts#RESOURCES");
   const last = rendered[rendered.length - 1]?.id;
   const sections: Section[] = rendered.map((group, i) => ({
     id: sectionId(group.id),

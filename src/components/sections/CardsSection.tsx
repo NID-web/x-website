@@ -16,6 +16,7 @@ import {
 } from "@/components/sections/parts";
 import type { Page, Section } from "@/lib/content-model";
 import { cardKind } from "@/lib/content/pages";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 type CardsSectionData = Extract<Section, { type: "cards" }>;
 
@@ -32,6 +33,7 @@ export function CardsSection({
   clamp,
   thumbs = "two-up",
   thumbMeta = true,
+  staticSlots,
 }: {
   section: CardsSectionData;
   /** Presentation variant for the first news item. */
@@ -46,6 +48,7 @@ export function CardsSection({
   thumbs?: "two-up" | "three-up";
   /** False: Thumb cards draw their title alone, no meta line (§78). */
   thumbMeta?: boolean;
+  staticSlots?: StaticSlots;
 }) {
   const items = section.items.filter((item): item is Page => "parent" in item);
   const kind = items[0] ? cardKind(items[0]) : undefined;
@@ -76,8 +79,8 @@ export function CardsSection({
       };
 
   return (
-    <GridItem as="section" span={4} subgrid>
-      <Title variant="section">{section.title}</Title>
+    <GridItem as="section" span={4} subgrid {...staticMark(staticSlots?.[`section:${section.id}`])}>
+      <Title variant="section" staticMark={staticMark(staticSlots?.[`title:${section.id}`])}>{section.title}</Title>
       {/* A lead-in above the cards (Ahmedabad's Disciplines, 4119:227463). No
           other cards section carries a body, so none changes. */}
       {/* The section's contacts, with its links if it has any, in the utility
@@ -90,7 +93,7 @@ export function CardsSection({
       {section.contacts.length > 0
         ? [
             <Fragment key="body">{body}</Fragment>,
-            <GridItem key="contacts" span={1} place="utility" className="flex flex-col gap-6">
+            <GridItem key="contacts" span={1} place="utility" className="flex flex-col gap-6" {...staticMark(staticSlots?.[`column:${section.id}`])}>
               {links}
               <ContactList contacts={section.contacts} />
             </GridItem>,
@@ -98,11 +101,11 @@ export function CardsSection({
         : body}
       {lead &&
         (feature ? (
-          <GridItem span="hero" subgrid>
+          <GridItem span="hero" subgrid {...staticMark(staticSlots?.[`item:${section.id}:${lead.id}`])}>
             <NewsCard item={lead} variant="feature" />
           </GridItem>
         ) : (
-          <GridItem span={2}>
+          <GridItem span={2} {...staticMark(staticSlots?.[`item:${section.id}:${lead.id}`])}>
             <NewsCard item={lead} variant="wide" />
           </GridItem>
         ))}
@@ -120,6 +123,7 @@ export function CardsSection({
           // draws — so every other card pins column 2, on the title row or
           // below a body. Three-up thumbs ARE that field.
           start={kind === "thumb" && thumbs === "two-up" ? (i % 2 === 0 ? 2 : undefined) : startIn(i, field)}
+          {...staticMark(staticSlots?.[`item:${section.id}:${item.id}`])}
         >
           {kind === "news" ? (
             <NewsCard item={item} variant="square" />
@@ -133,7 +137,7 @@ export function CardsSection({
         </GridItem>
       ))}
       {links && section.contacts.length === 0 && (
-        <GridItem span={1} place="utility">
+        <GridItem span={1} place="utility" {...staticMark(staticSlots?.[`column:${section.id}`])}>
           {kind === "news" ? links : <PatternTile seed={1} cta={links} />}
         </GridItem>
       )}

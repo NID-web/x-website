@@ -4,6 +4,7 @@ import { TileImage } from "@/components/home/TileImage";
 import { ImagePlaceholder } from "@/components/spine/ImagePlaceholder";
 import type { Page } from "@/lib/content-model";
 import { awardOf } from "@/lib/content/editorial";
+import type { StaticMark } from "@/lib/static-markers";
 
 const PORTRAIT = "[grid-area:portrait] size-20 rounded-full tablet:size-30 desktop:size-20";
 
@@ -23,7 +24,7 @@ const PORTRAIT = "[grid-area:portrait] size-20 rounded-full tablet:size-30 deskt
  * TODO(review): designer — every row on the board carries an arrow; what should
  * a row open? The CMS keeps one document per award, which suggests a page.
  */
-export function AwardRow({ item, href }: { item: Page; href?: string }) {
+export function AwardRow({ item, href, staticMark }: { item: Page; href?: string; staticMark?: StaticMark }) {
   const award = awardOf(item);
   if (!award) return null;
   const portrait = item.hero[0];
@@ -31,6 +32,7 @@ export function AwardRow({ item, href }: { item: Page; href?: string }) {
   return (
     <LinkedRow
       href={href}
+      staticMark={staticMark}
       className="grid grid-cols-[80px_1fr] gap-x-4 gap-y-2 [grid-template-areas:'portrait_arrow'_'story_story'] tablet:min-h-34 tablet:grid-cols-[120px_1fr_24px] tablet:items-center tablet:gap-x-6 tablet:[grid-template-areas:'portrait_story_arrow'] desktop:min-h-24 desktop:grid-cols-[80px_1fr_24px]"
       arrowClassName="[grid-area:arrow] justify-self-end self-center"
     >

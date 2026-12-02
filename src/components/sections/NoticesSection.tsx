@@ -4,6 +4,7 @@ import { Title } from "@/components/spine/Title";
 import { LinkStack } from "@/components/sections/parts";
 import type { Link } from "@/lib/content-model";
 import type { NoticeEntry } from "@/lib/content/editorial";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * A list of notices (STAGE-0-NOTES §73): the title in column 1, the rows in
@@ -15,15 +16,17 @@ export function NoticesSection({
   title,
   notices,
   links,
+  staticMark,
 }: {
   title: string;
   notices: NoticeEntry[];
   links: Link[];
+  staticMark?: StaticMark;
 }) {
   return (
     // A subgrid, as RailSection: the links are pinned to the section's own
     // title row, which the page grid cannot name.
-    <GridItem as="section" span={4} subgrid>
+    <GridItem as="section" span={4} subgrid {...staticMark}>
       <Title variant="section">{title}</Title>
       <GridItem span={2} start={2}>
         {/* 56px rows at a 72px pitch on the board: 8 + 20 + 4 + 15.5 + 7 + the

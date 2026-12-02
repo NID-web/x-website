@@ -30,11 +30,13 @@ import {
 import { articleFeed, listedItems } from "@/lib/content/getArticle";
 import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export interface HomeContent {
   tiles: HomeTile[];
   copy: Copy;
   seo: { title: string; description?: string };
+  staticSlots: StaticSlots;
 }
 
 const STATIC_TITLE = "National Institute of Design";
@@ -98,7 +100,9 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     // The route gate runs on the static page too; see route-gate.ts.
     const { tiles, audit } = gateHome(HOME_TILES);
     logMissingRoutes("/", audit);
-    return { tiles, copy: {}, seo: { title: STATIC_TITLE } };
+    const staticSlots: StaticSlots = {};
+    for (const tile of HOME_TILES) if (tile.kind !== "pattern") markStatic(staticSlots, tile.id, `static:home-content.ts#${tile.id}`);
+    return { tiles, copy: {}, seo: { title: STATIC_TITLE }, staticSlots: staticSlotsOf("/", staticSlots) };
   }
   assertFloor("document home: sections", CMS_FLOORS.documentSections.home ?? 0, api.sections.length, "/public/content/home");
 
@@ -227,6 +231,9 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   else fromStatic.push("seo(no metaTitle or metaDescription)");
 
   const { tiles, audit } = gateHome(merged);
+  // markStatic: a tile kept as it was is static; the hero's still is its own unit (§119).
+  const staticSlots: StaticSlots = {};
+  for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
   console.info(
     `[cms] home: api=${fromApi.join(",") || "none"} · static=${fromStatic.join(",") || "none"}` +
       ` · order=static` +
@@ -239,5 +246,6 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     tiles,
     copy,
     seo: { title: title || STATIC_TITLE, ...(description ? { description } : {}) },
+    staticSlots: staticSlotsOf("/", staticSlots),
   };
 });

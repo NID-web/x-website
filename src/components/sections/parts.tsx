@@ -6,6 +6,7 @@ import { Cta } from "@/components/spine/Cta";
 import { Overline } from "@/components/home/parts";
 import type { LabelValue, Link } from "@/lib/content-model";
 import { builtHref, contactCta, ctaProps } from "@/lib/content/links";
+import { staticMark as staticMarkOf, type StaticMark, type StaticSlots } from "@/lib/static-markers";
 
 // Column 1 is the rail wherever there is one, and no card may land in it. Where
 // the rail exists, the content columns beside it — measured on the rendered
@@ -118,16 +119,16 @@ export function LinkStack({
  * Contact or key-value rail list. A value that resolves to a link renders as a
  * CTA row; anything else renders as the label over plain text.
  */
-export function ContactList({ contacts }: { contacts: LabelValue[] }) {
+export function ContactList({ contacts, staticMark, staticSlots }: { contacts: LabelValue[]; staticMark?: StaticMark; staticSlots?: StaticSlots }) {
   return (
-    <ul className="flex flex-col gap-6">
+    <ul className="flex flex-col gap-6" {...staticMark}>
       {contacts.map((contact, i) => {
         const cta = contactCta(contact);
         return (
           // By position, not label: the CMS repeats labels (and whole pairs —
           // Ahmedabad sends "Campus Office" twice), and the list is never
           // reordered on the client after gatePage.
-          <li key={i}>
+          <li key={i} {...staticMarkOf(staticSlots?.[`keyInfo:${contact.label}`])}>
             {cta ? (
               <Cta variant="primary" {...cta} />
             ) : (
@@ -164,7 +165,7 @@ export interface BodyClamp {
 
 /** A section's body in columns 2–3, clamped when the page asks for it. Shared
  *  by `text` and `rail` sections. */
-export function SectionBody({ body, clamp }: { body: string; clamp?: BodyClamp }) {
+export function SectionBody({ body, clamp, staticMark }: { body: string; clamp?: BodyClamp; staticMark?: StaticMark }) {
   // Section bodies are Body/Large/Regular (20/30), not Body/Base: both Charter
   // bodies say so on the board (4118:205433, 4118:205439) and it is the first
   // page to render a text section, so nothing was relying on the old 16/28. The
@@ -172,7 +173,7 @@ export function SectionBody({ body, clamp }: { body: string; clamp?: BodyClamp }
   // and the hidden full text text/primary, so it contradicts itself, and body
   // copy takes the legible one.
   return clamp ? (
-    <GridItem span={2} start={2} className="font-body text-body-lg text-text-primary">
+    <GridItem span={2} start={2} className="font-body text-body-lg text-text-primary" {...staticMark}>
       <ClampedProse
         text={body}
         clamp={clamp.clamp ?? "always-9"}
@@ -181,7 +182,7 @@ export function SectionBody({ body, clamp }: { body: string; clamp?: BodyClamp }
       />
     </GridItem>
   ) : (
-    <GridItem span={2} start={2} className="flex flex-col gap-4">
+    <GridItem span={2} start={2} className="flex flex-col gap-4" {...staticMark}>
       <Prose text={body} blockClassName="font-body text-body-lg text-text-primary" spacing="gap" />
     </GridItem>
   );

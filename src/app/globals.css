@@ -823,3 +823,54 @@ html[data-a11y~="cursor"] * {
     url("/a11y/cursor.svg") 13 9,
     auto;
 }
+
+/* ---- static-content markers (TEMPORARY, STAGE-0-NOTES §119) ------------------
+   Delete this block whole with the recipe in DEVELOPER-MANUAL, "Removing the
+   static-content markers". A red dot in the top-right corner of every box whose
+   content did not come from the CMS (`data-static`, src/lib/static-markers.ts),
+   only while <html> carries `data-static-markers` (NEXT_PUBLIC_STATIC_MARKERS
+   =on). Without that attribute nothing here matches.
+
+   The dot is not content: no text at rest, and the hover label's alternative
+   text is empty, so nothing reaches the accessibility tree. `position: relative`
+   is only ever on an element that was not positioned (§119 lists them). z-index
+   30: above a card's own z-10, below the sticky header (40) and the drawer (50).
+   The hover label is a colour and size change, instant, never a transform. */
+html[data-static-markers] {
+  /* The only colour in src/ that is not a token: temporary, like this block. */
+  --nid-static-marker: red;
+}
+html[data-static-markers] [data-static] {
+  position: relative;
+}
+html[data-static-markers] [data-static]::after {
+  content: "" / "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 30;
+  box-sizing: content-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface-page);
+  border-radius: 9999px;
+  background-color: var(--nid-static-marker);
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+/* The source, readable: caption on the page surface, ringed in the marker red. */
+html[data-static-markers] [data-static]:hover::after {
+  content: attr(data-static) / "";
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 28px);
+  padding: 2px 8px;
+  border-color: var(--nid-static-marker);
+  border-radius: 6px;
+  background-color: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-primary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  overflow-wrap: anywhere;
+}

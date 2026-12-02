@@ -14,6 +14,7 @@ import { Title } from "@/components/spine/Title";
 import { ContactList, LinkStack } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import type { PageResponse } from "@/lib/content-model";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 /**
  * The primary template (sitemap.json's `"template": "primary"`): a section
@@ -30,7 +31,7 @@ export async function PrimaryTemplate({
   contactsIn,
   subPages = "beside-hero",
 }: {
-  response: PageResponse;
+  response: PageResponse & { staticSlots: StaticSlots };
   /** How a cards section lays out Thumb cards; see CardsSection. */
   thumbs?: "two-up" | "three-up";
   /** False: Thumb cards without the meta line; see CardsSection. */
@@ -47,7 +48,7 @@ export async function PrimaryTemplate({
    *  standfirst with column 1 left empty beside the hero (People, §81). */
   subPages?: "beside-hero" | "below-intro";
 }) {
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
   const hero = page.hero[0];
   const moved = contactsIn !== undefined && page.sections.some((s) => s.id === contactsIn);
@@ -57,7 +58,7 @@ export async function PrimaryTemplate({
     .filter(hasContent);
   const below = subPages === "below-intro";
   const contactSlot = !moved && page.contacts.length > 0 && (
-    <GridItem span={1} start="2-laptop">
+    <GridItem span={1} start="2-laptop" {...staticMark(slots.contacts)}>
       <ContactList contacts={page.contacts} />
     </GridItem>
   );
@@ -67,12 +68,12 @@ export async function PrimaryTemplate({
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
           <BackNav />
 
           {derived.subPageLinks.length > 0 && !below && (
-            <GridItem span="full-then-1" start={1} as="nav" aria-label={t("subPages")}>
+            <GridItem span="full-then-1" start={1} as="nav" aria-label={t("subPages")} {...staticMark(slots["derived.subPageLinks"])}>
               <LinkStack links={derived.subPageLinks} twoUp="tablet-only" />
             </GridItem>
           )}
@@ -82,7 +83,7 @@ export async function PrimaryTemplate({
           {hero && (
             // Below-intro, column 1 stays empty: with no rail to hold it, the hero
             // would otherwise flow into column 1.
-            <GridItem span="hero" start={below ? "2-hero" : undefined}>
+            <GridItem span="hero" start={below ? "2-hero" : undefined} {...staticMark(slots.hero)}>
               <TileImage
                 media={hero}
                 priority
@@ -96,7 +97,7 @@ export async function PrimaryTemplate({
               Body/Large/Bold; Standfirst is Regular from 768 up (Bold on phones
               only), as About has always shipped. The template wins. */}
           {page.intro && (
-            <GridItem span={2} start={2}>
+            <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={page.intro} seeMore={t("seeMore")} />
             </GridItem>
           )}
@@ -106,7 +107,7 @@ export async function PrimaryTemplate({
           {below && derived.subPageLinks.length > 0
             ? [
                 <Fragment key="contacts">{contactSlot}</Fragment>,
-                <GridItem key="sub-pages" span="hero" start="2-hero" as="nav" aria-label={t("subPages")}>
+                <GridItem key="sub-pages" span="hero" start="2-hero" as="nav" aria-label={t("subPages")} {...staticMark(slots["derived.subPageLinks"])}>
                   <LinkStack links={derived.subPageLinks} twoUp="three-up" />
                 </GridItem>,
               ]
@@ -128,6 +129,7 @@ export async function PrimaryTemplate({
                 clamp={clamp[section.id] && { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: clamp[section.id] }}
                 pattern={false}
                 utilityLinks
+                staticSlots={slots}
               />
             </Fragment>
           ))}

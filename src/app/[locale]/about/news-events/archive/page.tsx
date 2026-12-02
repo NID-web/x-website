@@ -13,6 +13,7 @@ import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { ARCHIVE_SECTION, getArchive } from "@/lib/content/getArchive";
+import { staticMark } from "@/lib/static-markers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await getArchive();
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * sorts or buckets.
  */
 export default async function NewsArchivePage() {
-  const [{ page, derived, groupedItems, siblingBandParent }, locale] = await Promise.all([
+  const [{ page, derived, groupedItems, siblingBandParent, staticSlots: slots }, locale] = await Promise.all([
     getArchive(),
     getLocale(),
   ]);
@@ -46,17 +47,17 @@ export default async function NewsArchivePage() {
               Message pages still render it below the title at 2 and 1 columns;
               they probably should follow this board. */}
           {derived.backNav && (
-            <GridItem span="full-then-1" place="page-utility">
+            <GridItem span="full-then-1" place="page-utility" {...staticMark(slots.backNav)}>
               <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />
             </GridItem>
           )}
 
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
           {years.map((year, i) => (
             <Fragment key={year.label}>
               {i > 0 && <Separator />}
-              <RowGroup title={year.label} id={year.label} anchored>
+              <RowGroup title={year.label} id={year.label} anchored staticMark={staticMark(i === 0 ? slots[`section:${ARCHIVE_SECTION}`] : undefined)}>
                 {year.items.map((item) => (
                   <ArchiveRow key={item.id} item={item} locale={locale} />
                 ))}
@@ -69,7 +70,7 @@ export default async function NewsArchivePage() {
               <Separator />
               {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
                   board stacks these one per row. Shared component, left alone. */}
-              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} />
+              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
             </>
           )}
 
