@@ -8135,3 +8135,58 @@ The project owner asked (2 Dec 2026) for the portrait frames on Notable Alumni a
 **The alternative.** I also built a version with only the corner quarters. The owner chose the continued lattice.
 
 **Unchanged.** The composition's name and its wiring (`#nid-motif-corners`, one `<use>` per bed) stay as §113 set them up.
+
+## 115. Sparser motifs: no two filled cells share an edge
+
+**The rule.** The project owner asked (2 Dec 2026) for less dense motifs: no two adjoining cells filled. Read as: no two filled cells share an edge. Diagonal neighbours are allowed, which is how the craft fields draw their dotted lines. The rule applies to every composition, the fields, the strips and the portrait beds, and the edge-touching count across the grids is 0.
+
+`scripts/compose-faculty-motifs.py` enforces it in two steps:
+
+1. **Thin each seed to a checkerboard.** An odd-sided seed's mirror and quarter-turns keep every cell's parity, so a square seed stays symmetric. Of the two parities, the one that keeps more of the drawing wins. Seeds are no longer widened to even sides, which §111 did, because widening doubles the middle column and so makes touching pairs.
+2. **`sparse()` cleans up where copies meet.** After composing, it removes any cells that still touch, where seed copies or dots meet. Cells go a whole quarter-turn orbit at a time, most crowded first, so a four-way-symmetric composition stays four-way symmetric.
+
+**The cost.** Solid shapes become dotted outlines. The lota reads as a lota of dots, which suits the craft fields' register.
+
+## 116. The fields carry the disciplines; the faculty icons are evened out
+
+### Motifs that stand for the disciplines
+
+The three pattern fields now draw three of the stream's **disciplines**, one each. The brand strips, the alumni square and its portrait bed keep the **stream's** own seed, so each theme reads as a family.
+
+The discipline seeds are drawn like the stream seeds, 7 cells across. Each is a hint of the discipline, not an illustration of it. They are mapped in `STREAM_DISCIPLINES`:
+
+| Stream | Pinwheel (Field 1) | Lattice (Field 2) | Mandala (Field 3) |
+|---|---|---|---|
+| Industrial | Product (an exploded box) | Furniture & Interior (a moodha) | Ceramic & Glass (a cup and a bottle) |
+| Communication | Graphic (a letter on its grid) | Animation (a bouncing ball) | Film & Video (a clapperboard) |
+| Textile, Apparel & Lifestyle | Textile (warp, weft, shuttle) | Apparel (a kurta) | Lifestyle Accessory (a potli) |
+| Design for Digital Futures | Interaction (a tap ripple) | Information (a line through its data) | Digital Game (a maze) |
+| Spatial Experience | the stepwell | the stepwell | the stepwell |
+| Interdisciplinary | Retail Experience (an awning) | Strategic Design Management (a target) | Retail Experience |
+
+**Where the mapping comes from.**
+- The CMS faculty records, except that Design for Digital Futures takes IT Integrated Design's disciplines.
+- Spatial Experience has none until NID says which programmes it holds.
+- TODO(review): content — confirm each stream's disciplines with NID.
+
+**Which compositions are new.** The composer now emits `strip` and `alumni` as well, both 24-cell, from the stream's seed:
+- `BrandStrip` tiles `#nid-motif-strip`.
+- `PatternFieldAlumni` tiles `#nid-motif-alumni`.
+- `corners` still continues that lattice round the portrait (§114).
+
+**Not built yet.** A discipline's own page drawing its own seed. Six seeds (Toy & Game, Transportation, Universal, Exhibition, Photography, New Media) are not yet drawn, since no field shows them.
+
+### The faculty icons at one weight
+
+Measured as inked pixels and bounding box, the icons ran from 168 to 612 pixels: Textile thin, Spatial and Communication dense. They now sit within 212–372, five of them in a 24–26px square box:
+
+| Icon | Change |
+|---|---|
+| Communication | The 3px sprocket band became a 1px frame with sprocket dots; the lens is a little smaller |
+| Spatial | Its terraces are dotted treads between solid landings |
+| Textile | Thirteen whole 4×4 dots on a 5px pitch, symmetric both ways |
+| Design for Digital Futures | Larger dots inside the kolam loops |
+| Interdisciplinary | Two square-on squares, open, interlocked, the overlap in a third accent |
+| Industrial | The lota is unchanged, 20×26 by nature |
+
+The grids in `design/assets/faculty-icons/` are the source of record. The Figma components still show the earlier drawings.

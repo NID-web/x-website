@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/spine/Wordmark";
  *
  * Two layers, as the pattern fields have (src/styles/faculty-fields.css): the
  * craft quadrant turned four ways, for a theme with no faculty stream, and the
- * stream's pinwheel motif, for the six stream themes (STAGE-0-NOTES §112). A
+ * stream's own pinwheel, for the six stream themes (STAGE-0-NOTES §112, §116). A
  * motif unit is 24 cells; at 2px a cell it is exactly the strip's 48px tile.
  * The motif comes from FacultyMotifDefs (the locale layout's sprite), so the
  * nearest [data-theme] picks the stream, as it does in a field.
@@ -84,7 +84,7 @@ export function BrandStrip({
             height="48"
             patternUnits="userSpaceOnUse"
           >
-            <use href="#nid-motif-pinwheel" width="48" height="48" className="nid-motif-f0" />
+            <use href="#nid-motif-strip" width="48" height="48" className="nid-motif-f0" />
           </pattern>
         </defs>
         <rect className="nid-field-craft" width="100%" height="48" fill="url(#nid-brand-strip)" />

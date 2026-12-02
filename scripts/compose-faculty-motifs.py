@@ -84,18 +84,147 @@ a.c.c.b
 ..a.b..""",
 }
 
+# Seeds for the disciplines (§116), drawn as the stream seeds are: a hint of
+# the discipline at 7 cells, not an illustration of it.
+DISCIPLINE_SEEDS = {
+  "product-design": """
+aaaaaaa
+a.....a
+aaaaaaa
+.......
+bbbbbbb
+b.....b
+bbbbbbb""",              # an exploded view: two parts, apart
+  "furniture-and-interior-design": """
+aaaaaaa
+.a...a.
+..a.a..
+...b...
+..a.a..
+.a...a.
+aaaaaaa""",              # a moodha stool
+  "ceramic-glass-design": """
+.....b.
+....b.b
+.....b.
+aaa.b.b
+a.a.b.b
+aaa.b.b
+.a..bbb""",              # a cup and a bottle
+  "graphic-design": """
+c.....c
+...a...
+..a.a..
+.a...a.
+.aaaaa.
+.a...a.
+c.....c""",              # a letter on its grid
+  "animation-film-design": """
+.......
+.b...c.
+bbb.ccc
+.b...c.
+.......
+a......
+aa.....""",              # a ball, bouncing
+  "film-and-video-communication": """
+a.a.a.a
+.a.a.a.
+bbbbbbb
+b.....b
+b.c.c.b
+b.....b
+bbbbbbb""",              # a clapperboard
+  "textile-design": """
+b.b.b.b
+aaaaaaa
+b.b.b.b
+.ccc...
+b.b.b.b
+aaaaaaa
+b.b.b.b""",              # warp, weft and the shuttle
+  "apparel-design": """
+.aa.aa.
+aaaaaaa
+a.aba.a
+..aba..
+..aba..
+..aaa..
+.......""",              # a kurta
+  "lifestyle-accessory-design": """
+..c.c..
+...c...
+..aaa..
+.a...a.
+a.b.b.a
+a.....a
+.aaaaa.""",              # a potli
+  "interaction-design": """
+..aaa..
+.a...a.
+a..b..a
+a.bcb.a
+a..b..a
+.a...a.
+..aaa..""",              # a tap, rippling
+  "information-design": """
+......c
+.....a.
+....a..
+.c.a...
+a.a....
+.......
+bbbbbbb""",              # a line through its data
+  "digital-game-design": """
+aaaaaaa
+a.....a
+a.aaa.a
+a.a.c.a
+a.a.aaa
+a.a....
+aaaaaaa""",              # a maze
+  "design-for-retail-experience": """
+aaaaaaa
+abababa
+.b.b.b.
+.......
+.c...c.
+.c...c.
+.ccccc.""",              # an awning over a counter
+  "strategic-design-management": """
+..bbb..
+.b...b.
+b..c..b
+b.ccc.b
+b..c..b
+.b...b.
+a.bbb..""",              # a target, and the way in
+}
+
+# Which disciplines a stream's three pattern fields draw (pinwheel, lattice,
+# mandala), in that order. From the CMS's faculty records; Design for Digital
+# Futures takes IT Integrated Design's. Spatial Experience Design has none yet
+# (NID has not said which programmes it holds), so its fields keep its own seed.
+# TODO(review): content — confirm each stream's disciplines with NID.
+STREAM_DISCIPLINES = {
+  "industrial-design": ["product-design", "furniture-and-interior-design", "ceramic-glass-design"],
+  "communication-design": ["graphic-design", "animation-film-design", "film-and-video-communication"],
+  "textile-apparel-lifestyle-design": ["textile-design", "apparel-design", "lifestyle-accessory-design"],
+  "design-for-digital-futures": ["interaction-design", "information-design", "digital-game-design"],
+  "spatial-experience-design": [],
+  "interdisciplinary-design-studies": ["design-for-retail-experience", "strategic-design-management", "design-for-retail-experience"],
+}
+
 def seed(slug):
-    """The seed as cells, widened to even sides by doubling its middle column
-    and row, so a symmetric seed stays symmetric about the unit's centre line
-    (which falls between cells 11 and 12, as the craft fields' does)."""
-    rows = [list(r) for r in SEEDS[slug].strip("\n").split("\n")]
-    if len(rows[0]) % 2:
-        m = len(rows[0]) // 2
-        rows = [r[:m + 1] + r[m:] for r in rows]
-    if len(rows) % 2:
-        m = len(rows) // 2
-        rows = rows[:m + 1] + rows[m:]
-    return [(x, y, ch) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."], len(rows[0]), len(rows)
+    """The seed as cells, thinned so no two filled cells share an edge (§115):
+    a dotted version of the drawing, the way the craft fields draw. A
+    checkerboard does that without breaking a square seed's symmetry, because
+    an odd-sided seed's mirror and quarter-turns keep each cell's parity. Of
+    the two parities, the one that keeps more of the drawing wins."""
+    rows = [list(r) for r in {**SEEDS, **DISCIPLINE_SEEDS}[slug].strip("\n").split("\n")]
+    cells = [(x, y, ch) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != "."]
+    keep = max((0, 1), key=lambda p: sum((x + y) % 2 == p for x, y, _ in cells))
+    return [(x, y, ch) for x, y, ch in cells if (x + y) % 2 == keep], len(rows[0]), len(rows)
 
 def blank(): return [["."] * N for _ in range(N)]
 def put(g, x, y, c):
@@ -125,6 +254,25 @@ def mirror_all(g):
                 for X, Y in ((x, y), (N-1-x, y), (x, N-1-y), (N-1-x, N-1-y), (y, x), (N-1-y, x), (y, N-1-x), (N-1-y, N-1-x)):
                     out[Y][X] = c
     return out
+
+def sparse(g):
+    """Take out cells until no two filled cells share an edge (§115). Cells go
+    a whole quarter-turn orbit at a time, so a composition with four-way
+    symmetry keeps it; the most-crowded orbit goes first."""
+    n = len(g)
+    def filled(x, y): return 0 <= x < n and 0 <= y < n and g[y][x] != "."
+    def touching(x, y): return sum(filled(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    def orbit(x, y):
+        out, X, Y = set(), x, y
+        for _ in range(4):
+            out.add((X, Y)); X, Y = n - 1 - Y, X
+        return out
+    while True:
+        worst = max(((touching(x, y), x, y) for y in range(n) for x in range(n) if g[y][x] != "."), default=(0, 0, 0))
+        if worst[0] == 0:
+            return g
+        for X, Y in orbit(worst[1], worst[2]):
+            g[Y][X] = "."
 
 def pinwheel(slug):
     """Field 1's role: the seed set off-centre in one quadrant and turned four
@@ -168,7 +316,7 @@ def corners(slug):
     portrait is a circle 4/5 of the bed wide; cells inside its radius plus a
     margin are left out rather than drawn underneath it."""
     n = 2 * N
-    unit = lattice(slug)
+    unit = sparse(lattice(slug))
     g = [["."] * n for _ in range(n)]
     c = (n - 1) / 2
     clear = 0.4 * n + 1.5
@@ -179,7 +327,22 @@ def corners(slug):
                 g[y][x] = ch
     return g
 
-COMPOSE = {"pinwheel": pinwheel, "lattice": lattice, "mandala": mandala, "corners": corners}
+def field_seed(slug, i):
+    """The seed a stream's i-th pattern field draws: a discipline's, or the
+    stream's own where it has none."""
+    ds = STREAM_DISCIPLINES.get(slug) or []
+    return ds[i] if i < len(ds) else slug
+
+COMPOSE = {
+    # the pattern fields: one discipline each
+    "pinwheel": lambda slug: sparse(pinwheel(field_seed(slug, 0))),
+    "lattice": lambda slug: sparse(lattice(field_seed(slug, 1))),
+    "mandala": lambda slug: sparse(mandala(field_seed(slug, 2))),
+    # the stream itself: the brand strips, the alumni square and its portrait bed
+    "strip": lambda slug: sparse(pinwheel(slug)),
+    "alumni": lambda slug: sparse(lattice(slug)),
+    "corners": lambda slug: sparse(corners(slug)),
+}
 
 if __name__ == "__main__":
     import os
