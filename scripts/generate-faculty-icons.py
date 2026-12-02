@@ -171,16 +171,12 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
     open(OUT_DISCIPLINES, "w", encoding="utf-8").write(tsx)
 
 
-# Each motif cell belongs to a RING, by distance from the unit's centre
-# (STAGE-0-NOTES §121): the rings turn on hover, each a beat after the one
-# inside it and the middle one the other way, and spin into place in the home
-# weave. A ring may only turn by an amount that lands it exactly as it began,
-# so the generator records what the ring allows: `q` if it has four-fold
-# symmetry (any whole number of quarter turns: the pinwheels and mandalas);
-# otherwise `full` for the centre (a small seed spinning on the spot) and
-# `none` for the rest (the lattice's corner quarters, which join the next
-# unit's into whole seeds). Class: nid-mr{ring} nid-turn-{allows};
-# globals.css picks the angles.
+# Each motif cell belongs to a RING, by distance from the unit's centre, and
+# to one of two interleaved SETS, alternate columns (STAGE-0-NOTES §121). On
+# hover the two sets slide round a small square loop in opposite directions,
+# ring by ring from the centre, rearranging the motif and bringing every
+# square home; in the home weave they slide into place. Class:
+# nid-mr{ring} nid-ms{set}; globals.css does the rest.
 RING_EDGES = (5.0, 8.5)  # in cells of a 24-cell unit
 
 
@@ -190,34 +186,17 @@ def ring_of(x, y, n):
     return sum(d >= e for e in RING_EDGES)
 
 
-def ring_turns(grid):
-    n = len(grid)
-    rings = {}
-    for y, row in enumerate(grid):
-        for x, c in enumerate(row):
-            if c != ".":
-                rings.setdefault(ring_of(x, y, n), set()).add((x, y, c))
-    turns = {}
-    for r, cells in rings.items():
-        if {(n - 1 - y, x, c) for x, y, c in cells} == cells:
-            turns[r] = "q"
-        else:
-            turns[r] = "full" if r == 0 else "none"
-    return turns
-
-
 def motif_paths(grid, indent):
-    """paths() for a motif: one <path> per ring and colour."""
+    """paths() for a motif: one <path> per ring, set and colour."""
     n = len(grid)
-    turns = ring_turns(grid)
     by = {}
     for y, row in enumerate(grid):
         for x, c in enumerate(row):
             if c != ".":
-                by.setdefault((ring_of(x, y, n), c), []).append(f"M{x} {y}h1v1h-1z")
+                by.setdefault((ring_of(x, y, n), x % 2, c), []).append(f"M{x} {y}h1v1h-1z")
     return "\n".join(
-        f'{indent}<path className="nid-mr{r} nid-turn-{turns[r]}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
-        for (r, c), d in sorted(by.items())
+        f'{indent}<path className="nid-mr{r} nid-ms{p}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
+        for (r, p, c), d in sorted(by.items())
     )
 
 

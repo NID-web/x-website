@@ -9,7 +9,7 @@ import { useEffect } from "react";
  * THEME_SCRIPT marks <html data-fabric="pending"> before first paint, which
  * clips every motif shut (globals.css). This times each piece by where it sits
  * in the viewport, top to bottom, then a little left to right, as a weft runs,
- * and starts the weave. Each motif piece's rings then spin into place, and
+ * and starts the weave. Each motif piece's squares then slide into place, and
  * each brand strip glides in and unrolls left to right (§121). Text and
  * photographs are never held back.
  *
@@ -24,12 +24,12 @@ const TARGETS = [
 ].join(",");
 
 // Seconds. The sweep down the viewport, its lean across it, a strip's unroll,
-// and one piece's spin: its outer ring starts 0.14s in and takes 1.3s (the
+// and one piece's settling: its outer ring starts 0.2s in and takes 1.3s (the
 // .nid-mr* delays and the cells' duration in globals.css).
 const DOWN = 1.4;
 const ACROSS = 0.5;
 const STRIP = 1.8;
-const SPIN = 1.45;
+const SETTLE = 1.5;
 
 export function FabricReveal() {
   useEffect(() => {
@@ -63,7 +63,7 @@ export function FabricReveal() {
     window.setTimeout(() => {
       root.removeAttribute("data-fabric");
       root.style.removeProperty("--nid-strip-duration");
-    }, (last + Math.max(STRIP, SPIN)) * 1000 + 150);
+    }, (last + Math.max(STRIP, SETTLE)) * 1000 + 150);
   }, []);
 
   return null;

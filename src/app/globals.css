@@ -678,80 +678,84 @@
   }
 }
 
-/* ---- the motifs' turn ------------------------------------------------------
-   A stream motif unit (an animated field's .nid-field-motif layer) TURNS on
-   hover: its rings rotate about the unit's centre, the centre first, each ring
-   a beat after the one inside it, the middle ring the other way, and every
-   ring lands exactly where it began, so the unit comes to rest unchanged
-   (STAGE-0-NOTES §121). What each ring allows is in its cells' class
-   (generate-faculty-icons.py); the angles are chosen here: a half turn for a
-   four-fold symmetric ring, a whole turn for an asymmetric centre, none for an
-   asymmetric outer ring. The curve leaves at once and settles slowly, so the
-   unit answers the pointer straight away.
+/* ---- the motifs' shuffle ---------------------------------------------------
+   On hover, the SQUARES of a stream motif unit (an animated field's
+   .nid-field-motif layer) move; the unit itself stays put. Every cell is in one
+   of two interleaved sets, alternate columns (.nid-ms0 / .nid-ms1), and the
+   two sets slide round a small square loop in opposite directions: along the
+   row, up the column, back along the row, down home. At each corner of the
+   loop the motif is a different arrangement of the same squares, and at the
+   end every square is back where it began (STAGE-0-NOTES §121). Each ring
+   (.nid-mr0-2) starts a beat after the one inside it, so the rearranging
+   spreads out from the centre.
 
    The cells are inside the <use>'s shadow tree, which the unit's selectors
-   cannot reach; inheritance does. The unit sets --nid-turn-name and the cells
-   read their own ring's delay, direction and turn. Changing the name from
-   `none` to a keyframes name is what starts the run, so it is set only while
-   the unit is hovered or running. PatternShimmer keeps
-   .nid-pattern-unit--running on for --nid-turn-total, so a turn finishes if
+   cannot reach; inheritance does. The unit sets --nid-shuffle-name and the
+   cells read their own ring's delay and set's direction. Changing the name
+   from `none` to a keyframes name is what starts the run, so it is set only
+   while the unit is hovered or running. PatternShimmer keeps
+   .nid-pattern-unit--running on for --nid-shuffle-total, so a run finishes if
    the pointer leaves.
 
    A deliberate exception to "hover is a colour change, never a transform"
    (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
-   hover state, and it is gated on prefers-reduced-motion. */
+   hover state, and it is gated on prefers-reduced-motion. Distances are in the
+   symbol's own units, so 2px is two cells at any size. */
 .nid-pattern-unit {
-  --nid-turn-total: 1400ms;
+  --nid-shuffle-total: 2300ms;
 }
 
 .nid-mr0,
 .nid-mr1,
 .nid-mr2 {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  animation-name: var(--nid-weave-name, none), var(--nid-turn-name, none);
-  animation-duration: 1.3s, 1.2s;
+  animation-name: var(--nid-weave-name, none), var(--nid-shuffle-name, none);
+  animation-duration: 1.3s, 2s;
   animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.25, 0.8, 0.25, 1);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 0.3, 1);
   animation-fill-mode: both, none;
 }
 
 .nid-mr0 {
   --nid-ring-at: 0s;
-  --nid-dir: 1;
 }
 .nid-mr1 {
-  --nid-ring-at: 0.07s;
-  --nid-dir: -1;
+  --nid-ring-at: 0.1s;
 }
 .nid-mr2 {
-  --nid-ring-at: 0.14s;
-  --nid-dir: 1;
+  --nid-ring-at: 0.2s;
 }
 
-.nid-turn-none {
-  --nid-turn: 0deg;
+.nid-ms0 {
+  --nid-dir: 1;
 }
-.nid-turn-q {
-  --nid-turn: 180deg;
-}
-.nid-turn-full {
-  --nid-turn: 360deg;
+.nid-ms1 {
+  --nid-dir: -1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .nid-pattern-unit:hover,
   .nid-pattern-unit--running {
-    --nid-turn-name: nid-turn;
+    --nid-shuffle-name: nid-shuffle;
   }
 }
 
-@keyframes nid-turn {
-  from {
-    transform: rotate(0deg);
+/* The timing function applies to each leg, so every square eases into each
+   corner of the loop and out of it again. */
+@keyframes nid-shuffle {
+  0% {
+    transform: translate(0, 0);
   }
-  to {
-    transform: rotate(calc(var(--nid-turn) * var(--nid-dir)));
+  25% {
+    transform: translate(calc(2px * var(--nid-dir)), 0);
+  }
+  50% {
+    transform: translate(calc(2px * var(--nid-dir)), calc(-2px * var(--nid-dir)));
+  }
+  75% {
+    transform: translate(0, calc(-2px * var(--nid-dir)));
+  }
+  100% {
+    transform: translate(0, 0);
   }
 }
 
@@ -761,9 +765,9 @@
    before first paint, which clips every motif piece shut; FabricReveal stamps
    each piece's --nid-weave-delay and switches to "weaving".
 
-   Each motif piece SPINS INTO PLACE: its rings (.nid-mr*, above) fade in
-   while turning the last part of a sixth of a circle, centre first, the middle
-   ring the other way, easing to a stop. Weaving unclips the piece and sets
+   Each motif piece SETTLES INTO PLACE: its two sets of squares (.nid-ms*,
+   above) fade in while sliding the last three cells home from opposite
+   corners, ring by ring from the centre, easing to a stop. Weaving unclips the piece and sets
    --nid-weave-name, which its cells inherit through the <use>. A brand strip is
    a pattern fill, whose tile the strip's properties do not reach, so the strip
    itself glides in from the left as it unrolls. Only the motif layers are
@@ -795,7 +799,7 @@ html[data-fabric="pending"] rect.nid-field-motif {
   html[data-fabric="weaving"] g.nid-field-motif > use,
   html[data-fabric="weaving"] use.nid-field-motif {
     clip-path: none;
-    --nid-weave-name: nid-spin-in;
+    --nid-weave-name: nid-settle-in;
   }
 
   html[data-fabric="weaving"] rect.nid-field-motif {
@@ -804,14 +808,14 @@ html[data-fabric="pending"] rect.nid-field-motif {
   }
 }
 
-@keyframes nid-spin-in {
+@keyframes nid-settle-in {
   from {
     opacity: 0;
-    transform: rotate(calc(-60deg * var(--nid-dir)));
+    transform: translate(calc(-3px * var(--nid-dir)), calc(3px * var(--nid-dir)));
   }
   to {
     opacity: 1;
-    transform: rotate(0deg);
+    transform: translate(0, 0);
   }
 }
 

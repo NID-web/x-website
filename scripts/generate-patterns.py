@@ -108,8 +108,8 @@ def main():
         """The motif layer, on the craft field's own unit grid. Each unit <use>s
         the kind's <symbol> (FacultyMotifDefs), once per frame, which holds every stream's
         motif; CSS paints the one for the nearest theme. Animated fields carry
-        a hit rect per unit, as the craft units do; on hover the unit's rings
-        turn (globals.css, §121), so one <use> is all it needs."""
+        a hit rect per unit, as the craft units do; on hover the unit's squares
+        shuffle and return (globals.css, §121), so one <use> is all it needs."""
         kind = FIELD_KIND[label]
         if not animated:
             uses = chr(10).join(
