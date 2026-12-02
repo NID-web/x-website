@@ -25,7 +25,7 @@ export function PatternShimmer() {
       // animationend from there is not something to rely on, so it ends on a timer
       // (--nid-turn-total, globals.css; STAGE-0-NOTES §121).
       if (unit.closest(MOTIF)) {
-        const total = parseFloat(getComputedStyle(unit).getPropertyValue("--nid-turn-total")) || 2000;
+        const total = parseFloat(getComputedStyle(unit).getPropertyValue("--nid-turn-total")) || 1400;
         window.setTimeout(() => unit.classList.remove(RUNNING), total);
       }
     };

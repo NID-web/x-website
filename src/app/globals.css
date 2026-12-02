@@ -683,8 +683,11 @@
    hover: its rings rotate about the unit's centre, the centre first, each ring
    a beat after the one inside it, the middle ring the other way, and every
    ring lands exactly where it began, so the unit comes to rest unchanged
-   (STAGE-0-NOTES §121). How far each ring may go is in its cells' class
-   (.nid-t90 / .nid-t360 / .nid-t0, generate-faculty-icons.py).
+   (STAGE-0-NOTES §121). What each ring allows is in its cells' class
+   (generate-faculty-icons.py); the angles are chosen here: a half turn for a
+   four-fold symmetric ring, a whole turn for an asymmetric centre, none for an
+   asymmetric outer ring. The curve leaves at once and settles slowly, so the
+   unit answers the pointer straight away.
 
    The cells are inside the <use>'s shadow tree, which the unit's selectors
    cannot reach; inheritance does. The unit sets --nid-turn-name and the cells
@@ -698,7 +701,7 @@
    (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
    hover state, and it is gated on prefers-reduced-motion. */
 .nid-pattern-unit {
-  --nid-turn-total: 2000ms;
+  --nid-turn-total: 1400ms;
 }
 
 .nid-mr0,
@@ -707,9 +710,9 @@
   transform-box: view-box;
   transform-origin: 50% 50%;
   animation-name: var(--nid-weave-name, none), var(--nid-turn-name, none);
-  animation-duration: 1.3s, 1.6s;
+  animation-duration: 1.3s, 1.2s;
   animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.65, 0, 0.35, 1);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.25, 0.8, 0.25, 1);
   animation-fill-mode: both, none;
 }
 
@@ -718,21 +721,21 @@
   --nid-dir: 1;
 }
 .nid-mr1 {
-  --nid-ring-at: 0.18s;
+  --nid-ring-at: 0.07s;
   --nid-dir: -1;
 }
 .nid-mr2 {
-  --nid-ring-at: 0.36s;
+  --nid-ring-at: 0.14s;
   --nid-dir: 1;
 }
 
-.nid-t0 {
+.nid-turn-none {
   --nid-turn: 0deg;
 }
-.nid-t90 {
-  --nid-turn: 90deg;
+.nid-turn-q {
+  --nid-turn: 180deg;
 }
-.nid-t360 {
+.nid-turn-full {
   --nid-turn: 360deg;
 }
 

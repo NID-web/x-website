@@ -24,12 +24,12 @@ const TARGETS = [
 ].join(",");
 
 // Seconds. The sweep down the viewport, its lean across it, a strip's unroll,
-// and one piece's spin: its outer ring starts 0.36s in and takes 1.3s (the
+// and one piece's spin: its outer ring starts 0.14s in and takes 1.3s (the
 // .nid-mr* delays and the cells' duration in globals.css).
 const DOWN = 1.4;
 const ACROSS = 0.5;
 const STRIP = 1.8;
-const SPIN = 1.7;
+const SPIN = 1.45;
 
 export function FabricReveal() {
   useEffect(() => {

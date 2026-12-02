@@ -8597,16 +8597,17 @@ state, it lands exactly where it began, and it is gated on `prefers-reduced-moti
 
 **Rings.** `generate-faculty-icons.py` puts every motif cell in a ring by its distance from the
 unit's centre: under 5 cells, under 8.5, or beyond (of a 24-cell unit; the 48-cell portrait beds are
-scaled to match). Class `nid-mr{ring} nid-t{turn}`, one path per ring and colour. The sprite goes
+scaled to match). Class `nid-mr{ring} nid-turn-{q|full|none}`, one path per ring and colour. The sprite goes
 from 6.2 KB to 6.4 KB gzipped.
 
-**How far a ring turns** is how far it can go and land exactly as it began, worked out per ring
-from the grid:
-- **90°** if the ring has four-fold symmetry: every ring of the pinwheels and mandalas (checked on
-  2 Dec 2026), and the lattice's dotted diagonals;
-- **360°** for a centre that has none: the lattice's centre seed spins on the spot;
-- **0°** for an outer ring that has none: the lattice's corner quarters, which join the next units'
-  into whole seeds and so must not leave them.
+**How far a ring turns.** It may only turn by an amount that lands it exactly as it began. The
+generator records what each ring allows, and `globals.css` picks the angle:
+- **`q`, a half turn (180°)**, if the ring has four-fold symmetry, so any number of quarter turns
+  lands. That covers every ring of the pinwheels and mandalas (checked on 2 Dec 2026) and the
+  lattice's dotted diagonals. It was a quarter turn until the user asked for more movement.
+- **`full`, 360°**, for a centre with no such symmetry: the lattice's centre seed spins on the spot.
+- **`none`, 0°**, for an outer ring with none: the lattice's corner quarters, which join the next
+  units' into whole seeds and so must not leave them.
 
 **How the cells are reached.** The cells sit in a `<use>`'s shadow tree, which no selector from the
 page can reach, but custom properties inherit into it. So each cell declares its animations as
@@ -8618,10 +8619,12 @@ pattern fill, and a rotation inside a `<use>` turns about the symbol's centre
 (`transform-box: view-box`).
 
 **Hover: the turn.**
-- The rings rotate about the unit's centre: the centre first, the middle ring 0.18s later and
-  the other way, the outer ring 0.36s later. Each turn takes 1.6s, easing in and out.
-- One run of about 2s, then the unit rests, unchanged.
-- **The run ends on a timer**, `--nid-turn-total` (2s), read by PatternShimmer. An `animationend`
+- The rings rotate about the unit's centre: the centre first, the middle ring 0.07s later and the
+  other way, the outer ring 0.14s later. Each turn takes 1.2s on `cubic-bezier(0.25, 0.8, 0.25,
+  1)`, which leaves at once and settles slowly, so the unit answers the pointer straight away. The
+  first version (0.18s apart, an ease-in-out over 1.6s) felt late to respond.
+- One run of about 1.35s, then the unit rests, unchanged.
+- **The run ends on a timer**, `--nid-turn-total` (1.4s), read by PatternShimmer. An `animationend`
   from inside a shadow tree is not something to rely on.
 - Each animated unit is now a hit rect and one `<use>`. The motif's four recoloured frames are
   gone; the turn needs none.
@@ -8635,7 +8638,7 @@ pattern fill, and a rotation inside a `<use>` turns about the symbol's centre
   from the left as it unrolls, over 1.8s with an ease-out. The clip is in the rect's own
   coordinates, so it travels with the glide.
 - The sweep is slower: 1.4s down the viewport and 0.5s across (was 1.1s and 0.35s).
-  FabricReveal's `SPIN` (1.7s) has to match the CSS: the outer ring's delay plus its spin.
+  FabricReveal's `SPIN` (1.45s) has to match the CSS: the outer ring's delay plus its spin.
 - Pending, the 3s failsafe, and the reduced-motion gate are as §117 left them.
 
 **Checking it in the browser pane.** A page the pane reports as `document.visibilityState ===

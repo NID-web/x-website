@@ -174,12 +174,13 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
 # Each motif cell belongs to a RING, by distance from the unit's centre
 # (STAGE-0-NOTES §121): the rings turn on hover, each a beat after the one
 # inside it and the middle one the other way, and spin into place in the home
-# weave. A ring's turn is how far it can go and land exactly as it began: a
-# quarter turn if the ring has four-fold symmetry (the pinwheels and mandalas);
-# otherwise a whole turn for the centre (a small seed spinning on the spot)
-# and none for the rest (the lattice's corner quarters, which join the next
-# unit's into whole seeds). Class: nid-mr{ring} nid-t{turn}; globals.css does
-# the rest.
+# weave. A ring may only turn by an amount that lands it exactly as it began,
+# so the generator records what the ring allows: `q` if it has four-fold
+# symmetry (any whole number of quarter turns: the pinwheels and mandalas);
+# otherwise `full` for the centre (a small seed spinning on the spot) and
+# `none` for the rest (the lattice's corner quarters, which join the next
+# unit's into whole seeds). Class: nid-mr{ring} nid-turn-{allows};
+# globals.css picks the angles.
 RING_EDGES = (5.0, 8.5)  # in cells of a 24-cell unit
 
 
@@ -199,9 +200,9 @@ def ring_turns(grid):
     turns = {}
     for r, cells in rings.items():
         if {(n - 1 - y, x, c) for x, y, c in cells} == cells:
-            turns[r] = 90
+            turns[r] = "q"
         else:
-            turns[r] = 360 if r == 0 else 0
+            turns[r] = "full" if r == 0 else "none"
     return turns
 
 
@@ -215,7 +216,7 @@ def motif_paths(grid, indent):
             if c != ".":
                 by.setdefault((ring_of(x, y, n), c), []).append(f"M{x} {y}h1v1h-1z")
     return "\n".join(
-        f'{indent}<path className="nid-mr{r} nid-t{turns[r]}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
+        f'{indent}<path className="nid-mr{r} nid-turn-{turns[r]}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
         for (r, c), d in sorted(by.items())
     )
 
