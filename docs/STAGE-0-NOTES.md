@@ -8190,3 +8190,36 @@ Measured as inked pixels and bounding box, the icons ran from 168 to 612 pixels:
 | Industrial | The lota is unchanged, 20×26 by nature |
 
 The grids in `design/assets/faculty-icons/` are the source of record. The Figma components still show the earlier drawings.
+
+## 117. The home page's motifs weave in
+
+**The direction.** The project owner asked (2 Dec 2026) for the motifs to appear gradually when the home page loads, "as if a fabric is slowly spreading over the homepage". The weaving version was chosen over an unrolling cloth or a dye spreading from the centre.
+
+**What it does.** On the first home visit of a session:
+- Every motif unit fills row by row, top to bottom, in twelve steps of two cells, like weft laid on a loom.
+- The units start in order down the viewport, then a little left to right: 1.1s down, 0.35s across, 0.45s per unit, about 1.9s in all.
+- The brand strips unroll left to right.
+- Text and photographs are never held back, and nothing moves or scales. Only which cells show changes, so it stays inside the motion rules (CLAUDE.md, Icons and motion).
+
+**How.**
+
+| Piece | Role |
+|---|---|
+| `THEME_SCRIPT` | Sets `<html data-fabric="pending">` before first paint, so no motif flashes and then vanishes. It does this only on the home page (one path segment, `/en`), only if `sessionStorage['nid-fabric']` is unset or the URL carries `?fabric`, and never under `prefers-reduced-motion: reduce`. |
+| `globals.css` | While `data-fabric` is set, every motif piece is clipped shut: field units, the alumni square's `<use>`s, the portrait beds, and the strips' motif `<rect>`. |
+| `FabricReveal` (`src/components/home/FabricReveal.tsx`, mounted by `HomeGrid`) | Stamps each piece's `--nid-weave-delay` from its place in the viewport, switches to `"weaving"`, records the session, and removes the attribute once the last piece is done. |
+
+**Safety.**
+- If `FabricReveal` never runs, `"pending"` opens everything after 3s on its own, so a failed script can only delay the motifs, never hide them.
+- Its clean-up timer is not cleared on unmount. React runs effects twice in development, and a cleared timer left the page in `"weaving"`.
+
+**Replay.** Add `?fabric` to the home URL.
+
+**Template-string trap.** The first draft matched the home path with a regex inside `THEME_SCRIPT`. In the template literal, `\/` loses its backslash, the inline script threw a SyntaxError, and the theme code stopped running too. The path test is now `pathname.split("/").filter(Boolean).length === 1`, which has nothing to escape.
+
+**Verified** in `next dev` under Indigo (light):
+- The first frame shows text and photographs with no motifs.
+- Mid-way, fields are half-woven.
+- At about 2s, everything is open and `data-fabric` is gone.
+- A second visit in the session plays nothing.
+- No console errors.

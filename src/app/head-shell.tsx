@@ -54,6 +54,18 @@ export const THEME_SCRIPT = `
     if (s !== "100" && ${JSON.stringify(TEXT_SIZES)}.indexOf(s) !== -1) r.setAttribute("data-text-size", s);
     r.setAttribute("data-theme", t);
     r.setAttribute("data-appearance", a);
+    // The home page's motifs weave in on the first visit of a session
+    // (FabricReveal, STAGE-0-NOTES §117). Hidden here, before first paint, so
+    // they never flash in and then vanish. The home page is the locale root,
+    // one path segment (/en). ?fabric replays it. Not under
+    // reduced motion, which keeps them as they are.
+    if (
+      location.pathname.split("/").filter(Boolean).length === 1 &&
+      (location.search.indexOf("fabric") !== -1 || !sessionStorage.getItem("nid-fabric")) &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      r.setAttribute("data-fabric", "pending");
+    }
   } catch (e) {
     document.documentElement.setAttribute("data-theme", ${JSON.stringify(DEFAULT_THEME)});
     document.documentElement.setAttribute("data-appearance", "light");

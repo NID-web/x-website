@@ -678,6 +678,76 @@
   }
 }
 
+/* ---- the home page's weave ------------------------------------------------
+   On the first home visit of a session the motifs weave in (FabricReveal,
+   STAGE-0-NOTES §117). THEME_SCRIPT sets <html data-fabric="pending"> before
+   first paint, which clips every motif piece shut; FabricReveal stamps each
+   piece's --nid-weave-delay and switches to "weaving".
+
+   A motif unit fills ROW BY ROW, top to bottom, in twelve steps (two cells a
+   step), so it reads as weft laid on a loom rather than a fade. A brand strip
+   unrolls left to right. Only the motif layers are touched: text, photographs
+   and the craft fields of a hidden theme are never held back.
+
+   Not a transform and nothing moves: what changes is which cells are shown.
+   Gated on prefers-reduced-motion, and THEME_SCRIPT never sets "pending" under
+   it. If FabricReveal never runs, "pending" opens itself after 3s, so a failed
+   script can only delay the motifs, never hide them. */
+html[data-fabric] .nid-field-motif .nid-pattern-unit,
+html[data-fabric] g.nid-field-motif > use,
+html[data-fabric] use.nid-field-motif {
+  clip-path: inset(0 0 100% 0);
+}
+
+html[data-fabric] rect.nid-field-motif {
+  clip-path: inset(0 100% 0 0);
+}
+
+html[data-fabric="pending"] .nid-field-motif .nid-pattern-unit,
+html[data-fabric="pending"] g.nid-field-motif > use,
+html[data-fabric="pending"] use.nid-field-motif,
+html[data-fabric="pending"] rect.nid-field-motif {
+  animation: nid-weave-open 1ms linear 3s forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fabric="weaving"] .nid-field-motif .nid-pattern-unit,
+  html[data-fabric="weaving"] g.nid-field-motif > use,
+  html[data-fabric="weaving"] use.nid-field-motif {
+    animation: nid-weave var(--nid-weave-duration, 0.45s) steps(12, end)
+      var(--nid-weave-delay, 0s) forwards;
+  }
+
+  html[data-fabric="weaving"] rect.nid-field-motif {
+    animation: nid-unroll calc(var(--nid-weave-duration, 0.45s) * 3) steps(30, end)
+      var(--nid-weave-delay, 0s) forwards;
+  }
+}
+
+@keyframes nid-weave {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nid-unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nid-weave-open {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* ---- the Accessibility panel's modes ----------------------------------------
    The header's accessibility button opens a panel of eight controls (NID-CONTEXT
    §12; STAGE-0-NOTES §97 for where this departs from the board). Each writes an
