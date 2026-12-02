@@ -706,16 +706,16 @@
    hover state, and it is gated on prefers-reduced-motion. Distances are in the
    symbol's own units, so 2px is two cells at any size. */
 .nid-pattern-unit {
-  --nid-shuffle-loop: 1.2s;
-  --nid-shuffle-count: 10;
+  --nid-shuffle-loop: 0.8s;
+  --nid-shuffle-count: 18;
 }
 
 .nid-mr0,
 .nid-mr1,
 .nid-mr2 {
   animation-name: var(--nid-weave-name, none), var(--nid-shuffle-name, none);
-  animation-duration: 1.3s, var(--nid-shuffle-loop, 1.2s);
-  animation-iteration-count: 1, var(--nid-shuffle-count, 10);
+  animation-duration: 1.3s, var(--nid-shuffle-loop, 0.8s);
+  animation-iteration-count: 1, var(--nid-shuffle-count, 18);
   animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 0.3, 1);
   animation-fill-mode: both, none;

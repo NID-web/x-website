@@ -8627,10 +8627,10 @@ pattern fill. Distances are in the symbol's own units, so `2px` is two cells at 
   different arrangement of the same squares; at the end every square is back where it began.
 - The rings start 0.1s apart, centre first, so the rearranging spreads outward. The centre starts
   with no delay, so the unit answers the pointer at once.
-- A loop takes 1.2s (`--nid-shuffle-loop`) on `cubic-bezier(0.4, 0, 0.3, 1)`, applied to each leg,
-  so every square eases into each corner and out of it again. It was 2s for one loop until the
-  user asked for it faster and to keep going.
-- **Up to 10 loops** (`--nid-shuffle-count`), about 12s, while the pointer stays. When it leaves,
+- A loop takes 0.8s (`--nid-shuffle-loop`), 0.2s a leg, on `cubic-bezier(0.4, 0, 0.3, 1)`,
+  applied to each leg, so every square eases into each corner and out of it again. The user tuned
+  it down from one 2s loop: 1.2s × 10 loops, then faster and longer again.
+- **Up to 18 loops** (`--nid-shuffle-count`), about 14.6s, while the pointer stays. When it leaves,
   PatternShimmer lowers the unit's inline `--nid-shuffle-count` to the loop in progress. A running
   CSS animation takes a new iteration count live, so every square finishes the loop it is on and
   stops at home, with no snap. A ring that started later may run one more loop; it still ends at

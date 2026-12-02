@@ -49,8 +49,8 @@ export function PatternShimmer() {
       if (!unit || unit.classList.contains(RUNNING)) return;
       unit.classList.add(RUNNING);
       if (!unit.closest(MOTIF)) return;
-      const loop = seconds(unit, "--nid-shuffle-loop", 1.2);
-      const count = seconds(unit, "--nid-shuffle-count", 10);
+      const loop = seconds(unit, "--nid-shuffle-loop", 0.8);
+      const count = seconds(unit, "--nid-shuffle-count", 18);
       runs.set(unit, {
         start: performance.now(),
         timer: window.setTimeout(() => stop(unit), (RING_LAG + loop * count) * 1000 + 50),
@@ -68,8 +68,8 @@ export function PatternShimmer() {
       if (event.relatedTarget instanceof Node && unit.contains(event.relatedTarget)) return;
       const run = runs.get(unit);
       if (!run || run.ending) return;
-      const loop = seconds(unit, "--nid-shuffle-loop", 1.2);
-      const count = seconds(unit, "--nid-shuffle-count", 10);
+      const loop = seconds(unit, "--nid-shuffle-loop", 0.8);
+      const count = seconds(unit, "--nid-shuffle-count", 18);
       const elapsed = (performance.now() - run.start) / 1000;
       const loops = Math.min(count, Math.floor(elapsed / loop) + 1);
       unit.style.setProperty("--nid-shuffle-count", String(loops));
