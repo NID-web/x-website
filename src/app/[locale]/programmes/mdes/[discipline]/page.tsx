@@ -38,6 +38,7 @@ export default async function DisciplinePage({ params }: Params) {
       heroPlaceholder={false}
       introTitle={t("overview")}
       railThreeUp
+      discipline={discipline}
       split="section-discipline-resources"
     />
   );
