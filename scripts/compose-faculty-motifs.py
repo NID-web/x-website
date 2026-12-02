@@ -32,15 +32,19 @@ b.c.c.b
 b.....b
 .b...b.
 ..bbb..""",
-  # a lens in a sprocketed frame
+  # a lens aperture: the round lens and four blades curling to the centre
+  # (it was a lens in a dotted square, which read as Spatial's stepwell, §111)
   "communication-design": """
-a.a.a.a
-.......
-a.bbb.a
-..bcb..
-a.bbb.a
-.......
-a.a.a.a""",
+....aa....
+..aa.baa..
+.a...b..a.
+.a..b...a.
+abb.cc.b.a
+a..bcc.bba
+.a...b..a.
+.a..b...a.
+..aab.aa..
+....aa....""",
   # a bandhani dot cluster
   "textile-apparel-lifestyle-design": """
 ...a...
