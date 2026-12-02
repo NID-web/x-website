@@ -8115,3 +8115,23 @@ The project owner's direction (2 Dec 2026): the frame around the portraits on No
 **Verified** in `next dev`:
 - Under Tanjore, the Notable Alumni tile's bed shows the lens aperture in its four corners round the portrait.
 - Both beds on `/en` paint the motif layer.
+
+## 114. The portrait bed continues the alumni field round the photograph
+
+The project owner asked (2 Dec 2026) for the portrait frames on Notable Alumni and Pride of NID to blend with the motifs to their left. **This replaces §113's corners**, which put the stream's seed in each corner.
+
+**Why it can blend.** The tile is two equal squares on the same 48-cell grid at the same size:
+
+| Half | What it draws |
+|---|---|
+| Left: the alumni field (`PatternFieldAlumni`) | The stream's lattice, 2×2 |
+| Right: the portrait bed | The photograph, a circle 4/5 wide, on its bed |
+
+**What the bed draws now.** The `corners` composition (`scripts/compose-faculty-motifs.py`) is that same lattice tiled 2×2 on the bed, with every cell inside the photograph's radius plus 1.5 cells taken out.
+
+- **No seam.** The bed starts on a unit boundary (48 ≡ 0 mod 24), so the field runs on into it.
+- **Whole seeds.** The quarter seeds where the squares meet join into whole ones, and the lattice shows all round the portrait.
+
+**The alternative.** I also built a version with only the corner quarters. The owner chose the continued lattice.
+
+**Unchanged.** The composition's name and its wiring (`#nid-motif-corners`, one `<use>` per bed) stay as §113 set them up.

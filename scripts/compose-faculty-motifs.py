@@ -9,8 +9,9 @@ three ways on the craft fields' 24x24 cell unit, one per field the site tiles:
   lattice   PatternField2  whole seeds where four units meet, one at the
                            centre, dotted diagonals; also the alumni bed
   mandala   PatternField3  the seed upright at the top, turned four times
-  corners   the portrait beds (PatternScatterAlumni/Pride): the seed in each
-            corner of a 48-cell bed, turned four times, clear of the photo
+  corners   the portrait beds (PatternScatterAlumni/Pride): the lattice 2x2
+            on a 48-cell bed, clear of the photo, so it continues the alumni
+            field beside it
 
 Letters a/b/c are the decorative accents (secondary, tertiary, quaternary),
 which is all the craft fields use; accent/primary is kept for meaning.
@@ -158,21 +159,24 @@ def mandala(slug):
     return rotate_all(g)
 
 def corners(slug):
-    """The portrait beds (Notable Alumni, Pride of NID): the seed in each corner
-    of the bed, turned four times, on the beds' own 48-cell grid. The portrait
-    is a circle 4/5 of the bed wide, so only the corners show; a cell the
-    circle would cover is left out rather than drawn under the photograph."""
+    """The portrait beds (Notable Alumni, Pride of NID): the lattice, tiled 2x2
+    on the beds' 48-cell grid, with every cell the portrait covers taken out.
+
+    The bed sits right beside the tile's alumni field, which is the same
+    lattice 2x2 at the same size (PatternFieldAlumni). Drawing the same tiling
+    means the field runs on round the photograph without a seam (§114). The
+    portrait is a circle 4/5 of the bed wide; cells inside its radius plus a
+    margin are left out rather than drawn underneath it."""
     n = 2 * N
-    cells, w, h = seed(slug)
+    unit = lattice(slug)
     g = [["."] * n for _ in range(n)]
     c = (n - 1) / 2
-    clear = 0.4 * n + 1.5               # the portrait's radius, plus a margin
-    for x, y, ch in cells:
-        X, Y = x + 1, y + 1
-        for _ in range(4):
-            if ((X - c) ** 2 + (Y - c) ** 2) ** 0.5 >= clear:
-                g[Y][X] = ch
-            X, Y = n - 1 - Y, X
+    clear = 0.4 * n + 1.5
+    for y in range(n):
+        for x in range(n):
+            ch = unit[y % N][x % N]
+            if ch != "." and ((x - c) ** 2 + (y - c) ** 2) ** 0.5 >= clear:
+                g[y][x] = ch
     return g
 
 COMPOSE = {"pinwheel": pinwheel, "lattice": lattice, "mandala": mandala, "corners": corners}
