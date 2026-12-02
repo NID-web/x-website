@@ -24,6 +24,7 @@ import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
 import { ContactList } from "@/components/sections/parts";
 import { Portrait } from "@/components/cards/PersonCard";
+import { DisciplineMotifDefs, hasDisciplineMotif } from "@/components/faculty/discipline-motifs";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage, type PageData } from "@/lib/content/getPage";
@@ -78,6 +79,10 @@ export interface SecondaryLayout {
    *  card's own 144px — a faculty member page (§83), whose records have no
    *  landscape hero. The title names them, so no name beside it. */
   portrait?: MediaAsset;
+  /** A discipline page's route segment: its brand strips tile the discipline's
+   *  own motif in place of the stream's (§120). A discipline with no motif
+   *  drawn keeps the stream's. */
+  discipline?: string;
 }
 
 export async function secondaryMetadata(path: string): Promise<Metadata> {
@@ -107,6 +112,7 @@ export async function SecondaryTemplate({
   utility,
   portrait,
   backTitles = false,
+  discipline,
   response: given,
 }: {
   path: string;
@@ -138,9 +144,12 @@ export async function SecondaryTemplate({
     )
     .filter(hasContent);
 
+  const stripMotif = discipline && hasDisciplineMotif(discipline) ? "nid-motif-discipline" : undefined;
+
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
-      <BrandStrip />
+      {stripMotif && <DisciplineMotifDefs slug={discipline!} />}
+      <BrandStrip motif={stripMotif} />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
           {/* The boards' gradient triangle / square behind the H1 is the title
@@ -271,7 +280,7 @@ export async function SecondaryTemplate({
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip logo motif={stripMotif} />
     </div>
   );
 }
