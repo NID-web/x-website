@@ -8065,3 +8065,30 @@ Verified in Chrome. In `next dev`, under Terracotta (light) and Indigo (dark):
 
 - **Communication redrawn (2 Dec 2026).** Its first seed, a lens in a dotted square, read as Spatial's stepwell. It is now an aperture: a round lens with four blades turning to the centre, so it is round where Spatial's is square.
 - **Figma.** The board "Faculty Motifs — round 1 review" and the components `Faculty Motif/<stream>/<kind>` (Foundations - Colour, Main page) are the review copies. The grids here are the source of record.
+
+## 112. The brand strips carry the streams' motifs too
+
+**The direction.** The project owner (2 Dec 2026) asked for the brand strip below the header and the one above the footer to repeat the motifs, as the pattern fields do (§111).
+
+**Where the strip is used.** One component, `BrandStrip`, draws all of them:
+- the strip under the title on every template;
+- the footer strip, with the wordmark;
+- the strip in the menu drawer.
+
+**How it was drawn.** It is a 48px band filled with an SVG `<pattern>`: a 24-cell quadrant at 2px a cell, turned four ways.
+
+**How it is drawn now.** It has the fields' two layers:
+
+| Layer | Class | What it draws |
+|---|---|---|
+| Craft | `.nid-field-craft` | The quadrant pattern, unchanged, for a theme with no stream |
+| Motif | `.nid-field-motif` | A second `<pattern>` whose tile is one `<use>` of `#nid-motif-pinwheel` (from `FacultyMotifDefs`) at 48×48 |
+
+- **Fit.** A motif unit is 24 cells, so at 2px a cell it is exactly one strip tile. The motif is drawn at the same density as the craft quadrant.
+- **Which composition.** The pinwheel, because the craft strip is itself a quadrant turned four ways.
+- **Which stream.** As in the fields, `faculty-fields.css` picks the layer and the stream from the nearest `[data-theme]`. A pattern's content inherits from the `<pattern>` element's own ancestors, and that element sits inside the strip.
+- **No shimmer.** The strip never had one.
+
+**Verified.**
+- In `next dev` on `/en/about`: under Terracotta (light), the header strip repeats the lota pinwheel. Under Henna (dark), the footer strip repeats the stepwell pinwheel. All three strips' motif layers are `inline`.
+- No console errors.
