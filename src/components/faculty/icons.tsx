@@ -89,441 +89,277 @@ export function FacultyMotifDefs() {
       <defs>
         <symbol id="nid-motif-pinwheel" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M17 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM22 15h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM6 20h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M15 1h1v1h-1zM17 1h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M15 1h1v1h-1zM17 1h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM17 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM6 18h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M17 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M15 7h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM7 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM18 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM21 16h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM4 18h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1zM5 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M21 7h1v1h-1zM22 15h1v1h-1zM22 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M17 3h1v1h-1zM19 3h1v1h-1zM20 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM18 6h1v1h-1zM2 7h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM3 19h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1zM19 20h1v1h-1zM7 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M15 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 8h1v1h-1zM2 16h1v1h-1zM16 21h1v1h-1zM2 22h1v1h-1zM8 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM17 16h1v1h-1zM7 17h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M15 7h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM18 2h1v1h-1zM4 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM20 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 6h1v1h-1zM2 7h1v1h-1zM21 16h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM3 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM19 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M15 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM21 7h1v1h-1zM1 8h1v1h-1zM22 15h1v1h-1zM2 16h1v1h-1zM16 21h1v1h-1zM22 21h1v1h-1zM2 22h1v1h-1zM8 22h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M17 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM7 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM7 19h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 15h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M18 2h1v1h-1zM19 18h1v1h-1zM5 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M16 4h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM19 16h1v1h-1zM3 19h1v1h-1zM19 20h1v1h-1zM7 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M18 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM21 18h1v1h-1zM5 19h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM17 16h1v1h-1zM7 17h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M18 2h1v1h-1zM18 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM5 19h1v1h-1zM5 21h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM17 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM18 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M19 18h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M17 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM7 21h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M18 4h1v1h-1zM4 5h1v1h-1zM5 19h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM16 6h1v1h-1zM6 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM17 16h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M17 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM19 7h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M18 4h1v1h-1zM4 5h1v1h-1zM19 18h1v1h-1zM5 19h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 15h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM4 18h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M17 3h1v1h-1zM19 3h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M17 3h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M15 4h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM17 15h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1zM8 19h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM19 15h1v1h-1zM8 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM20 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM3 16h1v1h-1zM2 19h1v1h-1zM3 20h1v1h-1zM18 20h1v1h-1zM22 20h1v1h-1zM17 21h1v1h-1zM21 21h1v1h-1zM3 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M19 4h1v1h-1zM19 6h1v1h-1zM4 19h1v1h-1zM19 19h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M2 8h1v1h-1zM21 15h1v1h-1zM21 17h1v1h-1zM6 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M21 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM20 5h1v1h-1zM20 7h1v1h-1zM2 17h1v1h-1zM3 18h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM2 21h1v1h-1zM19 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M19 2h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM4 17h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM4 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M15 2h1v1h-1zM17 2h1v1h-1zM2 6h1v1h-1zM8 21h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M15 4h1v1h-1zM6 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM17 17h1v1h-1zM8 19h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M20 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM21 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM20 3h1v1h-1zM21 4h1v1h-1zM20 5h1v1h-1zM21 6h1v1h-1zM20 7h1v1h-1zM3 16h1v1h-1zM2 17h1v1h-1zM3 18h1v1h-1zM2 19h1v1h-1zM3 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM2 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM3 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M19 2h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM19 4h1v1h-1zM19 6h1v1h-1zM4 17h1v1h-1zM4 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM4 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M15 2h1v1h-1zM17 2h1v1h-1zM2 6h1v1h-1zM2 8h1v1h-1zM21 15h1v1h-1zM21 17h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1z" />
           </g>
         </symbol>
         <symbol id="nid-motif-lattice" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M10 10h1v1h-1zM13 11h1v1h-1zM13 13h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM10 14h1v1h-1zM13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M12 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM21 21h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 1h1v1h-1zM21 1h1v1h-1zM2 20h1v1h-1zM20 20h1v1h-1zM1 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M12 12h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M0 0h1v1h-1zM22 0h1v1h-1zM1 1h1v1h-1zM21 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM21 21h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M23 23h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M10 10h1v1h-1zM10 12h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M9 11h1v1h-1zM11 11h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM14 10h1v1h-1zM14 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 2h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M21 21h1v1h-1zM22 22h1v1h-1zM21 23h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M0 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M20 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M1 21h1v1h-1zM2 22h1v1h-1zM1 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M10 10h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM10 12h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM14 10h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM14 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M20 2h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M21 21h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM21 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M1 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM1 23h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M10 10h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM13 13h1v1h-1zM12 14h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM13 9h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M12 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM21 21h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M23 1h1v1h-1zM1 21h1v1h-1zM23 21h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM12 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M12 12h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M0 0h1v1h-1zM22 0h1v1h-1zM23 1h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M23 23h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M13 11h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM10 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M14 10h1v1h-1zM12 12h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M21 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 21h1v1h-1zM23 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M2 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M14 10h1v1h-1zM13 11h1v1h-1zM12 12h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM10 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M20 0h1v1h-1zM22 0h1v1h-1zM1 21h1v1h-1zM0 22h1v1h-1zM23 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M2 20h1v1h-1zM21 23h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M15 11h1v1h-1zM15 13h1v1h-1zM11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 11h1v1h-1zM13 13h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM9 11h1v1h-1zM9 13h1v1h-1zM13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M11 11h1v1h-1zM11 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M2 20h1v1h-1zM20 20h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM9 13h1v1h-1zM15 13h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M11 11h1v1h-1zM13 11h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M10 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M11 9h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM9 13h1v1h-1zM10 14h1v1h-1zM13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM12 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 2h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM21 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M1 1h1v1h-1zM21 1h1v1h-1zM1 21h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM9 13h1v1h-1zM15 13h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM12 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M20 2h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM1 1h1v1h-1zM21 1h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM21 21h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 23h1v1h-1z" />
           </g>
         </symbol>
         <symbol id="nid-motif-mandala" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M16 10h1v1h-1zM7 13h1v1h-1zM12 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M10 7h1v1h-1zM11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM13 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M9 4h1v1h-1zM11 4h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM6 14h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M13 4h1v1h-1zM15 4h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM4 10h1v1h-1zM19 13h1v1h-1zM17 15h1v1h-1zM9 16h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M17 9h1v1h-1zM19 9h1v1h-1zM17 11h1v1h-1zM6 12h1v1h-1zM4 14h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M14 7h1v1h-1zM7 9h1v1h-1zM6 10h1v1h-1zM17 13h1v1h-1zM16 14h1v1h-1zM19 15h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M14 1h1v1h-1zM14 3h1v1h-1zM2 8h1v1h-1zM2 10h1v1h-1zM22 14h1v1h-1zM21 15h1v1h-1zM9 20h1v1h-1zM9 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M13 2h1v1h-1zM15 2h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM21 13h1v1h-1zM20 14h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M10 7h1v1h-1zM11 9h1v1h-1zM16 10h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM7 13h1v1h-1zM12 14h1v1h-1zM13 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M9 4h1v1h-1zM11 4h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M13 4h1v1h-1zM15 4h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM14 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 9h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM16 14h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM9 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M14 1h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM14 3h1v1h-1zM2 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM2 10h1v1h-1zM21 13h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM21 15h1v1h-1zM9 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM9 22h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M12 14h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M11 7h1v1h-1zM13 7h1v1h-1zM7 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM16 13h1v1h-1zM12 16h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M10 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M9 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 14h1v1h-1zM18 15h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M11 5h1v1h-1zM13 5h1v1h-1zM10 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M5 8h1v1h-1zM7 8h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM14 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM12 18h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM2 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM2 11h1v1h-1zM1 12h1v1h-1zM2 13h1v1h-1zM21 14h1v1h-1zM22 15h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M20 9h1v1h-1zM20 11h1v1h-1zM20 13h1v1h-1zM3 14h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM1 8h1v1h-1zM21 10h1v1h-1zM22 11h1v1h-1zM21 12h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM13 21h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM3 8h1v1h-1zM3 10h1v1h-1zM3 12h1v1h-1zM20 15h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM12 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-b)" d="M11 7h1v1h-1zM13 7h1v1h-1zM7 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM16 13h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M9 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM8 16h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1zM14 18h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M11 5h1v1h-1zM13 5h1v1h-1zM5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM1 8h1v1h-1zM2 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM21 10h1v1h-1zM2 11h1v1h-1zM22 11h1v1h-1zM1 12h1v1h-1zM21 12h1v1h-1zM2 13h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM21 14h1v1h-1zM22 15h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM3 8h1v1h-1zM20 9h1v1h-1zM3 10h1v1h-1zM20 11h1v1h-1zM3 12h1v1h-1zM20 13h1v1h-1zM3 14h1v1h-1zM20 15h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM7 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM12 16h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM10 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M9 5h1v1h-1zM15 5h1v1h-1zM4 9h1v1h-1zM18 9h1v1h-1zM19 10h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM18 15h1v1h-1zM8 18h1v1h-1zM13 19h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M11 5h1v1h-1zM13 5h1v1h-1zM10 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M10 4h1v1h-1zM14 4h1v1h-1zM5 8h1v1h-1zM19 14h1v1h-1zM14 18h1v1h-1zM9 19h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM12 18h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 11h1v1h-1zM20 13h1v1h-1zM12 20h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M12 2h1v1h-1zM1 10h1v1h-1zM2 11h1v1h-1zM1 12h1v1h-1zM11 21h1v1h-1zM12 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M11 3h1v1h-1zM13 3h1v1h-1zM3 10h1v1h-1zM3 12h1v1h-1zM10 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M11 1h1v1h-1zM13 1h1v1h-1zM22 11h1v1h-1zM21 12h1v1h-1zM22 13h1v1h-1zM10 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M10 4h1v1h-1zM14 4h1v1h-1zM9 5h1v1h-1zM15 5h1v1h-1zM5 8h1v1h-1zM4 9h1v1h-1zM18 9h1v1h-1zM19 10h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM19 14h1v1h-1zM18 15h1v1h-1zM8 18h1v1h-1zM14 18h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M11 5h1v1h-1zM13 5h1v1h-1zM5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M11 3h1v1h-1zM13 3h1v1h-1zM3 10h1v1h-1zM20 11h1v1h-1zM3 12h1v1h-1zM20 13h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M11 1h1v1h-1zM13 1h1v1h-1zM12 2h1v1h-1zM1 10h1v1h-1zM2 11h1v1h-1zM22 11h1v1h-1zM1 12h1v1h-1zM21 12h1v1h-1zM22 13h1v1h-1zM11 21h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM7 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM12 16h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM10 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 14h1v1h-1zM18 15h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M5 8h1v1h-1zM7 8h1v1h-1zM5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM20 13h1v1h-1zM3 14h1v1h-1zM22 15h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM3 10h1v1h-1zM22 11h1v1h-1zM3 12h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM20 15h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM8 16h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM7 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM12 16h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM10 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M9 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 14h1v1h-1zM18 15h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M11 5h1v1h-1zM13 5h1v1h-1zM10 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M5 8h1v1h-1zM7 8h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM14 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM12 18h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM1 12h1v1h-1zM3 14h1v1h-1zM22 15h1v1h-1zM14 20h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M20 11h1v1h-1zM20 13h1v1h-1zM12 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM9 3h1v1h-1zM15 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM20 15h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M11 3h1v1h-1zM13 3h1v1h-1zM3 10h1v1h-1zM3 12h1v1h-1zM10 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M11 7h1v1h-1zM13 7h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M9 5h1v1h-1zM15 5h1v1h-1zM9 7h1v1h-1zM15 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM8 16h1v1h-1zM14 16h1v1h-1zM8 18h1v1h-1zM14 18h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M11 5h1v1h-1zM13 5h1v1h-1zM5 10h1v1h-1zM18 11h1v1h-1zM5 12h1v1h-1zM18 13h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM9 3h1v1h-1zM15 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM1 10h1v1h-1zM22 11h1v1h-1zM1 12h1v1h-1zM22 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M11 3h1v1h-1zM13 3h1v1h-1zM3 10h1v1h-1zM20 11h1v1h-1zM3 12h1v1h-1zM20 13h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M12 14h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M16 10h1v1h-1zM7 11h1v1h-1zM16 12h1v1h-1zM7 13h1v1h-1zM11 16h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M10 7h1v1h-1zM12 7h1v1h-1zM13 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M18 14h1v1h-1zM9 16h1v1h-1zM13 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M10 5h1v1h-1zM14 5h1v1h-1zM14 7h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM18 10h1v1h-1zM5 13h1v1h-1zM16 14h1v1h-1zM9 18h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM2 8h1v1h-1zM2 10h1v1h-1zM1 11h1v1h-1zM2 12h1v1h-1zM1 13h1v1h-1zM22 14h1v1h-1zM21 15h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM20 10h1v1h-1zM20 12h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM1 9h1v1h-1zM21 9h1v1h-1zM22 10h1v1h-1zM21 11h1v1h-1zM22 12h1v1h-1zM21 13h1v1h-1zM2 14h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M3 9h1v1h-1zM3 11h1v1h-1zM3 13h1v1h-1zM20 14h1v1h-1zM13 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM12 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 7h1v1h-1zM12 7h1v1h-1zM16 10h1v1h-1zM7 11h1v1h-1zM16 12h1v1h-1zM7 13h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M10 5h1v1h-1zM14 5h1v1h-1zM14 7h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM18 10h1v1h-1zM5 13h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM9 16h1v1h-1zM9 18h1v1h-1zM13 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM2 8h1v1h-1zM1 9h1v1h-1zM21 9h1v1h-1zM2 10h1v1h-1zM22 10h1v1h-1zM1 11h1v1h-1zM21 11h1v1h-1zM2 12h1v1h-1zM22 12h1v1h-1zM1 13h1v1h-1zM21 13h1v1h-1zM2 14h1v1h-1zM22 14h1v1h-1zM21 15h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM3 9h1v1h-1zM20 10h1v1h-1zM3 11h1v1h-1zM20 12h1v1h-1zM3 13h1v1h-1zM20 14h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1z" />
           </g>
         </symbol>
         <symbol id="nid-motif-strip" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M7 6h1v1h-1zM17 7h1v1h-1zM4 9h1v1h-1zM6 16h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M14 4h1v1h-1zM19 14h1v1h-1zM16 17h1v1h-1zM9 19h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M21 5h1v1h-1zM2 18h1v1h-1zM18 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M18 2h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM19 5h1v1h-1zM1 6h1v1h-1zM5 17h1v1h-1zM22 17h1v1h-1zM4 18h1v1h-1zM20 19h1v1h-1zM5 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M17 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM6 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M3 2h1v1h-1zM5 2h1v1h-1zM21 3h1v1h-1zM2 20h1v1h-1zM20 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M17 1h1v1h-1zM19 3h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM18 6h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M17 3h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M14 4h1v1h-1zM7 6h1v1h-1zM17 7h1v1h-1zM4 9h1v1h-1zM19 14h1v1h-1zM6 16h1v1h-1zM16 17h1v1h-1zM9 19h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M3 2h1v1h-1zM5 2h1v1h-1zM21 3h1v1h-1zM21 5h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M17 1h1v1h-1zM18 2h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM19 5h1v1h-1zM1 6h1v1h-1zM18 6h1v1h-1zM5 17h1v1h-1zM22 17h1v1h-1zM4 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM5 21h1v1h-1zM6 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M17 3h1v1h-1zM17 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM6 20h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M13 4h1v1h-1zM9 5h1v1h-1zM18 9h1v1h-1zM4 10h1v1h-1zM19 13h1v1h-1zM5 14h1v1h-1zM10 19h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-b)" d="M15 6h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM16 9h1v1h-1zM18 14h1v1h-1zM6 15h1v1h-1zM17 15h1v1h-1zM14 16h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM5 7h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1zM7 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M12 5h1v1h-1zM10 6h1v1h-1zM17 10h1v1h-1zM5 11h1v1h-1zM18 12h1v1h-1zM6 13h1v1h-1zM13 17h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-b)" d="M14 5h1v1h-1zM8 6h1v1h-1zM17 8h1v1h-1zM5 9h1v1h-1zM7 14h1v1h-1zM8 17h1v1h-1zM15 17h1v1h-1zM9 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M16 5h1v1h-1zM6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M16 1h1v1h-1zM6 2h1v1h-1zM20 3h1v1h-1zM21 6h1v1h-1zM1 7h1v1h-1zM2 8h1v1h-1zM21 15h1v1h-1zM3 16h1v1h-1zM22 16h1v1h-1zM3 20h1v1h-1zM17 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M5 5h1v1h-1zM19 6h1v1h-1zM21 17h1v1h-1zM6 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M15 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM20 7h1v1h-1zM2 17h1v1h-1zM21 19h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM7 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M17 2h1v1h-1zM6 4h1v1h-1zM18 5h1v1h-1zM2 6h1v1h-1zM4 17h1v1h-1zM5 18h1v1h-1zM18 18h1v1h-1zM17 19h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M13 4h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM10 6h1v1h-1zM18 9h1v1h-1zM4 10h1v1h-1zM17 10h1v1h-1zM5 11h1v1h-1zM18 12h1v1h-1zM6 13h1v1h-1zM19 13h1v1h-1zM5 14h1v1h-1zM13 17h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM10 19h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-b)" d="M14 5h1v1h-1zM8 6h1v1h-1zM15 6h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM17 8h1v1h-1zM5 9h1v1h-1zM16 9h1v1h-1zM7 14h1v1h-1zM18 14h1v1h-1zM6 15h1v1h-1zM17 15h1v1h-1zM14 16h1v1h-1zM8 17h1v1h-1zM15 17h1v1h-1zM9 18h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M16 5h1v1h-1zM6 6h1v1h-1zM17 6h1v1h-1zM5 7h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1zM7 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M16 1h1v1h-1zM6 2h1v1h-1zM15 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM20 3h1v1h-1zM2 4h1v1h-1zM21 6h1v1h-1zM1 7h1v1h-1zM20 7h1v1h-1zM2 8h1v1h-1zM21 15h1v1h-1zM3 16h1v1h-1zM22 16h1v1h-1zM2 17h1v1h-1zM21 19h1v1h-1zM3 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM17 21h1v1h-1zM7 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M17 2h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM18 5h1v1h-1zM2 6h1v1h-1zM19 6h1v1h-1zM4 17h1v1h-1zM21 17h1v1h-1zM5 18h1v1h-1zM18 18h1v1h-1zM17 19h1v1h-1zM6 21h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M15 4h1v1h-1zM7 5h1v1h-1zM17 6h1v1h-1zM5 7h1v1h-1zM4 8h1v1h-1zM5 16h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1zM7 18h1v1h-1zM16 18h1v1h-1zM8 19h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M16 5h1v1h-1zM6 6h1v1h-1zM18 7h1v1h-1zM19 15h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M18 1h1v1h-1zM4 2h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM21 4h1v1h-1zM1 5h1v1h-1zM19 6h1v1h-1zM3 7h1v1h-1zM21 17h1v1h-1zM2 19h1v1h-1zM3 20h1v1h-1zM18 20h1v1h-1zM6 21h1v1h-1zM5 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M18 3h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM20 18h1v1h-1zM4 19h1v1h-1zM19 19h1v1h-1zM5 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M17 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM20 5h1v1h-1zM2 6h1v1h-1zM20 16h1v1h-1zM4 17h1v1h-1zM3 18h1v1h-1zM22 18h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM7 20h1v1h-1zM20 20h1v1h-1zM4 21h1v1h-1zM19 21h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M4 4h1v1h-1zM18 5h1v1h-1zM4 6h1v1h-1zM19 17h1v1h-1zM5 18h1v1h-1zM18 18h1v1h-1zM6 19h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M15 4h1v1h-1zM7 5h1v1h-1zM16 5h1v1h-1zM6 6h1v1h-1zM17 6h1v1h-1zM5 7h1v1h-1zM18 7h1v1h-1zM4 8h1v1h-1zM19 15h1v1h-1zM5 16h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1zM7 18h1v1h-1zM16 18h1v1h-1zM8 19h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M18 1h1v1h-1zM4 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM21 4h1v1h-1zM1 5h1v1h-1zM20 5h1v1h-1zM2 6h1v1h-1zM19 6h1v1h-1zM3 7h1v1h-1zM20 16h1v1h-1zM4 17h1v1h-1zM21 17h1v1h-1zM3 18h1v1h-1zM22 18h1v1h-1zM2 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM3 20h1v1h-1zM7 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM19 21h1v1h-1zM5 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M18 3h1v1h-1zM4 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM18 5h1v1h-1zM4 6h1v1h-1zM19 17h1v1h-1zM5 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM19 19h1v1h-1zM5 20h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM17 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M16 6h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM18 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M18 2h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM4 18h1v1h-1zM7 19h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1zM5 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M19 18h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M17 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM7 21h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M17 3h1v1h-1zM19 3h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM18 6h1v1h-1zM4 7h1v1h-1zM19 16h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM3 19h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1zM19 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M18 4h1v1h-1zM4 5h1v1h-1zM5 19h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM16 6h1v1h-1zM6 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM17 16h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M17 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM16 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM20 6h1v1h-1zM2 7h1v1h-1zM19 7h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM21 16h1v1h-1zM3 17h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM17 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M18 2h1v1h-1zM4 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 6h1v1h-1zM4 7h1v1h-1zM19 16h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM19 20h1v1h-1zM5 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M18 4h1v1h-1zM4 5h1v1h-1zM19 18h1v1h-1zM5 19h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 18h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-a)" d="M5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 15h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM6 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM4 18h1v1h-1zM20 19h1v1h-1zM6 20h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M17 3h1v1h-1zM19 3h1v1h-1zM20 17h1v1h-1zM6 18h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-a)" d="M15 5h1v1h-1zM7 6h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM15 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM21 5h1v1h-1zM1 6h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM22 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM8 20h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M17 3h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M10 9h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M18 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM3 6h1v1h-1zM6 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M6 3h1v1h-1zM7 4h1v1h-1zM17 5h1v1h-1zM21 5h1v1h-1zM5 6h1v1h-1zM19 7h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM2 18h1v1h-1zM16 19h1v1h-1zM17 20h1v1h-1zM18 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM19 5h1v1h-1zM4 18h1v1h-1zM19 18h1v1h-1zM20 19h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M19 1h1v1h-1zM3 2h1v1h-1zM17 3h1v1h-1zM21 3h1v1h-1zM2 5h1v1h-1zM20 17h1v1h-1zM21 18h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M5 2h1v1h-1zM6 5h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM4 16h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M19 3h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM4 5h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM18 19h1v1h-1zM4 20h1v1h-1zM19 20h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-a)" d="M13 9h1v1h-1zM9 10h1v1h-1zM14 13h1v1h-1zM10 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t90" fill="var(--nid-motif-c)" d="M10 9h1v1h-1zM14 10h1v1h-1zM9 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-a)" d="M19 1h1v1h-1zM3 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM2 3h1v1h-1zM17 3h1v1h-1zM21 3h1v1h-1zM1 4h1v1h-1zM2 5h1v1h-1zM3 6h1v1h-1zM20 17h1v1h-1zM21 18h1v1h-1zM22 19h1v1h-1zM2 20h1v1h-1zM6 20h1v1h-1zM21 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM20 21h1v1h-1zM4 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-b)" d="M5 2h1v1h-1zM6 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM17 5h1v1h-1zM21 5h1v1h-1zM5 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM19 7h1v1h-1zM4 16h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM18 17h1v1h-1zM2 18h1v1h-1zM6 18h1v1h-1zM17 18h1v1h-1zM16 19h1v1h-1zM17 20h1v1h-1zM18 21h1v1h-1z" />
+            <path className="nid-mr2 nid-t90" fill="var(--nid-motif-c)" d="M4 3h1v1h-1zM19 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM4 18h1v1h-1zM19 18h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM4 20h1v1h-1zM19 20h1v1h-1z" />
           </g>
         </symbol>
         <symbol id="nid-motif-alumni" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 10h1v1h-1zM10 11h1v1h-1zM15 12h1v1h-1zM12 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM13 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 8h1v1h-1zM13 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M11 10h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM11 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 20h1v1h-1zM22 20h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1zM21 23h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M0 0h1v1h-1zM22 0h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 3h1v1h-1zM1 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M11 8h1v1h-1zM13 8h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M11 10h1v1h-1zM13 10h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM15 12h1v1h-1zM12 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M0 20h1v1h-1zM22 20h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM23 3h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1zM1 23h1v1h-1zM21 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M0 0h1v1h-1zM22 0h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M8 9h1v1h-1zM15 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM8 13h1v1h-1zM14 15h1v1h-1zM11 16h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M12 9h1v1h-1zM8 11h1v1h-1zM15 12h1v1h-1zM11 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M12 7h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM15 14h1v1h-1zM10 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M11 10h1v1h-1zM14 11h1v1h-1zM12 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M12 11h1v1h-1zM11 12h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 1h1v1h-1zM2 3h1v1h-1zM22 3h1v1h-1zM23 4h1v1h-1zM21 20h1v1h-1zM3 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 1h1v1h-1zM0 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M0 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M19 0h1v1h-1zM3 2h1v1h-1zM0 19h1v1h-1zM1 20h1v1h-1zM20 21h1v1h-1zM4 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M3 0h1v1h-1zM23 2h1v1h-1zM23 22h1v1h-1zM2 23h1v1h-1zM20 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 0h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M12 7h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM8 9h1v1h-1zM15 10h1v1h-1zM16 11h1v1h-1zM7 12h1v1h-1zM8 13h1v1h-1zM15 14h1v1h-1zM10 15h1v1h-1zM14 15h1v1h-1zM11 16h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M12 9h1v1h-1zM11 10h1v1h-1zM8 11h1v1h-1zM14 11h1v1h-1zM15 12h1v1h-1zM12 13h1v1h-1zM11 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M12 11h1v1h-1zM11 12h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M19 0h1v1h-1zM20 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM22 3h1v1h-1zM23 4h1v1h-1zM0 19h1v1h-1zM1 20h1v1h-1zM21 20h1v1h-1zM20 21h1v1h-1zM3 22h1v1h-1zM4 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M3 0h1v1h-1zM0 1h1v1h-1zM23 2h1v1h-1zM0 21h1v1h-1zM23 22h1v1h-1zM2 23h1v1h-1zM20 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM0 23h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M12 9h1v1h-1zM13 10h1v1h-1zM10 11h1v1h-1zM15 12h1v1h-1zM10 13h1v1h-1zM11 14h1v1h-1zM12 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 12h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 10h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM14 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M12 11h1v1h-1zM11 12h1v1h-1zM12 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 1h1v1h-1zM22 1h1v1h-1zM0 21h1v1h-1zM22 21h1v1h-1zM21 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 23h1v1h-1zM22 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 0h1v1h-1zM21 0h1v1h-1zM23 2h1v1h-1zM23 20h1v1h-1zM1 22h1v1h-1zM2 23h1v1h-1zM20 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 0h1v1h-1zM23 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M12 9h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM9 12h1v1h-1zM15 12h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM12 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M12 11h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM12 13h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M1 0h1v1h-1zM21 0h1v1h-1zM0 1h1v1h-1zM22 1h1v1h-1zM23 2h1v1h-1zM23 20h1v1h-1zM0 21h1v1h-1zM22 21h1v1h-1zM1 22h1v1h-1zM21 22h1v1h-1zM2 23h1v1h-1zM20 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M23 0h1v1h-1zM23 22h1v1h-1zM0 23h1v1h-1zM22 23h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M10 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 11h1v1h-1zM10 12h1v1h-1zM13 13h1v1h-1zM12 14h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM9 13h1v1h-1zM10 14h1v1h-1zM13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M12 10h1v1h-1zM11 11h1v1h-1zM14 12h1v1h-1zM11 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM12 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM21 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1zM21 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 1h1v1h-1zM21 1h1v1h-1zM1 21h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 1h1v1h-1zM23 21h1v1h-1zM1 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 23h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM9 13h1v1h-1zM15 13h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M12 10h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM12 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM12 12h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM1 1h1v1h-1zM21 1h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM21 21h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM23 1h1v1h-1zM23 21h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1zM1 23h1v1h-1zM21 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 23h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M15 11h1v1h-1zM15 13h1v1h-1zM11 15h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 11h1v1h-1zM13 13h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM9 11h1v1h-1zM9 13h1v1h-1zM13 15h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M11 11h1v1h-1zM11 13h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM22 20h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M2 20h1v1h-1zM20 20h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM9 13h1v1h-1zM15 13h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M11 11h1v1h-1zM13 11h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM2 22h1v1h-1zM20 22h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM0 22h1v1h-1zM22 22h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw0" fill="var(--nid-motif-a)" d="M10 11h1v1h-1zM10 13h1v1h-1zM11 14h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-b)" d="M13 10h1v1h-1zM15 12h1v1h-1z" />
-            <path className="nid-mw0" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM13 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-a)" d="M11 10h1v1h-1zM9 12h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-b)" d="M14 11h1v1h-1zM14 13h1v1h-1zM13 14h1v1h-1z" />
-            <path className="nid-mw1" fill="var(--nid-motif-c)" d="M15 8h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM12 13h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
-            <path className="nid-mw2" fill="var(--nid-motif-c)" d="M17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
-            <path className="nid-mw3" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M22 1h1v1h-1zM22 21h1v1h-1zM21 22h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 1h1v1h-1zM0 21h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M0 23h1v1h-1zM22 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M21 0h1v1h-1zM20 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M1 0h1v1h-1zM1 22h1v1h-1zM2 23h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM23 22h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-a)" d="M11 10h1v1h-1zM10 11h1v1h-1zM9 12h1v1h-1zM10 13h1v1h-1zM11 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-b)" d="M13 10h1v1h-1zM14 11h1v1h-1zM15 12h1v1h-1zM14 13h1v1h-1zM13 14h1v1h-1z" />
+            <path className="nid-mr0 nid-t360" fill="var(--nid-motif-c)" d="M8 8h1v1h-1zM15 8h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM12 13h1v1h-1zM8 15h1v1h-1zM15 15h1v1h-1z" />
+            <path className="nid-mr1 nid-t90" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM17 6h1v1h-1zM6 17h1v1h-1zM17 17h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M21 0h1v1h-1zM22 1h1v1h-1zM22 21h1v1h-1zM21 22h1v1h-1zM20 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M1 0h1v1h-1zM0 1h1v1h-1zM0 21h1v1h-1zM1 22h1v1h-1zM2 23h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM23 22h1v1h-1zM0 23h1v1h-1zM22 23h1v1h-1z" />
           </g>
         </symbol>
         <symbol id="nid-motif-corners" viewBox="0 0 48 48">
           <g className="nid-field-terracotta">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 20h1v1h-1zM46 44h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM0 22h1v1h-1zM2 24h1v1h-1zM46 46h1v1h-1zM1 47h1v1h-1zM25 47h1v1h-1zM45 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM46 24h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M46 20h1v1h-1zM0 44h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M47 3h1v1h-1zM46 22h1v1h-1zM1 23h1v1h-1zM45 23h1v1h-1zM47 27h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1zM21 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM0 24h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M0 20h1v1h-1zM46 20h1v1h-1zM0 44h1v1h-1zM46 44h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM47 3h1v1h-1zM0 22h1v1h-1zM46 22h1v1h-1zM1 23h1v1h-1zM45 23h1v1h-1zM2 24h1v1h-1zM47 27h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1zM46 46h1v1h-1zM1 47h1v1h-1zM21 47h1v1h-1zM25 47h1v1h-1zM45 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM6 6h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM0 24h1v1h-1zM46 24h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
           </g>
           <g className="nid-field-tanjore">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M20 1h1v1h-1zM44 1h1v1h-1zM2 3h1v1h-1zM46 3h1v1h-1zM47 4h1v1h-1zM36 7h1v1h-1zM8 9h1v1h-1zM40 11h1v1h-1zM2 27h1v1h-1zM46 27h1v1h-1zM47 28h1v1h-1zM39 38h1v1h-1zM11 40h1v1h-1zM0 43h1v1h-1zM1 44h1v1h-1zM45 44h1v1h-1zM20 45h1v1h-1zM4 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 1h1v1h-1zM24 1h1v1h-1zM0 21h1v1h-1zM47 22h1v1h-1zM23 46h1v1h-1zM2 47h1v1h-1zM20 47h1v1h-1zM26 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M41 6h1v1h-1zM0 23h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M19 0h1v1h-1zM43 0h1v1h-1zM3 2h1v1h-1zM27 2h1v1h-1zM9 8h1v1h-1zM0 19h1v1h-1zM1 20h1v1h-1zM45 20h1v1h-1zM7 36h1v1h-1zM38 39h1v1h-1zM44 45h1v1h-1zM3 46h1v1h-1zM27 46h1v1h-1zM28 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M3 0h1v1h-1zM27 0h1v1h-1zM23 2h1v1h-1zM47 2h1v1h-1zM2 23h1v1h-1zM0 25h1v1h-1zM47 26h1v1h-1zM0 45h1v1h-1zM24 45h1v1h-1zM47 46h1v1h-1zM44 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM47 0h1v1h-1zM6 6h1v1h-1zM47 24h1v1h-1zM0 47h1v1h-1zM24 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M19 0h1v1h-1zM43 0h1v1h-1zM20 1h1v1h-1zM44 1h1v1h-1zM3 2h1v1h-1zM27 2h1v1h-1zM2 3h1v1h-1zM46 3h1v1h-1zM47 4h1v1h-1zM36 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM40 11h1v1h-1zM0 19h1v1h-1zM1 20h1v1h-1zM45 20h1v1h-1zM2 27h1v1h-1zM46 27h1v1h-1zM47 28h1v1h-1zM7 36h1v1h-1zM39 38h1v1h-1zM38 39h1v1h-1zM11 40h1v1h-1zM0 43h1v1h-1zM1 44h1v1h-1zM45 44h1v1h-1zM20 45h1v1h-1zM44 45h1v1h-1zM3 46h1v1h-1zM27 46h1v1h-1zM4 47h1v1h-1zM28 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M3 0h1v1h-1zM27 0h1v1h-1zM0 1h1v1h-1zM24 1h1v1h-1zM23 2h1v1h-1zM47 2h1v1h-1zM0 21h1v1h-1zM47 22h1v1h-1zM2 23h1v1h-1zM0 25h1v1h-1zM47 26h1v1h-1zM0 45h1v1h-1zM24 45h1v1h-1zM23 46h1v1h-1zM47 46h1v1h-1zM2 47h1v1h-1zM20 47h1v1h-1zM26 47h1v1h-1zM44 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM47 0h1v1h-1zM6 6h1v1h-1zM41 6h1v1h-1zM0 23h1v1h-1zM47 24h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1zM0 47h1v1h-1zM24 47h1v1h-1z" />
           </g>
           <g className="nid-field-indigo">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M0 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM46 1h1v1h-1zM47 20h1v1h-1zM0 21h1v1h-1zM1 24h1v1h-1zM45 24h1v1h-1zM46 25h1v1h-1zM46 45h1v1h-1zM1 46h1v1h-1zM25 46h1v1h-1zM45 46h1v1h-1zM2 47h1v1h-1zM20 47h1v1h-1zM26 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M47 22h1v1h-1zM0 23h1v1h-1zM23 46h1v1h-1zM46 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 0h1v1h-1zM21 0h1v1h-1zM25 0h1v1h-1zM45 0h1v1h-1zM23 2h1v1h-1zM47 2h1v1h-1zM46 21h1v1h-1zM1 22h1v1h-1zM45 22h1v1h-1zM2 23h1v1h-1zM0 25h1v1h-1zM47 26h1v1h-1zM47 44h1v1h-1zM0 45h1v1h-1zM22 45h1v1h-1zM24 45h1v1h-1zM21 46h1v1h-1zM44 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 0h1v1h-1zM47 0h1v1h-1zM46 23h1v1h-1zM47 24h1v1h-1zM47 46h1v1h-1zM0 47h1v1h-1zM22 47h1v1h-1zM24 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M1 0h1v1h-1zM21 0h1v1h-1zM25 0h1v1h-1zM45 0h1v1h-1zM0 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM46 1h1v1h-1zM23 2h1v1h-1zM47 2h1v1h-1zM47 20h1v1h-1zM0 21h1v1h-1zM46 21h1v1h-1zM1 22h1v1h-1zM45 22h1v1h-1zM2 23h1v1h-1zM1 24h1v1h-1zM45 24h1v1h-1zM0 25h1v1h-1zM46 25h1v1h-1zM47 26h1v1h-1zM47 44h1v1h-1zM0 45h1v1h-1zM22 45h1v1h-1zM24 45h1v1h-1zM46 45h1v1h-1zM1 46h1v1h-1zM21 46h1v1h-1zM25 46h1v1h-1zM45 46h1v1h-1zM2 47h1v1h-1zM20 47h1v1h-1zM26 47h1v1h-1zM44 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M23 0h1v1h-1zM47 0h1v1h-1zM47 22h1v1h-1zM0 23h1v1h-1zM46 23h1v1h-1zM47 24h1v1h-1zM23 46h1v1h-1zM47 46h1v1h-1zM0 47h1v1h-1zM22 47h1v1h-1zM24 47h1v1h-1zM46 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
           </g>
           <g className="nid-field-peacock">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM46 2h1v1h-1zM0 20h1v1h-1zM2 24h1v1h-1zM1 25h1v1h-1zM45 25h1v1h-1zM46 26h1v1h-1zM46 44h1v1h-1zM1 45h1v1h-1zM25 45h1v1h-1zM45 45h1v1h-1zM2 46h1v1h-1zM20 46h1v1h-1zM26 46h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM47 21h1v1h-1zM0 22h1v1h-1zM46 24h1v1h-1zM23 45h1v1h-1zM46 46h1v1h-1zM1 47h1v1h-1zM25 47h1v1h-1zM45 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM47 23h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1zM23 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M1 1h1v1h-1zM21 1h1v1h-1zM25 1h1v1h-1zM45 1h1v1h-1zM46 20h1v1h-1zM1 21h1v1h-1zM45 21h1v1h-1zM2 22h1v1h-1zM0 26h1v1h-1zM0 44h1v1h-1zM21 45h1v1h-1zM44 46h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M23 1h1v1h-1zM47 1h1v1h-1zM46 22h1v1h-1zM1 23h1v1h-1zM45 23h1v1h-1zM0 24h1v1h-1zM47 25h1v1h-1zM47 45h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1zM21 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM47 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM1 1h1v1h-1zM21 1h1v1h-1zM25 1h1v1h-1zM45 1h1v1h-1zM0 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM46 2h1v1h-1zM0 20h1v1h-1zM46 20h1v1h-1zM1 21h1v1h-1zM45 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM1 25h1v1h-1zM45 25h1v1h-1zM0 26h1v1h-1zM46 26h1v1h-1zM0 44h1v1h-1zM46 44h1v1h-1zM1 45h1v1h-1zM21 45h1v1h-1zM25 45h1v1h-1zM45 45h1v1h-1zM2 46h1v1h-1zM20 46h1v1h-1zM26 46h1v1h-1zM44 46h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM23 1h1v1h-1zM47 1h1v1h-1zM47 21h1v1h-1zM0 22h1v1h-1zM46 22h1v1h-1zM1 23h1v1h-1zM45 23h1v1h-1zM0 24h1v1h-1zM46 24h1v1h-1zM47 25h1v1h-1zM23 45h1v1h-1zM47 45h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1zM46 46h1v1h-1zM1 47h1v1h-1zM21 47h1v1h-1zM25 47h1v1h-1zM45 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM47 23h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1zM23 47h1v1h-1zM47 47h1v1h-1z" />
           </g>
           <g className="nid-field-henna">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM26 2h1v1h-1zM44 2h1v1h-1zM46 2h1v1h-1zM0 20h1v1h-1zM44 20h1v1h-1zM2 24h1v1h-1zM2 26h1v1h-1zM46 26h1v1h-1zM2 44h1v1h-1zM20 44h1v1h-1zM46 44h1v1h-1zM2 46h1v1h-1zM20 46h1v1h-1zM26 46h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM0 22h1v1h-1zM46 24h1v1h-1zM46 46h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M2 20h1v1h-1zM46 20h1v1h-1zM2 22h1v1h-1zM0 26h1v1h-1zM0 44h1v1h-1zM44 44h1v1h-1zM44 46h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M46 22h1v1h-1zM0 24h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M6 6h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M2 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM44 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM26 2h1v1h-1zM44 2h1v1h-1zM46 2h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM44 20h1v1h-1zM46 20h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM46 26h1v1h-1zM0 44h1v1h-1zM2 44h1v1h-1zM20 44h1v1h-1zM44 44h1v1h-1zM46 44h1v1h-1zM2 46h1v1h-1zM20 46h1v1h-1zM26 46h1v1h-1zM44 46h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M0 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM46 0h1v1h-1zM0 22h1v1h-1zM46 22h1v1h-1zM0 24h1v1h-1zM46 24h1v1h-1zM0 46h1v1h-1zM22 46h1v1h-1zM24 46h1v1h-1zM46 46h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M6 6h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1z" />
           </g>
           <g className="nid-field-lotus">
-            <path className="nid-mw4" fill="var(--nid-motif-a)" d="M22 1h1v1h-1zM46 1h1v1h-1zM45 24h1v1h-1zM46 25h1v1h-1zM46 45h1v1h-1zM45 46h1v1h-1zM20 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-b)" d="M0 1h1v1h-1zM24 1h1v1h-1zM0 21h1v1h-1zM1 24h1v1h-1zM1 46h1v1h-1zM25 46h1v1h-1zM2 47h1v1h-1zM26 47h1v1h-1z" />
-            <path className="nid-mw4" fill="var(--nid-motif-c)" d="M41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM47 22h1v1h-1zM0 23h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1zM23 46h1v1h-1zM46 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-a)" d="M21 0h1v1h-1zM45 0h1v1h-1zM46 21h1v1h-1zM45 22h1v1h-1zM22 45h1v1h-1zM21 46h1v1h-1zM44 47h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-b)" d="M1 0h1v1h-1zM25 0h1v1h-1zM1 22h1v1h-1zM2 23h1v1h-1zM0 25h1v1h-1zM0 45h1v1h-1zM24 45h1v1h-1z" />
-            <path className="nid-mw5" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM47 0h1v1h-1zM6 6h1v1h-1zM46 23h1v1h-1zM47 24h1v1h-1zM47 46h1v1h-1zM0 47h1v1h-1zM22 47h1v1h-1zM24 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-a)" d="M21 0h1v1h-1zM45 0h1v1h-1zM22 1h1v1h-1zM46 1h1v1h-1zM46 21h1v1h-1zM45 22h1v1h-1zM45 24h1v1h-1zM46 25h1v1h-1zM22 45h1v1h-1zM46 45h1v1h-1zM21 46h1v1h-1zM45 46h1v1h-1zM20 47h1v1h-1zM44 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-b)" d="M1 0h1v1h-1zM25 0h1v1h-1zM0 1h1v1h-1zM24 1h1v1h-1zM0 21h1v1h-1zM1 22h1v1h-1zM2 23h1v1h-1zM1 24h1v1h-1zM0 25h1v1h-1zM0 45h1v1h-1zM24 45h1v1h-1zM1 46h1v1h-1zM25 46h1v1h-1zM2 47h1v1h-1zM26 47h1v1h-1z" />
+            <path className="nid-mr2 nid-t0" fill="var(--nid-motif-c)" d="M23 0h1v1h-1zM47 0h1v1h-1zM6 6h1v1h-1zM41 6h1v1h-1zM8 8h1v1h-1zM39 8h1v1h-1zM47 22h1v1h-1zM0 23h1v1h-1zM46 23h1v1h-1zM47 24h1v1h-1zM8 39h1v1h-1zM39 39h1v1h-1zM6 41h1v1h-1zM41 41h1v1h-1zM23 46h1v1h-1zM47 46h1v1h-1zM0 47h1v1h-1zM22 47h1v1h-1zM24 47h1v1h-1zM46 47h1v1h-1z" />
           </g>
         </symbol>
       </defs>

@@ -678,126 +678,77 @@
   }
 }
 
-/* ---- the motifs' hover ripple ---------------------------------------------
-   A stream motif unit (an animated field's .nid-field-motif layer) does not
-   cut between frames as the craft units above do. Frame 0, the resting motif,
-   never animates; frames 1-3 lie on top of it and each CROSSFADES in over the
-   one before, holds, and the last fades back out to frame 0. One run, about
-   four seconds, then the unit rests (STAGE-0-NOTES §121).
+/* ---- the motifs' turn ------------------------------------------------------
+   A stream motif unit (an animated field's .nid-field-motif layer) TURNS on
+   hover: its rings rotate about the unit's centre, the centre first, each ring
+   a beat after the one inside it, the middle ring the other way, and every
+   ring lands exactly where it began, so the unit comes to rest unchanged
+   (STAGE-0-NOTES §121). How far each ring may go is in its cells' class
+   (.nid-t90 / .nid-t360 / .nid-t0, generate-faculty-icons.py).
 
-   Within a frame the change RIPPLES out from the unit's centre: every motif
-   cell carries a timing group (.nid-mw0-5, generate-faculty-icons.py), whose
-   ring sets how long after the centre it turns. The cells are inside the
-   <use>'s shadow tree, which the frame's selectors cannot reach; what does
-   reach them is inheritance, so a frame switches its cells on by setting
-   --nid-ripple-name and they read their own ring delay. Changing the name from
-   `none` to a keyframes name is what starts the run, so the name is set only
-   while the unit is hovered or running, never at rest.
+   The cells are inside the <use>'s shadow tree, which the unit's selectors
+   cannot reach; inheritance does. The unit sets --nid-turn-name and the cells
+   read their own ring's delay, direction and turn. Changing the name from
+   `none` to a keyframes name is what starts the run, so it is set only while
+   the unit is hovered or running. PatternShimmer keeps
+   .nid-pattern-unit--running on for --nid-turn-total, so a turn finishes if
+   the pointer leaves.
 
-   PatternShimmer keeps .nid-pattern-unit--running on for
-   --nid-ripple-total, so the run finishes if the pointer leaves. Nothing moves
-   or scales; colours change. Gated on prefers-reduced-motion. */
+   A deliberate exception to "hover is a colour change, never a transform"
+   (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
+   hover state, and it is gated on prefers-reduced-motion. */
 .nid-pattern-unit {
-  --nid-ripple-total: 4200ms;
+  --nid-turn-total: 2000ms;
 }
 
-.nid-mw0,
-.nid-mw1,
-.nid-mw2,
-.nid-mw3,
-.nid-mw4,
-.nid-mw5 {
-  animation-name: var(--nid-weave-name, none), var(--nid-ripple-name, none);
-  animation-duration: 0.7s, var(--nid-ripple-duration, 1.7s);
-  animation-delay:
-    calc(var(--nid-weave-delay, 0s) + var(--nid-stitch-at)),
-    calc(var(--nid-ripple-delay, 0s) + var(--nid-ring-at));
-  animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1), ease-in-out;
-  animation-fill-mode: both;
+.nid-mr0,
+.nid-mr1,
+.nid-mr2 {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation-name: var(--nid-weave-name, none), var(--nid-turn-name, none);
+  animation-duration: 1.3s, 1.6s;
+  animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: both, none;
 }
 
-/* Ring (centre, middle, outer) for the ripple; stitch pass for the weave, the
-   first pass scattered across the whole unit before the second fills in. */
-.nid-mw0 {
+.nid-mr0 {
   --nid-ring-at: 0s;
-  --nid-stitch-at: 0s;
+  --nid-dir: 1;
 }
-.nid-mw1 {
-  --nid-ring-at: 0.06s;
-  --nid-stitch-at: 0.45s;
+.nid-mr1 {
+  --nid-ring-at: 0.18s;
+  --nid-dir: -1;
 }
-.nid-mw2 {
-  --nid-ring-at: 0.22s;
-  --nid-stitch-at: 0.15s;
-}
-.nid-mw3 {
-  --nid-ring-at: 0.28s;
-  --nid-stitch-at: 0.6s;
-}
-.nid-mw4 {
-  --nid-ring-at: 0.44s;
-  --nid-stitch-at: 0.3s;
-}
-.nid-mw5 {
-  --nid-ring-at: 0.5s;
-  --nid-stitch-at: 0.75s;
+.nid-mr2 {
+  --nid-ring-at: 0.36s;
+  --nid-dir: 1;
 }
 
-.nid-motif-frame {
-  opacity: 0;
+.nid-t0 {
+  --nid-turn: 0deg;
+}
+.nid-t90 {
+  --nid-turn: 90deg;
+}
+.nid-t360 {
+  --nid-turn: 360deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nid-pattern-unit:hover .nid-motif-frame,
-  .nid-pattern-unit--running .nid-motif-frame {
-    opacity: 1;
-    --nid-ripple-name: nid-ripple-through;
-    --nid-ripple-duration: 1.7s;
-  }
-
-  .nid-pattern-unit:hover .nid-motif-f2,
-  .nid-pattern-unit--running .nid-motif-f2 {
-    --nid-ripple-delay: 1s;
-  }
-
-  .nid-pattern-unit:hover .nid-motif-f3,
-  .nid-pattern-unit--running .nid-motif-f3 {
-    --nid-ripple-name: nid-ripple-last;
-    --nid-ripple-duration: 1.6s;
-    --nid-ripple-delay: 2s;
+  .nid-pattern-unit:hover,
+  .nid-pattern-unit--running {
+    --nid-turn-name: nid-turn;
   }
 }
 
-/* Frames 1 and 2: fade in, hold until the next frame is fully in above them
-   (it starts 1s later and takes 0.6s), then drop out unseen beneath it. */
-@keyframes nid-ripple-through {
-  0% {
-    opacity: 0;
+@keyframes nid-turn {
+  from {
+    transform: rotate(0deg);
   }
-  35% {
-    opacity: 1;
-  }
-  99.9% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* Frame 3: fade in, hold, fade back out to the resting frame 0. */
-@keyframes nid-ripple-last {
-  0% {
-    opacity: 0;
-  }
-  37.5% {
-    opacity: 1;
-  }
-  62.5% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
+  to {
+    transform: rotate(calc(var(--nid-turn) * var(--nid-dir)));
   }
 }
 
@@ -807,16 +758,15 @@
    before first paint, which clips every motif piece shut; FabricReveal stamps
    each piece's --nid-weave-delay and switches to "weaving".
 
-   A motif unit is STITCHED in: its cells fade in by timing group (.nid-mw*
-   above), a scattered first pass across the whole unit, then a second pass
-   between them, so the cloth thickens rather than being wiped on. Weaving
-   unclips the piece and sets --nid-weave-name, which its cells inherit
-   through the <use>. A brand strip is a pattern fill, whose tile the strip's
-   properties do not reach, so it unrolls left to right instead, smoothly.
-   Only the motif layers are touched: text, photographs and the craft fields of
-   a hidden theme are never held back.
+   Each motif piece SPINS INTO PLACE: its rings (.nid-mr*, above) fade in
+   while turning the last part of a sixth of a circle, centre first, the middle
+   ring the other way, easing to a stop. Weaving unclips the piece and sets
+   --nid-weave-name, which its cells inherit through the <use>. A brand strip is
+   a pattern fill, whose tile the strip's properties do not reach, so the strip
+   itself glides in from the left as it unrolls. Only the motif layers are
+   touched: text, photographs and the craft fields of a hidden theme are never
+   held back.
 
-   Not a transform and nothing moves: what changes is which cells are shown.
    Gated on prefers-reduced-motion, and THEME_SCRIPT never sets "pending" under
    it. If FabricReveal never runs, "pending" opens itself after 3s, so a failed
    script can only delay the motifs, never hide them. */
@@ -842,7 +792,7 @@ html[data-fabric="pending"] rect.nid-field-motif {
   html[data-fabric="weaving"] g.nid-field-motif > use,
   html[data-fabric="weaving"] use.nid-field-motif {
     clip-path: none;
-    --nid-weave-name: nid-stitch;
+    --nid-weave-name: nid-spin-in;
   }
 
   html[data-fabric="weaving"] rect.nid-field-motif {
@@ -851,21 +801,26 @@ html[data-fabric="pending"] rect.nid-field-motif {
   }
 }
 
-@keyframes nid-stitch {
+@keyframes nid-spin-in {
   from {
     opacity: 0;
+    transform: rotate(calc(-60deg * var(--nid-dir)));
   }
   to {
     opacity: 1;
+    transform: rotate(0deg);
   }
 }
 
+/* The clip is in the rect's own coordinates, so it travels with the glide. */
 @keyframes nid-unroll {
   from {
     clip-path: inset(0 100% 0 0);
+    transform: translateX(-96px);
   }
   to {
     clip-path: inset(0 0 0 0);
+    transform: translateX(0);
   }
 }
 

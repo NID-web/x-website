@@ -8583,47 +8583,61 @@ content — Spatial Experience Design still has none, and Exhibition may belong 
   palette), `faculty-fields.css` hides the motif layer and the craft strip shows, as on every page.
 
 
-## 121. The motifs move more gently: a crossfading ripple, and a stitched weave
+## 121. The motifs move: their rings turn on hover and spin into place on load
 
-The stream motifs' two animations were busy. On hover, a unit cut every cell to the next colour at
-once, every 0.38s, ten times over (about 15s of flicker). On load (§117), each unit was wiped open
-row by row in 12 hard steps in under half a second. Both now ease. The craft fields' shimmer, which
-only the hidden themes show, is unchanged.
+The stream motifs' two animations were busy without moving. On hover, a unit cut every cell to the
+next colour at once, every 0.38s, ten times over (about 15s of flicker). On load (§117), each unit
+was wiped open row by row in 12 hard steps in under half a second. A first rework (crossfades, a
+colour ripple, a stitched fade-in) was judged too subtle to notice: the user asked for movement,
+done gracefully. The craft fields' shimmer, which only the hidden themes show, is unchanged.
 
-**Timing groups.** `generate-faculty-icons.py` tags every motif cell with one of six classes,
-`nid-mw0`…`nid-mw5` = ring × 2 + stitch:
-- **ring** (0–2): distance from the unit's centre, split at 5 and 8.5 cells of a 24-cell unit;
-- **stitch** (0–1): a fixed hash of the cell's position (`crc32("x,y") & 1`), so each pass is
-  scattered rather than a stripe.
+**A deliberate exception** to CLAUDE.md's "hover states are colour changes … never a transform",
+recorded there beside the linked-tile arrow. This is a pattern's motion, not a control's hover
+state, it lands exactly where it began, and it is gated on `prefers-reduced-motion`.
 
-One path per timing group and colour, so the sprite grows from 6.2 KB to 6.9 KB gzipped.
-`globals.css` turns each class into two delays, `--nid-ring-at` and `--nid-stitch-at`.
+**Rings.** `generate-faculty-icons.py` puts every motif cell in a ring by its distance from the
+unit's centre: under 5 cells, under 8.5, or beyond (of a 24-cell unit; the 48-cell portrait beds are
+scaled to match). Class `nid-mr{ring} nid-t{turn}`, one path per ring and colour. The sprite goes
+from 6.2 KB to 6.4 KB gzipped.
+
+**How far a ring turns** is how far it can go and land exactly as it began, worked out per ring
+from the grid:
+- **90°** if the ring has four-fold symmetry: every ring of the pinwheels and mandalas (checked on
+  2 Dec 2026), and the lattice's dotted diagonals;
+- **360°** for a centre that has none: the lattice's centre seed spins on the spot;
+- **0°** for an outer ring that has none: the lattice's corner quarters, which join the next units'
+  into whole seeds and so must not leave them.
 
 **How the cells are reached.** The cells sit in a `<use>`'s shadow tree, which no selector from the
-page can reach, but custom properties inherit into it. The cells therefore declare their animations
-as `var(--nid-weave-name, none), var(--nid-ripple-name, none)`, and a unit or frame switches them on
-by setting the name. Changing a name from `none` to a keyframes name is what starts a run, so the
-names are set only while it should play. Checked in Chrome on 2 Dec 2026 before building on it: an
-animation driven this way runs inside a `<use>`, inside a nested `<use>`, and inside a pattern fill.
+page can reach, but custom properties inherit into it. So each cell declares its animations as
+`var(--nid-weave-name, none), var(--nid-turn-name, none)` and reads its own ring's delay, direction
+and turn. A unit or piece switches them on by setting the name; changing a name from `none` to a
+keyframes name is what starts a run, so names are set only while a run should play. Checked in
+Chrome on 2 Dec 2026: animations driven this way run inside a `<use>`, a nested `<use>` and a
+pattern fill, and a rotation inside a `<use>` turns about the symbol's centre
+(`transform-box: view-box`).
 
-**Hover: crossfade and ripple.**
-- Frame 0, the resting motif, never animates. Frames 1–3 (`.nid-motif-frame`) lie on top of it,
-  invisible at rest.
-- Each frame fades in over the one before (0.6s), holds, and drops out unseen once the next one is
-  fully in; frame 3 fades back out to frame 0. One run of about 4.1s, then the unit rests.
-- Within a frame, the ring sets when a cell turns: the centre first, then the middle ring 0.22s
-  later, then the outer ring 0.44s later. The colour spreads outward like dye.
-- **The run ends on a timer**, `--nid-ripple-total` (4.2s), read by PatternShimmer. An
-  `animationend` from inside a shadow tree is not something to rely on.
+**Hover: the turn.**
+- The rings rotate about the unit's centre: the centre first, the middle ring 0.18s later and
+  the other way, the outer ring 0.36s later. Each turn takes 1.6s, easing in and out.
+- One run of about 2s, then the unit rests, unchanged.
+- **The run ends on a timer**, `--nid-turn-total` (2s), read by PatternShimmer. An `animationend`
+  from inside a shadow tree is not something to rely on.
+- Each animated unit is now a hit rect and one `<use>`. The motif's four recoloured frames are
+  gone; the turn needs none.
 
-**Weave: stitched.**
-- In `weaving`, a unit or static motif `<use>` is unclipped and sets `--nid-weave-name: nid-stitch`.
-  Its cells fade in over 0.7s by stitch pass: pass 0 of each ring at 0, 0.15 and 0.3s, then pass 1
-  at 0.45, 0.6 and 0.75s. A scattered first layer lands across the whole unit, and the second fills
-  in between, so the cloth thickens rather than being wiped on.
+**Weave: spin into place.**
+- In `weaving`, a unit or static motif `<use>` is unclipped and sets `--nid-weave-name:
+  nid-spin-in`. Each ring fades in while turning the last 60° into place, with the same order and
+  directions as the hover. Each takes 1.3s and eases out to a stop.
 - A brand strip is a pattern fill, and its tile inherits from the pattern element, not from the
-  strip's rect, so a delay set on the rect cannot reach its cells. It still unrolls left to right,
-  now over 1.8s with an ease-out, not in 30 hard steps.
-- The sweep is slower: 1.4s down the viewport and 0.5s across (was 1.1s and 0.35s). FabricReveal's
-  `STITCH` (1.45s) has to match the CSS: the last pass's delay plus a cell's fade.
+  strip's rect, so a delay set on the rect cannot reach its cells. The strip itself glides 96px in
+  from the left as it unrolls, over 1.8s with an ease-out. The clip is in the rect's own
+  coordinates, so it travels with the glide.
+- The sweep is slower: 1.4s down the viewport and 0.5s across (was 1.1s and 0.35s).
+  FabricReveal's `SPIN` (1.7s) has to match the CSS: the outer ring's delay plus its spin.
 - Pending, the 3s failsafe, and the reduced-motion gate are as §117 left them.
+
+**Checking it in the browser pane.** A page the pane reports as `document.visibilityState ===
+"hidden"` does not advance its animations, so screenshots show every motif at rest, as if nothing
+ran. Check the visibility first, or the turn looks broken when it is not.

@@ -185,114 +185,66 @@ export function PatternField1({ className }: PatternFieldProps) {
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
       </g>
     </svg>
@@ -479,114 +431,66 @@ export function PatternField2({ className }: PatternFieldProps) {
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-lattice" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
       </g>
     </svg>
@@ -773,114 +677,66 @@ export function PatternField3({ className }: PatternFieldProps) {
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 0)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 81)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 162)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(0 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(81 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(162 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
         <g className="nid-pattern-unit" transform="translate(243 243)">
           <rect width="81" height="81" fill="transparent" />
           <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-f0" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f1" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f2" />
-          <use href="#nid-motif-mandala" width="81" height="81" className="nid-motif-frame nid-motif-f3" />
         </g>
       </g>
     </svg>

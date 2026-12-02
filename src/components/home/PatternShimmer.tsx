@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Global document event listener that keeps a hovered pattern unit's run going
- * to its end: the craft units' shimmer, and the stream motifs' ripple (§121).
+ * to its end: the craft units' shimmer, and the stream motifs' turn (§121).
  */
 
 const RUNNING = "nid-pattern-unit--running";
@@ -21,11 +21,11 @@ export function PatternShimmer() {
       const unit = target.closest(UNIT);
       if (!unit || unit.classList.contains(RUNNING)) return;
       unit.classList.add(RUNNING);
-      // A stream motif unit's ripple runs inside its <use>s' shadow trees, and
+      // A stream motif unit's turn runs inside its <use>s' shadow trees, and
       // animationend from there is not something to rely on, so it ends on a timer
-      // (--nid-ripple-total, globals.css; STAGE-0-NOTES §121).
+      // (--nid-turn-total, globals.css; STAGE-0-NOTES §121).
       if (unit.closest(MOTIF)) {
-        const total = parseFloat(getComputedStyle(unit).getPropertyValue("--nid-ripple-total")) || 4200;
+        const total = parseFloat(getComputedStyle(unit).getPropertyValue("--nid-turn-total")) || 2000;
         window.setTimeout(() => unit.classList.remove(RUNNING), total);
       }
     };

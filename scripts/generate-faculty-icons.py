@@ -34,7 +34,6 @@ Run with: npm run generate:faculty-icons
 import json
 import os
 import shutil
-import zlib
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -172,33 +171,52 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
     open(OUT_DISCIPLINES, "w", encoding="utf-8").write(tsx)
 
 
-# Each motif cell belongs to one of six timing groups (STAGE-0-NOTES §121): its
-# ring, by distance from the unit's centre (the hover ripple recolours the
-# centre first), and one of two stitch passes, scattered by a fixed hash (the
-# home weave lays one pass across the whole unit, then the other). The class
-# is nid-mw{ring * 2 + stitch}; globals.css turns it into the two delays.
+# Each motif cell belongs to a RING, by distance from the unit's centre
+# (STAGE-0-NOTES §121): the rings turn on hover, each a beat after the one
+# inside it and the middle one the other way, and spin into place in the home
+# weave. A ring's turn is how far it can go and land exactly as it began: a
+# quarter turn if the ring has four-fold symmetry (the pinwheels and mandalas);
+# otherwise a whole turn for the centre (a small seed spinning on the spot)
+# and none for the rest (the lattice's corner quarters, which join the next
+# unit's into whole seeds). Class: nid-mr{ring} nid-t{turn}; globals.css does
+# the rest.
 RING_EDGES = (5.0, 8.5)  # in cells of a 24-cell unit
 
 
-def timing_group(x, y, n):
+def ring_of(x, y, n):
     c = (n - 1) / 2
     d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 * 24 / n
-    ring = sum(d >= e for e in RING_EDGES)
-    stitch = zlib.crc32(f"{x},{y}".encode()) & 1
-    return ring * 2 + stitch
+    return sum(d >= e for e in RING_EDGES)
+
+
+def ring_turns(grid):
+    n = len(grid)
+    rings = {}
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            if c != ".":
+                rings.setdefault(ring_of(x, y, n), set()).add((x, y, c))
+    turns = {}
+    for r, cells in rings.items():
+        if {(n - 1 - y, x, c) for x, y, c in cells} == cells:
+            turns[r] = 90
+        else:
+            turns[r] = 360 if r == 0 else 0
+    return turns
 
 
 def motif_paths(grid, indent):
-    """paths() for a motif: one <path> per timing group and colour."""
+    """paths() for a motif: one <path> per ring and colour."""
     n = len(grid)
+    turns = ring_turns(grid)
     by = {}
     for y, row in enumerate(grid):
         for x, c in enumerate(row):
             if c != ".":
-                by.setdefault((timing_group(x, y, n), c), []).append(f"M{x} {y}h1v1h-1z")
+                by.setdefault((ring_of(x, y, n), c), []).append(f"M{x} {y}h1v1h-1z")
     return "\n".join(
-        f'{indent}<path className="nid-mw{w}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
-        for (w, c), d in sorted(by.items())
+        f'{indent}<path className="nid-mr{r} nid-t{turns[r]}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
+        for (r, c), d in sorted(by.items())
     )
 
 
