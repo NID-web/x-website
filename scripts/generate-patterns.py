@@ -35,9 +35,8 @@ FIELD_UNITS = {"PatternFieldAlumni": 2}
 SOURCE = os.path.join(ROOT, "design", "assets", "patterns", "home-patterns.json")
 OUT = os.path.join(ROOT, "src", "components", "home", "patterns.tsx")
 THEMES_CSS = os.path.join(ROOT, "src", "styles", "themes.css")
-# The faculty streams, each tiled over the craft field when its theme is on
-# (scripts/generate-faculty-icons.py, src/styles/faculty-fields.css).
-FACULTIES = os.path.join(ROOT, "design", "assets", "faculty-icons", "faculties.json")
+# The faculty streams' motifs replace the craft field when a stream's theme is on
+# (scripts/generate-faculty-icons.py, src/styles/faculty-fields.css, §111).
 
 # Same preference order as scripts/generate-motifs.py.
 SEMANTIC_BY_PRIMITIVE = [
@@ -98,22 +97,35 @@ def main():
             out.append(f'{indent}<path fill="{fill}" d="{d}" />')
         return chr(10).join(out)
 
-    faculties = json.load(open(FACULTIES, encoding="utf-8"))
+    # The streams' motifs (STAGE-0-NOTES §111): which composition fills which
+    # field. The alumni bed is the lattice, static like its craft field.
+    FIELD_KIND = {"PatternField1": "pinwheel", "PatternField2": "lattice",
+                  "PatternField3": "mandala", "PatternFieldAlumni": "lattice"}
 
-    def faculty_layers(units):
-        """One <g> per stream, its icon tiled on the same unit grid as the craft
-        field, so a 4x4 field is sixteen icons and the alumni bed's 2x2 is four.
-        The icons are <symbol>s from FacultyIconDefs; CSS shows one layer."""
-        out = []
-        for f in faculties:
+    def motif_layer(label, units, animated):
+        """The motif layer, on the craft field's own unit grid. Each unit <use>s
+        the kind's <symbol> (FacultyMotifDefs), once per frame,, which holds every stream's
+        motif; CSS paints the one for the nearest theme. Animated fields carry
+        the craft units' structure (a hit rect, four frames), so the existing
+        shimmer (globals.css) runs on them unchanged."""
+        kind = FIELD_KIND[label]
+        if not animated:
             uses = chr(10).join(
-                f'          <use href="#nid-faculty-{f["slug"]}" x="{c * unit_px:g}" y="{r * unit_px:g}" '
+                f'        <use href="#nid-motif-{kind}" className="nid-motif-f0" x="{c * unit_px:g}" y="{r * unit_px:g}" '
                 f'width="{unit_px:g}" height="{unit_px:g}" />'
-                for r in range(units)
-                for c in range(units)
+                for r in range(units) for c in range(units)
             )
-            out.append(f'        <g className="nid-field-{f["theme"]}">' + chr(10) + uses + chr(10) + "        </g>")
-        return chr(10).join(out)
+            return f'      <g className="nid-field-motif">' + chr(10) + uses + chr(10) + "      </g>"
+        cells = chr(10).join(
+            f'''        <g className="nid-pattern-unit" transform="translate({c * unit_px:g} {r * unit_px:g})">
+          <rect width="{unit_px:g}" height="{unit_px:g}" fill="transparent" />
+''' + chr(10).join(
+                f'          <use href="#nid-motif-{kind}" width="{unit_px:g}" height="{unit_px:g}" className="nid-pattern-frame nid-motif-f{i}" />'
+                for i in range(4)
+            ) + chr(10) + "        </g>"
+            for r in range(units) for c in range(units)
+        )
+        return f'      <g className="nid-field-motif">' + chr(10) + cells + chr(10) + "      </g>"
 
     for field in data["fields"]:
         label = field["label"]
@@ -145,7 +157,7 @@ export function {label}({{ className }}: PatternFieldProps) {{
         </pattern>
       </defs>
       <rect className="nid-field-craft" width="100%" height="100%" fill="url(#{pid})" />
-{faculty_layers(units)}
+{motif_layer(label, units, False)}
     </svg>
   );
 }}''')
@@ -194,7 +206,7 @@ export function {label}({{ className }}: PatternFieldProps) {{
       <g className="nid-field-craft">
 {cells}
       </g>
-{faculty_layers(units)}
+{motif_layer(label, units, True)}
     </svg>
   );
 }}''')

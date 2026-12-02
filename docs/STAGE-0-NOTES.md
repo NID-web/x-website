@@ -7992,3 +7992,76 @@ The board draws a 268×48 row with a one-line name (NID-CONTEXT §3.5). Craft na
 - The theme menu lists the six streams, each icon in its own palette.
 - `/en/about/our-themes` shows six cards with no console errors.
 - A stored hidden theme (`tiger`) loads as `peacock`.
+
+## 111. The streams' motifs fill the pattern fields; the faculty icons only name the streams
+
+The project owner's direction (2 Dec 2026) is in two parts:
+
+- **Icons name, motifs fill.** A faculty icon only names its stream, in the picker, the header and the Our Themes cards. The pattern fields are filled by **motifs derived from the icons**, with rotational symmetry like the craft fields.
+- **Replaces part of §110.** In §110 every field tiled the icon itself. That stops here.
+
+### The motifs
+
+Each stream has a **seed**: a small shape taken from its icon.
+
+| Stream | Seed |
+|---|---|
+| Industrial Design | the lota |
+| Communication Design | a lens in a dotted frame |
+| Textile, Apparel & Lifestyle Design | a bandhani dot |
+| Design for Digital Futures | a kolam loop round a dot |
+| Spatial Experience Design | stepwell terraces |
+| Interdisciplinary Design Studies | two interlocking diamonds |
+
+`scripts/compose-faculty-motifs.py` composes each seed three ways on the craft fields' own unit, a 24×24 cell grid of 81px. There is one composition per field:
+
+| Composition | Field | Symmetry |
+|---|---|---|
+| Pinwheel | `PatternField1` | The seed off-centre, turned four times. Rotational and unmirrored, like the craft Field 1. |
+| Lattice | `PatternField2` and the static alumni bed | Whole seeds where four units meet, one at the centre, and dotted diagonals. Its corners join when the field tiles. |
+| Mandala | `PatternField3` | The seed upright at the top, turned four times so it faces out on every side. |
+
+The seeds are widened to even sides by doubling their middle column and row. A symmetric seed therefore stays symmetric about the unit's centre line, which falls between cells, as in the craft fields.
+
+Like the craft fields, the motifs use only the three decorative accents (a/b/c → secondary, tertiary, quaternary). `accent/primary` stays reserved for meaning.
+
+The 18 grids in `design/assets/faculty-icons/motifs/` are the source of record. You can edit a seed and rerun the composer, or hand-edit a grid and not rerun it. The composer overwrites the grids.
+
+### How a field paints them
+
+`npm run generate:faculty-icons` emits `FacultyMotifDefs` and the field CSS.
+
+**The sprite.** `FacultyMotifDefs` is a sprite the locale layout renders once. It holds three `<symbol>`s, one per composition. Each symbol holds all six streams' motifs, each in its own `.nid-field-<theme>` group. The fills are `var(--nid-motif-a|b|c)`.
+
+**The field.** `generate-patterns.py` gives every field a `.nid-field-motif` layer on the craft field's unit grid.
+
+- An animated field's units copy the craft units' structure: a hit rect plus four `<use class="nid-pattern-frame nid-motif-f0…f3">`. The existing shimmer (`globals.css`) runs on them unchanged.
+- The alumni bed has one `<use class="nid-motif-f0">` per unit and no shimmer, like its craft field.
+
+**Which stream shows.** Nothing in the field names a stream. `faculty-fields.css` decides it from the nearest `[data-theme]`:
+
+1. A stream's theme hides `.nid-field-craft` and shows `.nid-field-motif`.
+2. It also shows its own `.nid-field-<theme>` group inside the symbol. Custom properties inherit into a `<use>`'s shadow tree, and the document's class rules match the clones.
+3. The shimmer frames recolour the same cells. `.nid-motif-f1…f3` turn the three accents round, while the craft frames move a few cells.
+
+Verified in Chrome. In `next dev`, under Terracotta (light) and Indigo (dark):
+
+- the craft layer is `display: none` and the motif layer `inline`;
+- one stream's motif is painted;
+- hovering a unit runs the shimmer, one frame visible at a time, with no console errors.
+
+### Weight
+
+**The rejected version.** The first version gave each frame its own symbols. That repeated every path four times, about 106 KB of markup on every page.
+
+**What shipped.** The frames are now CSS recolourings of one `<use>`. The sprite is about 15 KB.
+
+| Measure | Value |
+|---|---|
+| Built `/en` (LIVE, 2 Dec 2026) | 479 KB, 73 KB gzipped |
+| `patterns.tsx` | 75 KB, down from 81 KB with §110's six icon layers |
+
+### Open
+
+- **Communication and Spatial look alike.** Their seeds are both a dotted square round a centre. TODO(designer): a more distinct Communication seed.
+- **Figma.** The board "Faculty Motifs — round 1 review" and the components `Faculty Motif/<stream>/<kind>` (Foundations - Colour, Main page) are the review copies. The grids here are the source of record.
