@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Header } from "@/components/header/Header";
 import { PatternShimmer } from "@/components/home/PatternShimmer";
-import { FacultyIconDefs } from "@/components/faculty/icons";
+import { FacultyMotifDefs } from "@/components/faculty/icons";
 import { NavTrail } from "@/components/spine/NavTrail";
 import { SkipLink } from "@/components/spine/SkipLink";
 import { getSiteChrome } from "@/lib/content/getSiteChrome";
@@ -59,9 +59,9 @@ export default async function LocaleLayout({
                 pointer leaves. One delegated listener for every pattern tile
                 on the site (src/components/home/PatternShimmer.tsx). */}
             <PatternShimmer />
-            {/* The faculty icons as <symbol>s, which every pattern field tiles
+            {/* The streams' motifs as <symbol>s, which every pattern field tiles
                 (src/styles/faculty-fields.css). */}
-            <FacultyIconDefs />
+            <FacultyMotifDefs />
             <Header menu={menu} />
             {children}
           </ThemeProvider>

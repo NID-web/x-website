@@ -181,114 +181,120 @@ export function PatternField1({ className }: PatternFieldProps) {
           </g>
         </g>
       </g>
-        <g className="nid-field-terracotta">
-          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+      <g className="nid-field-motif">
+        <g className="nid-pattern-unit" transform="translate(0 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-tanjore">
-          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-indigo">
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(162 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-peacock">
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(243 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-henna">
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(0 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-lotus">
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
+        <g className="nid-pattern-unit" transform="translate(162 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-pinwheel" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -469,114 +475,120 @@ export function PatternField2({ className }: PatternFieldProps) {
           </g>
         </g>
       </g>
-        <g className="nid-field-terracotta">
-          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+      <g className="nid-field-motif">
+        <g className="nid-pattern-unit" transform="translate(0 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-tanjore">
-          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-indigo">
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(162 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-peacock">
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(243 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-henna">
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(0 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-lotus">
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
+        <g className="nid-pattern-unit" transform="translate(162 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-lattice" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -757,114 +769,120 @@ export function PatternField3({ className }: PatternFieldProps) {
           </g>
         </g>
       </g>
-        <g className="nid-field-terracotta">
-          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+      <g className="nid-field-motif">
+        <g className="nid-pattern-unit" transform="translate(0 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-tanjore">
-          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-indigo">
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(162 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-peacock">
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(243 0)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-henna">
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(0 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
-        <g className="nid-field-lotus">
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
+        <g className="nid-pattern-unit" transform="translate(81 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
         </g>
+        <g className="nid-pattern-unit" transform="translate(162 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 81)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 162)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(0 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(81 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(162 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+        <g className="nid-pattern-unit" transform="translate(243 243)">
+          <rect width="81" height="81" fill="transparent" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f0" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f1" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f2" />
+          <use href="#nid-motif-mandala" width="81" height="81" className="nid-pattern-frame nid-motif-f3" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -887,42 +905,12 @@ export function PatternFieldAlumni({ className }: PatternFieldProps) {
         </pattern>
       </defs>
       <rect className="nid-field-craft" width="100%" height="100%" fill="url(#nid-patternfieldalumni)" />
-        <g className="nid-field-terracotta">
-          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
-        </g>
-        <g className="nid-field-tanjore">
-          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
-        </g>
-        <g className="nid-field-indigo">
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
-        </g>
-        <g className="nid-field-peacock">
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
-        </g>
-        <g className="nid-field-henna">
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
-        </g>
-        <g className="nid-field-lotus">
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
-          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
-        </g>
+      <g className="nid-field-motif">
+        <use href="#nid-motif-lattice" className="nid-motif-f0" x="0" y="0" width="81" height="81" />
+        <use href="#nid-motif-lattice" className="nid-motif-f0" x="81" y="0" width="81" height="81" />
+        <use href="#nid-motif-lattice" className="nid-motif-f0" x="0" y="81" width="81" height="81" />
+        <use href="#nid-motif-lattice" className="nid-motif-f0" x="81" y="81" width="81" height="81" />
+      </g>
     </svg>
   );
 }
