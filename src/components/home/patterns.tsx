@@ -906,10 +906,10 @@ export function PatternFieldAlumni({ className }: PatternFieldProps) {
       </defs>
       <rect className="nid-field-craft" width="100%" height="100%" fill="url(#nid-patternfieldalumni)" />
       <g className="nid-field-motif">
-        <use href="#nid-motif-lattice" className="nid-motif-f0" x="0" y="0" width="81" height="81" />
-        <use href="#nid-motif-lattice" className="nid-motif-f0" x="81" y="0" width="81" height="81" />
-        <use href="#nid-motif-lattice" className="nid-motif-f0" x="0" y="81" width="81" height="81" />
-        <use href="#nid-motif-lattice" className="nid-motif-f0" x="81" y="81" width="81" height="81" />
+        <use href="#nid-motif-alumni" className="nid-motif-f0" x="0" y="0" width="81" height="81" />
+        <use href="#nid-motif-alumni" className="nid-motif-f0" x="81" y="0" width="81" height="81" />
+        <use href="#nid-motif-alumni" className="nid-motif-f0" x="0" y="81" width="81" height="81" />
+        <use href="#nid-motif-alumni" className="nid-motif-f0" x="81" y="81" width="81" height="81" />
       </g>
     </svg>
   );

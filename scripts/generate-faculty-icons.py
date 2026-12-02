@@ -39,9 +39,10 @@ OUT_CSS = os.path.join(ROOT, "src", "styles", "faculty-fields.css")
 OUT_JSON = os.path.join(ROOT, "src", "lib", "faculties.json")
 N = 32
 TOKEN = {"P": "primary", "S": "secondary", "T": "tertiary", "Q": "quaternary", "F": "pentenary"}
-# Cells per side of each composition: the fields' 24-cell unit, and the
-# portrait beds' 48-cell square (§113).
-MOTIF_SIZE = {"pinwheel": 24, "lattice": 24, "mandala": 24, "corners": 48}
+# Cells per side of each composition: the fields' 24-cell unit (the three
+# fields draw disciplines; the strip and the alumni square the stream, §116),
+# and the portrait beds' 48-cell square (§113).
+MOTIF_SIZE = {"pinwheel": 24, "lattice": 24, "mandala": 24, "strip": 24, "alumni": 24, "corners": 48}
 KINDS = list(MOTIF_SIZE)
 # A motif's letters are the decorative accents, painted through three custom
 # properties. Its four shimmer frames are one <use> each of the same shape with

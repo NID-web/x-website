@@ -99,8 +99,10 @@ def main():
 
     # The streams' motifs (STAGE-0-NOTES §111): which composition fills which
     # field. The alumni bed is the lattice, static like its craft field.
+    # The three fields draw the stream's disciplines; the alumni square draws the
+    # stream itself, and its portrait bed (corners) continues it (§116).
     FIELD_KIND = {"PatternField1": "pinwheel", "PatternField2": "lattice",
-                  "PatternField3": "mandala", "PatternFieldAlumni": "lattice"}
+                  "PatternField3": "mandala", "PatternFieldAlumni": "alumni"}
 
     def motif_layer(label, units, animated):
         """The motif layer, on the craft field's own unit grid. Each unit <use>s
