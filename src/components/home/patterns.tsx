@@ -35,6 +35,7 @@ export function PatternField1({ className }: PatternFieldProps) {
           <path fill="var(--nid-accent-tertiary)" d="M2 12h2v2h-2zM10 20h2v2h-2zM12 44h2v2h-2zM16 26h2v2h-2zM20 16h2v2h-2zM20 36h2v2h-2zM26 10h2v2h-2zM26 30h2v2h-2zM30 20h2v2h-2zM34 2h2v2h-2zM36 26h2v2h-2zM44 34h2v2h-2z" />
         </g>
       </defs>
+      <g className="nid-field-craft">
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <g transform="scale(1.6875)">
@@ -178,6 +179,115 @@ export function PatternField1({ className }: PatternFieldProps) {
             <use href="#nid-patternfield1-f2" className="nid-pattern-frame" />
             <use href="#nid-patternfield1-f3" className="nid-pattern-frame" />
           </g>
+        </g>
+      </g>
+        <g className="nid-field-terracotta">
+          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-tanjore">
+          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-indigo">
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-peacock">
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-henna">
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-lotus">
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
         </g>
     </svg>
   );
@@ -213,6 +323,7 @@ export function PatternField2({ className }: PatternFieldProps) {
           <path fill="var(--nid-accent-secondary)" d="M0 26h2v2h-2zM2 30h2v2h-2zM4 14h2v2h-2zM8 18h2v2h-2zM10 34h2v2h-2zM12 10h2v2h-2zM14 18h2v2h-2zM14 42h2v2h-2zM16 2h2v2h-2zM18 32h2v2h-2zM18 38h2v2h-2zM20 0h2v2h-2zM26 46h2v2h-2zM28 8h2v2h-2zM28 14h2v2h-2zM30 44h2v2h-2zM32 4h2v2h-2zM32 28h2v2h-2zM34 36h2v2h-2zM36 12h2v2h-2zM38 28h2v2h-2zM42 32h2v2h-2zM44 16h2v2h-2zM46 20h2v2h-2z" />
         </g>
       </defs>
+      <g className="nid-field-craft">
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <g transform="scale(1.6875)">
@@ -356,6 +467,115 @@ export function PatternField2({ className }: PatternFieldProps) {
             <use href="#nid-patternfield2-f2" className="nid-pattern-frame" />
             <use href="#nid-patternfield2-f3" className="nid-pattern-frame" />
           </g>
+        </g>
+      </g>
+        <g className="nid-field-terracotta">
+          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-tanjore">
+          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-indigo">
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-peacock">
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-henna">
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-lotus">
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
         </g>
     </svg>
   );
@@ -391,6 +611,7 @@ export function PatternField3({ className }: PatternFieldProps) {
           <path fill="var(--nid-accent-tertiary)" d="M0 32h2v2h-2zM4 4h2v2h-2zM4 42h2v2h-2zM14 0h2v2h-2zM18 20h2v2h-2zM18 26h2v2h-2zM20 18h2v2h-2zM20 28h2v2h-2zM26 18h2v2h-2zM26 28h2v2h-2zM28 20h2v2h-2zM28 26h2v2h-2zM32 46h2v2h-2zM42 4h2v2h-2zM42 42h2v2h-2zM46 14h2v2h-2z" />
         </g>
       </defs>
+      <g className="nid-field-craft">
         <g className="nid-pattern-unit" transform="translate(0 0)">
           <rect width="81" height="81" fill="transparent" />
           <g transform="scale(1.6875)">
@@ -535,6 +756,115 @@ export function PatternField3({ className }: PatternFieldProps) {
             <use href="#nid-patternfield3-f3" className="nid-pattern-frame" />
           </g>
         </g>
+      </g>
+        <g className="nid-field-terracotta">
+          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-tanjore">
+          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-indigo">
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-peacock">
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-henna">
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="243" y="243" width="81" height="81" />
+        </g>
+        <g className="nid-field-lotus">
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="162" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="162" y="243" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="243" y="243" width="81" height="81" />
+        </g>
     </svg>
   );
 }
@@ -556,7 +886,43 @@ export function PatternFieldAlumni({ className }: PatternFieldProps) {
           </g>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#nid-patternfieldalumni)" />
+      <rect className="nid-field-craft" width="100%" height="100%" fill="url(#nid-patternfieldalumni)" />
+        <g className="nid-field-terracotta">
+          <use href="#nid-faculty-industrial-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-industrial-design" x="81" y="81" width="81" height="81" />
+        </g>
+        <g className="nid-field-tanjore">
+          <use href="#nid-faculty-communication-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-communication-design" x="81" y="81" width="81" height="81" />
+        </g>
+        <g className="nid-field-indigo">
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-textile-apparel-lifestyle-design" x="81" y="81" width="81" height="81" />
+        </g>
+        <g className="nid-field-peacock">
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-design-for-digital-futures" x="81" y="81" width="81" height="81" />
+        </g>
+        <g className="nid-field-henna">
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-spatial-experience-design" x="81" y="81" width="81" height="81" />
+        </g>
+        <g className="nid-field-lotus">
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="0" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="0" y="81" width="81" height="81" />
+          <use href="#nid-faculty-interdisciplinary-design-studies" x="81" y="81" width="81" height="81" />
+        </g>
     </svg>
   );
 }

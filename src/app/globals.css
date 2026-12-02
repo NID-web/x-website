@@ -2,6 +2,7 @@
    Order matters: raw tokens first, then Tailwind, then the mapping. */
 
 @import "../styles/themes.css";
+@import "../styles/faculty-fields.css";
 @import "tailwindcss";
 
 /* The appearance axis. Components should rarely need `dark:` — the token layer

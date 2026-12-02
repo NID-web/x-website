@@ -1,9 +1,11 @@
 import clsx from "clsx";
-import type { Theme } from "@/lib/theme-constants";
+import { FACULTY_ICONS } from "@/components/faculty/icons";
 import { MOTIFS } from "@/components/header/motifs";
+import { FACULTY_BY_THEME, type Theme } from "@/lib/theme-constants";
 
 /**
- * Theme craft motif icon, binding to theme accent tokens.
+ * A theme's icon, bound to its accent tokens: the faculty stream's icon for a
+ * theme the picker offers, the craft motif for a hidden one.
  */
 const SIZE = {
   header: "size-8",
@@ -19,7 +21,8 @@ export function ThemeMotif({
   size?: keyof typeof SIZE;
   className?: string;
 }) {
-  const Motif = MOTIFS[theme];
+  const faculty = FACULTY_BY_THEME[theme];
+  const Motif = (faculty && FACULTY_ICONS[faculty.slug]) || MOTIFS[theme];
   return (
     <span
       aria-hidden="true"

@@ -7,6 +7,8 @@ import {
   A11Y_TOGGLES,
   CONTRAST_APPEARANCE,
   CONTRAST_THEME,
+  DEFAULT_THEME,
+  VISIBLE_THEMES,
   TEXT_SIZES,
 } from "@/lib/theme-constants";
 
@@ -27,9 +29,10 @@ const BODY_FONT_PRECONNECT = fontManifest.body.preconnect;
 export const THEME_SCRIPT = `
 (function () {
   try {
-    var THEMES = ["peacock","lotus","indigo","henna","yoga","tanjore","khadi","terracotta","ikkat","tiger"];
+    // Only the themes the picker offers: a stored hidden theme falls back.
+    var THEMES = ${JSON.stringify(VISIBLE_THEMES)};
     var t = localStorage.getItem("nid-theme");
-    if (THEMES.indexOf(t) === -1) t = "peacock";
+    if (THEMES.indexOf(t) === -1) t = ${JSON.stringify(DEFAULT_THEME)};
     var a = localStorage.getItem("nid-appearance");
     if (a !== "light" && a !== "dark") {
       a = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -52,7 +55,7 @@ export const THEME_SCRIPT = `
     r.setAttribute("data-theme", t);
     r.setAttribute("data-appearance", a);
   } catch (e) {
-    document.documentElement.setAttribute("data-theme", "peacock");
+    document.documentElement.setAttribute("data-theme", ${JSON.stringify(DEFAULT_THEME)});
     document.documentElement.setAttribute("data-appearance", "light");
   }
 })();

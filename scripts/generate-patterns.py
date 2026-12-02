@@ -35,6 +35,9 @@ FIELD_UNITS = {"PatternFieldAlumni": 2}
 SOURCE = os.path.join(ROOT, "design", "assets", "patterns", "home-patterns.json")
 OUT = os.path.join(ROOT, "src", "components", "home", "patterns.tsx")
 THEMES_CSS = os.path.join(ROOT, "src", "styles", "themes.css")
+# The faculty streams, each tiled over the craft field when its theme is on
+# (scripts/generate-faculty-icons.py, src/styles/faculty-fields.css).
+FACULTIES = os.path.join(ROOT, "design", "assets", "faculty-icons", "faculties.json")
 
 # Same preference order as scripts/generate-motifs.py.
 SEMANTIC_BY_PRIMITIVE = [
@@ -95,6 +98,23 @@ def main():
             out.append(f'{indent}<path fill="{fill}" d="{d}" />')
         return chr(10).join(out)
 
+    faculties = json.load(open(FACULTIES, encoding="utf-8"))
+
+    def faculty_layers(units):
+        """One <g> per stream, its icon tiled on the same unit grid as the craft
+        field, so a 4x4 field is sixteen icons and the alumni bed's 2x2 is four.
+        The icons are <symbol>s from FacultyIconDefs; CSS shows one layer."""
+        out = []
+        for f in faculties:
+            uses = chr(10).join(
+                f'          <use href="#nid-faculty-{f["slug"]}" x="{c * unit_px:g}" y="{r * unit_px:g}" '
+                f'width="{unit_px:g}" height="{unit_px:g}" />'
+                for r in range(units)
+                for c in range(units)
+            )
+            out.append(f'        <g className="nid-field-{f["theme"]}">' + chr(10) + uses + chr(10) + "        </g>")
+        return chr(10).join(out)
+
     for field in data["fields"]:
         label = field["label"]
         by_colour = field["rects"]
@@ -124,7 +144,8 @@ export function {label}({{ className }}: PatternFieldProps) {{
           </g>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#{pid})" />
+      <rect className="nid-field-craft" width="100%" height="100%" fill="url(#{pid})" />
+{faculty_layers(units)}
     </svg>
   );
 }}''')
@@ -170,7 +191,10 @@ export function {label}({{ className }}: PatternFieldProps) {{
       <defs>
 {defs}
       </defs>
+      <g className="nid-field-craft">
 {cells}
+      </g>
+{faculty_layers(units)}
     </svg>
   );
 }}''')
