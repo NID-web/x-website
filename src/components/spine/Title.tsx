@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { GridItem, type GridStart } from "@/components/layout/GridItem";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Page title (H1) or section heading (H2) component.
@@ -11,6 +12,7 @@ export function Title({
   subtitle,
   anchored = false,
   start,
+  staticMark,
   children,
 }: {
   variant: "page" | "section";
@@ -25,6 +27,7 @@ export function Title({
    *  row 1's last column, an unpinned first title flows into the free cell
    *  between the page title and the slot. */
   start?: GridStart;
+  staticMark?: StaticMark;
   children: ReactNode;
 }) {
   if (variant === "page") {
@@ -32,6 +35,7 @@ export function Title({
       <GridItem
         span={2}
         className="tablet:flex tablet:min-h-[150px] tablet:flex-col tablet:justify-center tablet:gap-1"
+        {...staticMark}
       >
         <h1 id={id} className="font-primary text-h1 text-text-tertiary">
           {children}
@@ -45,7 +49,7 @@ export function Title({
     );
   }
   return (
-    <GridItem span="full-then-1" start={start}>
+    <GridItem span="full-then-1" start={start} {...staticMark}>
       <h2
         id={id}
         className={clsx(

@@ -197,7 +197,60 @@ The Build Command must be `npm run build` (the Vercel default when `package.json
 - Turn `SHOW_IMAGE_PLACEHOLDERS` off (`src/lib/content/placeholders.ts`), or replace every placeholder with a real photo. Until then the Study at NID pages draw a flat box in each image slot the CMS has not filled (STAGE-0-NOTES §77).
 - At the domain switch, flip the legacy redirects (`src/lib/legacy-redirects.ts`, STAGE-0-NOTES §105) from 307 to 308 (`permanent: true`), and decide KMC's host first: `/academics/kmc` is KMC's own URL on nid.edu, and §85 sends every KMC link there.
 - A machine sitemap and robots: `app/sitemap.ts` from the same generator as the Sitemap page (`getSitemap.ts`) plus every registered dynamic child (articles, faculty members, disciplines, labs), with the canonical domain; and `app/robots.ts` pointing at it. Neither exists today (STAGE-0-NOTES §106).
+- Decide whether the static-content markers stay on for launch. They are allowed in production; remove them (recipe below) once the LIVE summary reads `STATIC 0` and `NAV 0` (STAGE-0-NOTES §109).
 - Give bold prose a real weight, site-wide. A `<strong>` in a section body computes to 400 on the body's 300 (browser `bolder`), so it reads barely heavier than its paragraph: Governing Council's names (§95), the labs' sub-headings (§104), every CMS `<strong>`. One rule in Prose (or `globals.css`) fixes it, and changes every page with bold prose: one R pass, every such page listed.
+
+### Static-content markers (temporary)
+
+A red dot in the top-right corner of every box whose content did not come from the CMS in this build (STAGE-0-NOTES §109). Everything lives in `src/lib/static-markers.ts`, the loaders' `markStatic` calls and `staticSlots` fields, the components' `staticMark` props, the `data-static` attribute, and one CSS block at the end of `globals.css`.
+
+**On and off.** One variable, `NEXT_PUBLIC_STATIC_MARKERS`: `on` turns the dots on; anything else, or unset, is off. It is read at build time, so a change needs a new build.
+
+| Where | How |
+|---|---|
+| Local | `NEXT_PUBLIC_STATIC_MARKERS=on` in `.env.local`, then restart `next dev` or rebuild. |
+| Vercel Preview / Production | Project Settings → Environment Variables → `NEXT_PUBLIC_STATIC_MARKERS` = `on`, for the environment you want. Vercel applies a changed variable at the **next deploy**: redeploy to see it. There is no production guard, by decision. |
+
+`npm run screenshot`, `screenshot:live` and `verify:a11y` force it off. Off, the built pages are the pages without markers (R, §109).
+
+**Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `messages:OurThemes` page copy in `messages/en.json`; `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
+
+```
+STATIC     142 content boxes on 52 pages (markers off) + site-wide on every page: footer.social
+NAV        216 navigation boxes (back links, sibling bands, sub-page rails) on 176 pages
+```
+
+STATIC goes down as the backend fills documents. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band and sub-page rail is the front end's.
+
+**A new static fallback marks itself.** A loader that keeps a fixture or static value records it with `markStatic(staticSlots, slot, source)` (page-adapter.ts does it by reference for everything the merge keeps), or the dot count lies (CLAUDE.md).
+
+### Removing the static-content markers
+
+**When:** the LIVE build summary reads `STATIC 0 content boxes` **and** `NAV 0 navigation boxes`, or the team decides to remove them anyway. Every change the markers made is one import, call, prop or spread on a line that names them, so the removal is deleting lines and names.
+
+1. List everything:
+   ```bash
+   grep -rnE "static-markers|staticMark|markStatic|staticSlots|StaticSlots|StaticMark|data-static|STATIC_MARKERS|nid-static-marker" src scripts package.json .env.example CLAUDE.md
+   ```
+2. Delete `src/lib/static-markers.ts`.
+3. `src/app/globals.css`: delete from the comment line `/* ---- static-content markers (TEMPORARY, STAGE-0-NOTES §109)` to the end of the file, with the blank line before it.
+4. `scripts/build-summary.mjs`: delete from `// TEMPORARY — the static-content markers` to the closing `}` of `if (statics.length) {`.
+5. Every other line the grep lists, in `src/`:
+   - a line that names `static-markers` — every `import … from "@/lib/static-markers"`, getPage.ts's `import { THEMES } … // static-markers`, SectionRenderer's `/** The page's static slots (src/lib/static-markers.ts) … */`: delete the line. Not `[locale]/layout.tsx`'s `<html>` line: its `"data-static-markers"` matches too, but it only loses a spread (last bullet);
+   - a line that calls `markStatic(…)`, or a `// markStatic:` / `// staticSlots:` comment: delete the line;
+   - a marker local — `const staticSlots: StaticSlots = …`, ArticleTemplate's `const slots = response.staticSlots ?? {};`, `const sectionMark = …`, `const titleMark = …`: delete the line;
+   - a parameter `staticSlots: StaticSlots,` or an argument `, staticSlots` (the `with…` steps in getPage.ts, `liveRows`, `withSitemapSections`): delete it;
+   - a field: `staticSlots: StaticSlots;`, `staticSlots?: StaticSlots;`, `staticSlots: staticSlotsOf(…),`, `, staticSlots` in a `return { … }`, `staticSlots: slots` or `staticSlots` in a destructure: delete it; in a one-line type (`PageData`, `ArticleResponse`) delete `; staticSlots…`;
+   - a component prop: `staticMark,` / `staticSlots,` in the parameter list, `staticMark?: StaticMark;` / `staticSlots?: StaticSlots;` in its type (in a one-line signature — ContactList, SectionBody, Blockquote, AwardRow, Header — just those names and types), and in JSX every `staticMark={…}`, `staticSlots={…}`, `{...staticMark(…)}`, `{...staticMarkOf(…)}` (ContactList's rows), `{...staticMarkProp(…)}`, `{...staticMark}` and BackNav's `{...(label === titles?.[route] && !routeTitle(route) ? {} : staticMark)}`: delete it, and the line too when it was alone on its line;
+   - three things go back: PrimaryTemplate's `response: PageResponse & { staticSlots: StaticSlots }` → `response: PageResponse`; Cta's `CtaProps & { staticMark?: StaticMark }` → `CtaProps`; getDiscipline.ts's `return { ...gated, staticSlots: … };` → `return gated;`;
+   - `[locale]/layout.tsx`: delete `{...(STATIC_MARKERS ? { "data-static-markers": "" } : {})}` from `<html>`, and `, staticSlots` from the `getSiteChrome` destructure.
+6. `package.json`: delete `NEXT_PUBLIC_STATIC_MARKERS= ` from `verify:a11y`, `screenshot` and `screenshot:live`.
+7. `.env.example`: delete the `TEMPORARY — the static-content markers` block (five comment lines), with the blank line before it.
+8. `CLAUDE.md`: delete the Content line that begins "Until the static-content markers are removed (§109)". In this manual, delete this section (up to, not including, "**Reading `npm run build` output:**"), the "Static-content markers" section above and the launch bullet. STAGE-0-NOTES §109 stays, as history.
+9. Vercel: delete `NEXT_PUBLIC_STATIC_MARKERS` from Production and Preview; locally, from `.env.local`.
+10. Check: the grep in step 1 prints nothing, and `git diff` shows no marker line left anywhere (rehearsed on 2 Dec 2026, with the two fixes above: `src/`, `scripts/`, `package.json`, `.env.example`, CLAUDE.md and this manual came back byte-identical to the commit before the markers; STAGE-0-NOTES keeps §109); `npx tsc --noEmit && npm run lint`; `npm run build` LIVE and FIXTURE; R against a markers-off build of the commit before (§100's normalisation): every page identical; `npm run verify:a11y`.
+
+The files, by kind (51): the module; loaders — page-adapter, getPage, getHome, getSiteChrome, getArticle, getAwards, getArchive, getDiscipline, getFaculty, getResources, getSitemap; templates — SecondaryTemplate, PrimaryTemplate, ArticleTemplate; sections — SectionRenderer, TextSection, LinksSection, CardsSection, RailSection, NoticesSection, StudentWorkSection, SiblingBand, parts.tsx (ContactList, SectionBody); spine — Title, PageHero, BackNav, Blockquote, Cta, Footer; cards — LinkedRow, AwardRow, RowGroup; ThemeCard; Header, MainMenu; HomeGrid; the root layout; eight page files (campuses, charter, directors-message, history, news-events, archive, our-themes, student-awards); globals.css; build-summary.mjs; package.json; .env.example; CLAUDE.md.
 
 **Reading `npm run build` output:** your route must show `○` or `●` (static). If it shows `ƒ` (dynamic), something in your page called `cookies()` or `headers()` and you've made the whole site render per-request. Find it and remove it.
 

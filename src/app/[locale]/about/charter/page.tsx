@@ -16,6 +16,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/charter";
 
@@ -52,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CharterPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
   const clamp = { seeMore: t("seeMore"), seeLess: t("seeLess") };
 
@@ -61,23 +62,23 @@ export default async function CharterPage() {
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {/* NID-CONTEXT §5.2's row 1: the rail in column 1, the hero across the
               rest. `start={1}` is load-bearing — without it the rail auto-places
               into the free cell of ROW 1, beside the page title. */}
           {page.contacts.length > 0 && (
             <GridItem span="full-then-1" start={1}>
-              <ContactList contacts={page.contacts} />
+              <ContactList contacts={page.contacts} staticMark={staticMark(slots.contacts)} />
             </GridItem>
           )}
 
-          <PageHero hero={page.hero} />
+          <PageHero hero={page.hero} staticMark={staticMark(slots.hero)} />
 
           {page.intro && (
-            <GridItem span={2} start={2}>
+            <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={page.intro} seeMore={t("seeMore")} />
             </GridItem>
           )}
@@ -87,6 +88,7 @@ export default async function CharterPage() {
               <Separator />
               <SectionRenderer
                 section={section}
+                staticSlots={slots}
                 clamp={section.id === CLAMPED_SECTION ? clamp : undefined}
                 // Both boards draw a section image (4140:246793, 4140:246794) and
                 // neither asset exists yet; same TODO as the hero.
@@ -102,6 +104,7 @@ export default async function CharterPage() {
             <>
               <Separator />
               <SiblingBand
+                staticMark={staticMark(slots["derived.siblingBand"])}
                 items={derived.siblingBand}
                 parentTitle={derived.backNav?.label ?? page.title}
               />

@@ -12,6 +12,7 @@ import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
 import { THEMES, type Theme } from "@/lib/theme-constants";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/our-themes";
 
@@ -45,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OurThemesPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page } = response;
+  const { page, staticSlots: slots } = response;
   const t = await getTranslations("OurThemes");
 
   return (
@@ -53,11 +54,11 @@ export default async function OurThemesPage() {
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page" subtitle={page.intro}>
+          <Title variant="page" subtitle={page.intro} staticMark={staticMark(slots.title ?? slots.intro)}>
             {page.title}
           </Title>
 
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {THEMES.map((theme) => (
             <ThemeCard
@@ -65,6 +66,7 @@ export default async function OurThemesPage() {
               theme={theme}
               label={THEME_LABELS[theme]}
               body={t(BODY_KEY[theme])}
+              staticMark={staticMark(slots[`card:${theme}`])}
             />
           ))}
         </GridItem>

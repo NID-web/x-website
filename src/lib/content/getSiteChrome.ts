@@ -39,12 +39,14 @@ import {
   type SocialLink,
   type SocialPlatform,
 } from "@/lib/footer-content";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export interface SiteChrome {
   menu: NavSection[];
   footer: FooterContent;
   /** Resolved API labels, keyed by the synthetic `api.*` keys in `footer`. */
   copy: Record<string, string>;
+  staticSlots: StaticSlots;
 }
 
 const PLATFORMS: SocialPlatform[] = ["x", "facebook", "instagram", "youtube"];
@@ -312,7 +314,11 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     );
   }
 
+  const staticSlots: StaticSlots = {};
+  markStatic(staticSlots, menu === MENU_SECTIONS ? "menu" : [], "static:nav-content.ts#MENU_SECTIONS");
+  markStatic(staticSlots, [...(primaryLinks ? [] : ["footer.primary"]), ...(secondaryLinks ? [] : ["footer.secondary"]), ...(contactLinks ? [] : ["footer.contacts"]), ...(social ? [] : ["footer.social"]), ...(partners ? [] : ["footer.collaborations"])], "static:footer-content.ts");
   return {
+    staticSlots: staticSlotsOf("(site-wide)", staticSlots),
     menu,
     copy,
     footer: {

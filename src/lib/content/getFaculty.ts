@@ -36,6 +36,7 @@ import { disciplineList } from "@/lib/content/getDisciplines";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
+import { staticSlotsOf } from "@/lib/static-markers";
 
 const DOCUMENT = "/public/content/faculty";
 
@@ -315,7 +316,7 @@ export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => 
       ` · ${auditSummary(audit)}`,
   );
   logMissingRoutes(path, audit);
-  return { ...response, groupedItems: { [sectionId]: groups } };
+  return { ...response, groupedItems: { [sectionId]: groups }, staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
 });
 
 // ── Member pages (/people/faculty/[slug], STAGE-0-NOTES §83) ──────────────
@@ -480,6 +481,6 @@ export const getFacultyMember = cache(
         ` · ${auditSummary(audit)}`,
     );
     logMissingRoutes(path, audit);
-    return { ...response, ...(person.photo ? { portrait: person.photo } : {}) };
+    return { ...response, ...(person.photo ? { portrait: person.photo } : {}), staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
   },
 );

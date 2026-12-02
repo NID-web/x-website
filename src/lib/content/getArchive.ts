@@ -26,6 +26,7 @@ import { NEWS_EVENTS } from "@/lib/content/fixtures/news-events";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export { ARCHIVE_SECTION };
 
@@ -37,6 +38,7 @@ export type ArchiveResponse = Omit<PageResponse, "groupedItems"> & {
   /** The band is "More in About NID": the archive's band is its parent's
    *  siblings, so it is named for the parent's parent. */
   siblingBandParent: string;
+  staticSlots: StaticSlots;
 };
 
 const PATH = pathOf(PAGE_ID.newsArchive)!;
@@ -202,6 +204,7 @@ async function loadArchive(): Promise<ArchiveResponse> {
     ...gated.response,
     groupedItems: { [ARCHIVE_SECTION]: groups },
     siblingBandParent: ABOUT_BAND_PARENT,
+    staticSlots: staticSlotsOf(PATH, { title: "fixture", "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" }, gated.response),
   };
 }
 
@@ -219,7 +222,7 @@ export function getArchive(): Promise<ArchiveResponse> {
  *  one in the data, then its authored "Older". The newest year is skipped by
  *  the DATA, not the clock, so a build on 1 January renders what 31 December
  *  did. With no older year (the fixture today) only "Older" remains. */
-export async function withArchiveYears(response: PageResponse): Promise<PageResponse> {
+export async function withArchiveYears(response: PageResponse, staticSlots: StaticSlots): Promise<PageResponse> {
   const groups = (await getArchive()).groupedItems[ARCHIVE_SECTION] ?? [];
   const years: Link[] = groups.slice(1).map((g) => ({
     id: `link-news-${g.label}`,
@@ -230,5 +233,8 @@ export async function withArchiveYears(response: PageResponse): Promise<PageResp
   const sections = response.page.sections.map((s) =>
     s.id === LISTING_ARCHIVE_SECTION && s.type === "links" ? { ...s, items: [...years, ...s.items] } : s,
   );
+  // markStatic: the year links are computed from the CMS's items; the fixture's own ("Older") stay static.
+  if (years.length && staticSlots[`section:${LISTING_ARCHIVE_SECTION}`]) markStatic(staticSlots, (response.page.sections.find((s) => s.id === LISTING_ARCHIVE_SECTION)?.items ?? []).map((i) => `item:${LISTING_ARCHIVE_SECTION}:${i.id}`), "fixture");
+  if (years.length) markStatic(staticSlots, `section:${LISTING_ARCHIVE_SECTION}`, null);
   return { ...response, page: { ...response.page, sections } };
 }

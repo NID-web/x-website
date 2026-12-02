@@ -11,6 +11,7 @@ import { SkipLink } from "@/components/spine/SkipLink";
 import { getSiteChrome } from "@/lib/content/getSiteChrome";
 import { HeadShell } from "../head-shell";
 import "../globals.css";
+import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -36,10 +37,10 @@ export default async function LocaleLayout({
   const t = await getTranslations("Accessibility");
   // A fetch in a layout is fine — every route stays static. cookies()/headers()
   // would not be (CLAUDE.md, Rendering).
-  const { menu } = await getSiteChrome(locale);
+  const { menu, staticSlots } = await getSiteChrome(locale);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning {...(STATIC_MARKERS ? { "data-static-markers": "" } : {})}>
       <head>
         <HeadShell />
       </head>
@@ -58,7 +59,7 @@ export default async function LocaleLayout({
                 pointer leaves. One delegated listener for every pattern tile
                 on the site (src/components/home/PatternShimmer.tsx). */}
             <PatternShimmer />
-            <Header menu={menu} />
+            <Header menu={menu} {...staticMarkProp(staticSlots.menu)} />
             {children}
           </ThemeProvider>
         </NextIntlClientProvider>

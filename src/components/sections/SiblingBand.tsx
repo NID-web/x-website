@@ -4,6 +4,7 @@ import { PatternTile } from "@/components/home/tiles/PatternTile";
 import { Title } from "@/components/spine/Title";
 import { LinkStack } from "@/components/sections/parts";
 import type { DerivedPageContext } from "@/lib/content-model";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Sibling page navigation band placed before the footer on secondary pages.
@@ -13,6 +14,7 @@ export async function SiblingBand({
   parentTitle,
   title,
   pattern = true,
+  staticMark,
 }: {
   items: DerivedPageContext["siblingBand"];
   parentTitle: string;
@@ -22,6 +24,7 @@ export async function SiblingBand({
   /** The craft tile after the links. On by default; see TextSection's
    *  `pattern`. */
   pattern?: boolean;
+  staticMark?: StaticMark;
 }) {
   if (items.length === 0) return null;
   const t = await getTranslations("Page");
@@ -32,7 +35,7 @@ export async function SiblingBand({
       <Title variant="section" id={headingId}>
         {title ?? t("moreIn", { section: parentTitle })}
       </Title>
-      <GridItem span={2} start={2} as="nav" aria-labelledby={headingId}>
+      <GridItem span={2} start={2} as="nav" aria-labelledby={headingId} {...staticMark}>
         <LinkStack
           links={items.map((sibling) => ({ label: sibling.title, href: sibling.href }))}
           twoUp="tablet-up"

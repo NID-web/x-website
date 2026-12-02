@@ -9,6 +9,7 @@ import { PersonCard } from "@/components/cards/PersonCard";
 import { Title } from "@/components/spine/Title";
 import { LinkStack, SectionBody, type BodyClamp } from "@/components/sections/parts";
 import type { Section } from "@/lib/content-model";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 type RailSectionData = Extract<Section, { type: "rail" }>;
 
@@ -28,6 +29,7 @@ export function RailSection({
   threeUp = false,
   overline = false,
   groups,
+  staticSlots,
 }: {
   section: RailSectionData;
   clamp?: BodyClamp;
@@ -39,6 +41,7 @@ export function RailSection({
   /** A grouped rail's groups, already grouped by the data layer — never
    *  bucketed here (CLAUDE.md, §66). */
   groups?: RailGroup[];
+  staticSlots?: StaticSlots;
 }) {
   // A grouped rail: the faculty directory (STAGE-0-NOTES §82). Each group is
   // its cell in column 1 — the group's name in Heading/2, the discipline's
@@ -49,8 +52,8 @@ export function RailSection({
   if (section.groupBy !== "none") {
     if (!groups?.length) return null;
     return (
-      <GridItem as="section" span={4} subgrid>
-        {section.title && <Title variant="section">{section.title}</Title>}
+      <GridItem as="section" span={4} subgrid {...staticMark(staticSlots?.[`section:${section.id}`])}>
+        {section.title && <Title variant="section" staticMark={staticMark(staticSlots?.[`title:${section.id}`])}>{section.title}</Title>}
         {groups.map((group, g) => (
           <Fragment key={g}>
             <GridItem span="full-then-1" start={1} className="flex flex-col gap-1">
@@ -77,8 +80,8 @@ export function RailSection({
   return (
     // A subgrid, as CardsSection: the CTA is pinned to the section's own
     // title row, which the page grid cannot name.
-    <GridItem as="section" span={4} subgrid>
-      <Title variant="section">{section.title}</Title>
+    <GridItem as="section" span={4} subgrid {...staticMark(staticSlots?.[`section:${section.id}`])}>
+      <Title variant="section" staticMark={staticMark(staticSlots?.[`title:${section.id}`])}>{section.title}</Title>
       {section.body && <SectionBody body={section.body} clamp={clamp} />}
 
       {/* Two-up at every width: columns 2–3 at 3 and 4 columns (the 1440 board
@@ -94,11 +97,11 @@ export function RailSection({
           threeUp ? (
             // Each row opens at column 2: every second card at three columns,
             // every third at four.
-            <GridItem key={person.id} span={1} className={threeUpStart(i)}>
+            <GridItem key={person.id} span={1} className={threeUpStart(i)} {...staticMark(staticSlots?.[`item:${section.id}:${person.id}`])}>
               <PersonCard person={person} overline={overline} wrapOverline />
             </GridItem>
           ) : (
-            <GridItem key={person.id} span={1} start={i % 2 === 0 ? 2 : undefined}>
+            <GridItem key={person.id} span={1} start={i % 2 === 0 ? 2 : undefined} {...staticMark(staticSlots?.[`item:${section.id}:${person.id}`])}>
               <PersonCard person={person} overline={overline} />
             </GridItem>
           ),
@@ -110,7 +113,7 @@ export function RailSection({
           (STAGE-0-NOTES §37); `utility` lifts it to column 4 of the title row
           at 4. */}
       {section.links.length > 0 && (
-        <GridItem span={1} place="utility">
+        <GridItem span={1} place="utility" {...staticMark(staticSlots?.[`column:${section.id}`])}>
           <LinkStack links={section.links} />
         </GridItem>
       )}

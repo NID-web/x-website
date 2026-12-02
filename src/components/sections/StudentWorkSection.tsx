@@ -7,6 +7,7 @@ import { ImagePlaceholder } from "@/components/spine/ImagePlaceholder";
 import { Title } from "@/components/spine/Title";
 import { SectionBody } from "@/components/sections/parts";
 import type { StudentWorkCard } from "@/lib/content/editorial";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * A discipline's student work (STAGE-0-NOTES §72): the section's prose in
@@ -20,14 +21,16 @@ export function StudentWorkSection({
   title,
   body,
   works,
+  staticMark,
 }: {
   title: string;
   body?: string;
   works: StudentWorkCard[];
+  staticMark?: StaticMark;
 }) {
   const [feature, ...thumbs] = works;
   return (
-    <GridItem as="section" span={4} subgrid>
+    <GridItem as="section" span={4} subgrid {...staticMark}>
       <Title variant="section">{title}</Title>
       {body && <SectionBody body={body} />}
       {feature && (

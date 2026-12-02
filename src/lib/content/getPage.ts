@@ -75,6 +75,8 @@ import { RESEARCH_CHILDREN, researchPath, type ResearchCentre } from "@/lib/cont
 import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
 import { PAGE_ID, cmsSlugOf, pagePath } from "@/lib/content/pages";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { THEMES } from "@/lib/theme-constants"; // static-markers: Our Themes' cards
 
 const FIXTURES: Record<string, PageResponse> = {
   "/about": ABOUT,
@@ -736,6 +738,7 @@ async function withPhotoFallback(
   response: PageResponse,
   fixture: PageResponse,
   config: PageMergeConfig | undefined,
+  staticSlots: StaticSlots,
 ): Promise<PageResponse> {
   const ruled = Object.entries(config?.sections ?? {}).flatMap(([id, rule]) =>
     "structuredKey" in rule && rule.photoFallback ? [id] : [],
@@ -765,6 +768,7 @@ async function withPhotoFallback(
               : undefined;
           if (!why) return item;
           console.info(`[cms] ${path}: ${route} photo from the fixture — ${why}`);
+          markStatic(staticSlots, `item:${s.id}:${item.id}`, `fixture:research.ts (photo, ${fallback.file})`);
           return { ...item, hero: [fallback] };
         }),
       );
@@ -813,7 +817,7 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
 
 /** What a page render gets: the model's response, plus the rail's filled
  *  buttons, which the model has no page-level slot for (editorial.ts). */
-export type PageData = PageResponse & { railLinks?: RailLink[] };
+export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots };
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -895,22 +899,26 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   );
   const records = new Map(slugs.map((slug, i) => [slug, fetched[i] ?? null]));
   const merged = api && config ? toPageResponse(api, fixture, config, records) : null;
+  const staticSlots: StaticSlots = merged?.staticSlots ?? {};
+  // markStatic: a page with no document is its fixture, whole (CTL, Pride of NID, §103, §108).
+  if (!merged) markStatic(staticSlots, "*", "fixture");
+  if (path === "/about/our-themes") markStatic(staticSlots, THEMES.map((theme) => `card:${theme}`), "messages:OurThemes");
   const built = merged?.response ?? fixture;
   // The listing's Archive row names the archive's own years (getArchive.ts);
   // About's award winners are the gallery's records (getAwards.ts).
   const withRecords =
     path === "/about/news-events"
-      ? await withArchiveYears(built)
+      ? await withArchiveYears(built, staticSlots)
       : path === "/about"
-        ? await withAwardRecords(built)
+        ? await withAwardRecords(built, staticSlots)
         : built;
-  const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api));
-  const parts = await withLabParts(path, merged ? await withPhotoFallback(path, served, fixture, config) : served);
+  const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
+  const parts = await withLabParts(path, merged ? await withPhotoFallback(path, served, fixture, config, staticSlots) : served, staticSlots);
   // The Sitemap's sections, generated from the site's navigation; a landing's
   // rail as it renders, read through this function (§106).
   const page =
     path === SITEMAP_PATH
-      ? await withSitemapSections(parts, async (landing) => (await getPage(landing))?.derived.subPageLinks ?? [])
+      ? await withSitemapSections(parts, async (landing) => (await getPage(landing))?.derived.subPageLinks ?? [], staticSlots)
       : parts;
   const keepUnbuilt = detailSections(config?.detail);
   if (KEEP_UNBUILT.has(path)) {
@@ -939,10 +947,12 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // buttons ride beside them.
   const apply = APPLY[path];
   const applyUrl = apply && ((apply.linkIn && api ? linkBlockUrl(api, apply.linkIn) : undefined) ?? apply.href);
+  if (apply && !(apply.linkIn && api && linkBlockUrl(api, apply.linkIn))) markStatic(staticSlots, "railLinks", "static:programme-parts.ts#ADMISSIONS_URL");
   return {
     ...response,
     ...(page.groupedItems ? { groupedItems: page.groupedItems } : {}),
     ...(applyUrl ? { railLinks: [{ key: "apply" as const, url: applyUrl }] } : {}),
+    staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
   };
 });
 
@@ -952,6 +962,7 @@ async function withProgrammeParts(
   path: string,
   response: PageResponse,
   api: PublicContentResponse | null,
+  staticSlots: StaticSlots,
 ): Promise<PageResponse> {
   let out = response;
   const rows = KEY_INFO[path];
@@ -962,6 +973,7 @@ async function withProgrammeParts(
       return value ? [{ label: t(row.key), value }] : [];
     });
     out = { ...out, page: { ...out.page, keyInfo } };
+    markStatic(staticSlots, "keyInfo", `fixture:programme-bdes.ts#BDES_KEY_INFO`);
   }
   const disciplines = DISCIPLINES[path];
   // The discipline pages this build makes, registered with the route gate so
@@ -984,6 +996,7 @@ async function withProgrammeParts(
         contacts: fs.contacts,
       };
       const sections = out.page.sections.map((s, i) => (i === at ? cards : s));
+      markStatic(staticSlots, `section:${fs.id}`, null);
       out = {
         ...out,
         page: { ...out.page, sections },

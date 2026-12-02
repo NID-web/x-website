@@ -15,6 +15,7 @@ import {
 import type { Section } from "@/lib/content-model";
 import { subtitleOf } from "@/lib/content/editorial";
 import { ctaProps } from "@/lib/content/links";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 type TextSectionData = Extract<Section, { type: "text" }>;
 
@@ -30,6 +31,7 @@ export function TextSection({
   filledLinks = false,
   split = false,
   utilityLinks = false,
+  staticSlots,
 }: {
   section: TextSectionData;
   /** Render the body behind a "See more" disclosure. Nothing in the model says
@@ -64,12 +66,15 @@ export function TextSection({
    *  rather than the next free cell — the primary template's sections, where
    *  free flow put /study's "Read more" beside its photo at 3 columns (§73). */
   utilityLinks?: boolean;
+  staticSlots?: StaticSlots;
 }) {
+  // staticSlots: a whole static section takes one dot, on its first cell; else its board title or its column.
+  const sectionMark = staticSlots?.[`section:${section.id}`];
   if (split) {
     const subtitle = subtitleOf(section);
     return (
       <>
-        {section.title && <Title variant="section">{section.title}</Title>}
+        {section.title && <Title variant="section" staticMark={staticMark(sectionMark ?? staticSlots?.[`title:${section.id}`])}>{section.title}</Title>}
         <GridItem span="full-then-1" start={2} className="flex flex-col gap-4">
           {subtitle && <h3 className="font-primary text-h5 text-text-tertiary">{subtitle}</h3>}
           {section.body && (
@@ -136,10 +141,10 @@ export function TextSection({
           Message's essay) keeps columns 2–3 and leaves column 1 empty rather
           than holding an empty h2 — decided by the Director's Message board,
           STAGE-0-NOTES §60. */}
-      {section.title && <Title variant="section">{section.title}</Title>}
-      {section.body && <SectionBody body={section.body} clamp={clamp} />}
+      {section.title && <Title variant="section" staticMark={staticMark(sectionMark ?? staticSlots?.[`title:${section.id}`])}>{section.title}</Title>}
+      {section.body && <SectionBody body={section.body} clamp={clamp} staticMark={staticMark(section.title ? undefined : sectionMark)} />}
       {rail && (
-        <GridItem span={1} place={utilityLinks ? "flow-utility" : undefined} className="flex flex-col gap-6">
+        <GridItem span={1} place={utilityLinks ? "flow-utility" : undefined} className="flex flex-col gap-6" {...staticMark(staticSlots?.[`column:${section.id}`])}>
           {links.length > 0 &&
             (filledLinks ? (
               links.map((link) => {

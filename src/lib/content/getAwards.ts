@@ -26,6 +26,7 @@ import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-ga
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
 import { AWARD_ENTRIES, AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-awards";
 import { routeTitle } from "@/lib/nav-content";
+import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export { AWARDS_SECTION };
 
@@ -33,6 +34,7 @@ export type AwardGroup = { label: string; items: AwardEntry[] };
 export type AwardsResponse = Omit<PageResponse, "groupedItems"> & {
   groupedItems: Record<string, AwardGroup[]>;
   siblingBandParent: string;
+  staticSlots: StaticSlots;
 };
 
 const PATH = pathOf(PAGE_ID.studentAwards)!;
@@ -85,7 +87,7 @@ async function portraitOf(recipient: CardRef, stand: Set<string>, log: Log): Pro
   return media.asset;
 }
 
-async function liveRows(items: CardRef[], log: Log): Promise<AwardEntry[]> {
+async function liveRows(items: CardRef[], log: Log, staticSlots: StaticSlots): Promise<AwardEntry[]> {
   const records = await Promise.all(
     items.map((item) => cmsFetch(`/public/content/${item.slug}`, isPublicContentResponse)),
   );
@@ -119,6 +121,7 @@ async function liveRows(items: CardRef[], log: Log): Promise<AwardEntry[]> {
     if (!portrait && fixture?.hero[0]) {
       portrait = fixture.hero[0];
       log.portraitFromFixture++;
+      markStatic(staticSlots, `item:${AWARDS_SECTION}:award-${item.id}`, `fixture:student-awards.ts (portrait, ${portrait.file})`);
     }
     rows.push({
       id: `award-${item.id}`,
@@ -144,6 +147,7 @@ async function loadAwards(): Promise<AwardsResponse> {
   const fixture = STUDENT_AWARDS;
   const doc = await cmsFetch(`/public/content/${DOC}`, isPublicContentResponse);
   const log: Log = { fromFixture: [], dropped: [], standIn: 0, rejected: [], missing: 0, portraitFromFixture: 0 };
+  const staticSlots: StaticSlots = { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" };
 
   let groups: AwardGroup[];
   let apiLine = "api=none";
@@ -154,7 +158,7 @@ async function loadAwards(): Promise<AwardsResponse> {
       (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "student_award",
     );
     const items = section?.items ?? [];
-    const rows = await liveRows(items, log);
+    const rows = await liveRows(items, log, staticSlots);
     assertFloor("student-awards rows (records with a recipient)", CMS_FLOORS.awardItems, rows.length, source);
     groups = rows.length ? [{ label: section?.title?.trim() || "All Awards", items: rows }] : [];
     apiLine = `api=title,seo,section "${section?.title ?? "none"}"(${items.length}),records(${rows.length})`;
@@ -180,6 +184,7 @@ async function loadAwards(): Promise<AwardsResponse> {
     },
   };
   const gated = gatePage(response);
+  if (!doc?.title?.trim()) markStatic(staticSlots, "title", "fixture");
 
   console.info(
     `[cms] ${PATH}: ${apiLine}` +
@@ -200,6 +205,7 @@ async function loadAwards(): Promise<AwardsResponse> {
     ...gated.response,
     groupedItems: { [AWARDS_SECTION]: groups },
     siblingBandParent: ABOUT_BAND_PARENT,
+    staticSlots: staticSlotsOf(PATH, staticSlots, gated.response),
   };
 }
 
@@ -213,12 +219,15 @@ export function getAwards(): Promise<AwardsResponse> {
 /** About's Student Awards section: its own selection (which students), the
  *  gallery's records (who they are). A featured slug with no record keeps the
  *  fixture item it has. */
-export async function withAwardRecords(response: PageResponse): Promise<PageResponse> {
+export async function withAwardRecords(response: PageResponse, staticSlots: StaticSlots): Promise<PageResponse> {
   const rows = ((await getAwards()).groupedItems[AWARDS_SECTION] ?? []).flatMap((g) => g.items);
   const sections = response.page.sections.map((s) =>
     s.id === ABOUT_AWARDS_SECTION && s.type === "cards"
       ? { ...s, items: s.items.map((item) => ("slug" in item && rows.find((r) => r.slug === item.slug)) || item) }
       : s,
   );
+  // markStatic: About's cards are the gallery's records; a portrait the gallery took from the fixture stays static.
+  markStatic(staticSlots, rows.length ? `section:${ABOUT_AWARDS_SECTION}` : [], null);
+  for (const row of rows) markStatic(staticSlots, `item:${ABOUT_AWARDS_SECTION}:${row.id}`, (await getAwards()).staticSlots[`item:${AWARDS_SECTION}:${row.id}`] ?? null);
   return { ...response, page: { ...response.page, sections } };
 }

@@ -61,6 +61,7 @@ These fail without an error. Most have already gone wrong once.
 - A back-nav link names its destination ("About NID"), never "Back".
 - When `groupBy` is set, the data arrives already grouped — do not sort a flat list into buckets on the client.
 - Page content reaches a page through `getPage()` in `src/lib/content/` and nowhere else. Nothing outside that directory imports a fixture; `npm run lint` enforces it. Page prose lives in the fixture (it is CMS content), `messages/*.json` holds UI strings only.
+- Until the static-content markers are removed (§109), a new static fallback marks itself: the loader that keeps a fixture or static value reports it through markStatic, or the dot count lies.
 
 **Icons and motion**
 - Icons use `currentColor` and `aria-hidden="true"` — an icon with its own fill ignores its parent (a day in Figma).

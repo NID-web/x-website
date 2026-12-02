@@ -4,6 +4,7 @@ import { Cta } from "@/components/spine/Cta";
 import { ContactList, LinkStack, startOf } from "@/components/sections/parts";
 import type { Section } from "@/lib/content-model";
 import { ctaProps } from "@/lib/content/links";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 type LinksSectionData = Extract<Section, { type: "links" }>;
 
@@ -13,6 +14,7 @@ type LinksSectionData = Extract<Section, { type: "links" }>;
 export function LinksSection({
   section,
   layout = "flow",
+  staticSlots,
 }: {
   section: LinksSectionData;
   /** `flow`: one link per column across the content field (the News archive,
@@ -23,7 +25,9 @@ export function LinksSection({
    *  pattern for Tenders, RTI, Careers). Both column-2–3 layouts draw the
    *  section's contacts in column 4; `flow` fills column 4 with links. */
   layout?: "flow" | "two-up" | "documents";
+  staticSlots?: StaticSlots;
 }) {
+  const titleMark = staticMark(staticSlots?.[`section:${section.id}`] ?? staticSlots?.[`title:${section.id}`]);
   const links = section.items.flatMap((item) => {
     const cta = ctaProps(item);
     return cta ? [{ id: item.id, cta }] : [];
@@ -34,19 +38,19 @@ export function LinksSection({
     // RSC payload of every list with no contacts (NID Act, §87).
     return section.contacts.length > 0 ? (
       <>
-        <Title variant="section">{section.title}</Title>
+        <Title variant="section" staticMark={titleMark}>{section.title}</Title>
         <GridItem span={2} start={2}>
           <LinkStack links={section.items} />
         </GridItem>
         {/* Column 4 at four columns, as a text section's: the cell the rows
             leave free on the title row; stacked after them narrower. */}
-        <GridItem span={1}>
+        <GridItem span={1} {...staticMark(staticSlots?.[`column:${section.id}`])}>
           <ContactList contacts={section.contacts} />
         </GridItem>
       </>
     ) : (
       <>
-        <Title variant="section">{section.title}</Title>
+        <Title variant="section" staticMark={titleMark}>{section.title}</Title>
         <GridItem span={2} start={2}>
           <LinkStack links={section.items} />
         </GridItem>
@@ -60,17 +64,17 @@ export function LinksSection({
     // contacts (§76).
     return section.contacts.length > 0 ? (
       <>
-        <Title variant="section">{section.title}</Title>
+        <Title variant="section" staticMark={titleMark}>{section.title}</Title>
         <GridItem span={2} start={2}>
           <LinkStack links={section.items} twoUp="tablet-up" />
         </GridItem>
-        <GridItem span={1}>
+        <GridItem span={1} {...staticMark(staticSlots?.[`column:${section.id}`])}>
           <ContactList contacts={section.contacts} />
         </GridItem>
       </>
     ) : (
       <>
-        <Title variant="section">{section.title}</Title>
+        <Title variant="section" staticMark={titleMark}>{section.title}</Title>
         <GridItem span={2} start={2}>
           <LinkStack links={section.items} twoUp="tablet-up" />
         </GridItem>
@@ -80,9 +84,9 @@ export function LinksSection({
 
   return (
     <>
-      <Title variant="section">{section.title}</Title>
+      <Title variant="section" staticMark={titleMark}>{section.title}</Title>
       {links.map((link, i) => (
-        <GridItem key={link.id} span={1} start={startOf(i)}>
+        <GridItem key={link.id} span={1} start={startOf(i)} {...staticMark(staticSlots?.[`item:${section.id}:${link.id}`])}>
           <Cta variant="primary" {...link.cta} />
         </GridItem>
       ))}

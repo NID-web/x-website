@@ -2,6 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
+import type { StaticMark } from "@/lib/static-markers";
 
 /** The caller's classes split into base utilities and breakpoint overrides, so
  *  the row emits base → shell → overrides: the repo's "a base utility plus
@@ -29,24 +30,26 @@ export function LinkedRow({
   href,
   className,
   arrowClassName,
+  staticMark,
   children,
 }: {
   href?: string;
   className?: string;
   /** Where the arrow slot sits in the caller's layout. */
   arrowClassName?: string;
+  staticMark?: StaticMark;
   children: ReactNode;
 }) {
   const [base, responsive] = split(className);
   if (!href) {
     return (
-      <li>
+      <li {...staticMark}>
         <div className={clsx(base, "border-b border-border-subtle pt-2 pb-1.75", responsive)}>{children}</div>
       </li>
     );
   }
   return (
-    <li>
+    <li {...staticMark}>
       <Link
         href={href}
         className={clsx(

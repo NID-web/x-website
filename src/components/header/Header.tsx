@@ -9,12 +9,13 @@ import { ThemeSwitcher } from "@/components/header/ThemeSwitcher";
 import { AccessibilityButton } from "@/components/header/AccessibilityButton";
 import { MainMenu } from "@/components/header/MainMenu";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
+import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Site header component.
  * Sticky header with bilingual/compact wordmark, theme switcher, apply button, and drawer navigation.
  */
-export function Header({ menu }: { menu: NavSection[] }) {
+export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
@@ -127,6 +128,7 @@ export function Header({ menu }: { menu: NavSection[] }) {
       onClose={() => setMenuOpen(false)}
       sections={menu}
       returnFocusTo={menuToggleRef}
+      staticMark={staticMark}
     />
     </>
   );

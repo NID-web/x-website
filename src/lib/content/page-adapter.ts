@@ -19,6 +19,7 @@ import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import type { CmsFileLink } from "@/lib/content/documents";
 import { contactCta } from "@/lib/content/links";
 import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
 export interface SectionMergeRule {
   /** The API STRUCTURED section that feeds this fixture section is found by
@@ -309,8 +310,9 @@ export function toPageResponse(
   config: PageMergeConfig,
   /** Records referencedSlugs() asked for, by slug; null where the fetch failed. */
   records: ReadonlyMap<string, PublicContentResponse | null> = new Map(),
-): { response: PageResponse; sources: SourceLog } {
+): { response: PageResponse; sources: SourceLog; staticSlots: StaticSlots } {
   const log: SourceLog = { api: [], appended: [], static: [], notes: [] };
+  const staticSlots: StaticSlots = {};
   const consumed = new Set<ApiSection>();
   const page: Page = { ...fixture.page };
   let derived = fixture.derived;
@@ -320,6 +322,7 @@ export function toPageResponse(
     page.title = title;
     log.api.push("title");
   } else log.static.push("title(api empty)");
+  if (!log.api.includes("title")) markStatic(staticSlots, "title", "fixture");
 
   const refused = new Set(config.rejectMedia ?? []);
   const media = (ref: MediaRef | null): MediaResult =>
@@ -412,6 +415,7 @@ export function toPageResponse(
     // standfirst above is the intro when a page has any.
     if (api.heroText?.trim()) log.notes.push("dropped heroText");
   }
+  if (!log.api.some((entry) => entry.startsWith("intro"))) markStatic(staticSlots, "intro", "fixture");
 
   const detail = config.detail ? campusDetail(api) : null;
   if (config.detail && !detail) log.static.push("detail(api has none, or it is malformed)");
@@ -669,6 +673,7 @@ export function toPageResponse(
         log.notes.push(`${name}: dropped ${other.length} ${types} block${other.length === 1 ? "" : "s"} (a list has no body)`);
       }
       log.api.push(`${name}(${linked.length} link block${linked.length === 1 ? "" : "s"})`);
+      if (fs.title && fs.title.trim().toLowerCase() !== wanted) markStatic(staticSlots, `title:${fs.id}`, "fixture");
       return { ...fs, items: linked };
     }
     // A cards section takes a body too: the lead-in above its cards (§78).
@@ -731,6 +736,7 @@ export function toPageResponse(
     );
     // The CMS's links replace the fixture's external and document ones in the
     // same place, in block order; with none, the fixture's stand.
+    if (fs.title && !name.endsWith(".body") && fs.title.trim().toLowerCase() !== wanted) markStatic(staticSlots, `title:${fs.id}`, "fixture");
     const merged = linked.length
       ? { ...fs, body, links: [...linked, ...fs.links.filter((l) => l.targetType !== "external" && l.targetType !== "document")] }
       : { ...fs, body };
@@ -943,6 +949,7 @@ export function toPageResponse(
     if (unusedFields.length) log.notes.push(`detail unused: ${unusedFields.join(", ")}`);
   }
 
+  markStatic(staticSlots, fixture, { ...fixture, page: { ...page, sections }, derived });
   const fixtureIds = new Set(fixture.page.sections.map((s) => s.id));
   const appendedAfter = new Map<string, Section[]>();
   for (const rule of config.appendSections ?? []) {
@@ -1024,5 +1031,5 @@ export function toPageResponse(
     }`,
   );
 
-  return { response: { ...fixture, page, derived }, sources: log };
+  return { response: { ...fixture, page, derived }, sources: log, staticSlots };
 }

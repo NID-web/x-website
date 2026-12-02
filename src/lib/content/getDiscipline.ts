@@ -33,6 +33,7 @@ import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-ga
 import { routeTitle } from "@/lib/nav-content";
 import { DEMO_DISCIPLINE, DEMO_RESOURCES } from "@/lib/content/fixtures/discipline-afd";
 import { PROGRAMME_BDES } from "@/lib/content/fixtures/programme-bdes";
+import { staticSlotsOf } from "@/lib/static-markers";
 
 // TODO(review): backend — no record ties a lab (Resources) or social links to a
 // discipline, and works carry no film URL; 4 people have no role line (their
@@ -315,5 +316,6 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
       ` · ${auditSummary(audit)}`,
   );
   logMissingRoutes(path, audit);
-  return gated;
+  // staticSlots: LIVE, the record plus the demo's Resources section; FIXTURE, the demo whole.
+  return { ...gated, staticSlots: staticSlotsOf(path, live ? (isDemo ? { "section:section-discipline-resources": "fixture" } : {}) : { "*": "fixture" }, gated) };
 }

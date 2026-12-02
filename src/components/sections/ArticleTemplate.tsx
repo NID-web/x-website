@@ -15,6 +15,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import type { ArticleResponse } from "@/lib/content/getArticle";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 /**
  * The article template: a news article and an event, both at
@@ -48,6 +49,7 @@ export async function ArticleTemplate({
   trailBack?: string;
 }) {
   const { page, derived, railLinks } = response;
+  const slots = response.staticSlots ?? {};
   const [t, tArticle] = await Promise.all([getTranslations("Page"), getTranslations("Article")]);
   // Skipped here, not only in SectionRenderer, so the separator goes with it.
   const sections = page.sections.filter(hasContent);
@@ -57,7 +59,7 @@ export async function ArticleTemplate({
   // renders the one list it always has.
   const railExtras = railLinks.length > 0 || page.contacts.length > 0;
   const heading = (
-    <Title key="title" variant="page" subtitle={subtitle}>
+    <Title key="title" variant="page" subtitle={subtitle} staticMark={staticMark(slots.title)}>
       {title ?? page.title}
     </Title>
   );
@@ -71,31 +73,31 @@ export async function ArticleTemplate({
               label: the trail is per tab, so the link fills in after hydration.
               One child slot for both, so a page without it (every news article)
               keeps the exact tree — and useId values — it always had. */}
-          {trailBack ? [<BackNav key="back" fallback={trailBack} />, heading] : heading}
+          {trailBack ? [<BackNav key="back" fallback={trailBack} {...staticMarkProp(slots.backNav)} />, heading] : heading}
 
           {/* Always the route's parent, not the session trail BackNav follows:
               an article is reached from Home, About and its siblings as often as
               from its listing, and the boards name the parent (A5). */}
           {derived.backNav && (
-            <GridItem span="full-then-1" place="page-utility">
+            <GridItem span="full-then-1" place="page-utility" {...staticMark(slots.backNav)}>
               <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />
             </GridItem>
           )}
 
           {(page.keyInfo.length > 0 || railExtras) && (
             <GridItem span="full-then-1" start={1} className={railExtras ? "flex flex-col gap-6" : undefined}>
-              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} />}
+              {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />}
               {railLinks.map((link) => (
-                <Cta key={link.key} variant="filled" label={tArticle(link.key)} href={link.url} external />
+                <Cta key={link.key} variant="filled" label={tArticle(link.key)} href={link.url} external staticMark={staticMark(slots.railLinks)} />
               ))}
-              {page.contacts.length > 0 && <ContactList contacts={page.contacts} />}
+              {page.contacts.length > 0 && <ContactList contacts={page.contacts} staticMark={staticMark(slots.contacts)} />}
             </GridItem>
           )}
 
-          <PageHero hero={page.hero} placeholder={false} />
+          <PageHero hero={page.hero} placeholder={false} staticMark={staticMark(slots.hero)} />
 
           {intro && (
-            <GridItem span={2} start={2}>
+            <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={intro} seeMore={t("seeMore")} />
             </GridItem>
           )}
@@ -110,6 +112,7 @@ export async function ArticleTemplate({
                 section={section}
                 clamp={{ seeMore: t("seeMore"), seeLess: t("seeLess") }}
                 pattern={false}
+                staticSlots={slots}
               />
             </Fragment>
           ))}
@@ -122,6 +125,7 @@ export async function ArticleTemplate({
                 parentTitle={derived.backNav?.label ?? page.title}
                 title={siblingTitle ?? tArticle("moreNews")}
                 pattern={false}
+                staticMark={staticMark(slots["derived.siblingBand"])}
               />
             </>
           )}

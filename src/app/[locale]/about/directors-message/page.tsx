@@ -16,6 +16,7 @@ import { SectionBody } from "@/components/sections/parts";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { pullQuoteOf } from "@/lib/content/editorial";
 import { getPage } from "@/lib/content/getPage";
+import { staticMark, staticMarkProp } from "@/lib/static-markers";
 
 const PATH = "/about/directors-message";
 
@@ -44,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DirectorsMessagePage() {
   const response = await getPage(PATH);
   if (!response) notFound();
-  const { page, derived } = response;
+  const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
 
   // The Person card: the rail section's one person, from the CMS's person
@@ -57,19 +58,19 @@ export default async function DirectorsMessagePage() {
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          <Title variant="page">{page.title}</Title>
+          <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
           {/* TODO(review): designer — every other About NID child has "About NID"
               in column 4 of row 1; this board draws nothing there. Rendered as on
               the siblings (the session back link, which only appears when the
               visitor arrived from another page) until the board says otherwise. */}
-          <BackNav />
+          <BackNav {...staticMarkProp(slots.backNav)} />
 
           {/* One subgrid on the page's own tracks, so the essay is a single
               <article> without a second grid or a second margin (§33, §40). */}
           <GridItem subgrid span={4} as="article">
             {director && (
-              <GridItem span={1} start={2}>
+              <GridItem span={1} start={2} {...staticMark(slots[`section:${page.sections.find((s) => s.type === "rail")?.id}`])}>
                 {/* An <h2>: the name sits directly under the page's <h1>, and an
                     <h3> there skipped a level (STAGE-0-NOTES §107). */}
                 <PersonCard
@@ -86,8 +87,9 @@ export default async function DirectorsMessagePage() {
               const quote = pullQuoteOf(section);
               return (
                 <Fragment key={section.id}>
-                  {quote && <Blockquote quote={quote} />}
+                  {quote && <Blockquote quote={quote} staticMark={staticMark(slots[`quote:${section.id}`])} />}
                   <SectionBody
+                    staticMark={staticMark(slots[`section:${section.id}`])}
                     body={section.body!}
                     clamp={
                       CLAMPED.has(section.id)
@@ -104,6 +106,7 @@ export default async function DirectorsMessagePage() {
             <>
               <Separator />
               <SiblingBand
+                staticMark={staticMark(slots["derived.siblingBand"])}
                 items={derived.siblingBand}
                 parentTitle={derived.backNav?.label ?? page.title}
                 pattern={false}
