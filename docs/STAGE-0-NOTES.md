@@ -7864,3 +7864,42 @@ TODO(review): backend.
   The `/people` rail's "Pride of NID" row links to the page.
 - `npm run verify:a11y`: 27 passed, 0 failed, on 89 pages including this one (one `<h1>`, no
   skipped heading level, one contentinfo, no clamp hiding a line).
+
+## 109. The Foundation Programme is not a discipline, and two stray discipline records are gone
+
+The project owner confirmed on 2 Dec 2026 that NID has **five design faculties**:
+
+- Communication Design;
+- Industrial Design;
+- Textile, Apparel, Lifestyle & Accessory Design;
+- IT Integrated Design;
+- Interdisciplinary Design.
+
+Their disciplines are the whole list. The **Foundation Programme** (the B.Des common first year) is neither a discipline nor a faculty. The CMS stores it as both: a `discipline` record, `foundation-programme-bdes` (128 seats), filed under an `academic_faculty` record of its own. Code that trusted the data published it as one:
+
+| Page | What it showed | Now |
+|---|---|---|
+| `/people/faculty/by/faculty` | a "Foundation Programme" faculty heading | gone |
+| `/people/faculty` (by discipline) | a Foundation Programme discipline group | gone |
+| A Foundation teacher's profile | "Foundation Programme" among their faculties | gone |
+| `/about/campuses/ahmedabad` | Foundation Programme among the campus's disciplines | gone |
+| `/programmes/bdes` | already excluded it (getDisciplines.ts) | unchanged |
+
+One set, `NOT_A_DISCIPLINE` in `src/lib/content/not-disciplines.ts`, now feeds all three readers:
+
+- `getDisciplines.ts`, which already excluded it;
+- `getFaculty.ts`, the faculty directory;
+- `page-adapter.ts`, a campus page's `detail.disciplines`.
+
+**Who lands in "Other faculty".** Three people in the faculty list are listed by the Foundation record and by no other discipline: Ritesh Kumar, Vibhu Mittal and Vijaya Rajendra Barge. They now appear in the directory under "Other faculty", beside Shilpa Das, who was already there. The record also lists Sneha Mundari, who is not in the faculty list and was never shown. Grouping these people under a real discipline is a content question.
+
+**The floor.** The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
+
+**Two stray records deleted from the CMS** (2 Dec 2026, with the owner's go-ahead). Both were discipline records without a programme suffix:
+
+- `digital-game-design` (id 39 on the old CMS) filed Digital Game Design under Interdisciplinary Design. The discipline belongs to IT Integrated Design, as `digital-game-design-mdes` says.
+- `film-and-video-communication` (id 38) listed a placeholder faculty member, `jane-doe`.
+
+The faculty directory and the programme pages already skipped both, by suffix. The campus pages did not: each record also sat in a campus's `detail.disciplines`, so "Film and Video Communication" appeared three times on Ahmedabad and "Digital Game Design" twice on Bengaluru. The records went through Payload's local API, so their campus links and versions went with them (the foreign keys cascade). The suffix test in `getFaculty.ts` stays, in case one comes back with the next import.
+
+**Not changed.** The Foundation Programme still exists in the CMS: its records hold its seats and members, and a page about the first year may want them. The fixtures never listed it.

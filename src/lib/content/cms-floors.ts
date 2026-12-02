@@ -131,7 +131,9 @@ export const CMS_FLOORS = {
   disciplines: { bdes: 8, mdes: 19 },
 
   /** Faculty-list people the discipline records place in at least one
-   *  discipline (the directory's by-Discipline view, §82). Live: 64 of 65. */
+   *  discipline (the directory's by-Discipline view, §82). Live: 64 of 65,
+   *  then 61 once the Foundation Programme stopped counting as one (2 Dec
+   *  2026, §109): the three listed people only it named are "Other faculty" now. */
   facultyGrouped: 60,
 
   /** Faculty member pages built (the faculty list), and of them with a bio
