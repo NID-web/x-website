@@ -8007,7 +8007,7 @@ Each stream has a **seed**: a small shape taken from its icon.
 | Stream | Seed |
 |---|---|
 | Industrial Design | the lota |
-| Communication Design | a lens in a dotted frame |
+| Communication Design | a lens aperture, the round lens with four blades curling to the centre |
 | Textile, Apparel & Lifestyle Design | a bandhani dot |
 | Design for Digital Futures | a kolam loop round a dot |
 | Spatial Experience Design | stepwell terraces |
@@ -8063,5 +8063,5 @@ Verified in Chrome. In `next dev`, under Terracotta (light) and Indigo (dark):
 
 ### Open
 
-- **Communication and Spatial look alike.** Their seeds are both a dotted square round a centre. TODO(designer): a more distinct Communication seed.
+- **Communication redrawn (2 Dec 2026).** Its first seed, a lens in a dotted square, read as Spatial's stepwell. It is now an aperture: a round lens with four blades turning to the centre, so it is round where Spatial's is square.
 - **Figma.** The board "Faculty Motifs — round 1 review" and the components `Faculty Motif/<stream>/<kind>` (Foundations - Colour, Main page) are the review copies. The grids here are the source of record.
