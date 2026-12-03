@@ -9,6 +9,8 @@ three ways on the craft fields' 24x24 cell unit, one per field the site tiles:
   lattice   PatternField2  whole seeds where four units meet, one at the
                            centre, dotted diagonals; also the alumni bed
   mandala   PatternField3  the seed upright at the top, turned four times
+  disciplines/<slug>  a discipline page's brand strips (§120): its own seed
+            as a pinwheel, for every discipline, not only the fields' three
   corners   the portrait beds (PatternScatterAlumni/Pride): the lattice 2x2
             on a 48-cell bed, clear of the photo, so it continues the alumni
             field beside it
@@ -199,6 +201,54 @@ b.ccc.b
 b..c..b
 .b...b.
 a.bbb..""",              # a target, and the way in
+  "toy-game-design": """
+...a...
+..aaa..
+.bbbbb.
+bbcccbb
+.bbbbb.
+..bbb..
+...a...""",              # a lattoo, spinning
+  "transportation-automobile-design": """
+..aaa..
+.a...a.
+aaaaaaa
+a.....a
+aaaaaaa
+.b...b.
+bcb.bcb""",              # a car, its two wheels
+  "universal-design": """
+......a
+.....aa
+....a.a
+...a..a
+..a...a
+.a..c.a
+bbbbbbb""",              # a ramp: the way up for everyone
+  "exhibition-design": """
+aaa.aaa
+a.a.a.a
+aaa.aaa
+.......
+..bbb..
+..bcb..
+.bbbbb.""",              # frames on a wall, an object on its plinth
+  "photography-design": """
+.aa....
+bbbbbbb
+b..c..b
+b.c.c.b
+b..c..b
+bbbbbbb
+.......""",              # a camera and its lens
+  "new-media-design": """
+a......
+aa.....
+aba....
+abba...
+abbba..
+aacc...
+...a...""",              # a pointer
 }
 
 # Which disciplines a stream's three pattern fields draw (pinwheel, lattice,
@@ -352,4 +402,10 @@ if __name__ == "__main__":
         for name, f in COMPOSE.items():
             with open(os.path.join(out, f"{s}.{name}.txt"), "w", encoding="utf-8") as fh:
                 fh.write("\n".join("".join(r) for r in f(s)) + "\n")
-    print(f"wrote {len(SEEDS) * len(COMPOSE)} motifs to {out}")
+    # A discipline page's own motif (§120): its seed as the strip's pinwheel.
+    out_d = os.path.join(out, "disciplines")
+    os.makedirs(out_d, exist_ok=True)
+    for s in DISCIPLINE_SEEDS:
+        with open(os.path.join(out_d, f"{s}.txt"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join("".join(r) for r in sparse(pinwheel(s))) + "\n")
+    print(f"wrote {len(SEEDS) * len(COMPOSE)} motifs and {len(DISCIPLINE_SEEDS)} discipline motifs to {out}")

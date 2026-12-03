@@ -28,7 +28,7 @@ export function NoticesSection({
     // A subgrid, as RailSection: the links are pinned to the section's own
     // title row, which the page grid cannot name.
     // The notices are the academic calendar, and Home's calendar rows link here
-    // (§120). scroll-mt clears the sticky header (50px, 60px from tablet).
+    // (§121). scroll-mt clears the sticky header (50px, 60px from tablet).
     <GridItem
       as="section"
       span={4}

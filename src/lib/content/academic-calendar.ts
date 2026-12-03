@@ -12,7 +12,7 @@
 // static, and three of the four are already past.
 // The id /study's Academic Notifications list carries, so Home's calendar rows
 // can land on it. A fixed id, not the section's: the page adapter may swap a
-// section's id for the CMS's (STAGE-0-NOTES §120).
+// section's id for the CMS's (STAGE-0-NOTES §121).
 export const ACADEMIC_CALENDAR_ANCHOR = "academic-calendar";
 
 export interface CalendarEntry {

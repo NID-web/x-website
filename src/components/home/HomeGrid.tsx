@@ -90,7 +90,7 @@ export async function HomeGrid() {
         <Footer collaborations="row" />
       </PageGrid>
       {/* The band closes the page as well as opens it. The closing one no
-          longer leads with the NID wordmark (STAGE-0-NOTES §120). */}
+          longer leads with the NID wordmark (STAGE-0-NOTES §121). */}
       <BrandStrip closing />
     </div>
   );

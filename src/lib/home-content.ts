@@ -174,7 +174,7 @@ export const HOME_TILES: HomeTile[] = [
     // Notifications section — so the CTA goes there. Not /study/notifications:
     // that page lists the notification PDFs, not these rows (§76).
     // TODO(designer): the board labels this CTA "All events".
-    // A row has no page of its own, so each lands on that list (§120): without
+    // A row has no page of its own, so each lands on that list (§121): without
     // a link a row had no hover, and the 1 Dec review read it as broken.
     rows: ACADEMIC_CALENDAR.map(({ title, date }) => ({
       label: title,

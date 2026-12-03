@@ -3,7 +3,7 @@ import clsx from "clsx";
 /**
  * Decorative brand strip, below the header and above the footer. Neither band
  * carries the NID wordmark; the closing one did until the review of 1 Dec 2026
- * asked for the logo at the bottom to go (STAGE-0-NOTES §120).
+ * asked for the logo at the bottom to go (STAGE-0-NOTES §121).
  *
  * Two layers, as the pattern fields have (src/styles/faculty-fields.css): the
  * craft quadrant turned four ways, for a theme with no faculty stream, and the
@@ -16,13 +16,21 @@ export function BrandStrip({
   className,
   closing = false,
   flush = false,
+  motif = "nid-motif-strip",
 }: {
   className?: string;
   /** The band that closes the page, under the footer: clears the footer above. */
   closing?: boolean;
   /** Draw the band with no page spacing of its own. */
   flush?: boolean;
+  /** The id of the <symbol> the motif layer tiles. */
+  motif?: string;
 }) {
+  // A fill's url(#id) resolves to the FIRST element with that id in the
+  // document, and the menu drawer's strip comes before the page's. A strip that
+  // tiles another symbol therefore needs a pattern id of its own, or it paints
+  // the drawer's pattern: the discipline pages showed the stream's motif (§120).
+  const motifTile = motif === "nid-motif-strip" ? "nid-brand-strip-motif" : `nid-brand-strip-${motif}`;
   return (
     <div
       aria-hidden="true"
@@ -77,16 +85,16 @@ export function BrandStrip({
             <use href="#nid-brand-quadrant" transform="translate(0 24) rotate(-90 12 12)" />
           </pattern>
           <pattern
-            id="nid-brand-strip-motif"
+            id={motifTile}
             width="48"
             height="48"
             patternUnits="userSpaceOnUse"
           >
-            <use href="#nid-motif-strip" width="48" height="48" className="nid-motif-f0" />
+            <use href={`#${motif}`} width="48" height="48" className="nid-motif-f0" />
           </pattern>
         </defs>
         <rect className="nid-field-craft" width="100%" height="48" fill="url(#nid-brand-strip)" />
-        <rect className="nid-field-motif" width="100%" height="48" fill="url(#nid-brand-strip-motif)" />
+        <rect className="nid-field-motif" width="100%" height="48" fill={`url(#${motifTile})`} />
       </svg>
     </div>
   );

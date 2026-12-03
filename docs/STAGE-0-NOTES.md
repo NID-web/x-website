@@ -8174,7 +8174,7 @@ The discipline seeds are drawn like the stream seeds, 7 cells across. Each is a 
 - `PatternFieldAlumni` tiles `#nid-motif-alumni`.
 - `corners` still continues that lattice round the portrait (§114).
 
-**Not built yet.** A discipline's own page drawing its own seed. Six seeds (Toy & Game, Transportation, Universal, Exhibition, Photography, New Media) are not yet drawn, since no field shows them.
+**Not built yet.** A discipline's own page drawing its own seed. Six seeds (Toy & Game, Transportation, Universal, Exhibition, Photography, New Media) are not yet drawn, since no field shows them. Both done in §120.
 
 ### The faculty icons at one weight
 
@@ -8534,7 +8534,55 @@ and the portrait beds are design; the theme menu's names are interface.
 - `npm run verify:a11y` (markers forced off): 27 passed, 0 failed. The removal grep finds every
   added line outside the three whole blocks (383 of 383 against origin/main).
 
-## 120. Website review, 1 Dec 2026: no logo in the closing band, calendar rows link to the list
+## 120. A discipline page tiles its own motif
+
+Each discipline page (`/programmes/{bdes|mdes}/<discipline>`) draws **its own** seed in its two
+brand strips, below the header and above the footer, where every other page draws its stream's.
+The pattern fields elsewhere are unchanged (§116), so a discipline gets its moment on its own page
+and the stream stays the family everywhere else.
+
+**The motif.** The discipline's seed as the strip's pinwheel (`sparse(pinwheel(seed))`): the same
+composition the stream strip uses, so the strip keeps its rhythm and only the drawing changes. The
+composer writes one per discipline to `design/assets/faculty-icons/motifs/disciplines/<slug>.txt`,
+keyed by the route segment (the CMS slug without `-bdes` / `-mdes`), so B.Des and M.Des pages of
+one discipline share it. The generator turns them into `src/components/faculty/discipline-motifs.tsx`.
+
+**The six new seeds**, drawn as §116's are (7 cells, a hint, not an illustration):
+
+| Discipline | Seed |
+|---|---|
+| Toy & Game | a lattoo, spinning |
+| Transportation & Automobile | a car on its two wheels |
+| Universal | a ramp, the way up for everyone |
+| Exhibition | frames on a wall, an object on its plinth |
+| Photography | a camera and its lens |
+| New Media | a pointer |
+
+That makes 20 seeds for the 20 disciplines the CMS publishes. None of the six is in
+`STREAM_DISCIPLINES`, so no stream's fields change. Exhibition and Photography are Communication
+Design in the CMS, but Communication's three fields already draw three disciplines. TODO(review):
+content — Spatial Experience Design still has none, and Exhibition may belong there.
+
+**How it is wired.**
+- `DisciplineMotifDefs` renders the one `<symbol id="nid-motif-discipline">`, once, on the
+  discipline page only. The locale layout's sprite stays the streams' (20 more symbols on every
+  page would be dead weight on 110 pages).
+- `BrandStrip` takes `motif`, the symbol id its motif layer tiles; the default is
+  `nid-motif-strip`, so every other page renders the element it always did.
+- **The trap.** The strip's motif is a `<pattern>` the rect fills with `url(#id)`, and a URL
+  reference resolves to the *first* element with that id in the document. The menu drawer's strip
+  comes before the page's, so with one shared id the discipline strips painted the drawer's
+  pattern, the stream's motif, though their own pattern held the discipline's. Caught in the
+  browser, not the build: the HTML was right. A strip tiling another symbol now names its pattern
+  after it (`nid-brand-strip-nid-motif-discipline`).
+- `SecondaryTemplate` takes `discipline`. It passes the discipline symbol to both strips only when
+  `hasDisciplineMotif` finds one. A discipline the CMS adds later, with no seed drawn, keeps its
+  stream's strip rather than an empty band.
+- The fills are `var(--nid-motif-a|b|c)` under `.nid-motif-f0`, the stream strip's own, so the
+  visitor's theme colours it. Under a theme with no stream (Dark contrast's Yoga, a hidden
+  palette), `faculty-fields.css` hides the motif layer and the craft strip shows, as on every page.
+
+## 121. Website review, 1 Dec 2026: no logo in the closing band, calendar rows link to the list
 
 Two items from the content team's review sheet (tracked in Plane as NID-15 and NID-16).
 
