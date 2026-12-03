@@ -118,7 +118,7 @@ export default async function DirectorsMessagePage() {
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

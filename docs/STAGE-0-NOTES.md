@@ -8533,3 +8533,48 @@ and the portrait beds are design; the theme menu's names are interface.
   (15 tiles, the social row), Our Themes 1 (the social row; no back link on a direct visit).
 - `npm run verify:a11y` (markers forced off): 27 passed, 0 failed. The removal grep finds every
   added line outside the three whole blocks (383 of 383 against origin/main).
+
+## 120. Website review, 1 Dec 2026: no logo in the closing band, calendar rows link to the list
+
+Two items from the content team's review sheet (tracked in Plane as NID-15 and NID-16).
+
+### The closing band carries no wordmark
+
+"Remove NID logo at bottom" (Home). The NID wordmark sat at the left of the band that closes every
+page, under the footer. The band is one component with twelve call sites (Home, the primary,
+secondary and article templates, and the eight About pages that draw their own), so the wordmark
+is gone from every page, not only Home: the band is meant to read the same everywhere. The
+header's wordmark is untouched.
+
+`BrandStrip`'s `logo` prop is now `closing`. It keeps the closing band's spacing (§43's
+`calc(1.5 * var(--nid-grid-row-gap))` above, `pb-2` below) and draws no wordmark. The `gap-6` and
+`pl-6` existed only to set the wordmark off from the pattern and are gone with it, so the closing
+pattern now starts at the left edge as the opening one does.
+
+`Wordmark` loses what only the closing band used: the `accent-secondary` tone and the `ariaHidden`
+prop. The header's two marks render as before.
+
+### The calendar rows link to /study's list
+
+"Roll over feedback not working" (Academic Calendar). The rows had no hover because they had no
+link: a calendar entry has no page and no URL (§73), and an unlinked row shows no affordance on
+purpose. Each row now links to the Academic Notifications list on `/study`, the same list the
+tile's CTA opens, at `#academic-calendar`. That gives the row the linked-row treatment (rule to
+`border/default`, arrow revealed) plus the label turning `accent/primary`, as a news row's headline
+does.
+
+The anchor is a fixed id, `ACADEMIC_CALENDAR_ANCHOR` in `academic-calendar.ts`, set on
+`NoticesSection`, not the section's own id: `page-adapter.ts` may replace a section's id with the
+CMS's. `scroll-mt` clears the sticky header (50px, 60px from `tablet`) plus one row gap. On `/study`
+the rows stay unlinked: they would link to themselves.
+
+When the CMS sends calendar entries with a URL (§73's TODO), each row should link to its own entry
+instead, and the anchor can go.
+
+### Verification
+
+Done in a Linux sandbox that could not install the platform builds of Next.js, Tailwind or a
+browser, so only the checks that need none of them were run: `npx tsc --noEmit` and the repo's
+lint scripts. **Not yet run:** `npm run build`, `verify:a11y` and a look at Home and `/study` at 1440
+and 390 (the closing band on any page, a calendar row's hover, the jump to the list under the
+header).

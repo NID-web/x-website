@@ -115,7 +115,7 @@ export default async function CharterPage() {
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

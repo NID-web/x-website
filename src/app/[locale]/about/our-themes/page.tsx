@@ -65,7 +65,7 @@ export default async function OurThemesPage() {
 
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import clsx from "clsx";
-import { Wordmark } from "@/components/spine/Wordmark";
 
 /**
- * Decorative brand strip, below the header and above the footer, with an
- * optional NID wordmark.
+ * Decorative brand strip, below the header and above the footer. Neither band
+ * carries the NID wordmark; the closing one did until the review of 1 Dec 2026
+ * asked for the logo at the bottom to go (STAGE-0-NOTES §120).
  *
  * Two layers, as the pattern fields have (src/styles/faculty-fields.css): the
  * craft quadrant turned four ways, for a theme with no faculty stream, and the
@@ -14,11 +14,12 @@ import { Wordmark } from "@/components/spine/Wordmark";
  */
 export function BrandStrip({
   className,
-  logo = false,
+  closing = false,
   flush = false,
 }: {
   className?: string;
-  logo?: boolean;
+  /** The band that closes the page, under the footer: clears the footer above. */
+  closing?: boolean;
   /** Draw the band with no page spacing of its own. */
   flush?: boolean;
 }) {
@@ -27,14 +28,11 @@ export function BrandStrip({
       aria-hidden="true"
       className={clsx(
         "flex items-center",
-        !flush && (logo ? "mt-[calc(1.5*var(--nid-grid-row-gap))]" : "mb-gutter"),
-        logo && "gap-6 pb-2 pl-6",
+        !flush && (closing ? "mt-[calc(1.5*var(--nid-grid-row-gap))]" : "mb-gutter"),
+        closing && "pb-2",
         className,
       )}
     >
-      {logo && (
-        <Wordmark ariaHidden tone="accent-secondary" className="shrink-0" />
-      )}
       <svg
         className="block h-12 w-full min-w-0 flex-1"
         preserveAspectRatio="xMinYMid slice"

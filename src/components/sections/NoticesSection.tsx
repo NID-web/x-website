@@ -5,6 +5,7 @@ import { LinkStack } from "@/components/sections/parts";
 import type { Link } from "@/lib/content-model";
 import type { NoticeEntry } from "@/lib/content/editorial";
 import type { StaticMark } from "@/lib/static-markers";
+import { ACADEMIC_CALENDAR_ANCHOR } from "@/lib/content/academic-calendar";
 
 /**
  * A list of notices (STAGE-0-NOTES §73): the title in column 1, the rows in
@@ -26,7 +27,16 @@ export function NoticesSection({
   return (
     // A subgrid, as RailSection: the links are pinned to the section's own
     // title row, which the page grid cannot name.
-    <GridItem as="section" span={4} subgrid {...staticMark}>
+    // The notices are the academic calendar, and Home's calendar rows link here
+    // (§120). scroll-mt clears the sticky header (50px, 60px from tablet).
+    <GridItem
+      as="section"
+      span={4}
+      subgrid
+      id={ACADEMIC_CALENDAR_ANCHOR}
+      className="scroll-mt-[calc(50px_+_var(--nid-grid-row-gap))] tablet:scroll-mt-[calc(60px_+_var(--nid-grid-row-gap))]"
+      {...staticMark}
+    >
       <Title variant="section">{title}</Title>
       <GridItem span={2} start={2}>
         {/* 56px rows at a 72px pitch on the board: 8 + 20 + 4 + 15.5 + 7 + the

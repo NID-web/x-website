@@ -89,10 +89,9 @@ export async function HomeGrid() {
         </GridItem>
         <Footer collaborations="row" />
       </PageGrid>
-      {/* The band closes the page as well as opens it — but not identically:
-          the opening strip is the export's "Only Pattern" variant, the closing
-          one leads with the NID wordmark. */}
-      <BrandStrip logo />
+      {/* The band closes the page as well as opens it. The closing one no
+          longer leads with the NID wordmark (STAGE-0-NOTES §120). */}
+      <BrandStrip closing />
     </div>
   );
 }

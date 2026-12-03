@@ -134,7 +134,7 @@ export async function ArticleTemplate({
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

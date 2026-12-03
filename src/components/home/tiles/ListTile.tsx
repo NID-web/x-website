@@ -53,7 +53,13 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
               const body = (
                 <>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-primary text-label text-text-primary">
+                    <span
+                      className={clsx(
+                        "block font-primary text-label text-text-primary",
+                        row.href &&
+                          "transition-colors duration-150 ease-in-out group-hover:text-accent-primary",
+                      )}
+                    >
                       {row.label}
                     </span>
                     <span className="mt-0.5 block font-primary text-label text-text-tertiary">
