@@ -93,7 +93,7 @@ export const STUDY: PageResponse = {
       ),
     ],
     intro:
-      "With a year-long design foundation studies that precedes eight undergraduate programmes, its nineteen postgraduate programmes, and a newly launched doctoral programme, NID's professional educational programmes are designed not only to prepare students for practice in industry, but also for entrepreneurship. Offered distinctly from three campuses in Ahmedabad, Gandhinagar and Bengaluru, these courses have emerged and continue to evolve, in response to the socio-cultural and economic landscape of the times.",
+      "With a year-long design foundation studies that precedes eight undergraduate programmes, its twenty-two postgraduate programmes, and a newly launched doctoral programme, NID's professional educational programmes are designed not only to prepare students for practice in industry, but also for entrepreneurship. Offered distinctly from three campuses in Ahmedabad, Gandhinagar and Bengaluru, these courses have emerged and continue to evolve, in response to the socio-cultural and economic landscape of the times.",
     sections: [NOTIFICATIONS, LIFE, VIDYALAXMI],
     contacts: [],
     seoTitle: "Study at NID",

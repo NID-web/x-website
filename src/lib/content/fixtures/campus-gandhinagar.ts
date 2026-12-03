@@ -35,7 +35,7 @@ export const CAMPUS_GANDHINAGAR: PageResponse = {
       textSection("gandhinagar", "section-gandhinagar-about", 1, "About the Campus", [
         "Located in the capital city of Gandhinagar, Gujarat, NID- Gandhinagar campus offers full time residential program in M.Des (Master of Design) across seven disciplines, at the moment.",
         "The campus also has an all-new auditorium/amphi-theatre for holding conferences and cultural events besides a Design Gallery that witnesses frequent exhibitions.",
-        "The campus is also the home to the ICNF (Innovation Centre for Natural Fibre), that is actively engaged in finding design applications for natural fibres.",
+        "The campus is also the home to the ICNF (Innovation Center for Natural Fiber), that is actively engaged in finding design applications for natural fibres.",
       ]),
       textSection(
         "gandhinagar",
@@ -45,12 +45,12 @@ export const CAMPUS_GANDHINAGAR: PageResponse = {
         [
           "The campus houses facilities and resources that provide students with a gamut of learning opportunities and help them enhance their creativity:",
           "Knowledge Management Centre · Central workshop (wood / metal) · Laser cutting · CNC machine · 3D printing · Digital lab · Discipline-specific labs and studios",
-          "Auditorium and amphi-theatre · Design Gallery · Innovation Centre for Natural Fibre (ICNF)",
+          "Auditorium and amphi-theatre · Design Gallery · Innovation Center for Natural Fiber (ICNF)",
         ],
         // 4132:246852, column 4. The CMS's labAndFacilities list is a different
         // four with no path on any record (T2), so these stay. KMC is a separate
         // project on nid.edu (§85): an external link to its landing. The
-        // Natural Fibre centre is a designed-but-unbuilt route in sitemap.json
+        // Natural Fiber center is a designed-but-unbuilt route in sitemap.json
         // and renders as an unlinked row until its page exists (§58).
         [
           {
@@ -61,7 +61,7 @@ export const CAMPUS_GANDHINAGAR: PageResponse = {
           },
           pageLink(
             "link-gandhinagar-icnf",
-            "Innovation Centre for Natural Fibre",
+            "Innovation Center for Natural Fiber",
             PAGE_ID.researchNaturalFiber,
           ),
         ],

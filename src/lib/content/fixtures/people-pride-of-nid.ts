@@ -10,9 +10,10 @@
 // AlumniCards on the Pride bed (the home tile's twin), each awardee's profile
 // a text section after it. TODO(designer): no board; the order is the
 // document's.
-// TODO(review): content — the names drop the document's "Ms."/"Mr.", as the
-// People cards do; Lakshmi Murthy is "Ms." here and "Dr." on the home tile
-// (question 11 to the content team). The portraits are the document's, cropped
+// The names drop the document's "Ms."/"Mr.", as the People cards do. The home
+// tile keeps "Ms. Lakshmi Murthy" and this document's headline: the content
+// team ruled the document, the official press release, correct (question 11,
+// 3 Dec 2026). The portraits are the document's, cropped
 // square: 183 to 322px, smaller than the 288px the faculty cards use, so
 // David Abraham's and K. B. Jinan's are soft at 2x (question 36).
 import type { Page, PageResponse, Section } from "@/lib/content-model";

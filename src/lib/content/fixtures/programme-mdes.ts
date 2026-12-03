@@ -21,7 +21,7 @@ export const PROGRAMME_MDES: PageResponse = {
     keyInfo: [],
     hero: [mediaAsset("/programmes/mdes/hero-mannequins.jpg", "Master of Design at NID", 1200, 628)],
     intro:
-      "NID's Master of Design (M.Des.) is a 2.5-year postgraduate programme spanning 19 disciplines across three campuses, with specialisations in Communication Design, Industrial Design, Interdisciplinary Design, IT Integrated Design, and Textile/Apparel/Lifestyle/Accessory Design. Admissions require performance across two stages of the Design Aptitude Test (DAT), applied for at admissions.nid.edu.",
+      "NID's Master of Design (M.Des.) is a 2.5-year postgraduate programme spanning 22 disciplines across three campuses, with specialisations in Communication Design, Industrial Design, Interdisciplinary Design, IT Integrated Design, and Textile/Apparel/Lifestyle/Accessory Design. Admissions require performance across two stages of the Design Aptitude Test (DAT), applied for at admissions.nid.edu.",
     sections: [
       textSection(
         PAGE_ID.programmeMdes,
@@ -34,7 +34,7 @@ export const PROGRAMME_MDES: PageResponse = {
     contacts: [],
     seoTitle: "Master of Design (M.Des.) | National Institute of Design",
     seoDescription:
-      "A 2.5-year postgraduate programme spanning 19 disciplines across three campuses.",
+      "A 2.5-year postgraduate programme spanning 22 disciplines across three campuses.",
     publishedAt: PUBLISHED,
   },
   derived: programmeDerived(PAGE_ID.programmeMdes, "Master of Design (M.Des.)"),

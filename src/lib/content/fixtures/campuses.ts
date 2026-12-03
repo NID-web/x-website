@@ -39,8 +39,8 @@ export const CAMPUSES: PageResponse = {
       "As part of extension plan, NID has three campuses located in Ahmedabad, Gandhinagar and Bengaluru.",
     sections: [
       text("section-campuses-about", 1, "About", [
-        "The National Institute of Design (NID) is internationally acclaimed as one of the foremost multi-disciplinary institutions in the field of design education and research. The institute functions as an autonomous body under the department of Industrial Policy & Promotion, Ministry of Commerce & Industry, Government of India.",
-        "NID has been declared 'Institution of National Importance' by the Act of Parliament, by virtue of the National Institute of Design Act 2014. NID is recognised by the Dept. of Scientific & Industrial Research (DSIR) under Ministry of Science & Technology, Government of India, as a scientific and industrial design research organisation.",
+        "The National Institute of Design (NID) is internationally acclaimed as one of the foremost multi-disciplinary institutions in the field of design education and research. The institute functions as an autonomous body under the Department for Promotion of Industry and Internal Trade (DPIIT), Ministry of Commerce & Industry, Government of India.",
+        "NID has been declared 'Institution of National Importance' by the Act of Parliament, by virtue of the National Institute of Design Act 2014. NID is recognised by the Dept. of Scientific & Industrial Research (DSIR) under Ministry of Science & Technology, Government of India, as a Scientific and Industrial Research Organisation.",
         "NID has been a pioneer in industrial design education after Bauhaus and Ulm in Germany and is known for its pursuit of design excellence to make Designed in India, Made for the World a reality.",
       ]),
       text("section-campuses-three", 2, "The Three Campuses", [

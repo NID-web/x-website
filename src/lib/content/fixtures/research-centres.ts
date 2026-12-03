@@ -225,7 +225,7 @@ const CENTRES: Record<ResearchCentre, Centre> = {
       {
         key: "about",
         title: "About",
-        body: "NID Ahmedabad and India's Ministry of Railways signed a Memorandum of Understanding on 10 April 2015, fostering collaboration in design fields relevant to rail transport, focused on design, research, innovation, and developing superior design solutions. The initiative seeks to establish best design practices in transportation design for Indian Railways, engaging young designers, service providers, researchers, and professionals through the Railway Design Centre at NID.",
+        body: "NID Ahmedabad and India's Ministry of Railways signed a Memorandum of Understanding on 10 April 2015, fostering collaboration in design fields relevant to rail transport, focused on design, research, innovation, and developing superior design solutions. The initiative seeks to establish best design practices in transportation design for Indian Railways, engaging young designers, service providers, researchers, and professionals through the Railway Design Center at NID.",
         cms: [1, 1],
       },
       {

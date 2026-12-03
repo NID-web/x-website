@@ -248,7 +248,7 @@ export const HOME_TILES: HomeTile[] = [
     id: "pride",
     kind: "portrait",
     overlineKey: "pride.overline",
-    photo: img("pride-murthy.jpg", "Portrait of Dr. Lakshmi Murthy.", 400, 400),
+    photo: img("pride-murthy.jpg", "Portrait of Ms. Lakshmi Murthy.", 400, 400),
     nameKey: "pride.name",
     bioKey: "pride.bio",
     bed: "pride",
