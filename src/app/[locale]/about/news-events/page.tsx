@@ -86,7 +86,7 @@ export default async function NewsEventsPage() {
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

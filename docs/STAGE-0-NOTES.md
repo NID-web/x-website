@@ -8582,3 +8582,72 @@ content — Spatial Experience Design still has none, and Exhibition may belong 
   visitor's theme colours it. Under a theme with no stream (Dark contrast's Yoga, a hidden
   palette), `faculty-fields.css` hides the motif layer and the craft strip shows, as on every page.
 
+## 121. Website review, 1 Dec 2026: no logo in the closing band, calendar rows link to the list
+
+Two items from the content team's review sheet (tracked in Plane as NID-15 and NID-16).
+
+### The closing band carries no wordmark
+
+"Remove NID logo at bottom" (Home). The NID wordmark sat at the left of the band that closes every
+page, under the footer. The band is one component with twelve call sites (Home, the primary,
+secondary and article templates, and the eight About pages that draw their own), so the wordmark
+is gone from every page, not only Home: the band is meant to read the same everywhere. The
+header's wordmark is untouched.
+
+`BrandStrip`'s `logo` prop is now `closing`. It keeps the closing band's spacing (§43's
+`calc(1.5 * var(--nid-grid-row-gap))` above, `pb-2` below) and draws no wordmark. The `gap-6` and
+`pl-6` existed only to set the wordmark off from the pattern and are gone with it, so the closing
+pattern now starts at the left edge as the opening one does.
+
+`Wordmark` loses what only the closing band used: the `accent-secondary` tone and the `ariaHidden`
+prop. The header's two marks render as before.
+
+### The calendar rows link to /study's list
+
+"Roll over feedback not working" (Academic Calendar). The rows had no hover because they had no
+link: a calendar entry has no page and no URL (§73), and an unlinked row shows no affordance on
+purpose. Each row now links to the Academic Notifications list on `/study`, the same list the
+tile's CTA opens, at `#academic-calendar`. That gives the row the linked-row treatment (rule to
+`border/default`, arrow revealed) plus the label turning `accent/primary`, as a news row's headline
+does.
+
+The anchor is a fixed id, `ACADEMIC_CALENDAR_ANCHOR` in `academic-calendar.ts`, set on
+`NoticesSection`, not the section's own id: `page-adapter.ts` may replace a section's id with the
+CMS's. `scroll-mt` clears the sticky header (50px, 60px from `tablet`) plus one row gap. On `/study`
+the rows stay unlinked: they would link to themselves.
+
+When the CMS sends calendar entries with a URL (§73's TODO), each row should link to its own entry
+instead, and the anchor can go.
+
+### Verification (3 Dec 2026)
+
+This section was §120 until main's §120 (a discipline page's motif, PR #16) was merged in; the
+merge kept both, `<BrandStrip closing motif={stripMotif} />` in SecondaryTemplate. The merged
+tree (`99277d2`) built in a scratch copy, the baseline origin/main (`e63f64a`) in its own git
+worktree, FIXTURE and LIVE each.
+
+- `tsc` clean, `npm run lint` clean. Both builds exit 0, every `[locale]` route `●`. FIXTURE 88
+  pages; LIVE 181, 248 documents, 0 failed, 94 floors, 0 short.
+- **R** against the baseline, §100's normalisation, with the closing-band edit applied to the
+  baseline's side; the comparer caught five planted changes first. Every page with the footer (87
+  FIXTURE, 177 LIVE) changes only as intended: the closing band has no wordmark and loses
+  `gap-6 pl-6`, and the opening band's payload children go from `[false, <svg>]` to `<svg>`, the
+  removed `{logo && <Wordmark/>}` slot, with its HTML unchanged. The discipline pages (1 FIXTURE,
+  27 LIVE) keep main's motif in both bands. `/en` adds the four rows' links to
+  `/en/study#academic-calendar` with their arrows and label hover; `/en/study` adds the section's
+  `id` and `scroll-mt` classes. The header's wordmark is byte-identical everywhere. The pages
+  without the footer are identical (6 FIXTURE, 9 LIVE). Before the merge, R against
+  `feat/static-markers` gave the same list.
+- **Noise, as §73:** the Typekit `preconnect` moves within `<head>` on 2 FIXTURE pages and 1 LIVE
+  page. Two builds of `feat/static-markers` moved it against each other too (1 FIXTURE page, 6
+  LIVE).
+- **Browser**, LIVE, 1440 and 390, light and dark: on `/programmes/bdes/product-design` the closing
+  band tiles the discipline's motif, has no wordmark and starts at x = 0, as the opening one does.
+  Home's second row on hover: rule `border/subtle` → `border/default`, arrow shown, label
+  `accent/primary`; by Tab, a 2px outline. Clicked, it lands on `/en/study#academic-calendar` with
+  the title's top at 91.8px under a 60px header at 1440, and 65.5px under 50px at 390. One
+  `#academic-calendar`; /study's rows stay unlinked. No console errors.
+- `npm run verify:a11y`: 27 passed, 0 failed. axe on `/en`, `/en/study` and the product-design page at the
+  same four sizes, against the baseline: the same rules on the same nodes (`color-contrast` on
+  `/en` and product-design, already there). It does not flag the four rows sharing one
+  destination, acceptable under 2.4.4.

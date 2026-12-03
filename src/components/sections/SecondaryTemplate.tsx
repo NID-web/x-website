@@ -280,7 +280,7 @@ export async function SecondaryTemplate({
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo motif={stripMotif} />
+      <BrandStrip closing motif={stripMotif} />
     </div>
   );
 }

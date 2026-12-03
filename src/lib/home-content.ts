@@ -3,7 +3,7 @@
  */
 import type { MediaAsset } from "@/lib/content-model";
 import { mediaAsset } from "@/lib/media";
-import { ACADEMIC_CALENDAR } from "@/lib/content/academic-calendar";
+import { ACADEMIC_CALENDAR, ACADEMIC_CALENDAR_ANCHOR } from "@/lib/content/academic-calendar";
 import { KMC } from "@/lib/kmc";
 
 /** A dotted key into the "Home" message namespace, e.g. "study.heading". */
@@ -174,7 +174,13 @@ export const HOME_TILES: HomeTile[] = [
     // Notifications section — so the CTA goes there. Not /study/notifications:
     // that page lists the notification PDFs, not these rows (§76).
     // TODO(designer): the board labels this CTA "All events".
-    rows: ACADEMIC_CALENDAR.map(({ title, date }) => ({ label: title, date })),
+    // A row has no page of its own, so each lands on that list (§121): without
+    // a link a row had no hover, and the 1 Dec review read it as broken.
+    rows: ACADEMIC_CALENDAR.map(({ title, date }) => ({
+      label: title,
+      date,
+      href: `/study#${ACADEMIC_CALENDAR_ANCHOR}`,
+    })),
     cta: { labelKey: "cta.academicNotifications", href: "/study" },
   },
   {

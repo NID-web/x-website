@@ -65,7 +65,7 @@ export default async function StudentAwardsPage() {
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }

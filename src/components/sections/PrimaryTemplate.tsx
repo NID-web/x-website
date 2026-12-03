@@ -138,7 +138,7 @@ export async function PrimaryTemplate({
         </GridItem>
         <Footer />
       </PageGrid>
-      <BrandStrip logo />
+      <BrandStrip closing />
     </div>
   );
 }
