@@ -50,6 +50,7 @@ export const BUILT_ROUTES = [
   "/programmes/resources/[slug]",
   "/programmes/curriculum-objectives",
   "/programmes/fdp",
+  "/programmes/industry-online",
   "/programmes/international",
   "/programmes/mdes",
   "/programmes/mdes/[discipline]",

@@ -46,6 +46,7 @@ import { PROGRAMME_MDES } from "@/lib/content/fixtures/programme-mdes";
 import { PROGRAMME_PHD } from "@/lib/content/fixtures/programme-phd";
 import { PROGRAMME_FDP } from "@/lib/content/fixtures/programme-fdp";
 import { PROGRAMME_CTL } from "@/lib/content/fixtures/programme-ctl";
+import { PROGRAMME_INDUSTRY_ONLINE } from "@/lib/content/fixtures/programme-industry-online";
 import { PROGRAMME_INTERNATIONAL } from "@/lib/content/fixtures/programme-international";
 import { CURRICULUM_OBJECTIVES } from "@/lib/content/fixtures/programme-curriculum-objectives";
 import { STUDY } from "@/lib/content/fixtures/study";
@@ -96,6 +97,8 @@ const FIXTURES: Record<string, PageResponse> = {
   // No PAGE_CONFIG entry: the CMS has no document yet (§103, CTL1). The page is
   // this fixture in both modes, with no request.
   "/programmes/ctl": PROGRAMME_CTL,
+  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§123).
+  "/programmes/industry-online": PROGRAMME_INDUSTRY_ONLINE,
   "/programmes/international": PROGRAMME_INTERNATIONAL,
   "/programmes/curriculum-objectives": CURRICULUM_OBJECTIVES,
   "/study": STUDY,
