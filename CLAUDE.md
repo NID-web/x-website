@@ -113,6 +113,7 @@ npx tsc --noEmit
 for a parameterized route, same as `○`. Run `verify:tokens` before committing anything
 that touches `themes.css`, `globals.css`, `PageGrid`, or `GridItem`. `/en/swatch` is the
 fastest way to see whether a token change was correct.
+Run `verify:a11y` (15–20 min: ~400 page loads, one by one) only when a change touches headings, `Main`/`Footer` placement, clamped prose (line-clamp, line height, letter spacing, body face, text sizes) or the Accessibility panel, and before a release — not for docs, comments, fixtures without headings, tokens or motion.
 
 ---
 
