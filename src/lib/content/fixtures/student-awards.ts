@@ -73,7 +73,7 @@ export const AWARD_ENTRIES: AwardEntry[] = [
     "Farhan Qureshi",
     "Red Dot Award — Design Concept",
     "Aarogya Cart",
-    "A modular primary-health cart for rural outreach camps, developed at NID Gandhinagar in collaboration with the Innovation Centre for Natural Fibre.",
+    "A modular primary-health cart for rural outreach camps, developed at NID Gandhinagar in collaboration with the Innovation Center for Natural Fiber.",
   ),
   award(
     "meera-krishnan",

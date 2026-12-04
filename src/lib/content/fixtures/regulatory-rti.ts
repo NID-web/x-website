@@ -73,7 +73,7 @@ export const REGULATORY_RTI: PageResponse = {
         body:
           "The National Institute of Design (NID) is a premier multi-disciplinary institution offering design education, applied research, training, consultancy services, and outreach programmes. Established in 1961 as an autonomous institution under the Ministry of Commerce and Industry, NID was declared an ‘Institution of National Importance’ by Act of Parliament in July 2014." +
           "\n\n" +
-          "NID operates three primary campuses — Ahmedabad (the original campus), Gandhinagar (established 2005), and Bengaluru (established 2007) — along with a Delhi Centre and an Incubator Centre in Bengaluru. Staff classifications include faculty, technical staff, and administrative personnel, with appointments made through advertised selection committees on an all-India basis with government-mandated reservation provisions. A Sexual Harassment Prevention Committee operates across all campuses, with designated Presiding Officers and members to address workplace concerns." +
+          "NID operates three primary campuses — Ahmedabad (the original campus), Gandhinagar (established 2005), and Bengaluru (established 2006) — along with a Delhi Centre and an Incubator Centre in Bengaluru. Staff classifications include faculty, technical staff, and administrative personnel, with appointments made through advertised selection committees on an all-India basis with government-mandated reservation provisions. A Sexual Harassment Prevention Committee operates across all campuses, with designated Presiding Officers and members to address workplace concerns." +
           "\n\n" +
           "The RTI application fee is Rs. 10/-, waived for BPL applicants with proof.",
         items: [],

@@ -95,7 +95,7 @@ export const PROGRAMME_BDES: PageResponse = {
         order: 2,
         type: "text",
         title: "Apply",
-        body: "Admission to all programmes at NID is on the basis of the candidates' performance in two stages of the Design Aptitude Test (DAT). The objective of these exams is to assess the knowledge, skills and behavioural qualities of candidates.",
+        body: "Admission to the B.Des programme at NID is on the basis of the candidates' performance in two stages of the Design Aptitude Test (DAT). The objective of these exams is to assess the knowledge, skills and behavioural qualities of candidates.",
         items: [],
         links: [{ id: "link-bdes-apply", label: "Apply", targetType: "external", url: ADMISSIONS_URL }],
         contacts: [],

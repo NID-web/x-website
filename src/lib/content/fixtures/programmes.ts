@@ -112,7 +112,7 @@ export const PROGRAMMES: PageResponse = {
       ),
     ],
     intro:
-      "NID offers professional education programmes at Bachelors and Masters level with five faculty streams and 20 diverse design domains. Recently Ph.D Programme (5 years) has been introduced at NID Ahmedabad Campus. NID has established exchange programmes and ongoing pedagogic relationships with more than 55 overseas institutions. NID has also been playing a significant role in promoting design.",
+      "NID offers professional education programmes at Bachelors and Masters level with five faculty streams and 22 diverse design domains. Recently a Ph.D Programme has been introduced at NID Ahmedabad Campus. NID has established exchange programmes and ongoing pedagogic relationships with more than 140 overseas institutions. NID has also been playing a significant role in promoting design.",
     sections: [CURRICULUM, CARDS],
     contacts: [],
     seoTitle: "Programmes",

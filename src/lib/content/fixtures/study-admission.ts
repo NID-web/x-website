@@ -108,7 +108,7 @@ export const STUDY_ADMISSION: PageResponse = {
       ),
     ],
     intro:
-      "Admission to all programmes at NID is on the basis of the candidates' performance in two stages of the Design Aptitude Test (DAT). The objective of these exams is to assess the knowledge, skills and behavioural qualities of candidates.",
+      "Admission to the B.Des and M.Des programmes at NID is on the basis of the candidates' performance in two stages of the Design Aptitude Test (DAT). The objective of these exams is to assess the knowledge, skills and behavioural qualities of candidates.",
     sections: [HOW_TO_APPLY, BDES, MDES, PHD],
     contacts: [],
     seoTitle: "Admission Process",

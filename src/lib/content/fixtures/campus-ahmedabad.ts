@@ -59,7 +59,7 @@ export const CAMPUS_AHMEDABAD: PageResponse = {
             "Industry & Online Programmes",
             PAGE_ID.programmesIndustryOnline,
           ),
-          pageLink("link-ahmedabad-railway", "Railway Design Centre", PAGE_ID.researchRailway),
+          pageLink("link-ahmedabad-railway", "Railway Design Center", PAGE_ID.researchRailway),
         ],
         links: [],
         contacts: [],
