@@ -8727,3 +8727,34 @@ pattern fill. Distances are in the symbol's own units, so `2px` is two cells at 
 "hidden"` does not advance its animations, so screenshots show every motif at rest, as if nothing
 ran. Check the visibility first. To see a run without a pointer, add `nid-pattern-unit--running`
 to a unit.
+
+## 123. Industry & Online Programmes: a fixture-only Programmes child
+
+`/programmes/industry-online` is built. Until now it was an unlinked row on `/programmes` and the
+gate withheld it from every band and from Ahmedabad's link (§70). The CMS has no document for it,
+so it takes CTL's road (§103), as Pride of NID did (§108): a `FIXTURES` entry and no
+`PAGE_CONFIG`. getPage makes no request, the page is its fixture in both modes, and
+`markStatic(staticSlots, "*", "fixture")` marks it whole. The words are the content team's
+"Industry and Online Programmes (I&OP)" document (read 4 Dec 2026) as written. No board:
+TODO(designer).
+
+| Slot | Source |
+|---|---|
+| Title | "Industry & Online Programmes": the name the menu, sitemap.json and the `/programmes` card use. The document's "Industry and Online Programmes (I&OP)" opens About |
+| Back link | BackNav "Programmes" → `/programmes` |
+| Hero | `industry-online-studio.jpg`, the `/programmes` card's photograph and alt |
+| Standfirst | the document's ¶1 |
+| About | ¶2 |
+| Key Objectives | the four objectives as a list (`joinBlocks`), without the lead-in "The key objectives include:" |
+| How I&OP Works | ¶5 (conferences to webinars; inputs to the Senate, Standing Committee and Governing Council) and ¶6 (the short-format initiatives under the I&OP umbrella; the consultancy scheme) |
+| Column 4 | the Contact block: `cep@nid.edu`, `ipp@nid.edu`, `+91 79 26629767 / 746` |
+| Band | `programmesBand(PATH)`: "More in Programmes" |
+
+The section titles are ours. The document's only heading is "Contact". TODO(review): content.
+The document writes the addresses `cep[at]nid[dot]edu / ipp[at]nid[dot]edu`. They are the same two
+addresses, one per row, rendered plainly as CTL's is (§103). The phone is as written. It holds two
+numbers, so it is plain text, as on Continuing Education (§80).
+
+`/consulting/continuing-education` describes the same office with the same contacts. It is
+unchanged: whether it stays is open with the content team. The day a CMS document exists, the
+page takes the usual route: a `PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, a section floor.
