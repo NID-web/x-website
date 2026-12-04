@@ -8758,3 +8758,56 @@ numbers, so it is plain text, as on Continuing Education (§80).
 `/consulting/continuing-education` describes the same office with the same contacts. It is
 unchanged: whether it stays is open with the content team. The day a CMS document exists, the
 page takes the usual route: a `PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, a section floor.
+
+## 124. Outreach Programmes, NDBI and Visitor: three fixture-only pages
+
+`/consulting/outreach`, `/consulting/ndbi` and `/people/visitor` are built. Until now each was an
+unlinked row: on the `/consulting` or `/people` rail, in the "More in" bands of the built children
+(IDS, Continuing Education; Governing Council to Pride of NID), on the Sitemap, and Outreach on
+Ahmedabad's Services & Centres. The gate links them now. The static menu (`nav-content.ts`) always
+linked them, but a LIVE build replaces it with the CMS's menu (§85). That menu has no Consulting section
+and no People children, so in LIVE none of the three is in the menu. TODO(review): backend. The CMS has
+no document for any of the three, so each takes CTL's road (§103), as Pride of NID (§108) and
+Industry & Online (§123) did: a `FIXTURES` entry and no `PAGE_CONFIG`. getPage makes no request,
+the page is its fixture in both modes, and `markStatic(staticSlots, "*", "fixture")` marks it whole.
+`PAGE_ID.consultingNdbi` and `PAGE_ID.peopleVisitor` are new; `consultingOutreach` already existed.
+The words are the content team's documents, read 4 Dec 2026, as written, built through
+`richParagraphs` and `joinBlocks`. No boards: TODO(designer). None has a photograph, so each route
+passes `heroPlaceholder={false}`. `publishedAt` is each document's last-modified day in Drive, since
+`null` would mean draft.
+
+| Slot | Outreach Programmes | National Design Business Incubator | Visitor / President of India |
+|---|---|---|---|
+| Source | "about Outreach.docx" | "National Design Business Incubator (NDBI)" | "President of India" |
+| Title | the menu's, sitemap.json's and the rail's | the same; the document adds "(NDBI)" | sitemap.json's; the menu writes "Visitor/President of India" |
+| Back link | "Consulting & Entrepreneurship" → `/consulting` | the same | "People" → `/people` |
+| Column 1 | — | — | key info: "Hon'ble President of India" over "Smt. Droupadi Murmu", the document's heading and the line under it |
+| Standfirst | none: the document is one paragraph | ¶1 | ¶1 |
+| Sections | About (the paragraph, whole); Design Intervention Areas (five areas, each a bold line and a two-point list) | About (¶2–¶3) | Life and Public Service (¶2–¶4); Association with NID (¶5 to the end) |
+| Contacts | none in the document | none in the document | none |
+| Band | `consultingBand(PATH)` | `consultingBand(PATH)` | `peopleBand(PATH)` |
+
+**Outreach.** The document calls the consultancy arm "Design Consultancy Services (DCS)". The
+content team ruled on 3 Dec 2026 that the name is "Integrated Design Services (IDS)", which `/consulting`
+and `/consulting/ids` use, so every DCS reads IDS. The fixture's header records the change. Two things
+are left out. The first is the lead-in "Design Intervention areas are:", since the section title says it.
+The second is the cover note to the content team that closes the file. The area names are in capitals in
+the document and in title case here. The prose model has no numbered or nested list, so "1)" to "5)" stay
+in the bold lines. Kept as written: an opening quote that is never closed ("‘Integrated Design Services
+(IDS)"), and "programs". TODO(review): content. `/consulting` lists outreach@nid.edu from the CMS, but
+the document gives no contact, so none is added.
+
+**NDBI.** The NDBI folder under LAB/CENTRE in Drive was empty. The CMS's `/consulting` document has
+an NDBI section that the page leaves unused (§80). It holds one paragraph the document does not (NDBI is
+a Section 8 company under the Companies Act, 2013) and a link to `ndbiindia.org`. Neither is added
+without the content team. TODO(review): content.
+
+**Visitor.** The two convocation quotations are indented, bold italic paragraphs in the document. The
+model has no quotation slot in a section body, and Director's Message's `Blockquote` belongs to that
+page alone, so each quotation is an `<em>` paragraph that keeps the document's quotation marks.
+TODO(designer). No portrait: the IMAGES folder's "Portraits for New Website" holds only faculty and
+staff, and a portrait is never taken from the web. TODO(review): content.
+
+All three section titles are ours, except Outreach's "About", which comes from the document's heading.
+TODO(review): content. The day a CMS document exists, a page takes the usual route: a `PAGE_CONFIG`
+entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor.

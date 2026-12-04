@@ -59,8 +59,11 @@ import { RESEARCH } from "@/lib/content/fixtures/research";
 import { CONSULTING } from "@/lib/content/fixtures/consulting";
 import { CONSULTING_IDS } from "@/lib/content/fixtures/consulting-ids";
 import { CONSULTING_CONTINUING_EDUCATION } from "@/lib/content/fixtures/consulting-continuing-education";
+import { CONSULTING_OUTREACH } from "@/lib/content/fixtures/consulting-outreach";
+import { CONSULTING_NDBI } from "@/lib/content/fixtures/consulting-ndbi";
 import { PEOPLE_GOVERNING_COUNCIL } from "@/lib/content/fixtures/people-governing-council";
 import { PEOPLE_PRIDE_OF_NID } from "@/lib/content/fixtures/people-pride-of-nid";
+import { PEOPLE_VISITOR } from "@/lib/content/fixtures/people-visitor";
 import { PEOPLE_SENATE } from "@/lib/content/fixtures/people-senate";
 import { PEOPLE_STAFF } from "@/lib/content/fixtures/people-staff";
 import { PEOPLE_ALUMNI } from "@/lib/content/fixtures/people-alumni";
@@ -111,12 +114,17 @@ const FIXTURES: Record<string, PageResponse> = {
   "/consulting": CONSULTING,
   "/consulting/ids": CONSULTING_IDS,
   "/consulting/continuing-education": CONSULTING_CONTINUING_EDUCATION,
+  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§124).
+  "/consulting/outreach": CONSULTING_OUTREACH,
+  "/consulting/ndbi": CONSULTING_NDBI,
   "/people": PEOPLE,
   "/people/governing-council": PEOPLE_GOVERNING_COUNCIL,
   "/people/senate": PEOPLE_SENATE,
   // Fixture-only, as CTL (§103): no CMS document, so no PAGE_CONFIG (§108).
   "/people/pride-of-nid": PEOPLE_PRIDE_OF_NID,
   "/people/staff": PEOPLE_STAFF,
+  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§124).
+  "/people/visitor": PEOPLE_VISITOR,
   "/people/alumni": PEOPLE_ALUMNI,
   "/careers": CAREERS,
   "/tenders": TENDERS,
