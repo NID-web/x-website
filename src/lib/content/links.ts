@@ -42,6 +42,7 @@ export const BUILT_ROUTES = [
   "/people/senate",
   "/people/staff",
   "/people/alumni",
+  "/people/visitor",
   "/people/faculty/[slug]",
   "/people/faculty/by/[view]",
   "/programmes",

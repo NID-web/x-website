@@ -36,7 +36,7 @@ export const PEOPLE: PageResponse = {
     menuTree: [],
     breadcrumb: [{ id: PAGE_ID.people, title: "People", path: "/people" }],
     backNav: null,
-    // All unbuilt: unlinked rows until each route ships (KEEP_UNBUILT).
+    // An unbuilt one is an unlinked row until its route ships (KEEP_UNBUILT).
     // TODO(designer): the board drops Notable Alumni and says "Visitor •
     // President of India" and "Senate". TODO(review): content owner — the menu
     // says "Founding Faculty" (/people/founding-faculty), sitemap.json "Faculty
