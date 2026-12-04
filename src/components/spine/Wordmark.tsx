@@ -6,7 +6,6 @@ import clsx from "clsx";
 // specificity and let the stylesheet order decide which wins.
 const TONE = {
   "icon-primary": "text-icon-primary",
-  "accent-secondary": "text-accent-secondary",
   "accent-strong": "text-accent-strong",
 } as const;
 
@@ -21,21 +20,17 @@ export type WordmarkTone = keyof typeof TONE;
 export function Wordmark({
   variant = "full",
   tone,
-  ariaHidden,
   className,
 }: {
   variant?: "full" | "compact";
   /** Semantic colour token. Defaults per §7.3: the header draws the full mark
-   *  in icon/primary, the brand strip in accent/secondary, the compact mark in
-   *  accent/strong. */
+   *  in icon/primary, the compact mark in accent/strong. */
   tone?: WordmarkTone;
-  ariaHidden?: boolean;
   className?: string;
 }) {
   if (variant === "compact") {
     return (
       <span
-        aria-hidden={ariaHidden}
         className={clsx(
           "font-primary text-h4 font-bold leading-none tracking-tight",
           TONE[tone ?? "accent-strong"],
@@ -50,9 +45,8 @@ export function Wordmark({
   return (
     <svg
       viewBox="0 0 213 29.5834"
-      role={ariaHidden ? undefined : "img"}
-      aria-hidden={ariaHidden}
-      aria-label={ariaHidden ? undefined : "National Institute of Design"}
+      role="img"
+      aria-label="National Institute of Design"
       fill="currentColor"
       className={clsx(
         "inline-block h-[29.5834px] w-[213px]",

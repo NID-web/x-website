@@ -685,7 +685,7 @@
    two sets slide round a small square loop in opposite directions: along the
    row, up the column, back along the row, down home. At each corner of the
    loop the motif is a different arrangement of the same squares, and at the
-   end every square is back where it began (STAGE-0-NOTES §121). Each ring
+   end every square is back where it began (STAGE-0-NOTES §122). Each ring
    (.nid-mr0-2) starts a beat after the one inside it, so the rearranging
    spreads out from the centre.
 
@@ -768,7 +768,7 @@
 
 /* ---- the home page's weave ------------------------------------------------
    On the first home visit of a session the motifs weave in (FabricReveal,
-   STAGE-0-NOTES §117, §121). THEME_SCRIPT sets <html data-fabric="pending">
+   STAGE-0-NOTES §117, §122). THEME_SCRIPT sets <html data-fabric="pending">
    before first paint, which clips every motif piece shut; FabricReveal stamps
    each piece's --nid-weave-delay and switches to "weaving".
 

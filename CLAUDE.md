@@ -65,7 +65,7 @@ These fail without an error. Most have already gone wrong once.
 
 **Icons and motion**
 - Icons use `currentColor` and `aria-hidden="true"` — an icon with its own fill ignores its parent (a day in Figma).
-- Hover states are colour changes, `150ms ease`, and never a transform. The one sanctioned exception is the linked-tile arrow reveal — a hidden arrow slot that opens by height on hover, gated behind `motion-safe:`, so under reduced motion it still appears, instantly. `MediaCardTile` is the reference implementation; the other linked tiles share it. The second is the stream motifs' shuffle: on hover a pattern unit's squares slide round a small loop and come back to where they began, also gated on reduced motion (STAGE-0-NOTES §121).
+- Hover states are colour changes, `150ms ease`, and never a transform. The one sanctioned exception is the linked-tile arrow reveal — a hidden arrow slot that opens by height on hover, gated behind `motion-safe:`, so under reduced motion it still appears, instantly. `MediaCardTile` is the reference implementation; the other linked tiles share it. The second is the stream motifs' shuffle: on hover a pattern unit's squares slide round a small loop and come back to where they began, also gated on reduced motion (STAGE-0-NOTES §122).
 - The theme swap is instant — no cross-fade, 65 custom properties change at once and it judders.
 - Menu titles are **not links**, nothing in the menu is underlined in any state. Gate animated patterns behind `prefers-reduced-motion`.
 

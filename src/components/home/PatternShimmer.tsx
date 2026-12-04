@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Global document event listener that keeps a hovered pattern unit's run going
- * to its end: the craft units' shimmer, and the stream motifs' shuffle (§121).
+ * to its end: the craft units' shimmer, and the stream motifs' shuffle (§122).
  */
 
 const RUNNING = "nid-pattern-unit--running";
@@ -33,7 +33,7 @@ export function PatternShimmer() {
   useEffect(() => {
     // A stream motif unit's shuffle runs inside its <use>'s shadow tree, and
     // animationend from there is not something to rely on, so its run is
-    // timed here (globals.css, the motifs' shuffle; STAGE-0-NOTES §121).
+    // timed here (globals.css, the motifs' shuffle; STAGE-0-NOTES §122).
     const runs = new WeakMap<Element, Run>();
 
     const stop = (unit: HTMLElement | SVGElement) => {

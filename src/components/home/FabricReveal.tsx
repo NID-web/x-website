@@ -10,7 +10,7 @@ import { useEffect } from "react";
  * clips every motif shut (globals.css). This times each piece by where it sits
  * in the viewport, top to bottom, then a little left to right, as a weft runs,
  * and starts the weave. Each motif piece's squares then slide into place, and
- * each brand strip glides in and unrolls left to right (§121). Text and
+ * each brand strip glides in and unrolls left to right (§122). Text and
  * photographs are never held back.
  *
  * If this never runs, the pending rule opens everything after a short wait on

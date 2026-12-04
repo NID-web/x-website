@@ -172,7 +172,7 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
 
 
 # Each motif cell belongs to a RING, by distance from the unit's centre, and
-# to one of two interleaved SETS, alternate columns (STAGE-0-NOTES §121). On
+# to one of two interleaved SETS, alternate columns (STAGE-0-NOTES §122). On
 # hover the two sets slide round a small square loop in opposite directions,
 # ring by ring from the centre, rearranging the motif and bringing every
 # square home; in the home weave they slide into place. Class:
