@@ -8651,3 +8651,79 @@ worktree, FIXTURE and LIVE each.
   same four sizes, against the baseline: the same rules on the same nodes (`color-contrast` on
   `/en` and product-design, already there). It does not flag the four rows sharing one
   destination, acceptable under 2.4.4.
+
+## 122. The motifs move: their squares shuffle and come home on hover, and slide into place on load
+
+The stream motifs' two animations were busy without moving. On hover, a unit cut every cell to the
+next colour at once, every 0.38s, ten times over (about 15s of flicker). On load (§117), each unit
+was wiped open row by row in 12 hard steps in under half a second. The craft fields' shimmer, which
+only the hidden themes show, is unchanged.
+
+**How it got here (2 Dec 2026), so the rejected versions are not tried again:**
+1. Crossfades, a colour ripple and a stitched fade-in. Judged too subtle to notice: "I would like
+   movement".
+2. The rings of each unit rotating about its centre (a quarter turn, then a half), each landing
+   where it began. It answered the pointer too slowly at first and, once faster, the whole unit
+   spinning was not wanted: "let's just move the squares inside".
+3. **This one:** the unit stays put and its squares move, rearrange, and come back to their
+   original positions.
+
+**A deliberate exception** to CLAUDE.md's "hover states are colour changes … never a transform",
+recorded there beside the linked-tile arrow. This is a pattern's motion, not a control's hover
+state. Every square ends where it began, and it is gated on `prefers-reduced-motion`.
+
+**Groups.** `generate-faculty-icons.py` puts every motif cell in:
+- a **ring**, by its distance from the unit's centre: under 5 cells, under 8.5, or beyond (of a
+  24-cell unit; the 48-cell portrait beds are scaled to match);
+- a **set**, alternate columns (`x % 2`). A quarter turn about the centre of an even-sided unit
+  flips a cell's parity, so the motifs are not on one checkerboard. The sets are simply
+  interleaved columns.
+
+Class `nid-mr{ring} nid-ms{set}`, one path per ring, set and colour. The sprite goes from 6.2 KB to
+6.9 KB gzipped.
+
+**How the cells are reached.** The cells sit in a `<use>`'s shadow tree, which no selector from the
+page can reach, but custom properties inherit into it. So each cell declares its animations as
+`var(--nid-weave-name, none), var(--nid-shuffle-name, none)` and reads its own ring's delay and set's
+direction. A unit or piece switches them on by setting the name; changing a name from `none` to a
+keyframes name is what starts a run, so names are set only while a run should play. Checked in
+Chrome on 2 Dec 2026: animations driven this way run inside a `<use>`, a nested `<use>` and a
+pattern fill. Distances are in the symbol's own units, so `2px` is two cells at any size.
+
+**Hover: the shuffle.**
+- The two sets slide round a small square loop in opposite directions, two cells a leg: along
+  the row, up the column, back along the row, down home. At each corner of the loop the motif is a
+  different arrangement of the same squares; at the end every square is back where it began.
+- The rings start 0.1s apart, centre first, so the rearranging spreads outward. The centre starts
+  with no delay, so the unit answers the pointer at once.
+- A loop takes 0.6s (`--nid-shuffle-loop`), 0.15s a leg, on `cubic-bezier(0.4, 0, 0.3, 1)`,
+  applied to each leg, so every square eases into each corner and out of it again. The user tuned
+  it from one 2s loop through 1.2s × 10 and 0.8s × 18, each time "faster, and longer".
+- **Up to 30 loops** (`--nid-shuffle-count`), about 18s, while the pointer stays. When it leaves,
+  PatternShimmer lowers the unit's inline `--nid-shuffle-count` to the loop in progress. A running
+  CSS animation takes a new iteration count live, so every square finishes the loop it is on and
+  stops at home, with no snap. A ring that started later may run one more loop; it still ends at
+  home.
+- **The run is timed in PatternShimmer**, not by `animationend`: an `animationend` from inside a
+  shadow tree is not something to rely on. Its `RING_LAG` (0.2s) must match `.nid-mr2`'s delay.
+  Checked in the pane on 2 Dec 2026: a pointer leaving 1.7s in capped the run at 2 loops, and the
+  unit stopped at 2.6s.
+- Each animated unit is a hit rect and one `<use>`. The motif's four recoloured frames are gone;
+  the shuffle needs none.
+
+**Weave: settle into place.**
+- In `weaving`, a unit or static motif `<use>` is unclipped and sets `--nid-weave-name:
+  nid-settle-in`. The two sets fade in while sliding the last three cells home from opposite
+  corners, ring by ring from the centre. Each ring takes 1.3s and eases out to a stop.
+- A brand strip is a pattern fill, and its tile inherits from the pattern element, not from the
+  strip's rect, so a delay set on the rect cannot reach its cells. The strip itself glides 96px in
+  from the left as it unrolls, over 1.8s with an ease-out. The clip is in the rect's own
+  coordinates, so it travels with the glide.
+- The sweep is slower: 1.4s down the viewport and 0.5s across (was 1.1s and 0.35s).
+  FabricReveal's `SETTLE` (1.5s) has to match the CSS: the outer ring's delay plus its 1.3s.
+- Pending, the 3s failsafe, and the reduced-motion gate are as §117 left them.
+
+**Checking it in the browser pane.** A page the pane reports as `document.visibilityState ===
+"hidden"` does not advance its animations, so screenshots show every motif at rest, as if nothing
+ran. Check the visibility first. To see a run without a pointer, add `nid-pattern-unit--running`
+to a unit.

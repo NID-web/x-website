@@ -171,6 +171,35 @@ export function DisciplineMotifDefs({{ slug }}: {{ slug: string }}) {{
     open(OUT_DISCIPLINES, "w", encoding="utf-8").write(tsx)
 
 
+# Each motif cell belongs to a RING, by distance from the unit's centre, and
+# to one of two interleaved SETS, alternate columns (STAGE-0-NOTES §122). On
+# hover the two sets slide round a small square loop in opposite directions,
+# ring by ring from the centre, rearranging the motif and bringing every
+# square home; in the home weave they slide into place. Class:
+# nid-mr{ring} nid-ms{set}; globals.css does the rest.
+RING_EDGES = (5.0, 8.5)  # in cells of a 24-cell unit
+
+
+def ring_of(x, y, n):
+    c = (n - 1) / 2
+    d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 * 24 / n
+    return sum(d >= e for e in RING_EDGES)
+
+
+def motif_paths(grid, indent):
+    """paths() for a motif: one <path> per ring, set and colour."""
+    n = len(grid)
+    by = {}
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            if c != ".":
+                by.setdefault((ring_of(x, y, n), x % 2, c), []).append(f"M{x} {y}h1v1h-1z")
+    return "\n".join(
+        f'{indent}<path className="nid-mr{r} nid-ms{p}" fill="var(--nid-motif-{c})" d="{"".join(d)}" />'
+        for (r, p, c), d in sorted(by.items())
+    )
+
+
 def pascal(slug):
     return "".join(p.capitalize() for p in slug.split("-"))
 
@@ -193,13 +222,12 @@ export function {pascal(f["slug"])}Icon({{ className }}: FacultyIconProps) {{
     # .nid-field-<theme> group; faculty-fields.css shows one, from the nearest
     # [data-theme] of the <use> (custom properties inherit into a <use>'s
     # shadow tree, and the document's rules match the clones).
-    motif_fill = lambda c: f"var(--nid-motif-{c})"
     symbols = "\n".join(
         f'''        <symbol id="nid-motif-{kind}" viewBox="0 0 {MOTIF_SIZE[kind]} {MOTIF_SIZE[kind]}">
 '''
         + "\n".join(
             f'''          <g className="nid-field-{f["theme"]}">
-{paths(f["motifs"][kind], "            ", fill=motif_fill)}
+{motif_paths(f["motifs"][kind], "            ")}
           </g>'''
             for f in faculties
         )

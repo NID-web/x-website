@@ -678,18 +678,109 @@
   }
 }
 
+/* ---- the motifs' shuffle ---------------------------------------------------
+   On hover, the SQUARES of a stream motif unit (an animated field's
+   .nid-field-motif layer) move; the unit itself stays put. Every cell is in one
+   of two interleaved sets, alternate columns (.nid-ms0 / .nid-ms1), and the
+   two sets slide round a small square loop in opposite directions: along the
+   row, up the column, back along the row, down home. At each corner of the
+   loop the motif is a different arrangement of the same squares, and at the
+   end every square is back where it began (STAGE-0-NOTES §122). Each ring
+   (.nid-mr0-2) starts a beat after the one inside it, so the rearranging
+   spreads out from the centre.
+
+   The cells are inside the <use>'s shadow tree, which the unit's selectors
+   cannot reach; inheritance does. The unit sets --nid-shuffle-name and the
+   cells read their own ring's delay and set's direction. Changing the name
+   from `none` to a keyframes name is what starts the run, so it is set only
+   while the unit is hovered or running.
+
+   A run is up to --nid-shuffle-count loops of --nid-shuffle-loop each. When
+   the pointer leaves, PatternShimmer lowers the unit's count to the loop in
+   progress: a running animation takes a new iteration count live, so every
+   square finishes the loop it is on and stops at home, with no snap. It keeps
+   .nid-pattern-unit--running on until then.
+
+   A deliberate exception to "hover is a colour change, never a transform"
+   (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
+   hover state, and it is gated on prefers-reduced-motion. Distances are in the
+   symbol's own units, so 2px is two cells at any size. */
+.nid-pattern-unit {
+  --nid-shuffle-loop: 0.6s;
+  --nid-shuffle-count: 30;
+}
+
+.nid-mr0,
+.nid-mr1,
+.nid-mr2 {
+  animation-name: var(--nid-weave-name, none), var(--nid-shuffle-name, none);
+  animation-duration: 1.3s, var(--nid-shuffle-loop, 0.6s);
+  animation-iteration-count: 1, var(--nid-shuffle-count, 30);
+  animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 0.3, 1);
+  animation-fill-mode: both, none;
+}
+
+.nid-mr0 {
+  --nid-ring-at: 0s;
+}
+.nid-mr1 {
+  --nid-ring-at: 0.1s;
+}
+.nid-mr2 {
+  --nid-ring-at: 0.2s;
+}
+
+.nid-ms0 {
+  --nid-dir: 1;
+}
+.nid-ms1 {
+  --nid-dir: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nid-pattern-unit:hover,
+  .nid-pattern-unit--running {
+    --nid-shuffle-name: nid-shuffle;
+  }
+}
+
+/* The timing function applies to each leg, so every square eases into each
+   corner of the loop and out of it again. The outer ring starts 0.2s after
+   the centre (.nid-mr2); PatternShimmer's RING_LAG must match. */
+@keyframes nid-shuffle {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(2px * var(--nid-dir)), 0);
+  }
+  50% {
+    transform: translate(calc(2px * var(--nid-dir)), calc(-2px * var(--nid-dir)));
+  }
+  75% {
+    transform: translate(0, calc(-2px * var(--nid-dir)));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
 /* ---- the home page's weave ------------------------------------------------
    On the first home visit of a session the motifs weave in (FabricReveal,
-   STAGE-0-NOTES §117). THEME_SCRIPT sets <html data-fabric="pending"> before
-   first paint, which clips every motif piece shut; FabricReveal stamps each
-   piece's --nid-weave-delay and switches to "weaving".
+   STAGE-0-NOTES §117, §122). THEME_SCRIPT sets <html data-fabric="pending">
+   before first paint, which clips every motif piece shut; FabricReveal stamps
+   each piece's --nid-weave-delay and switches to "weaving".
 
-   A motif unit fills ROW BY ROW, top to bottom, in twelve steps (two cells a
-   step), so it reads as weft laid on a loom rather than a fade. A brand strip
-   unrolls left to right. Only the motif layers are touched: text, photographs
-   and the craft fields of a hidden theme are never held back.
+   Each motif piece SETTLES INTO PLACE: its two sets of squares (.nid-ms*,
+   above) fade in while sliding the last three cells home from opposite
+   corners, ring by ring from the centre, easing to a stop. Weaving unclips the piece and sets
+   --nid-weave-name, which its cells inherit through the <use>. A brand strip is
+   a pattern fill, whose tile the strip's properties do not reach, so the strip
+   itself glides in from the left as it unrolls. Only the motif layers are
+   touched: text, photographs and the craft fields of a hidden theme are never
+   held back.
 
-   Not a transform and nothing moves: what changes is which cells are shown.
    Gated on prefers-reduced-motion, and THEME_SCRIPT never sets "pending" under
    it. If FabricReveal never runs, "pending" opens itself after 3s, so a failed
    script can only delay the motifs, never hide them. */
@@ -714,31 +805,36 @@ html[data-fabric="pending"] rect.nid-field-motif {
   html[data-fabric="weaving"] .nid-field-motif .nid-pattern-unit,
   html[data-fabric="weaving"] g.nid-field-motif > use,
   html[data-fabric="weaving"] use.nid-field-motif {
-    animation: nid-weave var(--nid-weave-duration, 0.45s) steps(12, end)
-      var(--nid-weave-delay, 0s) forwards;
+    clip-path: none;
+    --nid-weave-name: nid-settle-in;
   }
 
   html[data-fabric="weaving"] rect.nid-field-motif {
-    animation: nid-unroll calc(var(--nid-weave-duration, 0.45s) * 3) steps(30, end)
+    animation: nid-unroll var(--nid-strip-duration, 1.8s) cubic-bezier(0.33, 0, 0.2, 1)
       var(--nid-weave-delay, 0s) forwards;
   }
 }
 
-@keyframes nid-weave {
+@keyframes nid-settle-in {
   from {
-    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: translate(calc(-3px * var(--nid-dir)), calc(3px * var(--nid-dir)));
   }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: translate(0, 0);
   }
 }
 
+/* The clip is in the rect's own coordinates, so it travels with the glide. */
 @keyframes nid-unroll {
   from {
     clip-path: inset(0 100% 0 0);
+    transform: translateX(-96px);
   }
   to {
     clip-path: inset(0 0 0 0);
+    transform: translateX(0);
   }
 }
 

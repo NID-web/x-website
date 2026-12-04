@@ -9,8 +9,9 @@ import { useEffect } from "react";
  * THEME_SCRIPT marks <html data-fabric="pending"> before first paint, which
  * clips every motif shut (globals.css). This times each piece by where it sits
  * in the viewport, top to bottom, then a little left to right, as a weft runs,
- * and starts the weave. Each motif unit then fills row by row and each brand
- * strip unrolls left to right. Text and photographs are never held back.
+ * and starts the weave. Each motif piece's squares then slide into place, and
+ * each brand strip glides in and unrolls left to right (§122). Text and
+ * photographs are never held back.
  *
  * If this never runs, the pending rule opens everything after a short wait on
  * its own, so a failed script can only delay the motifs, never hide them.
@@ -22,10 +23,13 @@ const TARGETS = [
   "rect.nid-field-motif",
 ].join(",");
 
-// Seconds. The sweep down the viewport, its lean across it, and one piece's own weave.
-const DOWN = 1.1;
-const ACROSS = 0.35;
-const WEAVE = 0.45;
+// Seconds. The sweep down the viewport, its lean across it, a strip's unroll,
+// and one piece's settling: its outer ring starts 0.2s in and takes 1.3s (the
+// .nid-mr* delays and the cells' duration in globals.css).
+const DOWN = 1.4;
+const ACROSS = 0.5;
+const STRIP = 1.8;
+const SETTLE = 1.5;
 
 export function FabricReveal() {
   useEffect(() => {
@@ -45,7 +49,7 @@ export function FabricReveal() {
       last = Math.max(last, delay);
     }
 
-    root.style.setProperty("--nid-weave-duration", `${WEAVE}s`);
+    root.style.setProperty("--nid-strip-duration", `${STRIP}s`);
     root.setAttribute("data-fabric", "weaving");
     try {
       sessionStorage.setItem("nid-fabric", "1");
@@ -58,8 +62,8 @@ export function FabricReveal() {
     // development) would leave the page in "weaving" for good.
     window.setTimeout(() => {
       root.removeAttribute("data-fabric");
-      root.style.removeProperty("--nid-weave-duration");
-    }, (last + WEAVE) * 1000 + 150);
+      root.style.removeProperty("--nid-strip-duration");
+    }, (last + Math.max(STRIP, SETTLE)) * 1000 + 150);
   }, []);
 
   return null;
