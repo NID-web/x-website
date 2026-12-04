@@ -117,8 +117,8 @@ export const CONSULTING: PageResponse = {
       },
     ],
     backNav: null,
-    // sitemap.json's five children, in its order, by its names. All unbuilt:
-    // unlinked rows until each route ships (KEEP_UNBUILT).
+    // sitemap.json's five children, in its order, by its names. An unbuilt one
+    // is an unlinked row until its route ships (KEEP_UNBUILT).
     // TODO(designer): the board adds "Clients of NID IDS" (no sitemap entry; the
     // CMS's clients list is a PDF in IDS Resources) and says "Continuing
     // Education Programme".

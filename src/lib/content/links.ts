@@ -33,6 +33,7 @@ export const BUILT_ROUTES = [
   "/consulting",
   "/consulting/continuing-education",
   "/consulting/ids",
+  "/consulting/outreach",
   "/people",
   "/people/faculty",
   "/people/governing-council",
