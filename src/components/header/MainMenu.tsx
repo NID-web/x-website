@@ -97,8 +97,8 @@ function Section({
               list is never reordered on the client. */}
           {section.links.map((link, i) => (
             <li key={i}>
-              {/* An external row (KMC on nid.edu, Alpavirama) opens in a new
-                  tab; SiteLink drops prefetch there, an <a> has none. */}
+              {/* An external row (Alpavirama) opens in a new tab; SiteLink
+                  drops prefetch there, an <a> has none. */}
               <SiteLink
                 href={link.href}
                 external={link.external}

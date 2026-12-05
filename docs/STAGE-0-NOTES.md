@@ -5351,6 +5351,11 @@ without a named floor (§65). Naming the floors only says what the failure left 
 
 ## 85. KMC is nid.edu's, and there is no /events route
 
+> **Decision 1 superseded by §125 (4 Dec 2026).** KMC is built on this site at `/kmc` and
+> `/kmc/e-resources`; the redirects to nid.edu, the external menu rows and the external Home tile
+> described below are gone. Decision 2 (no `/events` route) stands. Kept as the record of what was
+> decided and why.
+
 Two decisions from the design owner's lead, 4 Oct 2026:
 1. **KMC is a different project.** This site never builds `/kmc` or a child. Every KMC link opens
    the existing nid.edu page, and `/kmc/*` redirects there.
@@ -7352,8 +7357,8 @@ Centre". Contacts: every lab shows its email and phone once each; the CMS repeat
 
 **Found, not changed here:** a `<strong>` in prose computes to weight 400 on the body's 300, so it
 reads barely heavier than its paragraph; measured the same on Governing Council's names (§95). The
-labs' sub-headings therefore read as plain lines. A fix (a weight for `strong` in Prose) changes
-every page with bold prose; backlog.
+labs' sub-headings therefore read as plain lines. Fixed 6 Dec 2026 (§125: a weight for `strong`
+in the base layer).
 
 ### Backend asks
 
@@ -7423,6 +7428,9 @@ for good. At cutover they flip to 308 (`permanent: true`), which is also what le
 transfer the old URLs' standing (DEVELOPER-MANUAL, "Before launch").
 
 ### KMC is not matched
+
+> **Superseded by §125 (4 Dec 2026):** `/academics/kmc` and `/academics/kmc/e-resources` are rows
+> of this map now, to `/kmc` and `/kmc/e-resources`.
 
 `/academics/kmc` is KMC's own URL on nid.edu, and §85 sends every KMC link there; a rule here would
 loop those links. No rule of this map matches it or `/academics/kmc/e-resources`: the only
@@ -8811,3 +8819,191 @@ staff, and a portrait is never taken from the web. TODO(review): content.
 All three section titles are ours, except Outreach's "About", which comes from the document's heading.
 TODO(review): content. The day a CMS document exists, a page takes the usual route: a `PAGE_CONFIG`
 entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor.
+
+## 125. KMC is built here: `/kmc` and `/kmc/e-resources` (reverses §85)
+
+**Decided** at the 4 Dec 2026 meeting with NID (Ravi, Navin): the Knowledge Management Centre is in
+scope. Its content stays as it is on nid.edu. The catalogue, e-databases, e-books and journals stay
+external systems, and the pages link out to them. Later, the CMS will let the KMC department add and
+edit these links. This reverses §85's decision 1 ("KMC is a different project", 4 Oct 2026), and
+§85 is marked superseded but not deleted. Its decision 2 (no `/events` route) stands.
+
+### What the reversal undid
+
+| Where | Before (§85) | Now |
+|---|---|---|
+| `next.config.ts` | `KMC_TARGETS`: `/kmc/*`, bare and `/:locale`, 307 to nid.edu (10 redirects) | gone; `/kmc` is served here |
+| `src/lib/kmc.ts` | nid.edu URLs, "Never build a /kmc route" | `/kmc`, `/kmc#design-classics`, `/kmc#kmc-database`, `/kmc#services`, `/kmc#guidelines`, `/kmc/e-resources` |
+| Menu (`nav-content.ts`) | four `external: true` rows; Design Classics and Services opened the landing | internal rows; Design Classics, KMC Database and Services land on their anchors |
+| `UNLISTED_PAGES` | — | "Knowledge Management Centre" → `/kmc` (a menu title, not a link), so the back link and the Sitemap can name it |
+| Home spine tile | `href` nid.edu, `external: true`; the tile type had `external` for it alone | `/kmc` through the gate; the `external` field is removed from the type, the gate and `SpineTile` |
+| Gandhinagar's facilities row | external link to nid.edu | page link to `PAGE_ID.kmc` |
+| `legacy-redirects.ts` | KMC deliberately absent | `/academics/kmc` → `/kmc`, `/academics/kmc/e-resources` → `/kmc/e-resources`, 307 until the domain switch like their neighbours |
+| `sitemap.json` §07 | `external`, `url`, each child's nid.edu `url`, "separate project" note | those dropped, `liveLegacy` kept. The children Design Classics, KMC Database, Services and Guidelines are anchors on `/kmc` (their `/kmc/<slug>` paths were never pages); e-Resources keeps `/kmc/e-resources` and gains its `liveLegacy`. A new note records this decision |
+| NID-CONTEXT §9.1, DEVELOPER-MANUAL | "don't build /kmc" | the decision and where the anchors live |
+
+`content-model.ts` is unchanged. Redirects: 120 Academics + 4 KMC legacy = **124** (was 120 + 10 KMC),
+plus Next's own trailing-slash one. `/kmc/database`, `/kmc/services` and the other old `/kmc/<slug>`
+redirect sources now 404 like any unknown path. They were the sitemap's never-built child paths.
+nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new ids (`kmc-database`,
+`e-resources`), so a bookmarked `/academics/kmc#kmc_database` lands at the top of `/kmc`.
+`#guidelines` matches.
+
+### The pages
+
+Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. FIXTURE and LIVE
+render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
+nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
+grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
+`richParagraphs` and `joinBlocks`. No board for either: TODO(designer).
+
+| `/kmc` (PrimaryTemplate, sitemap §07's `primary`) | Source |
+|---|---|
+| Standfirst | the mission paragraph |
+| About | ¶2–¶3. The title is ours: nid.edu gives them no heading. TODO(review): content |
+| Quick Links | links section, eight rows: OPAC (external), E-Resources (page), six PDFs (document) |
+| Design Classic Collection `#design-classics` | two paragraphs; "Click here to view" (PDF) in column 4 |
+| Services `#services` | the paragraph with nid.edu's bold-italic service names; **External Membership**; the membership table; "For Remote login page visit here" in column 4 |
+| Contact us `#contact` | body "Dr. Lalitha Poluru, Head KMC"; `Page.contacts` placed here with `contactsIn`: Email, Phone, and the three campus addresses |
+| KMC Database `#kmc-database` | paragraph; "Click here to browse" |
+| E-Resources `#e-resources` | paragraph and nid.edu's bold line, as written; "More" → `/kmc/e-resources` |
+| Guidelines `#guidelines` | the timings table, three bold-led lists, the issue-rules table; nid.edu's closing "For any further information regarding this please contact" as a contact label over `kmc@nid.edu` |
+
+`/kmc/e-resources` (SecondaryTemplate, as RTI) has no hero, standfirst or band, because KMC has no
+other child page. Its back link falls back to "Knowledge Management Centre" → `/kmc`. It has six
+links sections two-up (E - Databases 10, E - Books 13, E-Journals 57, and the free resources 5 + 5 + 1)
+and Copyright and Licensing Restrictions as text. 90 links.
+
+**Deliberate departures from nid.edu**, each in the fixture's header:
+- The three obfuscated addresses (`kmc[at]nid[dot]edu`, `kmcpg…`, `kmcblr…`, and Guidelines'
+  closing one) are real `mailto:` contacts. Relative hrefs are absolute; the two links to
+  e-resources are this site's page.
+- "Elizabeth Bramson-Boudreau" (a Google search URL among the E-Journals) is left out as an
+  accidental paste.
+- nid.edu lists the free e-resources as a two-column table whose link text is the bare URL. Here
+  each is a row labelled with its name, in three links sections "Free E-Books", "Free E-Journals" and
+  "Free Thesis" (our titles: a links section has no sub-group, and "Free E-Resources: E-Books" broke
+  at its hyphen in column 1). TODO(review): content.
+- nid.edu strikes through the "f" of "for the academics" (`<s>f</s>or`). The word is kept, unmarked.
+- The issue-rules header: nid.edu fills the second row's outer cells with `&nbsp;`. Here
+  "Category/Patron Type" and "Fine Per Day (Rs.)" span both rows. The timings table keeps nid.edu's
+  single header row ("Hours" and "Circulation Desk Time" each over two columns); its bold "KMC
+  Timings" line is the table's caption.
+- A lone `<br>` inside a cell is a space, the prose rule (format.ts). A cell's two paragraphs stay
+  two.
+
+**Bold reads Regular, site-wide.** Nothing weights `<strong>`, and the browser's `bolder` on
+Body/Large's Light (300) is Regular (400). So nid.edu's bold lead-ins ("External Membership",
+"General Guidelines …") and bold-italic service names show as Regular, as every `<strong>` in a
+section body on the site does (Outreach's area lines among them). **Fixed 6 Dec 2026** in
+globals.css's base layer: `<strong>` takes the bold of its body style, SemiBold (600) on Body Large,
+Bold (700) in table cells, Body Bold's weight. Every page with bold prose changes, which is the point.
+
+Kept as written: "CRC press - (No. of Titles: 120" (nid.edu closes the bracket outside its link),
+"More" (not "MORE"), and "On the arrow mark below "browse e-resources"".
+
+### Tables in a body, not a seventh section type
+
+`Prose` (the one body renderer) takes `table caption thead tbody tr th td`, with `scope`, `colspan`
+and `rowspan` on cells only. An attribute anywhere else makes the tag text, as an unknown tag is.
+`tableBlock` (format.ts) writes the markup from rows of cells and escapes their text. It writes one
+line, so Prose's blank-line split never cuts a table. Type is Body/Base (headers Body/Base/Bold), and
+rows are ruled with `border-subtle`, all semantic tokens. The table sits in a wrapper that scrolls
+sideways, so the page never does. The wrapper is focusable (a scroller must be reachable by keyboard)
+and becomes a named region when the table has a caption.
+
+**Width.** The issue rules are eight columns, and their min-content is set by single words
+("Category/Patron" is 124px). With 16px between columns it is 719px wide. With 8px it is 666px, which
+fits columns 2–3 at 1440 (684px). The membership rates (356px) then fit a 390 phone (358px). So cells
+are 8px apart. Between 1024 and 1439 the issue table still scrolls in its wrapper (643px at 1024). A
+smaller face would fit, but Body/Caption is 12px, too small for rules NID publishes. TODO(designer).
+
+**The CMS does not send tables yet.** richText drops a document's table tags, as it drops every tag
+outside the set, so a CMS KMC document needs a table rule in the adapter before it can replace this
+fixture. Backend ask.
+
+### Two opt-in props, named by section id
+
+- `PrimaryTemplate.anchors` (section id → heading id), passed to `TextSection.anchor`. It puts the
+  id on the `<h2>` with the archive's `anchored` scroll margin (clears the sticky header). The model
+  has no anchor field. `src/lib/kmc.ts`'s fragments must match the route's map.
+- `PrimaryTemplate.labelledContacts` (passed to `TextSection` and `ContactList.labelled`). It shows
+  the overline label over a link row too. Everywhere else an email row shows only the address, which
+  is right when the label is a kind ("Email"). Here it would drop "Gandhinagar campus".
+  Off on every other page, so no other page's markup changes.
+
+### LIVE
+
+In LIVE the header menu is the CMS's whole (§85). When §85 recorded it, the build summary read
+`MENU CMS, 7 sections; lacks consulting, kmc, events, industry-connect`, and `PATH_BY_CMS_SLUG` has
+no KMC slug. So in LIVE neither the four KMC rows nor the landing are in the menu until the CMS
+sends a KMC section (not re-measured here: no LIVE build was run for this change). A `NavItem` also has no
+fragment, so the anchored rows need a field the model does not have. TODO(review): backend.
+
+### To migrate into CMS media before the domain switch
+
+Every KMC PDF is a document link to an absolute nid.edu URL (`CmsFileLink`: a media id beside the
+file's URL, the shape a CMS media link has). These **break at the domain switch**. Status by GET, 6 Dec
+2026:
+
+| Page | Label | URL | Serves today |
+|---|---|---|---|
+| /kmc | Print Journals | https://www.nid.edu/public/documents/424F4rEsrx.pdf | **404** |
+| /kmc | Membership Form | https://www.nid.edu/public/documents/QzuNI4G0zT.pdf | **404** |
+| /kmc | Membership Form (Retired employee) | https://www.nid.edu/download/Membership_form_Retired_Faculty_staff.pdf | 200 |
+| /kmc | Book Recommendation Form | https://www.nid.edu/download/KMC_Recommendation_form.pdf | 200 |
+| /kmc | KMC GPS request form | https://www.nid.edu/Userfiles/KMC_Undertaking_form_GPs.pdf | 200 |
+| /kmc | FAQ | https://www.nid.edu/public/documents/Byzabx9POI.pdf | **404** |
+| /kmc | Click here to view (Design Classic Collection) | https://www.nid.edu/public/documents/gmEzuPHaKY.pdf | **404** |
+| /kmc/e-resources | Grammarly Writing Support Tool | https://www.nid.edu/public/documents/PRWGLxhIyQ.pdf | **404** |
+| /kmc/e-resources | (Steps for downloading a e-book offline from EBSCO) | http://www.nid.edu/Userfiles/EBSCO_E_BOOKS_Downloading_ebooks_offline.pdf | **404** (https too) |
+
+Six of the nine are already dead **on nid.edu's own page**. The other `/public/documents/` PDFs on
+that host 404 too, and the directory answers 403; a browser user agent and referer change nothing.
+**The six are held back, not rendered (6 Dec 2026).** RTI's rule wins ("a fixture never carries a
+link known to be dead", §89): faculty review the beta on 17–18 Dec and would click six 404s. They sit
+in `KMC_AWAITING_FILES` (kmc.ts) and `KMC_E_RESOURCES_AWAITING_FILES` (kmc-e-resources.ts), each
+with the place it had in nid.edu's order, so restoring one is moving it back into `items`. Design
+Classic Collection's section loses its only link until then. The links on the built pages are
+therefore 13 on /kmc and 88 on /kmc/e-resources, not 17 and 90. TODO(review): content — NID to
+supply the six files for CMS media; Ravi asked 6 Dec.
+
+### Plain-HTTP endpoints for NID IT before the security audit
+
+Kept exactly as nid.edu has them:
+
+| Host | Links | Where |
+|---|---|---|
+| `http://45.124.188.8:8080` | 2 | the OPAC: Quick Links' "KMC Database" (`/search/query?theme=nid`), KMC Database's "Click here to browse". A bare IP, no TLS |
+| `http://ekmc.nid.edu:8000` | 11 | the publishers' e-book title lists |
+| `http://idp.nid.edu/` | 1 | "For Remote login page visit here", a login page over HTTP |
+| `http://www.nid.edu` | 1 | the EBSCO steps PDF (above) |
+
+27 more `http://` links go to third-party publishers (Taylor & Francis, Ingenta, Wiley, MIT Press,
+DOAB, OAPEN, etc.); those are theirs to serve.
+
+### Verification (6 Dec 2026)
+
+FIXTURE builds in a scratch copy, with markers off. `tsc` and `npm run lint` are clean.
+- **Build.** `/en/kmc` and `/en/kmc/e-resources` build as `●`. verify-redirects reports 124
+  redirects, all to this site's pages; `/kmc` is not among the 52 unbuilt destinations.
+- **verify:a11y.** 27 passed, 0 failed: one `<h1>` and no skipped heading level on all 95 pages,
+  one contentinfo, the clamp and panel checks. A first run crashed mid-way ("Target crashed"),
+  because another project's `playwright install` emptied the shared browser cache. Chromium 1234 was
+  reinstalled, and the checks were rerun on the same build. The padding fix and the "Free …" titles
+  came after: a class and heading text, not heading count, levels, landmarks or clamps.
+- **Hrefs.** A script compared every `<main>` link in both built pages, in order, with the brief's
+  appendix (written out by hand, not from the fixtures). `/kmc` has 17: 10 external or PDF opening in
+  a new tab, 2 internal, 5 `mailto:`. `/kmc/e-resources` has 90, all in a new tab. Same URLs, same
+  order; no label carries an arrow. The back link is drawn after hydration, so it is not in the built
+  HTML.
+- **In the browser** (`next start`, Playwright, a fresh page per check):
+  - the back link on a direct visit reads "Knowledge Management Centre" → `/en/kmc`;
+  - Home's KMC tile → `/en/kmc` in the same tab;
+  - each menu row lands on its anchor (Design Classics, KMC Database, Services) with the heading
+    84px from the top, under the 60px header, and e-Resources opens `/en/kmc/e-resources`;
+  - `/academics/kmc`, `/academics/kmc.html` and `/en/academics/kmc` 307 to `/en/kmc`, and
+    `/academics/kmc/e-resources.html` 307s to `/en/kmc/e-resources`;
+  - no page overflows sideways at 1440, 1024, 768 or 390. The issue rules scroll in their box at
+    1024 and 390. The membership rates scroll 6px at 390, which is only the last cell's padding.
+- **Screenshots** at the four widths were taken in scratch, looked at, and not committed.

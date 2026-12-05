@@ -881,7 +881,7 @@ Each of these changes a page's parent and therefore its URL, so each needs a hum
 4. **Director's Message** is live but absent from the architecture.
 5. **Continuing Education Programme** is live but absent from the architecture, and it absorbs what the architecture calls **Industry & Online Programmes**.
 
-Closed 4 Oct 2026: the **Knowledge Management Centre** (it sat under `/academics` live and was top-level in the architecture) is a separate project, built and owned outside this site. Every KMC link opens its nid.edu page and `/kmc/*` redirects there (STAGE-0-NOTES §85).
+Closed: the **Knowledge Management Centre** (it sat under `/academics` live and was top-level in the architecture). On 4 Oct 2026 it was ruled a separate project linked to on nid.edu (STAGE-0-NOTES §85); at the 4 Dec 2026 meeting with NID it was brought into scope, and it is built at `/kmc` and `/kmc/e-resources` with nid.edu's content as is, linking out to the catalogue and e-resources. `/academics/kmc` redirects to `/kmc` (§125).
 
 Two further open questions: whether the four faculty indexes remain four pages or become one page with a filter (the model supports either; the URLs differ), and **whether the site needs Hindi alongside English** — the logo is bilingual, nothing else is, and retrofitting localisation after launch is materially harder than allowing for it now. If there is any chance of Hindi, put `next-intl` and a `[locale]` segment in from day one.
 

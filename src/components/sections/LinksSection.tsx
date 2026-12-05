@@ -87,7 +87,9 @@ export function LinksSection({
       <Title variant="section" staticMark={titleMark}>{section.title}</Title>
       {links.map((link, i) => (
         <GridItem key={link.id} span={1} start={startOf(i)} {...staticMark(staticSlots?.[`item:${section.id}:${link.id}`])}>
-          <Cta variant="primary" {...link.cta} />
+          {/* The row's height, so every rule in a row lines up when one label
+              wraps to two lines (KMC's Quick Links). */}
+          <Cta variant="primary" className="h-full" {...link.cta} />
         </GridItem>
       ))}
     </>

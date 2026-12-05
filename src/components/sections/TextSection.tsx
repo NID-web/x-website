@@ -31,6 +31,8 @@ export function TextSection({
   filledLinks = false,
   split = false,
   utilityLinks = false,
+  anchor,
+  labelledContacts = false,
   staticSlots,
 }: {
   section: TextSectionData;
@@ -66,6 +68,14 @@ export function TextSection({
    *  rather than the next free cell — the primary template's sections, where
    *  free flow put /study's "Read more" beside its photo at 3 columns (§73). */
   utilityLinks?: boolean;
+  /** The heading's id, for a section another page links into (KMC's
+   *  `/kmc#guidelines`, §125). The model has no anchor field, so the page names
+   *  it, as it names a clamp. */
+  anchor?: string;
+  /** Each contact's label over its link, not only over plain text: where the
+   *  label says whose address it is ("Gandhinagar campus"), which the link
+   *  alone would drop (§125). See ContactList. */
+  labelledContacts?: boolean;
   staticSlots?: StaticSlots;
 }) {
   // staticSlots: a whole static section takes one dot, on its first cell; else its board title or its column.
@@ -141,7 +151,11 @@ export function TextSection({
           Message's essay) keeps columns 2–3 and leaves column 1 empty rather
           than holding an empty h2 — decided by the Director's Message board,
           STAGE-0-NOTES §60. */}
-      {section.title && <Title variant="section" staticMark={staticMark(sectionMark ?? staticSlots?.[`title:${section.id}`])}>{section.title}</Title>}
+      {section.title && (
+        <Title variant="section" id={anchor} anchored={anchor !== undefined} staticMark={staticMark(sectionMark ?? staticSlots?.[`title:${section.id}`])}>
+          {section.title}
+        </Title>
+      )}
       {section.body && <SectionBody body={section.body} clamp={clamp} staticMark={staticMark(section.title ? undefined : sectionMark)} />}
       {rail && (
         <GridItem span={1} place={utilityLinks ? "flow-utility" : undefined} className="flex flex-col gap-6" {...staticMark(staticSlots?.[`column:${section.id}`])}>
@@ -154,7 +168,7 @@ export function TextSection({
             ) : (
               <LinkStack links={links} />
             ))}
-          {section.contacts.length > 0 && <ContactList contacts={section.contacts} />}
+          {section.contacts.length > 0 && <ContactList contacts={section.contacts} labelled={labelledContacts} />}
         </GridItem>
       )}
       {imageRow &&

@@ -22,8 +22,8 @@ export interface NavSection {
 
 // Some sub-links have no destination page designed yet (sitemap notes 25 of 44);
 // the hrefs still follow the derived path scheme so they resolve once built.
-// TODO(designer): an external row looks like any other. Should a row that
-// leaves the site say so (a glyph, or a label)?
+// TODO(designer): an external row (Alpavirama) looks like any other. Should a
+// row that leaves the site say so (a glyph, or a label)?
 export const MENU_SECTIONS: NavSection[] = [
   {
     id: "about",
@@ -105,18 +105,16 @@ export const MENU_SECTIONS: NavSection[] = [
       { label: "National Design Business Incubator", href: "/consulting/ndbi" },
     ],
   },
-  // KMC is a separate project, built and owned outside this site (4 Oct 2026):
-  // every row opens its nid.edu page. Design Classics and Services are
-  // paragraphs of the landing with no id of their own, so they open the landing.
-  // /kmc/* redirects to the same pages (next.config.ts).
+  // Three rows are sections of /kmc, reached by their anchors; e-Resources is
+  // its page (src/lib/kmc.ts, STAGE-0-NOTES §125).
   {
     id: "kmc",
     title: "Knowledge Management Centre",
     links: [
-      { label: "Design Classics Collection", href: KMC.landing, external: true },
-      { label: "KMC Database", href: KMC.database, external: true },
-      { label: "Services", href: KMC.landing, external: true },
-      { label: "e-Resources", href: KMC.eResources, external: true },
+      { label: "Design Classics Collection", href: KMC.designClassics },
+      { label: "KMC Database", href: KMC.database },
+      { label: "Services", href: KMC.services },
+      { label: "e-Resources", href: KMC.eResources },
     ],
   },
   {
@@ -160,8 +158,8 @@ export const HOME_NAV: NavLink = { label: "Home", href: "/" };
 
 // Built pages the menu does not list as a link but a visitor arrives FROM — the
 // archive links every event, About links the gallery; Programmes, Study at NID,
-// Research & Publications, Consulting & Entrepreneurship and People are menu
-// titles, which are not links; Careers, Tenders, Right to Information and the
+// Research & Publications, Consulting & Entrepreneurship, Knowledge Management
+// Centre and People are menu titles, which are not links; Careers, Tenders, Right to Information and the
 // Sitemap are footer rows (§101, §102, §106) — so the back link can name them.
 // The Sitemap lists them too (getSitemap.ts).
 // Their labels are the pages' own titles.
@@ -172,6 +170,7 @@ export const UNLISTED_PAGES: NavLink[] = [
   { label: "Study at NID", href: "/study" },
   { label: "Research & Publications", href: "/research" },
   { label: "Consulting & Entrepreneurship", href: "/consulting" },
+  { label: "Knowledge Management Centre", href: KMC.landing },
   { label: "People", href: "/people" },
   { label: "Careers", href: "/careers" },
   { label: "Tenders", href: "/tenders" },

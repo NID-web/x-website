@@ -67,6 +67,9 @@ export const PAGE_ID = {
   regulatoryNidAct: "page-regulatory-nid-act",
   regulatoryAnnualReports: "page-regulatory-annual-reports",
   regulatoryRti: "page-regulatory-rti",
+  // Knowledge Management Centre, sitemap.json §07 (STAGE-0-NOTES §125).
+  kmc: "page-kmc",
+  kmcEResources: "page-kmc-e-resources",
   // The parent a CMS discipline card hangs off. It has NO path on purpose: no
   // per-discipline route exists in sitemap.json, so a discipline card renders
   // unlinked and the route backlog logs no path that was only guessed.
@@ -131,6 +134,8 @@ const PATH: Record<UUID, string> = {
   [PAGE_ID.regulatoryNidAct]: "/regulatory/nid-act",
   [PAGE_ID.regulatoryAnnualReports]: "/regulatory/annual-reports",
   [PAGE_ID.regulatoryRti]: "/regulatory/rti",
+  [PAGE_ID.kmc]: "/kmc",
+  [PAGE_ID.kmcEResources]: "/kmc/e-resources",
 };
 
 // A lab's page id is its CMS slug under a fixed prefix (§104): the labs come
