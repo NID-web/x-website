@@ -81,7 +81,13 @@ export function Cta({
   );
 
   const classes = clsx(
-    "group inline-flex items-center font-primary",
+    // A full-width row's glyphs sit on the label's FIRST line, not its middle:
+    // a label that wraps (KMC's "Membership Form (Retired employee)") otherwise
+    // floats its icons between two lines, out of line with the one-line rows
+    // beside it. Each glyph box is one line tall (1lh), so a one-line row is
+    // unchanged — Heading/5 is 24/24, the glyph box's own size.
+    "group inline-flex font-primary",
+    primary || filled ? "items-start" : "items-center",
     !filled && "text-text-secondary",
     "no-underline transition-colors duration-150 ease-in-out",
     VARIANT[variant],
@@ -93,7 +99,13 @@ export function Cta({
   );
   // The trailing arrow is a 16px glyph inside the Icon Button's 24px box; a
   // leading glyph is drawn at 24 with no box.
-  const lead = leadName && glyph(leadName, "size-6");
+  const lead =
+    leadName &&
+    (primary || filled ? (
+      <span className="flex h-[1lh] shrink-0 items-center">{glyph(leadName, "size-6")}</span>
+    ) : (
+      glyph(leadName, "size-6")
+    ));
   const arrow = trailName && glyph(trailName, "size-4");
   const inner = (
     <>
@@ -104,7 +116,7 @@ export function Cta({
           item and `break-word` cannot lower its minimum width. */}
       <span className={clsx((primary || filled) && "flex-1 wrap-anywhere")}>{label}</span>
       {primary || filled ? (
-        arrow && <span className="flex size-6 shrink-0 items-center justify-center">{arrow}</span>
+        arrow && <span className="flex h-[1lh] w-6 shrink-0 items-center justify-center">{arrow}</span>
       ) : (
         arrow
       )}

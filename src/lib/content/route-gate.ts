@@ -187,7 +187,7 @@ export function gateHome(tiles: HomeTile[]): { tiles: HomeTile[]; audit: RouteAu
       case "portrait":
         return { ...tile, href: unlink(tile.href, false) };
       case "spine":
-        return { ...tile, href: unlink(tile.href, tile.external) };
+        return { ...tile, href: unlink(tile.href, false) };
       case "mediaCard":
         return {
           ...tile,

@@ -37,6 +37,8 @@ export function SectionRenderer({
   railOverline,
   split,
   utilityLinks,
+  anchor,
+  labelledContacts,
   staticSlots,
 }: {
   section: Section;
@@ -64,6 +66,9 @@ export function SectionRenderer({
   split?: boolean;
   /** Passed to TextSection (the primary template's sections). */
   utilityLinks?: boolean;
+  /** Passed to TextSection: the heading's id, and contact labels over links. */
+  anchor?: string;
+  labelledContacts?: boolean;
   /** The page's static slots (src/lib/static-markers.ts), passed through. */
   staticSlots?: StaticSlots;
 }) {
@@ -80,6 +85,8 @@ export function SectionRenderer({
           filledLinks={filledLinks}
           split={split}
           utilityLinks={utilityLinks}
+          anchor={anchor}
+          labelledContacts={labelledContacts}
           staticSlots={staticSlots}
         />
       );

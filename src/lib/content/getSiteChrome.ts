@@ -174,8 +174,8 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json)`);
     if (deeper.length) notes.push(`menu has no third level for ${deeper.join(",")}`);
     // The static sections are NOT merged into a CMS menu: a NavItem has no URL
-    // field, so KMC's nid.edu rows could not be carried even if they were. The
-    // gap is reported once in the build summary's MENU line (§85).
+    // field, so an external row (Alpavirama) could not be carried even if it
+    // were. The gap is reported once in the build summary's MENU line (§85).
     const lost = MENU_SECTIONS.filter((s) => !apiMenu.some((a) => a.title === s.title));
     if (lost.length) notes.push(`menu lacks ${lost.map((s) => s.id).join(",")}`);
     report({ t: "menu", source: "cms", sections: apiMenu.length, lacks: lost.map((s) => s.id) });

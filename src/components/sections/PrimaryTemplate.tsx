@@ -30,6 +30,8 @@ export async function PrimaryTemplate({
   clamp = {},
   contactsIn,
   subPages = "beside-hero",
+  anchors = {},
+  labelledContacts,
 }: {
   response: PageResponse & { staticSlots: StaticSlots };
   /** How a cards section lays out Thumb cards; see CardsSection. */
@@ -47,6 +49,11 @@ export async function PrimaryTemplate({
    *  primary board but one), or three across in columns 2–4 under the
    *  standfirst with column 1 left empty beside the hero (People, §81). */
   subPages?: "beside-hero" | "below-intro";
+  /** Section id → its heading's DOM id, for the sections the menu and other
+   *  pages link into by fragment (KMC, §125). */
+  anchors?: Record<string, string>;
+  /** Sections whose contacts show their label over a link too (§125). */
+  labelledContacts?: ReadonlySet<string>;
 }) {
   const { page, derived, staticSlots: slots } = response;
   const t = await getTranslations("Page");
@@ -129,6 +136,8 @@ export async function PrimaryTemplate({
                 clamp={clamp[section.id] && { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: clamp[section.id] }}
                 pattern={false}
                 utilityLinks
+                anchor={anchors[section.id]}
+                labelledContacts={labelledContacts?.has(section.id)}
                 staticSlots={slots}
               />
             </Fragment>

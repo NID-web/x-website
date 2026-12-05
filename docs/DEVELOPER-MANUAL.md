@@ -195,7 +195,7 @@ The Build Command must be `npm run build` (the Vercel default when `package.json
 **Before launch:**
 
 - Turn `SHOW_IMAGE_PLACEHOLDERS` off (`src/lib/content/placeholders.ts`), or replace every placeholder with a real photo. Until then the Study at NID pages draw a flat box in each image slot the CMS has not filled (STAGE-0-NOTES §77).
-- At the domain switch, flip the legacy redirects (`src/lib/legacy-redirects.ts`, STAGE-0-NOTES §105) from 307 to 308 (`permanent: true`), and decide KMC's host first: `/academics/kmc` is KMC's own URL on nid.edu, and §85 sends every KMC link there.
+- At the domain switch, flip the legacy redirects (`src/lib/legacy-redirects.ts`, STAGE-0-NOTES §105) from 307 to 308 (`permanent: true`); `/academics/kmc` is among them (§125). Move KMC's nid.edu PDFs into CMS media first: their `https://www.nid.edu/…` URLs stop resolving at the switch (§125 lists them).
 - A machine sitemap and robots: `app/sitemap.ts` from the same generator as the Sitemap page (`getSitemap.ts`) plus every registered dynamic child (articles, faculty members, disciplines, labs), with the canonical domain; and `app/robots.ts` pointing at it. Neither exists today (STAGE-0-NOTES §106).
 - Decide whether the static-content markers stay on for launch. They are allowed in production; remove them (recipe below) once the LIVE summary reads `STATIC 0` and `NAV 0` (STAGE-0-NOTES §119).
 - Give bold prose a real weight, site-wide. A `<strong>` in a section body computes to 400 on the body's 300 (browser `bolder`), so it reads barely heavier than its paragraph: Governing Council's names (§95), the labs' sub-headings (§104), every CMS `<strong>`. One rule in Prose (or `globals.css`) fixes it, and changes every page with bold prose: one R pass, every such page listed.
@@ -777,7 +777,7 @@ Two reasons. First, when the CMS starts serving media, changing that one helper 
 | A styled call-to-action | `<Cta>` | handles all of the above |
 | An unstyled link that may be either (a menu row, a tile heading) | `<SiteLink>` from `@/components/spine/SiteLink` | `<SiteLink href={…} external={…}>` |
 
-`SiteLink` is the one internal-or-external branch; `Cta`, the main menu and the KMC tile all render through it. Don't hand-write a second `<a target="_blank">` beside it.
+`SiteLink` is the one internal-or-external branch; `Cta`, the main menu and the Home spine tile all render through it. Don't hand-write a second `<a target="_blank">` beside it.
 
 **Always import `Link` from `@/i18n/navigation`, never from `next/link`.** The localised one adds the `/en` prefix automatically; `next/link` doesn't, and your link 404s the day a second locale exists.
 
@@ -850,9 +850,9 @@ Edit `MENU_SECTIONS` in `src/lib/nav-content.ts`:
 
 Menu labels are page titles = data, so they live here, not in `messages/en.json`.
 
-A row on another site is `{ label, href: "https://…", external: true }`: it opens in a new tab and the back link never names it. The KMC rows and Alpavirama are the ones today. In a LIVE build the menu is the CMS's, whole: these static sections show only in FIXTURE builds, and the build summary's `MENU` line names the sections the CMS menu lacks (a CMS `NavItem` has no URL field, so it cannot carry an external row at all).
+A row on another site is `{ label, href: "https://…", external: true }`: it opens in a new tab and the back link never names it. Alpavirama is the one today. In a LIVE build the menu is the CMS's, whole: these static sections show only in FIXTURE builds, and the build summary's `MENU` line names the sections the CMS menu lacks (a CMS `NavItem` has no URL field, so it cannot carry an external row at all).
 
-- **KMC is external, a separate project; don't build /kmc.** Every KMC link opens its nid.edu page (`src/lib/kmc.ts`), and `/kmc/*` redirects there (`next.config.ts`, STAGE-0-NOTES §85).
+- **KMC is built here: `/kmc` and `/kmc/e-resources`** (STAGE-0-NOTES §125, reversing §85). Three of its menu rows are anchors on `/kmc` (`src/lib/kmc.ts`); renaming a section anchor in `src/app/[locale]/kmc/page.tsx` orphans its row.
 - **There is no `/events` route.** News & Events (`/about/news-events`) is the page for news and events, and every event article lives at `/about/news-events/[slug]` beside the news, in the event layout (decided by the record's type, not its URL). `/events` is not redirected; don't add an `/events` page or link (STAGE-0-NOTES §85).
 
 *Later:* when the CMS exists, this whole file is replaced by a recursive `Page.parent` query. There is no menu table — the page tree **is** the menu.

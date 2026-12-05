@@ -3,7 +3,6 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
 import { PAGE_TIMEOUT_S, onceAcrossBuild } from "./src/lib/api/build-cache";
 import { routing } from "./src/i18n/routing";
-import { KMC } from "./src/lib/kmc";
 import { academicsRedirects } from "./src/lib/legacy-redirects";
 
 const withNextIntl = createNextIntlPlugin();
@@ -112,30 +111,11 @@ function announceMode(phase: string) {
   console.info(`[cms] LIVE build — ${cmsUrl.host}${required ? " (CMS required)" : ""}`);
 }
 
-// KMC is a separate project on nid.edu, and this site will never build /kmc
-// (STAGE-0-NOTES §85): /kmc/* opens its page there, redirected before the proxy
-// adds a locale, so each is one hop. 307: a decision of 4 Oct 2026 that could
-// still move (KMC may get its own domain), and a 308 is cached by browsers for
-// good. /events is not a route at all, and event articles live at
-// /about/news-events/[slug]. The only other redirects are nid.edu's old
-// Academics URLs (src/lib/legacy-redirects.ts, §105).
-const LOCALE = `:locale(${routing.locales.join("|")})`;
-const KMC_TARGETS: [string, string][] = [
-  ["/kmc", KMC.landing],
-  ["/kmc/e-resources", KMC.eResources],
-  ["/kmc/database", KMC.database],
-  ["/kmc/guidelines", KMC.guidelines],
-  // Design Classics, Services and any other path: the landing, after the
-  // specific ones above (first match wins).
-  ["/kmc/:rest*", KMC.landing],
-];
-const REDIRECTS = [
-  ...KMC_TARGETS.flatMap(([source, destination]) => [
-    { source, destination, permanent: false },
-    { source: `/${LOCALE}${source}`, destination, permanent: false },
-  ]),
-  ...academicsRedirects(routing.locales, routing.defaultLocale),
-];
+// The only redirects are nid.edu's old Academics URLs, KMC's among them
+// (src/lib/legacy-redirects.ts, §105, §125). /kmc is a page here since
+// 4 Dec 2026; the 307s that sent it to nid.edu went with §85 (§125). /events is
+// not a route at all, and event articles live at /about/news-events/[slug].
+const REDIRECTS = academicsRedirects(routing.locales, routing.defaultLocale);
 
 // An async default export rather than a top-level `await`: Next loads
 // next.config.ts through require() on some of its own paths, and a

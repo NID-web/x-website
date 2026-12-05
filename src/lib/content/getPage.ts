@@ -74,6 +74,8 @@ import { PEOPLE } from "@/lib/content/fixtures/people";
 import { REGULATORY_NID_ACT } from "@/lib/content/fixtures/regulatory-nid-act";
 import { REGULATORY_ANNUAL_REPORTS } from "@/lib/content/fixtures/regulatory-annual-reports";
 import { REGULATORY_RTI } from "@/lib/content/fixtures/regulatory-rti";
+import { KMC_PAGE } from "@/lib/content/fixtures/kmc";
+import { KMC_E_RESOURCES } from "@/lib/content/fixtures/kmc-e-resources";
 import { RESEARCH_CENTRE_PAGES, RESEARCH_CENTRE_SLICES } from "@/lib/content/fixtures/research-centres";
 import { RESEARCH_CHILDREN, researchPath, type ResearchCentre } from "@/lib/content/research-centres";
 import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
@@ -132,6 +134,9 @@ const FIXTURES: Record<string, PageResponse> = {
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
   "/regulatory/rti": REGULATORY_RTI,
+  // Fixture-only, as CTL: KMC's links are added in the CMS later (§125).
+  "/kmc": KMC_PAGE,
+  "/kmc/e-resources": KMC_E_RESOURCES,
   ...Object.fromEntries(
     Object.entries(RESEARCH_CENTRE_PAGES).map(([slug, response]) => [researchPath(slug), response]),
   ),

@@ -130,9 +130,6 @@ export type HomeTile =
       headingKey: CopyKey;
       spines: string[];
       href?: string;
-      /** An absolute URL on another site: opens in a new tab, and the route
-       *  gate leaves it alone. */
-      external?: boolean;
     });
 
 const img = (file: string, alt: string, w = 800, h = 800) =>
@@ -335,9 +332,7 @@ export const HOME_TILES: HomeTile[] = [
     id: "kmc",
     kind: "spine",
     headingKey: "kmc.heading",
-    // KMC is a separate project on nid.edu (src/lib/kmc.ts): its landing.
     href: KMC.landing,
-    external: true,
     // Book titles displayed on the vertical spine shelf.
     spines: [
       "The India Report",

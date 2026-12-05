@@ -95,9 +95,12 @@ const PARAGRAPH_BREAK = /\n[^\S\n]*\n\s*|<\/p\s*>\s*<p\b[^>]*>|(?:<br\s*\/?>\s*)
 
 // ── Rich section bodies ────────────────────────────────────────────────────
 // A section body may carry a closed set of tags, rendered by Prose.tsx and
-// nothing else: p, ul, ol, li, strong, em. We set the list ourselves (the
-// backend is frozen). The CMS sends only <strong> and <em> inline, and lists
-// as runs of "- " TEXT blocks (joinBlocks below); no document uses <ul>.
+// nothing else: p, ul, ol, li, strong, em, and a table (tableBlock below). We
+// set the list ourselves (the backend is frozen). The CMS sends only <strong>
+// and <em> inline, and lists as runs of "- " TEXT blocks (joinBlocks below); no
+// document uses <ul>. Tables are fixture-only: richText drops a CMS document's
+// table tags as it drops every tag outside this set, so the day the CMS sends
+// KMC's tables it needs a rule of its own (STAGE-0-NOTES §125).
 //
 // The body STRING is markup-safe: text between allowed tags is entity-escaped
 // (&, <, >), so a literal "<strong>" typed as text stays text. Prose decodes
@@ -184,4 +187,34 @@ export function joinBlocks(texts: string[]): { body: string; lists: number } {
     }
   }
   return { body: out.filter(Boolean).join("\n\n"), lists };
+}
+
+/** A table cell: plain text (escaped here), or several lines as paragraphs. */
+export interface TableCell {
+  text: string | string[];
+  /** A header cell (`th`) and what it heads. */
+  scope?: "col" | "row";
+  colspan?: number;
+  rowspan?: number;
+}
+
+/** A table as one body block, in Prose's table tags: one line, so the blank
+ *  line Prose splits paragraphs on never falls inside it. A caption is the
+ *  table's name, shown above it, and names its scroll region (Prose). */
+export function tableBlock({ caption, head, body }: { caption?: string; head: TableCell[][]; body: TableCell[][] }): string {
+  const cellOf = (c: TableCell) => {
+    const tag = c.scope ? "th" : "td";
+    const attrs =
+      (c.scope ? ` scope="${c.scope}"` : "") +
+      (c.colspan ? ` colspan="${c.colspan}"` : "") +
+      (c.rowspan ? ` rowspan="${c.rowspan}"` : "");
+    const text = Array.isArray(c.text) ? c.text.map((t) => `<p>${escapeText(t)}</p>`).join("") : escapeText(c.text);
+    return `<${tag}${attrs}>${text}</${tag}>`;
+  };
+  const rows = (rs: TableCell[][]) => rs.map((r) => `<tr>${r.map(cellOf).join("")}</tr>`).join("");
+  return (
+    "<table>" +
+    (caption ? `<caption><strong>${escapeText(caption)}</strong></caption>` : "") +
+    `<thead>${rows(head)}</thead><tbody>${rows(body)}</tbody></table>`
+  );
 }

@@ -117,9 +117,22 @@ export function LinkStack({
 
 /**
  * Contact or key-value rail list. A value that resolves to a link renders as a
- * CTA row; anything else renders as the label over plain text.
+ * CTA row; anything else renders as the label over plain text. `labelled`
+ * puts the label over a link row as well — off everywhere the label is only a
+ * kind ("Email", "Contact"), on where it says whose address it is (KMC's
+ * campuses, §125).
  */
-export function ContactList({ contacts, staticMark, staticSlots }: { contacts: LabelValue[]; staticMark?: StaticMark; staticSlots?: StaticSlots }) {
+export function ContactList({
+  contacts,
+  labelled = false,
+  staticMark,
+  staticSlots,
+}: {
+  contacts: LabelValue[];
+  labelled?: boolean;
+  staticMark?: StaticMark;
+  staticSlots?: StaticSlots;
+}) {
   return (
     <ul className="flex flex-col gap-6" {...staticMark}>
       {contacts.map((contact, i) => {
@@ -129,7 +142,14 @@ export function ContactList({ contacts, staticMark, staticSlots }: { contacts: L
           // Ahmedabad sends "Campus Office" twice), and the list is never
           // reordered on the client after gatePage.
           <li key={i} {...staticMarkOf(staticSlots?.[`keyInfo:${contact.label}`])}>
-            {cta ? (
+            {cta && labelled ? (
+              <>
+                <Overline withRule={false} wrap>
+                  {contact.label}
+                </Overline>
+                <Cta variant="primary" {...cta} />
+              </>
+            ) : cta ? (
               <Cta variant="primary" {...cta} />
             ) : (
               // NOT a fallback to tidy away: a contact that is not a link at all
