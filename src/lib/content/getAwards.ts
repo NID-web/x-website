@@ -8,8 +8,10 @@
 // record's own `detail`, one document per row. Those fetches are cmsFetch's, so
 // they are made once per build whichever page asks first.
 //
-// Content is the backend's; the fixture fills only what it does not serve, per
-// field and per recipient (the §64 merge rule). Known limitation: a record has
+// Content is the backend's, field by field: a field it does not serve is left
+// out, never the fixture's, and a row missing its name, award or project is
+// dropped (STAGE-0-NOTES §127; this replaced §64's per-field fixture fill). An
+// unpublished document means no gallery page. Known limitation: a record has
 // no destination page (no award route in sitemap.json), so rows do not link.
 // Known limitation: `awardYear` is null on every record, so there is one group,
 // not one per year.
@@ -23,9 +25,10 @@ import { plainText } from "@/lib/content/format";
 import { PAGE_ID, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
-import { AWARD_ENTRIES, AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-awards";
+import { AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-awards";
 import { routeTitle } from "@/lib/nav-content";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { STUDENT_AWARDS_SLUG, pageDocument, publishedIndex } from "@/lib/content/published";
 
 export { AWARDS_SECTION };
 
@@ -38,16 +41,13 @@ export type AwardsResponse = Omit<PageResponse, "groupedItems"> & {
 
 const PATH = pathOf(PAGE_ID.studentAwards)!;
 const ABOUT = pathOf(PAGE_ID.about)!;
-const DOC = "student-awards";
 const ABOUT_AWARDS_SECTION = "section-about-student-awards";
 
 interface Log {
-  fromFixture: string[];
   dropped: string[];
   standIn: number;
   rejected: string[];
   missing: number;
-  portraitFromFixture: number;
 }
 
 /** Portrait ids used by more than one DIFFERENT recipient: the CMS's stand-in
@@ -86,7 +86,7 @@ async function portraitOf(recipient: CardRef, stand: Set<string>, log: Log): Pro
   return media.asset;
 }
 
-async function liveRows(items: CardRef[], log: Log, staticSlots: StaticSlots): Promise<AwardEntry[]> {
+async function liveRows(items: CardRef[], log: Log): Promise<AwardEntry[]> {
   const records = await Promise.all(
     items.map((item) => cmsFetch(`/public/content/${item.slug}`, isPublicContentResponse)),
   );
@@ -102,26 +102,15 @@ async function liveRows(items: CardRef[], log: Log, staticSlots: StaticSlots): P
       log.dropped.push(`${item.slug} (no recipient)`);
       continue;
     }
-    const fixture = AWARD_ENTRIES.find((a) => a.slug === recipient.slug);
-    const fill = <T,>(field: string, api: T | null | undefined, own: T | undefined): T | undefined => {
-      if (api !== null && api !== undefined && api !== "") return api;
-      if (own !== undefined) log.fromFixture.push(`${recipient.slug}.${field}`);
-      return own;
-    };
-    const name = fill("name", recipient.title?.trim(), fixture?.title);
-    const award = fill("award", detail?.awardName?.trim(), fixture?.award);
-    const project = fill("project", (record?.title ?? item.title)?.trim(), fixture?.project);
-    const intro = fill("detail", item.heroText ? plainText(item.heroText).text : undefined, fixture?.intro);
+    const name = recipient.title?.trim() || undefined;
+    const award = detail?.awardName?.trim() || undefined;
+    const project = (record?.title ?? item.title)?.trim() || undefined;
+    const intro = item.heroText ? plainText(item.heroText).text || undefined : undefined;
     if (!name || !award || !project) {
       log.dropped.push(`${item.slug} (no ${!name ? "name" : !award ? "award" : "project"})`);
       continue;
     }
-    let portrait = await portraitOf(recipient, stand, log);
-    if (!portrait && fixture?.hero[0]) {
-      portrait = fixture.hero[0];
-      log.portraitFromFixture++;
-      markStatic(staticSlots, `item:${AWARDS_SECTION}:award-${item.id}`, `fixture:student-awards.ts (portrait, ${portrait.file})`);
-    }
+    const portrait = await portraitOf(recipient, stand, log);
     rows.push({
       id: `award-${item.id}`,
       title: name,
@@ -142,35 +131,45 @@ async function liveRows(items: CardRef[], log: Log, staticSlots: StaticSlots): P
   return rows;
 }
 
-async function loadAwards(): Promise<AwardsResponse> {
+async function loadAwards(): Promise<AwardsResponse | null> {
   const fixture = STUDENT_AWARDS;
-  const doc = await cmsFetch(`/public/content/${DOC}`, isPublicContentResponse);
-  const log: Log = { fromFixture: [], dropped: [], standIn: 0, rejected: [], missing: 0, portraitFromFixture: 0 };
+  // publishedIndex(): the gallery's links, and About's, skip unpublished pages.
+  const [doc] = await Promise.all([pageDocument(STUDENT_AWARDS_SLUG), publishedIndex()]);
+  if ("unpublished" in doc) return null;
+  const api = doc.api;
+  const log: Log = { dropped: [], standIn: 0, rejected: [], missing: 0 };
   const staticSlots: StaticSlots = { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" };
 
   let groups: AwardGroup[];
+  let sectionTitle: string | undefined;
   let apiLine = "api=none";
-  if (doc) {
-    const section = doc.sections.find(
+  if (api) {
+    const section = api.sections.find(
       (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "student_award",
     );
     const items = section?.items ?? [];
-    const rows = await liveRows(items, log, staticSlots);
-    groups = rows.length ? [{ label: section?.title?.trim() || "All Awards", items: rows }] : [];
+    const rows = await liveRows(items, log);
+    sectionTitle = section?.title?.trim() ?? "";
+    groups = rows.length ? [{ label: sectionTitle || "All Awards", items: rows }] : [];
     apiLine = `api=title,seo,section "${section?.title ?? "none"}"(${items.length}),records(${rows.length})`;
   } else {
     groups = fixture.groupedItems[AWARDS_SECTION] ?? [];
   }
 
   const rows = groups.flatMap((g) => g.items);
+  // LIVE: the document's title, SEO and section title, or none (§127).
   const response: PageResponse = {
     page: {
       ...fixture.page,
-      title: doc?.title?.trim() || fixture.page.title,
-      ...(doc?.seo?.metaTitle ? { seoTitle: doc.seo.metaTitle } : {}),
-      seoDescription: doc?.seo?.metaDescription ?? fixture.page.seoDescription,
+      ...(api
+        ? {
+            title: api.title!.trim(),
+            seoTitle: api.seo?.metaTitle?.trim() || undefined,
+            seoDescription: api.seo?.metaDescription?.trim() || undefined,
+          }
+        : {}),
       sections: fixture.page.sections.map((s) =>
-        s.id === AWARDS_SECTION && s.type === "cards" ? { ...s, items: rows } : s,
+        s.id === AWARDS_SECTION && s.type === "cards" ? { ...s, title: sectionTitle ?? s.title, items: rows } : s,
       ),
     },
     derived: {
@@ -180,21 +179,19 @@ async function loadAwards(): Promise<AwardsResponse> {
     },
   };
   const gated = gatePage(response);
-  if (!doc?.title?.trim()) markStatic(staticSlots, "title", "fixture");
 
   console.info(
     `[cms] ${PATH}: ${apiLine}` +
       ` · rows ${rows.length}` +
-      (doc
-        ? ` · portrait stand-in ${log.standIn}, portrait missing ${log.missing}, portrait from fixture ${log.portraitFromFixture}` +
+      (api
+        ? ` · portrait stand-in ${log.standIn}, portrait missing ${log.missing}` +
           (log.rejected.length ? `, portrait rejected ${log.rejected.length} (${log.rejected.join("; ")})` : "") +
-          ` · from fixture ${log.fromFixture.length}${log.fromFixture.length ? ` (${log.fromFixture.join(", ")})` : ""}` +
           ` · dropped ${log.dropped.length}${log.dropped.length ? ` (${log.dropped.join(", ")})` : ""}`
         : "") +
-      ` · static=backNav,siblingBand · fixture=${doc ? "per-field fallback" : "all rows"}` +
+      ` · static=backNav,siblingBand · fixture=${api ? "none" : "all rows"}` +
       ` · no row links (no award route) · ${auditSummary(gated.audit)}`,
   );
-  report({ t: "awards", rows: rows.length, live: Boolean(doc), standIn: log.standIn, fromFixture: log.fromFixture.length });
+  report({ t: "awards", rows: rows.length, live: Boolean(api), standIn: log.standIn });
   logMissingRoutes(PATH, gated.audit);
 
   return {
@@ -206,24 +203,24 @@ async function loadAwards(): Promise<AwardsResponse> {
 }
 
 // Memoised per process, like the archive: the gallery and About both read it.
-let awards: Promise<AwardsResponse> | undefined;
+let awards: Promise<AwardsResponse | null> | undefined;
 
-export function getAwards(): Promise<AwardsResponse> {
+/** The gallery, or null when its document is not published (§127). */
+export function getAwards(): Promise<AwardsResponse | null> {
   return (awards ??= loadAwards());
 }
 
 /** About's Student Awards section: its own selection (which students), the
  *  gallery's records (who they are). A featured slug with no record keeps the
- *  fixture item it has. */
+ *  fixture item it has, which a LIVE build then removes (cms-only.ts, §127). */
 export async function withAwardRecords(response: PageResponse, staticSlots: StaticSlots): Promise<PageResponse> {
-  const rows = ((await getAwards()).groupedItems[AWARDS_SECTION] ?? []).flatMap((g) => g.items);
+  const rows = ((await getAwards())?.groupedItems[AWARDS_SECTION] ?? []).flatMap((g) => g.items);
   const sections = response.page.sections.map((s) =>
     s.id === ABOUT_AWARDS_SECTION && s.type === "cards"
       ? { ...s, items: s.items.map((item) => ("slug" in item && rows.find((r) => r.slug === item.slug)) || item) }
       : s,
   );
-  // markStatic: About's cards are the gallery's records; a portrait the gallery took from the fixture stays static.
+  // markStatic: About's cards are the gallery's records.
   markStatic(staticSlots, rows.length ? `section:${ABOUT_AWARDS_SECTION}` : [], null);
-  for (const row of rows) markStatic(staticSlots, `item:${ABOUT_AWARDS_SECTION}:${row.id}`, (await getAwards()).staticSlots[`item:${AWARDS_SECTION}:${row.id}`] ?? null);
   return { ...response, page: { ...response.page, sections } };
 }

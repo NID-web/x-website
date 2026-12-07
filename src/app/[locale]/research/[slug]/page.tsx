@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 import { getPage } from "@/lib/content/getPage";
 import { HERO_STAND_IN, imagedSections } from "@/lib/content/placeholders";
+import { publishedIndex } from "@/lib/content/published";
 import { BUILT_RESEARCH_CENTRES, researchPath } from "@/lib/content/research-centres";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -12,8 +13,10 @@ type Params = { params: Promise<{ slug: string }> };
 // or any other slug is a 404 at the edge.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return BUILT_RESEARCH_CENTRES.map((slug) => ({ slug }));
+// A centre whose CMS document is not published is not generated (§127).
+export async function generateStaticParams() {
+  const unpublished = await publishedIndex();
+  return BUILT_RESEARCH_CENTRES.filter((slug) => !unpublished.has(researchPath(slug))).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

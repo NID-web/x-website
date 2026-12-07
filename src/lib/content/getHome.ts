@@ -3,6 +3,11 @@
 // and every tile's presentation, and the CMS fills the units it can, one at a
 // time, with the reason for every fallback in one log line.
 //
+// LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
+// and film. The statement stays static until the CMS sends one that fits the
+// tile (60 characters): it is Home's <h1>. The other tiles have no CMS source
+// yet and stay static, marked.
+//
 // Static owns the order because the document describes 2 sections where Home
 // has 16 content tiles (since 7 Oct 2026 it carries only its own static content;
 // structured content comes from /public/content-items, STAGE-0-NOTES §88): its orderIndex (statement, campuses, news, film) is
@@ -29,6 +34,7 @@ import { articleFeed, listedItems } from "@/lib/content/getArticle";
 import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { publishedIndex } from "@/lib/content/published";
 
 export interface HomeContent {
   tiles: HomeTile[];
@@ -90,9 +96,12 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // is honoured.
   // articleFeed(): the news rows link /about/news-events/[slug], and the gate
   // links only the slugs that route builds (getArticle.ts).
+  // publishedIndex(): no tile links a CMS-owned page that is not published
+  // (published.ts, §127).
   const [api] = await Promise.all([
     cmsFetch(`/public/content/home?locale=${encodeURIComponent(locale)}`, isPublicContentResponse),
     articleFeed(),
+    publishedIndex(),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -155,27 +164,32 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
 
     if (tile.kind === "hero") {
       // Two sources, each its own unit: the still (hero[0]) and the film (a
-      // VIDEO section). Either can fall back without costing the other.
+      // VIDEO section), each the CMS's or none (§127): a still it does not send,
+      // or one media.ts refuses, leaves the film on the tile's surface; with
+      // neither, the tile is not drawn.
       const got: string[] = [];
-      const kept: string[] = [];
       let { media, video } = tile;
       const still = heroStill(api);
-      if ("keep" in still) kept.push(`still: ${still.keep}`);
-      else {
+      if ("keep" in still) {
+        media = undefined;
+        got.push(`no still (${still.keep})`);
+      } else {
         media = still.media;
         got.push("still from api");
       }
       const film = section
         ? filmFrom(section, tile.video?.title ?? "")
         : { keep: "no api section" };
-      if ("keep" in film) kept.push(`film: ${film.keep}`);
-      else {
+      if ("keep" in film) {
+        video = undefined;
+        got.push(`no film (${film.keep})`);
+      } else {
         video = film;
         got.push("film from api");
       }
-      if (got.length) fromApi.push(`hero(${[...got, ...kept].join("; ")})`);
-      else fromStatic.push(`hero(${kept.join("; ")})`);
-      return { ...tile, media, ...(video ? { video } : {}) };
+      fromApi.push(`hero(${got.join("; ")})`);
+      const { id, kind } = tile;
+      return { id, kind, ...(media ? { media } : {}), ...(video ? { video } : {}) };
     }
 
     if (tile.kind === "news") {
@@ -220,10 +234,12 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   if (title || description) fromApi.push("seo");
   else fromStatic.push("seo(no metaTitle or metaDescription)");
 
-  const { tiles, audit } = gateHome(merged);
+  const gated = gateHome(merged);
+  const audit = gated.audit;
+  const tiles = gated.tiles.filter((tile) => tile.kind !== "hero" || tile.media || tile.video);
   // markStatic: a tile kept as it was is static; the hero's still is its own unit (§119).
   const staticSlots: StaticSlots = {};
-  for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
+  for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" && tile.media ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
   console.info(
     `[cms] home: api=${fromApi.join(",") || "none"} · static=${fromStatic.join(",") || "none"}` +
       ` · order=static` +

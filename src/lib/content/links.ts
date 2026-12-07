@@ -100,9 +100,21 @@ registerBuiltParams("/research/[slug]", BUILT_RESEARCH_CENTRES);
 // linked from every view's band and switcher (§82).
 registerBuiltParams("/people/faculty/by/[view]", FACULTY_VIEW_PARAMS);
 
+// CMS-owned pages whose document is not published in this build (a 404, or no
+// title): the route is not generated, so nothing links it (STAGE-0-NOTES §127).
+// Registered by publishedIndex() (published.ts), which every loader that gates
+// links awaits first — the same discipline as BUILT_PARAMS.
+const UNPUBLISHED = new Set<string>();
+
+export function registerUnpublished(paths: Iterable<string>) {
+  for (const path of paths) UNPUBLISHED.add(normalise(path));
+}
+
 /** Whether a locale-less site path has a page. Query and hash are ignored. */
 export function isBuiltRoute(path: string): boolean {
-  const segments = normalise(path.split(/[?#]/)[0] ?? "").split("/").filter(Boolean);
+  const bare = normalise(path.split(/[?#]/)[0] ?? "");
+  if (UNPUBLISHED.has(bare)) return false;
+  const segments = bare.split("/").filter(Boolean);
   return BUILT.some((route, r) => {
     if (route.length !== segments.length) return false;
     const params = BUILT_PARAMS.get(BUILT_ROUTES[r]!);

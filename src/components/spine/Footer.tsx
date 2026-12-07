@@ -74,70 +74,82 @@ export async function Footer({
         <LinkColumn links={footer.secondaryLinks} t={t} weight="medium" />
       </GridItem>
 
+      {/* A unit the CMS sends empty is not drawn, heading and all (§127); the
+          cells stay, so the columns do not move. */}
       <GridItem span={1}>
-        <Overline withRule={false} dark={true}>
-          {t(footer.contactOverlineKey)}
-        </Overline>
-        <ul className="mt-4 flex flex-col gap-1.5" {...staticMark(slots["footer.contacts"])}>
-          {/* By position: the CMS can repeat a contact; never reordered here. */}
-          {footer.contacts.map((contact, i) => (
-            <li key={i}>
-              <a
-                href={contact.href}
-                className="font-primary font-medium text-micro text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-accent-primary"
-              >
-                {contact.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-5 flex items-center gap-4" {...staticMark(slots["footer.social"])}>
-          {footer.social.map((social) => (
-            <li key={social.platform}>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-text-primary transition-colors duration-150 ease-in-out hover:text-accent-primary"
-              >
-                <Icon name={social.platform} className="size-5" />
-                <span className="sr-only">{social.platform}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Two conditions, not one fragment: a fragment nests the RSC payload
+            one level deeper even when both render. */}
+        {footer.contacts.length > 0 && (
+          <Overline withRule={false} dark={true}>
+            {t(footer.contactOverlineKey)}
+          </Overline>
+        )}
+        {footer.contacts.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-1.5" {...staticMark(slots["footer.contacts"])}>
+            {/* By position: the CMS can repeat a contact; never reordered here. */}
+            {footer.contacts.map((contact, i) => (
+              <li key={i}>
+                <a
+                  href={contact.href}
+                  className="font-primary font-medium text-micro text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-accent-primary"
+                >
+                  {contact.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {footer.social.length > 0 && (
+          <ul className="mt-5 flex items-center gap-4" {...staticMark(slots["footer.social"])}>
+            {footer.social.map((social) => (
+              <li key={social.platform}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-text-primary transition-colors duration-150 ease-in-out hover:text-accent-primary"
+                >
+                  <Icon name={social.platform} className="size-5" />
+                  <span className="sr-only">{social.platform}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </GridItem>
 
       <GridItem span={fullRow ? "full-then-1" : "full-at-laptop"} {...staticMark(slots["footer.collaborations"])}>
-        <div
-          className={clsx(
-            "grid grid-cols-4 gap-4",
-            fullRow
-              ? "tablet:grid-cols-6 laptop:grid-cols-4"
-              : "laptop:grid-cols-6 desktop:grid-cols-4",
-          )}
-        >
-          <h2 className="col-span-full font-primary text-overline uppercase text-text-tertiary">
-            {t(footer.collaborationsOverlineKey)}
-          </h2>
-          {/* By position: names come from the CMS; never reordered here. */}
-          {footer.collaborations.map((partner, i) => (
-            <span
-              key={i}
-              className="flex items-center justify-center rounded-lg p-2 dark:bg-surface-inverse"
-            >
-              <Image
-                src={partner.logo.file}
-                alt={partner.name}
-                width={partner.logo.width}
-                height={partner.logo.height}
-                unoptimized={partner.logo.file.endsWith(".svg")}
-                style={{ maxHeight: partner.height }}
-                className="h-auto w-auto max-w-full object-contain"
-              />
-            </span>
-          ))}
-        </div>
+        {footer.collaborations.length > 0 && (
+          <div
+            className={clsx(
+              "grid grid-cols-4 gap-4",
+              fullRow
+                ? "tablet:grid-cols-6 laptop:grid-cols-4"
+                : "laptop:grid-cols-6 desktop:grid-cols-4",
+            )}
+          >
+            <h2 className="col-span-full font-primary text-overline uppercase text-text-tertiary">
+              {t(footer.collaborationsOverlineKey)}
+            </h2>
+            {/* By position: names come from the CMS; never reordered here. */}
+            {footer.collaborations.map((partner, i) => (
+              <span
+                key={i}
+                className="flex items-center justify-center rounded-lg p-2 dark:bg-surface-inverse"
+              >
+                <Image
+                  src={partner.logo.file}
+                  alt={partner.name}
+                  width={partner.logo.width}
+                  height={partner.logo.height}
+                  unoptimized={partner.logo.file.endsWith(".svg")}
+                  style={{ maxHeight: partner.height }}
+                  className="h-auto w-auto max-w-full object-contain"
+                />
+              </span>
+            ))}
+          </div>
+        )}
       </GridItem>
     </GridItem>
   );

@@ -11,14 +11,16 @@ type HeroTileData = Extract<HomeTile, { kind: "hero" }>;
  */
 export async function HeroTile({ tile }: { tile: HeroTileData }) {
   const t = await getTranslations("Home");
-  const still = (
+  // No still (LIVE, when the CMS sends none, §127): the film plays over the
+  // tile's own surface.
+  const still = tile.media ? (
     <TileImage
       media={tile.media}
       className="relative h-full w-full"
       sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 64vw, 96vw"
       priority
     />
-  );
+  ) : null;
 
   return (
     <Tile

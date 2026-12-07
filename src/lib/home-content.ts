@@ -63,7 +63,8 @@ export interface HomeVideo {
 
 export type HomeTile =
   | (Base & { kind: "statement"; textKey: CopyKey })
-  | (Base & { kind: "hero"; media: MediaAsset; video?: HomeVideo })
+  // `media` is the still; LIVE has none when the CMS sends none (§127).
+  | (Base & { kind: "hero"; media?: MediaAsset; video?: HomeVideo })
   | (Base & {
       kind: "linkList";
       headingKey?: CopyKey;

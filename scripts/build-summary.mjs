@@ -129,6 +129,21 @@ if (menu) {
       (menu.lacks.length ? `; lacks ${menu.lacks.join(", ")} (CMS NavItem has no URL field)` : ""),
   );
 }
+// CMS-owned pages whose document is not published (src/lib/content/published.ts,
+// STAGE-0-NOTES §127): not generated and linked from nowhere. Loud on purpose,
+// and never a failure — unpublishing a page is an editor's decision.
+const unpublished = [...byKey("unpublished", "path").values()];
+if (unpublished.length) {
+  line(`UNPUBLISHED ${unpublished.length} CMS page${unpublished.length === 1 ? "" : "s"} not published — not generated, not linked`);
+  for (const u of unpublished.sort((a, b) => a.path.localeCompare(b.path))) line(`   ✗ ${u.path} (${u.slug}): ${u.reason === "404" ? "HTTP 404" : u.reason}`);
+}
+// LIVE: what a CMS-owned page no longer shows because the CMS does not send it
+// (src/lib/content/cms-only.ts) — the CMS team's content to-do list, per page
+// in the build log ("removed in LIVE").
+const removed = [...byKey("removed", "path").values()];
+if (removed.length) {
+  line(`REMOVED    ${removed.reduce((n, r) => n + r.units.length, 0)} units the CMS does not send, on ${removed.length} pages (build log: "removed in LIVE")`);
+}
 line(`GATE       ${withheld} links withheld by the route gate across ${gates.size} pages`);
 const worst = [...gates.values()].filter((g) => g.unlinked + g.dropped).sort((a, b) => b.unlinked + b.dropped - (a.unlinked + a.dropped)).slice(0, 4);
 if (worst.length) line(`           most: ${worst.map((g) => `${g.page} ${g.unlinked + g.dropped}`).join(" · ")}`);
@@ -147,7 +162,7 @@ if (statics.length) {
   );
   const most = onPages.filter((e) => e.content > 0).sort((a, b) => b.content - a.content).slice(0, 5);
   if (most.length) line(`           most: ${most.map((e) => `${e.path} ${e.content}`).join(" · ")}`);
-  line(`NAV        ${sum("nav")} navigation boxes (back links, sibling bands, sub-page rails) on ${pagesWith("nav")} pages`);
+  line(`NAV        ${sum("nav")} navigation boxes (back links, sibling bands, sub-page rails, page links) on ${pagesWith("nav")} pages`);
 }
 console.log(`└${"─".repeat(W)}`);
 

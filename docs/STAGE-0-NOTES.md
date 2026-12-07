@@ -9084,3 +9084,140 @@ a `textTitle` with no match), the page is shorter.
 - **Outage** (`CMS_API_URL=http://127.0.0.1:9`): exit 1 on the first request, `[cms] FETCH
   FAILED — /public/content/news-events: connect ECONNREFUSED 127.0.0.1:9`. A refused connection
   is not one of the transient failures, so it is not retried.
+
+## 127. LIVE shows only what the CMS sends; a 404 or untitled document is "not published"
+
+**The decision, 7 Dec 2026 (Sohrab, approved):** in a LIVE build, content the CMS owns comes only
+from the CMS. A section, hero, standfirst, contact, list item or footer unit the document does not
+send is not shown, and nothing falls back to a fixture or a static module. FIXTURE builds are
+unchanged (verified byte for byte, below). Until Sharmila finishes migrating NID's content, some
+pages look thinner on the 15 Dec beta. That is the intended effect.
+
+**Supersedes** every per-unit fallback recorded earlier, in LIVE. Each of these notes is history,
+not current behaviour: §57 (Ahmedabad's `hold`), §60 (the pull quotes stay, as B below), §64
+(per-field fallback, a renamed section falling back to the fixture body; award portraits from the
+fixture), §74 (a link list with no LINK blocks keeping the fixture's links), §78 (`photoFallback`),
+§96 (an empty person section keeping the fixture's people), §100 (`whole`), §101 (Careers'
+"Important" held on the fixture), §104 (`wholeHero`), §119 ("What counts as static": the held
+sections, `photoFallback`, award portraits, and follow-up 6, Ahmedabad held), and §126's "What a
+shrinking document now does". The options `hold`, `whole`, `wholeHero` and `photoFallback` are
+deleted from `PageMergeConfig`.
+
+### Every former fallback, categorised
+
+**A** — the CMS owns it: removed in LIVE when the document does not send it. **B** — no CMS source
+yet: stays, still marked static, and listed below as a backend ask. **C** — front-end structure:
+stays, marked `structure`, counted under NAV.
+
+| Unit | Before (LIVE) | Now |
+|---|---|---|
+| A fixture section with no rule, or whose rule the document does not satisfy | the fixture section | **A** |
+| Charter's Mandate, Ahmedabad's service centres (held on purpose) | the fixture section | **A**: Charter's `section-charter-mandate` rule is live; Ahmedabad's `serviceCentres` moved from `hold` to `lists` |
+| Hero: none sent, or refused (`rejectMedia`, no alt text) | the fixture hero | **A** |
+| Standfirst: no section feeds it, or `intro: "static"` | the fixture intro | **A**: no standfirst |
+| Page contacts | the fixture's | **A** |
+| Card photos (`photoFallback`), award portraits and per-field award fills | the fixture's | **A** |
+| SEO title and description | the fixture's | **A**: metadata falls back to the CMS title and standfirst |
+| A board title over a CMS body | the board's | **A**: the CMS section's own title (a slice of one CMS section: the first takes it, the rest none) |
+| A fixture lead-in body over a CMS list | the fixture's | **A** |
+| External links and contacts beside a CMS body (column 4) | the fixture's | **A** |
+| Key-info contact rows (mailto:, tel:) and rows a campus detail field maps | the fixture's | **A** (the CMS has `contacts`) |
+| Home hero still and film | `public/` still | **A**: the CMS's still and film, each or none; with neither the tile goes |
+| Home news tile; chrome: menu, footer links, contacts, social, collaborations | the static modules | **A**: an empty unit is not drawn, heading and all; its grid cell stays |
+| Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
+| Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
+| `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
+| 13 Home tiles with no CMS section; Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
+| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
+| Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
+| The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
+| A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
+| Back links, sibling bands, sub-page rails, the sitemap's generated sections | sitemap / nav-content | **C** (unchanged) |
+
+### How it works
+
+- **`src/lib/content/cms-only.ts`**, one pass in `getPage` after the merge and before the route
+  gate, run only when a document arrived (so never in FIXTURE). It finds fixture content by
+  identity, as the markers do: a value the merge replaced is a new object, one it kept is the
+  fixture's own. Equality would not do, because the fixtures are snapshots of the CMS and often
+  match it word for word. Two strings cannot be told by identity: the standfirst (read from
+  `staticSlots.intro`) and a section's body (the adapter returns `cmsBodies`, the sections whose
+  body the document fed). A section emptied of everything goes with its separator.
+- The pass logs each page's removals, `[cms] <path>: removed in LIVE — …`, and the summary totals
+  them (`REMOVED`). A removed section is logged only if it would have shown: one the route gate
+  would have emptied (Bengaluru's Research Labs, whose lab pages are not built) is removed silently.
+- `PAGE_CONFIG` moved to `src/lib/content/page-config.ts`; a route listed there is CMS-owned.
+- getHome, getSiteChrome, getAwards and getArticle apply the same rule in their own loaders.
+
+### A 404 or an untitled document is "not published"
+
+The backend's `PublicPageService.getBySlug` throws `NotFoundException` unless the page is
+PUBLISHED, not deleted and not expired, so a 404 on a CMS-owned page's document is an editor's
+decision, not an outage. A document with a null or blank title is treated the same: it cannot
+render its `<h1>`.
+
+- `cmsFetchPage` (client.ts) returns `NOT_PUBLISHED` for a 404 instead of failing; every other
+  fetch still fails the build on a 404 — the list endpoints, the chrome (home/menu, site-config),
+  a record a list names. `PAGING SHORT` still fails.
+- `publishedIndex()` (`published.ts`) asks for every CMS-owned document (`PAGE_CONFIG` plus the
+  student awards gallery), reports each unpublished one, and registers it with the route gate
+  before it resolves. The gate is synchronous and per build worker, so every loader that gates
+  links awaits the index first, as it awaits `articleFeed()`. Each request is the one its page
+  makes anyway, shared through the per-worker memo and the build cache: no extra requests.
+- The route is not generated (the page calls `notFound()`; `research/[slug]` filters its static
+  params), every link to it is withdrawn like a link to an unbuilt route, and the summary lists it
+  under `UNPUBLISHED` with its slug and `HTTP 404` or `no title`. The build passes.
+
+### Waiting for a CMS source
+
+Each is static in LIVE and marked, a backend ask, not an exception:
+
+- Fixture-only pages: `/programmes/ctl`, `/programmes/industry-online`, `/consulting/outreach`,
+  `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc`, `/kmc/e-resources`.
+- `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
+- Home: the 13 tiles with no CMS section (study, academic, national-importance, alumni,
+  drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research,
+  young-designers, kmc), and the statement until the CMS sends one of 60 characters or fewer.
+- Key-info fact rows: the three campuses' Programmes, the 14 labs' Faculty, B.Des `KEY_INFO`,
+  Natural Fiber and Railway, the five Study children, History's India Report row.
+- Director's Message pull quotes (two). The AFD demo Resources section.
+- The Apply rail button on B.Des and M.Des.
+
+**The CMS moved on the same day.** Between two verification builds the editors split campuses'
+five-block "About" into "About", "The Three Campuses" and "Visiting NID", and renamed each campus
+page's "About" to "About the Campus". `page-config.ts` follows: the campuses `blocks` shim is gone
+and the three campus rules read "About the Campus". Left unmapped and logged as unused, because
+they overlap a detail list the page already draws: Bengaluru's SPECIFIC "Research Labs", and
+Ahmedabad's and Gandhinagar's SPECIFIC "Workshops, Labs & Facilities".
+
+**Known limit: an unpublished page is blank without JavaScript.** A static route that calls
+`notFound()` is prerendered with status 404, `noindex`, and an HTML body that holds only the
+flight data: the `[locale]` not-found page ("That page doesn't exist.", one `<main>`, one `<h1>`)
+renders once the client hydrates. An unknown path instead gets `app/not-found.tsx` server-rendered.
+Nothing links an unpublished page and it is absent from both sitemaps, so only a stale bookmark or
+search result reaches it. Server-rendering it would mean a per-route `generateStaticParams` or a
+`proxy.ts` rewrite fed by a build artefact; not done.
+
+### Verification (7 Dec 2026)
+
+`tsc` and `npm run lint` are clean. Builds in scratch copies, never the repo's `.next/`:
+- **FIXTURE byte-identity.** HEAD (`6bd961d`) and this change, both FIXTURE: 574 of 574
+  prerendered files identical (every `.html` and `.rsc`) under the R normalisation (§69, §84):
+  build id and chunk names; the DOM with the inline flight scripts removed, byte for byte; the
+  flight rows as a multiset, with row ids, references and the `localeCookie` dedup normalised.
+  The first comparison found 372 files differing on one thing: the Footer's new empty-unit guard
+  wrapped the contacts heading and list in a fragment, which nests the payload one level deeper
+  even when both render. Two conditions instead of one fragment; identical since.
+- **LIVE** (`nidapi.smartdiner.co`): exit 0, 187 pages, every `[locale]` route `●`/`○`; 248
+  documents fetched, 0 failed. `REMOVED 40 units on 18 pages`; `STATIC 101 content boxes on 40
+  pages` (169 on 57, plus `footer.social` site-wide, before), every remaining slot a unit on the
+  waiting list above; `NAV 239`.
+- **Unpublished**, simulated in a scratch copy (Charter's slug pointed at a missing document;
+  Tenders' title blanked): exit 0, `UNPUBLISHED 2` with `HTTP 404` and `no title`; both answer
+  404; no built page links either (182 link Tenders in the normal build); the footer and menu
+  drop them; neither is in `sitemap.xml` or `/en/sitemap`.
+- **LIVE against HEAD**, both built against the CMS of that hour: 183 pages differ. 157 differ
+  only in the footer (site-config sends no `social_links`, so the social row is gone everywhere);
+  the rest are the pages in the build log's "removed in LIVE" lines, plus Home (no still), the
+  student awards (fixture portraits gone), the campus pages (CMS bodies under the new titles), and
+  the research centres (a later slice of one CMS section carries no heading).

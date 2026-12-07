@@ -26,6 +26,7 @@ import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-band
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { publishedIndex } from "@/lib/content/published";
 
 export { ARCHIVE_SECTION };
 
@@ -91,7 +92,8 @@ function groupByYear(rows: Page[]): ArchiveGroup[] {
 // page already shows (the board's 2026 repeats two). Should the archive leave
 // them out?
 async function loadArchive(): Promise<ArchiveResponse> {
-  const [feed, listed] = await Promise.all([articleFeed(), listedItems()]);
+  // publishedIndex(): the archive's links skip unpublished pages (§127).
+  const [feed, listed] = await Promise.all([articleFeed(), listedItems(), publishedIndex()]);
   const live = listed.ok;
 
   const noDate: string[] = [];
