@@ -3056,6 +3056,11 @@ sections land, once rules name them.
 
 ## 65. A build is FIXTURE, LIVE or it fails: floors, a summary, and one request per document
 
+> **Floors superseded by §126 (7 Dec 2026).** `cms-floors.ts` and every `assertFloor` are gone: a LIVE
+> build no longer counts what the CMS sends. "Floor shortfall" under LIVE, the **Floors** and
+> **Still able to shrink** paragraphs, and the floors in the summary are history. The three
+> outcomes, the per-worker memo, the summary and FIXTURE screenshots stand.
+
 **Found, 24 Sep 2026.** Three builds of the same tree:
 
 | Build | Article routes | Links withheld on News & Events | north-east-artisans | Exit |
@@ -3124,7 +3129,8 @@ prefix constant, `CALENDAR_SLUG_PREFIX` in `getArticle.ts`. **The order is not s
 pages when dates tie** — at `limit=5`, page 2 repeated slugs from page 1 — so an item can be
 skipped as well as repeated. `listType` dedupes by slug and then compares the unique count with
 `pagination.total`. It is reported as a floor and, like one, a mismatch ends a LIVE build: a
-short list is a silently short archive.
+short list is a silently short archive. *(§126: no longer a floor but its own `paging` event,
+and it still ends a LIVE build: the API's own total, not a content count.)*
 
 ### The article route builds what the archive links
 
@@ -3136,7 +3142,7 @@ links to; an undated item in the document's feed still builds, and is only absen
 archive): "More news" still walks
 the document's feed only, and every existing article's HTML is unchanged, measured against a
 baseline build with the CMS on and off. Cost: 3 list requests and 2 documents, 26 → 31 distinct
-fetches. `CMS_FLOORS.archiveItems` is 11 against a live 13.
+fetches. `CMS_FLOORS.archiveItems` is 11 against a live 13 *(removed, §126)*.
 
 ### Grouped once, in the model's shape
 
@@ -5299,7 +5305,8 @@ and a failed deploy leaves production on the build before it: "the deploy is old
 - Only a success is cached (§71, unchanged), so a retried success is fetched once.
 - The last failure throws `TransientFailure` ("no response in 10s, 3 attempts"), and a LIVE build
   ends on it, as on any document that does not arrive (§65). The message now names the floors
-  that count that document (`floorsFor`, `cms-floors.ts`), or says none does.
+  that count that document (`floorsFor`, `cms-floors.ts`), or says none does. *(Superseded by
+  §126: no floors, so the message names none. The retries and the failure are unchanged.)*
 - Kept: the 10s timeout (`CMS_TIMEOUT_MS`, now shared with media.ts) and 4 slots per worker.
   Successes never came near 10s when the CMS answered; what it catches are hangs, which a
   longer timeout would only delay.
@@ -5350,6 +5357,11 @@ without a named floor (§65). Naming the floors only says what the failure left 
   member pages, the research centres). That predates this change and is cosmetic.
 
 ## 85. KMC is nid.edu's, and there is no /events route
+
+> **Decision 1 superseded by §125 (4 Dec 2026).** KMC is built on this site at `/kmc` and
+> `/kmc/e-resources`; the redirects to nid.edu, the external menu rows and the external Home tile
+> described below are gone. Decision 2 (no `/events` route) stands. Kept as the record of what was
+> decided and why.
 
 Two decisions from the design owner's lead, 4 Oct 2026:
 1. **KMC is a different project.** This site never builds `/kmc` or a child. Every KMC link opens
@@ -5657,6 +5669,8 @@ tiles, and the `charter` document sends no contacts, so the fixture's rail stand
 
 ### Floors and requests
 
+*(Superseded by §126 (7 Dec 2026): the floors below, `documentLinkBlocks` included, are removed.)*
+
 - `documentSections["nid-act"]: 2`.
 - **A new floor kind, `documentLinkBlocks`.** A list of documents is LINK blocks, not STRUCTURED
   items, so `documentItems` reads 0 for it. `nid-act: 7` (live 8, a margin of one), checked in
@@ -5792,6 +5806,9 @@ links (−1), this page's RTI row (+1).
 link, then the ten rows; every row `target="_blank"`, `rel` noopener, one trailing icon.
 
 ## 88. Home's news from content-items, and the home floor 4 → 2
+
+> **The floors here are superseded by §126 (7 Dec 2026)**, `homeNews` and `documentSections.home` with
+> the rest. The news tile's reading of content-items stands.
 
 **The backend's decision, 7 Oct 2026:** the `home` document carries only its own static content
 ("Position Statement", "NID Film"); structured content comes from `/public/content-items`. The
@@ -7112,7 +7129,7 @@ LIVE menu the row, keep it or remove it.
 ### How it becomes CMS-first
 
 The day `centre-for-teaching-and-learning` exists (CTL1), the page becomes CMS-first with a
-`PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor. Step 0 of that day checks
+`PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor *(no floor since §126)*. Step 0 of that day checks
 which shape the document came in:
 
 ```ts
@@ -7352,8 +7369,8 @@ Centre". Contacts: every lab shows its email and phone once each; the CMS repeat
 
 **Found, not changed here:** a `<strong>` in prose computes to weight 400 on the body's 300, so it
 reads barely heavier than its paragraph; measured the same on Governing Council's names (§95). The
-labs' sub-headings therefore read as plain lines. A fix (a weight for `strong` in Prose) changes
-every page with bold prose; backlog.
+labs' sub-headings therefore read as plain lines. Fixed 6 Dec 2026 (§125: a weight for `strong`
+in the base layer).
 
 ### Backend asks
 
@@ -7423,6 +7440,9 @@ for good. At cutover they flip to 308 (`permanent: true`), which is also what le
 transfer the old URLs' standing (DEVELOPER-MANUAL, "Before launch").
 
 ### KMC is not matched
+
+> **Superseded by §125 (4 Dec 2026):** `/academics/kmc` and `/academics/kmc/e-resources` are rows
+> of this map now, to `/kmc` and `/kmc/e-resources`.
 
 `/academics/kmc` is KMC's own URL on nid.edu, and §85 sends every KMC link there; a rule here would
 loop those links. No rule of this map matches it or `/academics/kmc/e-resources`: the only
@@ -7893,7 +7913,7 @@ One set, `NOT_A_DISCIPLINE` in `src/lib/content/not-disciplines.ts`, now feeds a
 
 **Who lands in "Other faculty".** Three people in the faculty list are listed by the Foundation record and by no other discipline: Ritesh Kumar, Vibhu Mittal and Vijaya Rajendra Barge. They now appear in the directory under "Other faculty", beside Shilpa Das, who was already there. The record also lists Sneha Mundari, who is not in the faculty list and was never shown. Grouping these people under a real discipline is a content question.
 
-**The floor.** The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
+**The floor.** *(Superseded by §126 (7 Dec 2026): `facultyGrouped` is removed.)* The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
 
 **Two stray records deleted from the CMS** (2 Dec 2026, with the owner's go-ahead). Both were discipline records without a programme suffix:
 
@@ -8811,3 +8831,256 @@ staff, and a portrait is never taken from the web. TODO(review): content.
 All three section titles are ours, except Outreach's "About", which comes from the document's heading.
 TODO(review): content. The day a CMS document exists, a page takes the usual route: a `PAGE_CONFIG`
 entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor.
+
+## 125. KMC is built here: `/kmc` and `/kmc/e-resources` (reverses §85)
+
+**Decided** at the 4 Dec 2026 meeting with NID (Ravi, Navin): the Knowledge Management Centre is in
+scope. Its content stays as it is on nid.edu. The catalogue, e-databases, e-books and journals stay
+external systems, and the pages link out to them. Later, the CMS will let the KMC department add and
+edit these links. This reverses §85's decision 1 ("KMC is a different project", 4 Oct 2026), and
+§85 is marked superseded but not deleted. Its decision 2 (no `/events` route) stands.
+
+### What the reversal undid
+
+| Where | Before (§85) | Now |
+|---|---|---|
+| `next.config.ts` | `KMC_TARGETS`: `/kmc/*`, bare and `/:locale`, 307 to nid.edu (10 redirects) | gone; `/kmc` is served here |
+| `src/lib/kmc.ts` | nid.edu URLs, "Never build a /kmc route" | `/kmc`, `/kmc#design-classics`, `/kmc#kmc-database`, `/kmc#services`, `/kmc#guidelines`, `/kmc/e-resources` |
+| Menu (`nav-content.ts`) | four `external: true` rows; Design Classics and Services opened the landing | internal rows; Design Classics, KMC Database and Services land on their anchors |
+| `UNLISTED_PAGES` | — | "Knowledge Management Centre" → `/kmc` (a menu title, not a link), so the back link and the Sitemap can name it |
+| Home spine tile | `href` nid.edu, `external: true`; the tile type had `external` for it alone | `/kmc` through the gate; the `external` field is removed from the type, the gate and `SpineTile` |
+| Gandhinagar's facilities row | external link to nid.edu | page link to `PAGE_ID.kmc` |
+| `legacy-redirects.ts` | KMC deliberately absent | `/academics/kmc` → `/kmc`, `/academics/kmc/e-resources` → `/kmc/e-resources`, 307 until the domain switch like their neighbours |
+| `sitemap.json` §07 | `external`, `url`, each child's nid.edu `url`, "separate project" note | those dropped, `liveLegacy` kept. The children Design Classics, KMC Database, Services and Guidelines are anchors on `/kmc` (their `/kmc/<slug>` paths were never pages); e-Resources keeps `/kmc/e-resources` and gains its `liveLegacy`. A new note records this decision |
+| NID-CONTEXT §9.1, DEVELOPER-MANUAL | "don't build /kmc" | the decision and where the anchors live |
+
+`content-model.ts` is unchanged. Redirects: 120 Academics + 4 KMC legacy = **124** (was 120 + 10 KMC),
+plus Next's own trailing-slash one. `/kmc/database`, `/kmc/services` and the other old `/kmc/<slug>`
+redirect sources now 404 like any unknown path. They were the sitemap's never-built child paths.
+nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new ids (`kmc-database`,
+`e-resources`), so a bookmarked `/academics/kmc#kmc_database` lands at the top of `/kmc`.
+`#guidelines` matches.
+
+### The pages
+
+Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. FIXTURE and LIVE
+render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
+nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
+grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
+`richParagraphs` and `joinBlocks`. No board for either: TODO(designer).
+
+| `/kmc` (PrimaryTemplate, sitemap §07's `primary`) | Source |
+|---|---|
+| Standfirst | the mission paragraph |
+| About | ¶2–¶3. The title is ours: nid.edu gives them no heading. TODO(review): content |
+| Quick Links | links section, eight rows: OPAC (external), E-Resources (page), six PDFs (document) |
+| Design Classic Collection `#design-classics` | two paragraphs; "Click here to view" (PDF) in column 4 |
+| Services `#services` | the paragraph with nid.edu's bold-italic service names; **External Membership**; the membership table; "For Remote login page visit here" in column 4 |
+| Contact us `#contact` | body "Dr. Lalitha Poluru, Head KMC"; `Page.contacts` placed here with `contactsIn`: Email, Phone, and the three campus addresses |
+| KMC Database `#kmc-database` | paragraph; "Click here to browse" |
+| E-Resources `#e-resources` | paragraph and nid.edu's bold line, as written; "More" → `/kmc/e-resources` |
+| Guidelines `#guidelines` | the timings table, three bold-led lists, the issue-rules table; nid.edu's closing "For any further information regarding this please contact" as a contact label over `kmc@nid.edu` |
+
+`/kmc/e-resources` (SecondaryTemplate, as RTI) has no hero, standfirst or band, because KMC has no
+other child page. Its back link falls back to "Knowledge Management Centre" → `/kmc`. It has six
+links sections two-up (E - Databases 10, E - Books 13, E-Journals 57, and the free resources 5 + 5 + 1)
+and Copyright and Licensing Restrictions as text. 90 links.
+
+**Deliberate departures from nid.edu**, each in the fixture's header:
+- The three obfuscated addresses (`kmc[at]nid[dot]edu`, `kmcpg…`, `kmcblr…`, and Guidelines'
+  closing one) are real `mailto:` contacts. Relative hrefs are absolute; the two links to
+  e-resources are this site's page.
+- "Elizabeth Bramson-Boudreau" (a Google search URL among the E-Journals) is left out as an
+  accidental paste.
+- nid.edu lists the free e-resources as a two-column table whose link text is the bare URL. Here
+  each is a row labelled with its name, in three links sections "Free E-Books", "Free E-Journals" and
+  "Free Thesis" (our titles: a links section has no sub-group, and "Free E-Resources: E-Books" broke
+  at its hyphen in column 1). TODO(review): content.
+- nid.edu strikes through the "f" of "for the academics" (`<s>f</s>or`). The word is kept, unmarked.
+- The issue-rules header: nid.edu fills the second row's outer cells with `&nbsp;`. Here
+  "Category/Patron Type" and "Fine Per Day (Rs.)" span both rows. The timings table keeps nid.edu's
+  single header row ("Hours" and "Circulation Desk Time" each over two columns); its bold "KMC
+  Timings" line is the table's caption.
+- A lone `<br>` inside a cell is a space, the prose rule (format.ts). A cell's two paragraphs stay
+  two.
+
+**Bold reads Regular, site-wide.** Nothing weights `<strong>`, and the browser's `bolder` on
+Body/Large's Light (300) is Regular (400). So nid.edu's bold lead-ins ("External Membership",
+"General Guidelines …") and bold-italic service names show as Regular, as every `<strong>` in a
+section body on the site does (Outreach's area lines among them). **Fixed 6 Dec 2026** in
+globals.css's base layer: `<strong>` takes the bold of its body style, SemiBold (600) on Body Large,
+Bold (700) in table cells, Body Bold's weight. Every page with bold prose changes, which is the point.
+
+Kept as written: "CRC press - (No. of Titles: 120" (nid.edu closes the bracket outside its link),
+"More" (not "MORE"), and "On the arrow mark below "browse e-resources"".
+
+### Tables in a body, not a seventh section type
+
+`Prose` (the one body renderer) takes `table caption thead tbody tr th td`, with `scope`, `colspan`
+and `rowspan` on cells only. An attribute anywhere else makes the tag text, as an unknown tag is.
+`tableBlock` (format.ts) writes the markup from rows of cells and escapes their text. It writes one
+line, so Prose's blank-line split never cuts a table. Type is Body/Base (headers Body/Base/Bold), and
+rows are ruled with `border-subtle`, all semantic tokens. The table sits in a wrapper that scrolls
+sideways, so the page never does. The wrapper is focusable (a scroller must be reachable by keyboard)
+and becomes a named region when the table has a caption.
+
+**Width.** The issue rules are eight columns, and their min-content is set by single words
+("Category/Patron" is 124px). With 16px between columns it is 719px wide. With 8px it is 666px, which
+fits columns 2–3 at 1440 (684px). The membership rates (356px) then fit a 390 phone (358px). So cells
+are 8px apart. Between 1024 and 1439 the issue table still scrolls in its wrapper (643px at 1024). A
+smaller face would fit, but Body/Caption is 12px, too small for rules NID publishes. TODO(designer).
+
+**The CMS does not send tables yet.** richText drops a document's table tags, as it drops every tag
+outside the set, so a CMS KMC document needs a table rule in the adapter before it can replace this
+fixture. Backend ask.
+
+### Two opt-in props, named by section id
+
+- `PrimaryTemplate.anchors` (section id → heading id), passed to `TextSection.anchor`. It puts the
+  id on the `<h2>` with the archive's `anchored` scroll margin (clears the sticky header). The model
+  has no anchor field. `src/lib/kmc.ts`'s fragments must match the route's map.
+- `PrimaryTemplate.labelledContacts` (passed to `TextSection` and `ContactList.labelled`). It shows
+  the overline label over a link row too. Everywhere else an email row shows only the address, which
+  is right when the label is a kind ("Email"). Here it would drop "Gandhinagar campus".
+  Off on every other page, so no other page's markup changes.
+
+### LIVE
+
+In LIVE the header menu is the CMS's whole (§85). When §85 recorded it, the build summary read
+`MENU CMS, 7 sections; lacks consulting, kmc, events, industry-connect`, and `PATH_BY_CMS_SLUG` has
+no KMC slug. So in LIVE neither the four KMC rows nor the landing are in the menu until the CMS
+sends a KMC section (not re-measured here: no LIVE build was run for this change). A `NavItem` also has no
+fragment, so the anchored rows need a field the model does not have. TODO(review): backend.
+
+### To migrate into CMS media before the domain switch
+
+Every KMC PDF is a document link to an absolute nid.edu URL (`CmsFileLink`: a media id beside the
+file's URL, the shape a CMS media link has). These **break at the domain switch**. Status by GET, 6 Dec
+2026:
+
+| Page | Label | URL | Serves today |
+|---|---|---|---|
+| /kmc | Print Journals | https://www.nid.edu/public/documents/424F4rEsrx.pdf | **404** |
+| /kmc | Membership Form | https://www.nid.edu/public/documents/QzuNI4G0zT.pdf | **404** |
+| /kmc | Membership Form (Retired employee) | https://www.nid.edu/download/Membership_form_Retired_Faculty_staff.pdf | 200 |
+| /kmc | Book Recommendation Form | https://www.nid.edu/download/KMC_Recommendation_form.pdf | 200 |
+| /kmc | KMC GPS request form | https://www.nid.edu/Userfiles/KMC_Undertaking_form_GPs.pdf | 200 |
+| /kmc | FAQ | https://www.nid.edu/public/documents/Byzabx9POI.pdf | **404** |
+| /kmc | Click here to view (Design Classic Collection) | https://www.nid.edu/public/documents/gmEzuPHaKY.pdf | **404** |
+| /kmc/e-resources | Grammarly Writing Support Tool | https://www.nid.edu/public/documents/PRWGLxhIyQ.pdf | **404** |
+| /kmc/e-resources | (Steps for downloading a e-book offline from EBSCO) | http://www.nid.edu/Userfiles/EBSCO_E_BOOKS_Downloading_ebooks_offline.pdf | **404** (https too) |
+
+Six of the nine are already dead **on nid.edu's own page**. The other `/public/documents/` PDFs on
+that host 404 too, and the directory answers 403; a browser user agent and referer change nothing.
+**The six are held back, not rendered (6 Dec 2026).** RTI's rule wins ("a fixture never carries a
+link known to be dead", §89): faculty review the beta on 17–18 Dec and would click six 404s. They sit
+in `KMC_AWAITING_FILES` (kmc.ts) and `KMC_E_RESOURCES_AWAITING_FILES` (kmc-e-resources.ts), each
+with the place it had in nid.edu's order, so restoring one is moving it back into `items`. Design
+Classic Collection's section loses its only link until then. The links on the built pages are
+therefore 13 on /kmc and 88 on /kmc/e-resources, not 17 and 90. TODO(review): content — NID to
+supply the six files for CMS media; Ravi asked 6 Dec.
+
+### Plain-HTTP endpoints for NID IT before the security audit
+
+Kept exactly as nid.edu has them:
+
+| Host | Links | Where |
+|---|---|---|
+| `http://45.124.188.8:8080` | 2 | the OPAC: Quick Links' "KMC Database" (`/search/query?theme=nid`), KMC Database's "Click here to browse". A bare IP, no TLS |
+| `http://ekmc.nid.edu:8000` | 11 | the publishers' e-book title lists |
+| `http://idp.nid.edu/` | 1 | "For Remote login page visit here", a login page over HTTP |
+| `http://www.nid.edu` | 1 | the EBSCO steps PDF (above) |
+
+27 more `http://` links go to third-party publishers (Taylor & Francis, Ingenta, Wiley, MIT Press,
+DOAB, OAPEN, etc.); those are theirs to serve.
+
+### Verification (6 Dec 2026)
+
+FIXTURE builds in a scratch copy, with markers off. `tsc` and `npm run lint` are clean.
+- **Build.** `/en/kmc` and `/en/kmc/e-resources` build as `●`. verify-redirects reports 124
+  redirects, all to this site's pages; `/kmc` is not among the 52 unbuilt destinations.
+- **verify:a11y.** 27 passed, 0 failed: one `<h1>` and no skipped heading level on all 95 pages,
+  one contentinfo, the clamp and panel checks. A first run crashed mid-way ("Target crashed"),
+  because another project's `playwright install` emptied the shared browser cache. Chromium 1234 was
+  reinstalled, and the checks were rerun on the same build. The padding fix and the "Free …" titles
+  came after: a class and heading text, not heading count, levels, landmarks or clamps.
+- **Hrefs.** A script compared every `<main>` link in both built pages, in order, with the brief's
+  appendix (written out by hand, not from the fixtures). `/kmc` has 17: 10 external or PDF opening in
+  a new tab, 2 internal, 5 `mailto:`. `/kmc/e-resources` has 90, all in a new tab. Same URLs, same
+  order; no label carries an arrow. The back link is drawn after hydration, so it is not in the built
+  HTML.
+- **In the browser** (`next start`, Playwright, a fresh page per check):
+  - the back link on a direct visit reads "Knowledge Management Centre" → `/en/kmc`;
+  - Home's KMC tile → `/en/kmc` in the same tab;
+  - each menu row lands on its anchor (Design Classics, KMC Database, Services) with the heading
+    84px from the top, under the 60px header, and e-Resources opens `/en/kmc/e-resources`;
+  - `/academics/kmc`, `/academics/kmc.html` and `/en/academics/kmc` 307 to `/en/kmc`, and
+    `/academics/kmc/e-resources.html` 307s to `/en/kmc/e-resources`;
+  - no page overflows sideways at 1440, 1024, 768 or 390. The issue rules scroll in their box at
+    1024 and 390. The membership rates scroll 6px at 390, which is only the last cell's padding.
+- **Screenshots** at the four widths were taken in scratch, looked at, and not committed.
+
+## 126. Content is never counted: the floors are gone, an unreachable CMS still fails the build
+
+**The decision, 7 Dec 2026 (Sohrab, approved):** the CMS controls the front end, so what the CMS
+sends, or doesn't send, never fails a build. A LIVE build fails only when the CMS can't be reached
+or answers with an error, or a response breaks the contract.
+
+**Why.** On 5 Dec Sharmila replaced the seeded sample sections with NID's real content (backend
+commit `5f66e67`). Eight documents came back with fewer sections than their floors expected:
+`ahmedabad-campus`, `programmes`, `study-at-nid`, `admission-process`, `pm-vidyalaxmi-scheme`,
+`research-publications`, `people` and `life-at-nid`. From then on every LIVE build stopped on
+`FLOOR NOT MET`. The drop was intended. A floor reads an editor's decision as an outage, and with
+editors now working in the CMS every day, each cut would have meant a front-end commit before the
+site could deploy.
+
+**Removed:**
+- `src/lib/content/cms-floors.ts` (`CMS_FLOORS`, `floorsFor`), and every `assertFloor` call: getPage
+  (sections, listed items, LINK blocks), getHome (sections, news), getSiteChrome (menu, footer,
+  collaborations), getArticle (the feed), getArchive, getAwards (sections, rows), getFaculty
+  (sections, items, by-discipline, member pages), getDisciplines and getResources (labs).
+- getFaculty's `memberBios()`, which existed only to count bios against a floor. Each member page
+  still fetches its own record, so a record that fails still fails the build.
+- `assertFloor` and its `floor` events in `build-mode.ts`; the floor wording in `client.ts`'s
+  `FETCH FAILED` message; the `FLOORS` line and the feed floor beside each `[slug]` route in
+  `scripts/build-summary.mjs`.
+
+**Kept, unchanged:**
+- `FETCH FAILED` when a request still fails after its retries: a timeout, a network error, a 5xx
+  (§84), an HTTP 429 that outlasts its waits, a body that isn't JSON.
+- `FETCH FAILED` on a response an `is…Response` guard rejects: a broken contract, not a content
+  decision.
+- `PAGING SHORT` (§66): the list endpoint's own `pagination.total` against the unique items its
+  pages delivered. That compares the API with itself, not content with an expectation, so it
+  stays and still ends a LIVE build. It used to be reported as a floor; it is now its own
+  `paging` event, and the summary lists a mismatch under the LIVE block.
+- `BUILD REFUSED`: production (`VERCEL_ENV=production`) or `CMS_REQUIRED=true` with no
+  `CMS_API_URL`.
+
+**A 404 today (for the next decision, unchanged here).** `fetchDocument` treats any non-2xx as a
+failure, so a document the site asks for that answers 404 ends a LIVE build: `[cms] FETCH FAILED
+— /public/content/<slug>: HTTP 404`. It is not retried (only timeouts, resets and 502/503/504
+are), and `build-cache.ts` stores a 404 as a real answer, so every process in the build sees the
+same one. The site asks only for documents it is configured for (a `PAGE_CONFIG` slug, a list
+item, a referenced record), so an editor who deletes or renames one of those documents fails the
+build exactly as an outage would. Under `next dev` it warns and the page keeps its fixture. Media
+files are different: a HEAD that answers 404 or 410 drops the file (§73) and never fails a build.
+
+**What a shrinking document now does.** It builds as sent. Where an adapter rule already falls
+back per unit (a section with no items keeps the fixture's people, §96; a link list with no LINK
+blocks keeps the fixture's links, §74), that fallback still applies, and the static-content
+markers (§119) still count it. Where the rule drops a section the CMS doesn't send (`whole: true`,
+a `textTitle` with no match), the page is shorter.
+
+### Verification (7 Dec 2026)
+
+`tsc` and `npm run lint` are clean. Builds in scratch copies, never the repo's `.next/`:
+- **LIVE** (`CMS_API_URL=https://nidapi.smartdiner.co`): exit 0, 187 pages, every `[locale]`
+  route `●`/`○`. 248 documents fetched, 0 failed; 311 fetched = distinct; 22 HTTP 429s waited
+  out, 0 timeouts. The eight documents that had stopped every build now build as sent:
+  `ahmedabad-campus`, `programmes`, `study-at-nid`, `admission-process` and
+  `pm-vidyalaxmi-scheme` 1 section each, `research-publications` 2, `people` 3, `life-at-nid` 6.
+- **FIXTURE** (`CMS_API_URL` unset): exit 0, 94 pages, the banner and `MODE FIXTURE`.
+- **Outage** (`CMS_API_URL=http://127.0.0.1:9`): exit 1 on the first request, `[cms] FETCH
+  FAILED — /public/content/news-events: connect ECONNREFUSED 127.0.0.1:9`. A refused connection
+  is not one of the transient failures, so it is not retried.

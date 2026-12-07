@@ -12,7 +12,7 @@ import { cache } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { ARROW_CHARS } from "@/lib/content-model";
-import { assertFloor, report, strictBuild } from "@/lib/api/build-mode";
+import { report, strictBuild } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { toMediaAsset } from "@/lib/api/media";
 import {
@@ -26,7 +26,6 @@ import { formatEventDate, joinBlocks, plainText, richParagraphs } from "@/lib/co
 import { registerBuiltParams } from "@/lib/content/links";
 import { PAGE_ID, SAME_STORY, isEventType, itemPath, pageIdOf, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { RAIL_LINK_ORDER, type RailLink } from "@/lib/content/editorial";
 import { ARTICLE_CMS_SLUG, ARTICLES, EVENT_ARTICLES, type ArticleFixture } from "@/lib/content/fixtures/articles";
 import { routeTitle } from "@/lib/nav-content";
@@ -86,9 +85,9 @@ async function listType(type: ListedType): Promise<CardRef[] | null> {
   // The order is not stable across pages when dates tie (thirty events share
   // 2026-01-01): page 2 repeated slugs from page 1 when probed, so an item can
   // also be skipped. Deduping hides the repeat; only the count shows the skip.
-  // Reported as a floor, and like one it ends a LIVE build: a short list is a
-  // silently short archive (STAGE-0-NOTES §65).
-  report({ t: "floor", what: `paging ${type}: unique items vs pagination.total`, expected: total, got: bySlug.size, source: type });
+  // Not a content count: the API's own pagination.total disagrees with what its
+  // pages delivered, a broken contract, so it still ends a LIVE build (§126).
+  report({ t: "paging", type, total, got: bySlug.size });
   if (bySlug.size !== total) {
     const message =
       `[cms] PAGING SHORT — /public/content-items?contentType=${type}: ${bySlug.size} unique items ` +
@@ -215,9 +214,6 @@ async function loadFeed(): Promise<Feed> {
   }
   const time = (item: CardRef) => (item.publishedAt ? Date.parse(item.publishedAt) : -Infinity);
   const items = [...bySlug.values()].sort((a, b) => time(b) - time(a));
-  // The case that throws nothing: a 200 whose sections are empty builds two
-  // fixture routes and withholds every news link, with exit 0.
-  assertFloor("article feed (routable items in news-events)", CMS_FLOORS.articleFeed, items.length, `/public/content/${FEED_SLUG}`);
 
   const pages = new Map<string, Entry>();
   const redirects = new Map<string, string>();

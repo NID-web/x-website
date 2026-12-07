@@ -2,11 +2,9 @@
 // their pages that come from it rather than from one document — the landing's
 // groups, a lab's band and its Faculty row. getPage calls these; the pages
 // themselves still come from getPage, CMS first, like every page.
-import { assertFloor } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems } from "@/lib/api/types";
 import type { PageResponse } from "@/lib/content-model";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { FIXTURE_LABS, labPage, resourcesLanding } from "@/lib/content/fixtures/resources";
 import { registerBuiltParams } from "@/lib/content/links";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
@@ -44,7 +42,6 @@ export function labIndex(): Promise<LabListing[]> {
     const labs = list
       ? list.items.filter((item) => !WITHHELD_LABS.has(item.slug)).map(({ slug, title }) => ({ slug, title }))
       : FIXTURE_LABS.map(({ slug, title }) => ({ slug, title }));
-    if (list) assertFloor("labs (lab_and_facilities, after WITHHELD)", CMS_FLOORS.labs, labs.length, LIST);
     registerBuiltParams(LAB_ROUTE, labs.map((lab) => lab.slug));
     return labs;
   })());

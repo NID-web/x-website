@@ -589,6 +589,21 @@
     overflow-wrap: break-word;
   }
 
+  /* Bold in prose. Without a weight, the browser's `bolder` on Body Large's
+     Light (300) lands on Regular (400), so every <strong> in a section body
+     read as plain text (STAGE-0-NOTES §95, §125). Each body style takes its
+     own bold pair from the type scale: Body Large Bold is SemiBold (600),
+     Body Bold, the table cells' style, is Bold (700). Not `:where()`:
+     Tailwind's preflight sets `b, strong { font-weight: bolder }` in this same
+     layer, and a zero-specificity rule loses to it. */
+  strong,
+  b {
+    font-weight: var(--nid-weight-body-semibold);
+  }
+  :is(td, th) :is(strong, b) {
+    font-weight: var(--nid-weight-body-bold);
+  }
+
   /* Focus is the one place we allow an accent to carry meaning; accent/primary
      is the only accent guaranteed 3:1. */
   :focus-visible {

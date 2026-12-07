@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Runs after `next build` (package.json "build"): one block that says which of
 // the three outcomes this build is (src/lib/api/build-mode.ts) and what the CMS
-// actually gave it, so a Vercel log shows a good build from a shrunken one at a
-// glance. The build has already enforced the floors; this reports, and exits
-// non-zero only if the report itself shows a LIVE build that should not exist.
+// actually gave it. Content is never counted (STAGE-0-NOTES §126): the build has
+// already failed on any request that could not be answered or broke the
+// contract; this reports, and exits non-zero only if the report itself shows a
+// LIVE build that should not exist.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,7 @@ const required = Boolean(first?.required);
 // Last word per key: every worker reports what it saw, and they agree.
 const byKey = (type, key) => new Map(events.filter((e) => e.t === type).map((e) => [e[key], e]));
 const docs = byKey("doc", "path");
-const floors = byKey("floor", "what");
+const paging = byKey("paging", "type");
 const gates = byKey("gate", "page");
 const routes = byKey("routes", "route");
 
@@ -49,9 +50,9 @@ const redirects = [];
 })(path.join(NEXT, "server", "app"));
 
 const failedDocs = [...docs.values()].filter((d) => !d.ok);
-const shortFloors = [...floors.values()].filter((f) => f.got < f.expected);
+const shortPaging = [...paging.values()].filter((p) => p.got !== p.total);
 const withheld = [...gates.values()].reduce((n, g) => n + g.unlinked + g.dropped, 0);
-const bad = mode === "live" && (failedDocs.length || shortFloors.length);
+const bad = mode === "live" && (failedDocs.length || shortPaging.length);
 
 const W = 78;
 // A media HEAD's key is its full URL; the origin adds nothing at this width.
@@ -61,16 +62,14 @@ console.log(`┌${"─".repeat(W)}`);
 if (mode === "fixture") {
   line("MODE       FIXTURE — CMS_API_URL not set. Fixtures only. NOT a deployable build.");
 } else {
-  line(`MODE       ${bad ? "LIVE — BUT SHORT (see below)" : "LIVE"} — CMS_API_URL set${required ? ", CMS required" : ""}`);
+  line(`MODE       ${bad ? "LIVE — BUT FAILED (see below)" : "LIVE"} — CMS_API_URL set${required ? ", CMS required" : ""}`);
 }
 line(`PAGES      ${pages.length} prerendered`);
 for (const [src, n] of bySrc) {
   const r = routes.get(src.replace(/^\/\[locale\]/, ""));
-  const floor = floors.get("article feed (routable items in news-events)");
   line(
     `           ${src.replace(/^\/\[locale\]/, "")}: ${n} routes` +
-      (r ? ` (${r.fromFeed} from the CMS feed, ${r.fromLists ?? 0} from the list endpoints only, ${r.fixtureOnly} fixture-only)` : "") +
-      (floor ? `  floor ${floor.expected} feed items ${floor.got >= floor.expected ? "✓" : "✗"}` : ""),
+      (r ? ` (${r.fromFeed} from the CMS feed, ${r.fromLists ?? 0} from the list endpoints only, ${r.fixtureOnly} fixture-only)` : ""),
   );
 }
 line(`REDIRECTS  ${redirects.length ? redirects.join("; ") : "none"}`);
@@ -118,8 +117,8 @@ if (mode === "live") {
       (unchecked.length ? `, ${unchecked.length} unchecked (not a first-party host, kept)` : ""),
   );
   for (const h of missing) line(`   ✗ ${h.url.slice(0, 60)} ${h.status || "no response"}`);
-  line(`FLOORS     ${floors.size} checked, ${shortFloors.length} short`);
-  for (const f of shortFloors) line(`   ✗ ${f.what}: expected ≥ ${f.expected}, got ${f.got}`);
+  // getArticle.ts: the list endpoints' pages against their own pagination.total.
+  for (const p of shortPaging) line(`   ✗ paging ${p.type}: ${p.got} unique items, pagination.total ${p.total}`);
 }
 // The header menu's source (getSiteChrome.ts). A CMS menu replaces the static
 // one whole, and its missing sections are not filled in from it (§85).

@@ -7,7 +7,8 @@
 //
 // LIVE: a missing destination fails the build, naming the rule. FIXTURE: listed
 // only — a FIXTURE build makes few of the CMS-driven pages (the disciplines),
-// and is not deployable. Redirects off-site (KMC, §85) are not checked.
+// and is not deployable. A redirect off-site would not be checked; there is
+// none since KMC's went (§125).
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

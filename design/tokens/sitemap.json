@@ -96,16 +96,15 @@
     },
     {
       "n": "07", "title": "Knowledge Management Centre", "path": "/kmc", "liveLegacy": "/academics/kmc", "template": "primary",
-      "external": true, "url": "https://www.nid.edu/academics/kmc",
       "menu": ["Knowledge Management Centre", "Design Classics Collection", "KMC Database", "Services", "e-Resources"],
       "children": [
-        { "title": "Design Classics Collection", "path": "/kmc/design-classics", "url": "https://www.nid.edu/academics/kmc" },
-        { "title": "KMC Database", "path": "/kmc/database", "url": "https://www.nid.edu/academics/kmc#kmc_database" },
-        { "title": "Services", "path": "/kmc/services", "url": "https://www.nid.edu/academics/kmc" },
-        { "title": "e-Resources", "path": "/kmc/e-resources", "url": "https://www.nid.edu/academics/kmc/e-resources" },
-        { "title": "Guidelines", "path": "/kmc/guidelines", "url": "https://www.nid.edu/academics/kmc#guidelines" }
+        { "title": "Design Classics Collection", "path": "/kmc#design-classics" },
+        { "title": "KMC Database", "path": "/kmc#kmc-database" },
+        { "title": "Services", "path": "/kmc#services" },
+        { "title": "e-Resources", "path": "/kmc/e-resources", "liveLegacy": "/academics/kmc/e-resources" },
+        { "title": "Guidelines", "path": "/kmc#guidelines" }
       ],
-      "note": "separate project, built and owned outside this site (4 Oct 2026); /kmc redirects to nid.edu"
+      "note": "built on this site since the 4 Dec 2026 meeting with NID (STAGE-0-NOTES §125). Design Classics, KMC Database, Services and Guidelines are sections of /kmc, not pages; the catalogue, e-databases, e-books and journals stay external systems the pages link out to"
     },
     {
       "n": "08", "title": "People", "path": "/people", "template": "primary",

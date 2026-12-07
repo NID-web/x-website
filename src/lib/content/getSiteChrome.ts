@@ -18,9 +18,8 @@
 // Footer renders `t(link.labelKey)`, so an API label is stored under an
 // `api.*` key that the page's translator resolves first. No component changes.
 import { cache } from "react";
-import { assertFloor, report } from "@/lib/api/build-mode";
+import { report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import {
   isContactDetails,
   isContentItems,
@@ -140,17 +139,6 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     ),
   ]);
 
-  // The menu and footer REPLACE the static ones whenever the API sends any, so
-  // a short list ships short on every page.
-  if (home) {
-    const nav = home.navigation;
-    assertFloor("header menu sections", CMS_FLOORS.menuSections, nav?.header.length ?? 0, api[0]);
-    assertFloor("footer links", CMS_FLOORS.footerLinks, nav?.footer.length ?? 0, api[0]);
-  }
-  if (collaborations) {
-    assertFloor("featured collaborations", CMS_FLOORS.collaborations, collaborations.items.length, api[3]);
-  }
-
   const fromApi: string[] = [];
   const fromStatic: string[] = [];
   const notes: string[] = [];
@@ -174,8 +162,8 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json)`);
     if (deeper.length) notes.push(`menu has no third level for ${deeper.join(",")}`);
     // The static sections are NOT merged into a CMS menu: a NavItem has no URL
-    // field, so KMC's nid.edu rows could not be carried even if they were. The
-    // gap is reported once in the build summary's MENU line (§85).
+    // field, so an external row (Alpavirama) could not be carried even if it
+    // were. The gap is reported once in the build summary's MENU line (§85).
     const lost = MENU_SECTIONS.filter((s) => !apiMenu.some((a) => a.title === s.title));
     if (lost.length) notes.push(`menu lacks ${lost.map((s) => s.id).join(",")}`);
     report({ t: "menu", source: "cms", sections: apiMenu.length, lacks: lost.map((s) => s.id) });

@@ -35,6 +35,8 @@ export const BUILT_ROUTES = [
   "/consulting/ids",
   "/consulting/ndbi",
   "/consulting/outreach",
+  "/kmc",
+  "/kmc/e-resources",
   "/people",
   "/people/faculty",
   "/people/governing-council",

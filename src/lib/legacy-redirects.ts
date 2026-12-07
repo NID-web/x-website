@@ -1,11 +1,8 @@
 // nid.edu's old URLs → their homes on this site, for when it takes over the
 // domain (STAGE-0-NOTES §105). Pure data and a builder, read by next.config.ts;
 // no page. The first slice of the legacy map: Academics, which the new
-// architecture split into Programmes, Study at NID and Research.
-//
-// KMC is not here, on purpose: /academics/kmc IS KMC's own URL on nid.edu, and
-// §85 points every KMC link at it. Whoever hosts KMC at the domain switch
-// decides where it lives; a rule here would loop those links.
+// architecture split into Programmes, Study at NID and Research, and KMC,
+// which nid.edu files under Academics and this site builds at /kmc (§125).
 import { disciplineBase } from "./content/discipline-route";
 import { LEGACY_LAB_IDS, RESOURCES_PATH, labPath } from "./content/resources";
 
@@ -26,6 +23,8 @@ const FIXED: ReadonlyArray<readonly [legacy: string, target: string]> = [
   ["/academics/nid-press/detail", "/research/nid-press"],
   ["/academics/academic-notifications/detail", "/study/notifications"],
   ["/academics/curriculum-objectives/detail", "/programmes/curriculum-objectives"],
+  ["/academics/kmc", "/kmc"],
+  ["/academics/kmc/e-resources", "/kmc/e-resources"],
 ];
 
 /** nid.edu's discipline slugs, as its sitemap.xml lists them (23 Oct 2026). A

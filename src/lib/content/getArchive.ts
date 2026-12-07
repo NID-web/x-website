@@ -12,10 +12,9 @@
 // whose section is DYNAMIC with a year grouping (GroupBy has no "year"; "month"
 // is the mosaic's), or a grouped endpoint.
 import type { Link, Page, PageResponse } from "@/lib/content-model";
-import { assertFloor, report } from "@/lib/api/build-mode";
+import { report } from "@/lib/api/build-mode";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import type { CardRef } from "@/lib/api/types";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { yearInIndia } from "@/lib/content/format";
 import { LISTED_TYPES, articleFeed, listedItems } from "@/lib/content/getArticle";
 import { cardHref } from "@/lib/content/links";
@@ -160,9 +159,6 @@ async function loadArchive(): Promise<ArchiveResponse> {
   );
 
   const rows = groups.flatMap((g) => g.items);
-  if (live) {
-    assertFloor("archive rows (listed items with an article)", CMS_FLOORS.archiveItems, rows.length, "/public/content-items");
-  }
 
   const fixture = NEWS_ARCHIVE;
   const response: PageResponse = {

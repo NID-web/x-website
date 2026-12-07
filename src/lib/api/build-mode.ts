@@ -3,11 +3,13 @@
 //   FIXTURE  CMS_API_URL unset. Every page is its fixture — screenshots, offline
 //            work. next.config.ts prints a banner, and refuses the build when
 //            CMS_REQUIRED=true or VERCEL_ENV=production.
-//   LIVE     CMS_API_URL set, and every document arrived with at least what
-//            cms-floors.ts expects.
-//   FAIL     Anything else in a build: a document that did not arrive, or one
-//            that arrived short (a 200 with no sections throws nothing, which is
-//            exactly why the floors exist).
+//   LIVE     CMS_API_URL set, and every request the build made was answered,
+//            in the shape the contract expects.
+//   FAIL     Anything else in a build: the CMS unreachable or answering with an
+//            error after the retries (client.ts), or a response that breaks the
+//            contract (an is…Response guard, a paging total). What the CMS
+//            sends is never counted: fewer sections, items or links is an
+//            editor's decision, not an outage (STAGE-0-NOTES §126).
 //
 // A build used to have a fourth outcome — CMS set, half of it missing, exit 0 —
 // and it shipped a fraction of the site with the evidence buried in warnings.
@@ -25,7 +27,7 @@ export const cmsMode = (): CmsMode => (process.env.CMS_API_URL?.trim() ? "live" 
 export const cmsRequired = () =>
   process.env.CMS_REQUIRED === "true" || process.env.VERCEL_ENV === "production";
 
-/** Any CMS shortfall ends the build. */
+/** A CMS request that fails, or breaks the contract, ends the build. */
 export const strictBuild = () => IS_BUILD && cmsMode() === "live";
 
 /** Read by scripts/build-summary.mjs after `next build`. One JSON object per
@@ -40,20 +42,4 @@ export function report(event: Record<string, unknown>) {
   } catch {
     // The summary is evidence, not a gate; a failed write costs the summary.
   }
-}
-
-/** At least `expected` of something a CMS response sizes (cms-floors.ts). In a
- *  LIVE build a shortfall ends it; in FIXTURE there is nothing to count; under
- *  `next dev` it warns. */
-export function assertFloor(what: string, expected: number, got: number, source: string) {
-  if (cmsMode() === "fixture") return;
-  report({ t: "floor", what, expected, got, source });
-  if (got >= expected) return;
-  const message =
-    `[cms] FLOOR NOT MET — ${what}: expected at least ${expected}, got ${got} (from ${source}). ` +
-    `The CMS answered, but with less than this site is built to show; shipping it would ` +
-    `silently drop pages or links. Check the CMS content. If the drop is intended, lower ` +
-    `the floor in src/lib/content/cms-floors.ts — a decision, not a fix.`;
-  if (strictBuild()) throw new Error(message);
-  console.warn(message);
 }

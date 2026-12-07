@@ -48,7 +48,7 @@ export function SpineTile({
             the two requirements are mutually exclusive, and the board asks for
             the per-spine highlight. The heading and the arrow are the link. */}
         {tile.href ? (
-          <SiteLink href={tile.href} external={tile.external} className="text-inherit no-underline">
+          <SiteLink href={tile.href} className="text-inherit no-underline">
             {heading}
           </SiteLink>
         ) : (

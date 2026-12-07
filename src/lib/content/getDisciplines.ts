@@ -7,11 +7,9 @@
 // whole build, so a record is fetched once however many pages read it — and a
 // programme reads only its own records.
 import type { UUID } from "@/lib/content-model";
-import { assertFloor } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isContentItems, isPublicContentResponse, type CardRef } from "@/lib/api/types";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import type { DisciplineCard } from "@/lib/content/editorial";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
@@ -112,7 +110,5 @@ export async function programmeDisciplines(
   const groups = [...byFaculty]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([label, items]) => ({ label, items: items.sort((a, b) => a.name.localeCompare(b.name)) }));
-  const count = groups.reduce((n, g) => n + g.items.length, 0);
-  assertFloor(`disciplines ${level}`, CMS_FLOORS.disciplines[level], count, LIST);
   return { groups, notes };
 }
