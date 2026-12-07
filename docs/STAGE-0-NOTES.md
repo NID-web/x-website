@@ -3056,6 +3056,11 @@ sections land, once rules name them.
 
 ## 65. A build is FIXTURE, LIVE or it fails: floors, a summary, and one request per document
 
+> **Floors superseded by §126 (7 Dec 2026).** `cms-floors.ts` and every `assertFloor` are gone: a LIVE
+> build no longer counts what the CMS sends. "Floor shortfall" under LIVE, the **Floors** and
+> **Still able to shrink** paragraphs, and the floors in the summary are history. The three
+> outcomes, the per-worker memo, the summary and FIXTURE screenshots stand.
+
 **Found, 24 Sep 2026.** Three builds of the same tree:
 
 | Build | Article routes | Links withheld on News & Events | north-east-artisans | Exit |
@@ -3124,7 +3129,8 @@ prefix constant, `CALENDAR_SLUG_PREFIX` in `getArticle.ts`. **The order is not s
 pages when dates tie** — at `limit=5`, page 2 repeated slugs from page 1 — so an item can be
 skipped as well as repeated. `listType` dedupes by slug and then compares the unique count with
 `pagination.total`. It is reported as a floor and, like one, a mismatch ends a LIVE build: a
-short list is a silently short archive.
+short list is a silently short archive. *(§126: no longer a floor but its own `paging` event,
+and it still ends a LIVE build: the API's own total, not a content count.)*
 
 ### The article route builds what the archive links
 
@@ -3136,7 +3142,7 @@ links to; an undated item in the document's feed still builds, and is only absen
 archive): "More news" still walks
 the document's feed only, and every existing article's HTML is unchanged, measured against a
 baseline build with the CMS on and off. Cost: 3 list requests and 2 documents, 26 → 31 distinct
-fetches. `CMS_FLOORS.archiveItems` is 11 against a live 13.
+fetches. `CMS_FLOORS.archiveItems` is 11 against a live 13 *(removed, §126)*.
 
 ### Grouped once, in the model's shape
 
@@ -5299,7 +5305,8 @@ and a failed deploy leaves production on the build before it: "the deploy is old
 - Only a success is cached (§71, unchanged), so a retried success is fetched once.
 - The last failure throws `TransientFailure` ("no response in 10s, 3 attempts"), and a LIVE build
   ends on it, as on any document that does not arrive (§65). The message now names the floors
-  that count that document (`floorsFor`, `cms-floors.ts`), or says none does.
+  that count that document (`floorsFor`, `cms-floors.ts`), or says none does. *(Superseded by
+  §126: no floors, so the message names none. The retries and the failure are unchanged.)*
 - Kept: the 10s timeout (`CMS_TIMEOUT_MS`, now shared with media.ts) and 4 slots per worker.
   Successes never came near 10s when the CMS answered; what it catches are hangs, which a
   longer timeout would only delay.
@@ -5662,6 +5669,8 @@ tiles, and the `charter` document sends no contacts, so the fixture's rail stand
 
 ### Floors and requests
 
+*(Superseded by §126 (7 Dec 2026): the floors below, `documentLinkBlocks` included, are removed.)*
+
 - `documentSections["nid-act"]: 2`.
 - **A new floor kind, `documentLinkBlocks`.** A list of documents is LINK blocks, not STRUCTURED
   items, so `documentItems` reads 0 for it. `nid-act: 7` (live 8, a margin of one), checked in
@@ -5797,6 +5806,9 @@ links (−1), this page's RTI row (+1).
 link, then the ten rows; every row `target="_blank"`, `rel` noopener, one trailing icon.
 
 ## 88. Home's news from content-items, and the home floor 4 → 2
+
+> **The floors here are superseded by §126 (7 Dec 2026)**, `homeNews` and `documentSections.home` with
+> the rest. The news tile's reading of content-items stands.
 
 **The backend's decision, 7 Oct 2026:** the `home` document carries only its own static content
 ("Position Statement", "NID Film"); structured content comes from `/public/content-items`. The
@@ -7117,7 +7129,7 @@ LIVE menu the row, keep it or remove it.
 ### How it becomes CMS-first
 
 The day `centre-for-teaching-and-learning` exists (CTL1), the page becomes CMS-first with a
-`PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor. Step 0 of that day checks
+`PAGE_CONFIG` entry, the slug in `PATH_BY_CMS_SLUG`, and a section floor *(no floor since §126)*. Step 0 of that day checks
 which shape the document came in:
 
 ```ts
@@ -7901,7 +7913,7 @@ One set, `NOT_A_DISCIPLINE` in `src/lib/content/not-disciplines.ts`, now feeds a
 
 **Who lands in "Other faculty".** Three people in the faculty list are listed by the Foundation record and by no other discipline: Ritesh Kumar, Vibhu Mittal and Vijaya Rajendra Barge. They now appear in the directory under "Other faculty", beside Shilpa Das, who was already there. The record also lists Sneha Mundari, who is not in the faculty list and was never shown. Grouping these people under a real discipline is a content question.
 
-**The floor.** The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
+**The floor.** *(Superseded by §126 (7 Dec 2026): `facultyGrouped` is removed.)* The `facultyGrouped` floor stays at 60 and the live count drops from 64 to 61 (LIVE build, 2 Dec 2026: 20 discipline groups, 94 floors, 0 short). That margin is three people: if the floor trips, check whether the CMS lost discipline members before lowering it.
 
 **Two stray records deleted from the CMS** (2 Dec 2026, with the owner's go-ahead). Both were discipline records without a programme suffix:
 
@@ -9007,3 +9019,68 @@ FIXTURE builds in a scratch copy, with markers off. `tsc` and `npm run lint` are
   - no page overflows sideways at 1440, 1024, 768 or 390. The issue rules scroll in their box at
     1024 and 390. The membership rates scroll 6px at 390, which is only the last cell's padding.
 - **Screenshots** at the four widths were taken in scratch, looked at, and not committed.
+
+## 126. Content is never counted: the floors are gone, an unreachable CMS still fails the build
+
+**The decision, 7 Dec 2026 (Sohrab, approved):** the CMS controls the front end, so what the CMS
+sends, or doesn't send, never fails a build. A LIVE build fails only when the CMS can't be reached
+or answers with an error, or a response breaks the contract.
+
+**Why.** On 5 Dec Sharmila replaced the seeded sample sections with NID's real content (backend
+commit `5f66e67`). Eight documents came back with fewer sections than their floors expected:
+`ahmedabad-campus`, `programmes`, `study-at-nid`, `admission-process`, `pm-vidyalaxmi-scheme`,
+`research-publications`, `people` and `life-at-nid`. From then on every LIVE build stopped on
+`FLOOR NOT MET`. The drop was intended. A floor reads an editor's decision as an outage, and with
+editors now working in the CMS every day, each cut would have meant a front-end commit before the
+site could deploy.
+
+**Removed:**
+- `src/lib/content/cms-floors.ts` (`CMS_FLOORS`, `floorsFor`), and every `assertFloor` call: getPage
+  (sections, listed items, LINK blocks), getHome (sections, news), getSiteChrome (menu, footer,
+  collaborations), getArticle (the feed), getArchive, getAwards (sections, rows), getFaculty
+  (sections, items, by-discipline, member pages), getDisciplines and getResources (labs).
+- getFaculty's `memberBios()`, which existed only to count bios against a floor. Each member page
+  still fetches its own record, so a record that fails still fails the build.
+- `assertFloor` and its `floor` events in `build-mode.ts`; the floor wording in `client.ts`'s
+  `FETCH FAILED` message; the `FLOORS` line and the feed floor beside each `[slug]` route in
+  `scripts/build-summary.mjs`.
+
+**Kept, unchanged:**
+- `FETCH FAILED` when a request still fails after its retries: a timeout, a network error, a 5xx
+  (§84), an HTTP 429 that outlasts its waits, a body that isn't JSON.
+- `FETCH FAILED` on a response an `is…Response` guard rejects: a broken contract, not a content
+  decision.
+- `PAGING SHORT` (§66): the list endpoint's own `pagination.total` against the unique items its
+  pages delivered. That compares the API with itself, not content with an expectation, so it
+  stays and still ends a LIVE build. It used to be reported as a floor; it is now its own
+  `paging` event, and the summary lists a mismatch under the LIVE block.
+- `BUILD REFUSED`: production (`VERCEL_ENV=production`) or `CMS_REQUIRED=true` with no
+  `CMS_API_URL`.
+
+**A 404 today (for the next decision, unchanged here).** `fetchDocument` treats any non-2xx as a
+failure, so a document the site asks for that answers 404 ends a LIVE build: `[cms] FETCH FAILED
+— /public/content/<slug>: HTTP 404`. It is not retried (only timeouts, resets and 502/503/504
+are), and `build-cache.ts` stores a 404 as a real answer, so every process in the build sees the
+same one. The site asks only for documents it is configured for (a `PAGE_CONFIG` slug, a list
+item, a referenced record), so an editor who deletes or renames one of those documents fails the
+build exactly as an outage would. Under `next dev` it warns and the page keeps its fixture. Media
+files are different: a HEAD that answers 404 or 410 drops the file (§73) and never fails a build.
+
+**What a shrinking document now does.** It builds as sent. Where an adapter rule already falls
+back per unit (a section with no items keeps the fixture's people, §96; a link list with no LINK
+blocks keeps the fixture's links, §74), that fallback still applies, and the static-content
+markers (§119) still count it. Where the rule drops a section the CMS doesn't send (`whole: true`,
+a `textTitle` with no match), the page is shorter.
+
+### Verification (7 Dec 2026)
+
+`tsc` and `npm run lint` are clean. Builds in scratch copies, never the repo's `.next/`:
+- **LIVE** (`CMS_API_URL=https://nidapi.smartdiner.co`): exit 0, 187 pages, every `[locale]`
+  route `●`/`○`. 248 documents fetched, 0 failed; 311 fetched = distinct; 22 HTTP 429s waited
+  out, 0 timeouts. The eight documents that had stopped every build now build as sent:
+  `ahmedabad-campus`, `programmes`, `study-at-nid`, `admission-process` and
+  `pm-vidyalaxmi-scheme` 1 section each, `research-publications` 2, `people` 3, `life-at-nid` 6.
+- **FIXTURE** (`CMS_API_URL` unset): exit 0, 94 pages, the banner and `MODE FIXTURE`.
+- **Outage** (`CMS_API_URL=http://127.0.0.1:9`): exit 1 on the first request, `[cms] FETCH
+  FAILED — /public/content/news-events: connect ECONNREFUSED 127.0.0.1:9`. A refused connection
+  is not one of the transient failures, so it is not retried.

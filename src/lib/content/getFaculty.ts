@@ -13,14 +13,12 @@
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, Person, Section, UUID } from "@/lib/content-model";
-import { assertFloor } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
 import { richParagraphs } from "@/lib/content/format";
 import { registerBuiltParams } from "@/lib/content/links";
 import { campusName } from "@/lib/content/campus-names";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import {
   FACULTY_VIEWS,
   facultyMemberPath,
@@ -100,8 +98,6 @@ async function readDirectory(): Promise<Directory> {
 
   const list = doc.sections.find((s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "person");
   const items = list?.items ?? [];
-  assertFloor("document faculty: sections", CMS_FLOORS.documentSections.faculty ?? 0, doc.sections.length, DOCUMENT);
-  assertFloor("document faculty: listed items", CMS_FLOORS.documentItems.faculty ?? 0, items.length, DOCUMENT);
   const noPhoto: string[] = [];
   const people = items.map((item): Person => {
     // The person's name is the portrait's alt when the CMS gives none (§12).
@@ -238,7 +234,6 @@ function facultyDirectory(): Promise<Grouped> {
 
     if (d.live) {
       const count = discipline.reduce((n, g) => n + g.items.length, 0);
-      assertFloor("faculty grouped by discipline", CMS_FLOORS.facultyGrouped, new Set(discipline.flatMap((g) => g.items.map((p) => p.slug))).size, DOCUMENT);
       notes.push(`discipline view ${discipline.length} groups / ${count} cards`);
     }
     // Printed once per build process, not once per view.
@@ -334,22 +329,7 @@ export function facultyIndex(): Promise<string[]> {
     const d = await directory();
     const slugs = d.people.map((p) => p.slug);
     registerBuiltParams("/people/faculty/[slug]", slugs);
-    if (d.live) assertFloor("faculty member pages", CMS_FLOORS.facultyMembers, slugs.length, DOCUMENT);
     return slugs;
-  })());
-}
-
-/** LIVE: how many of the faculty list's records carry a bio, against its
- *  floor — once per build process. Every record is a member page's own read,
- *  so these are cache hits (§71). */
-let bios: Promise<void> | undefined;
-function memberBios(): Promise<void> {
-  return (bios ??= (async () => {
-    const d = await directory();
-    if (!d.live) return;
-    const records = await Promise.all(d.people.map((p) => cmsFetch(`/public/content/${p.slug}`, isPublicContentResponse)));
-    const count = records.filter((r) => r && personDetail(r)?.bio?.trim()).length;
-    assertFloor("faculty member pages with a bio", CMS_FLOORS.facultyMembersWithBio, count, DOCUMENT);
   })());
 }
 
@@ -362,7 +342,6 @@ export const getFacultyMember = cache(
       directory(),
       getTranslations("KeyInfo"),
       facultyIndex(),
-      memberBios(),
     ]);
     const person = dir.people.find((p) => p.slug === slug);
     if (!person) return null;

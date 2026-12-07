@@ -13,7 +13,6 @@ import { request as httpsRequest } from "node:https";
 import { cache } from "react";
 import { IS_BUILD, report, strictBuild } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { floorsFor } from "@/lib/content/cms-floors";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
  *  p99 1.9s alone, 8.6s at worst with 24 requests in flight (STAGE-0-NOTES
@@ -35,12 +34,8 @@ export function cmsBaseUrl(): URL | null {
 function fail(path: string, reason: string): null {
   report({ t: "doc", path, ok: false, reason });
   if (strictBuild()) {
-    const floors = floorsFor(path);
     throw new Error(
       `[cms] FETCH FAILED — ${path}: ${reason}. ` +
-        (floors.length
-          ? `Floors this document is counted against, left unchecked: ${floors.join(", ")}. `
-          : `No floor counts this document by name; it fails the build all the same. `) +
         `CMS_API_URL is set, so this is a LIVE build, ` +
         `and a LIVE build does not ship pages that silently fell back to fixtures. ` +
         `Retry, or check the CMS. To build without the CMS on purpose, unset CMS_API_URL.`,

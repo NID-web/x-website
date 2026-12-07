@@ -158,7 +158,7 @@ npm run dev      # http://localhost:3000/en
 | `npm run dev` | dev server | always |
 | `npx tsc --noEmit` | type check | before every commit |
 | `npm run lint` | ESLint **+ the no-hex rule + the no-fixture-import rule** | before every commit |
-| `npm run build` | production build — wrapped by `scripts/with-cms-cache.mjs`, so a LIVE build fetches each CMS URL once across all its processes (§71) — then the **built-HTML guard** (fails on any page with bytes after its `</html>`, §70) and a **build summary** (mode, documents, rate-limit retries, floors, routes, withheld links) | before every commit |
+| `npm run build` | production build — wrapped by `scripts/with-cms-cache.mjs`, so a LIVE build fetches each CMS URL once across all its processes (§71) — then the **built-HTML guard** (fails on any page with bytes after its `</html>`, §70) and a **build summary** (mode, documents, rate-limit retries, timeouts, media, routes, withheld links) | before every commit |
 | `npm run verify:tokens` | FIXTURE build (no CMS — tokens don't need it), then 667 assertions in a real browser: all 20 theme states, the grid at the four artboard widths **and** at 1600 / 1200 / 900 / 430 between them | after touching `themes.css`, `globals.css`, `PageGrid`, `GridItem` |
 | `npm run verify:parity` | checks `design/tokens/*` still matches its `src/` copy | fast; runs inside `verify:tokens` |
 | `npm run verify:fonts` | confirms all four font families actually loaded | after font changes |
@@ -178,10 +178,10 @@ A build is exactly one of these (`src/lib/api/build-mode.ts`):
 | Outcome | When | What the log shows |
 |---|---|---|
 | **FIXTURE** | `CMS_API_URL` unset | A `=====` banner at the top: `FIXTURE BUILD — CMS_API_URL is not set.` Every page is its fixture, 2 article routes. For screenshots and offline work, **never a deploy**. |
-| **LIVE** | `CMS_API_URL` set, every document arrived, every floor met | `[cms] LIVE build — <host>` at the top, and the summary box at the end: `MODE LIVE`, `DOCUMENTS n fetched, 0 failed`, `TIMEOUTS n retried, 0 failed`, `SLOWEST` (five URLs), `FLOORS n checked, 0 short`, `/about/news-events/[slug]: 12 routes` |
-| **FAIL** | anything else | The build stops on the first `[cms] BUILD REFUSED`, `[cms] FETCH FAILED` or `[cms] FLOOR NOT MET` (§12 decodes each) |
+| **LIVE** | `CMS_API_URL` set, every request answered in the shape the contract expects | `[cms] LIVE build — <host>` at the top, and the summary box at the end: `MODE LIVE`, `DOCUMENTS n fetched, 0 failed`, `TIMEOUTS n retried, 0 failed`, `SLOWEST` (five URLs), `/about/news-events/[slug]: n routes` |
+| **FAIL** | anything else | The build stops on the first `[cms] BUILD REFUSED`, `[cms] FETCH FAILED` or `[cms] PAGING SHORT` (§12 decodes each) |
 
-`CMS_API_URL` set means LIVE, so a CMS that times out or answers short **fails the build**. A single timeout, dropped connection or 502/503/504 is retried first (3 attempts, about 2s then 4s apart); only a URL that fails all three ends the build (STAGE-0-NOTES §84). It no longer ships with fixtures quietly standing in. `next dev` still warns and falls back, so a flaky CMS never stops local work. The floors (the least the site accepts: 10 feed articles, 4 home sections, 7 menu sections…) live in `src/lib/content/cms-floors.ts`. Lowering one is a decision, not a fix.
+`CMS_API_URL` set means LIVE, so a CMS that can't be reached, answers with an error, or breaks the contract **fails the build**. A single timeout, dropped connection or 502/503/504 is retried first (3 attempts, about 2s then 4s apart); only a URL that fails all three ends the build (STAGE-0-NOTES §84). It no longer ships with fixtures quietly standing in. `next dev` still warns and falls back, so a flaky CMS never stops local work. **What the CMS sends is never counted**: a document with fewer sections, items or links than last week builds as sent, because the CMS controls the front end and an editor's cut is not an outage (STAGE-0-NOTES §126, which removed the floors).
 
 **Vercel needs**, in Project Settings → Environment Variables:
 
@@ -421,7 +421,7 @@ The centres are one route, `src/app/[locale]/research/[slug]/page.tsx`, on `Seco
 
 1. `src/lib/content/research-centres.ts` — its slug in `BUILT_RESEARCH_CENTRES`, and in `RESEARCH_CHILDREN` too if sitemap.json gained it (that list is the landing's rail and every centre's band).
 2. `src/lib/content/fixtures/research-centres.ts` — one entry in `CENTRES`: title, standfirst, hero file, contacts, sections. tsc fails until the list and the entries match. Copy the CMS's text; each section names the paragraphs of the CMS's "About" it is (`cms: [from, to]`) and `of` is that section's paragraph count.
-3. Only if its CMS slug is not its route slug: one line in `PATH_BY_CMS_SLUG` (`pages.ts`). Add a floor for its document in `cms-floors.ts`.
+3. Only if its CMS slug is not its route slug: one line in `PATH_BY_CMS_SLUG` (`pages.ts`).
 
 No route file, template, component or `getPage` change. Registration with the route gate, `generateStaticParams`, the band, the merge config and the landing's tile photo all follow from the list. A centre withheld from the list (Nation Building today) stays an unlinked row everywhere and its URL is a 404.
 
@@ -432,8 +432,6 @@ The Regulatory pages (`/regulatory/nid-act`, `/regulatory/annual-reports`, `/reg
 1. **Route file** `src/app/[locale]/regulatory/<page>/page.tsx`, a copy of `nid-act/page.tsx`: `backFallback="/about"`, `heroPlaceholder={false}`, `documentLists` naming its documents section, `siblingParent={REGULATORY_TITLE}`. Add the path to `BUILT_ROUTES` (`links.ts`) or `npm run lint` fails.
 2. **Fixture** `src/lib/content/fixtures/regulatory-<page>.ts`: the CMS's words as sent, a `links` section of the PDFs as `targetType: "external"` links (↗, new tab, no file glyph: the one rule for every Regulatory list), `siblingBand: regulatoryBand(PATH)`. Its hero, if any, is a copy of the CMS's hero[0] in `public/regulatory/<page>/`. Register it in `FIXTURES` (`getPage.ts`).
 3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug, the standfirst's source, and `{ textTitle: "<the CMS section>", linkBlocks: true }` for the documents section. Map the slug in `PATH_BY_CMS_SLUG` (`pages.ts`) if it is not there.
-4. **Floors** (`cms-floors.ts`): its section count in `documentSections`, and its LINK-block count, less a margin of one, in `documentLinkBlocks`.
-
 The band (`REGULATORY_CHILDREN`, `regulatory.ts`) already lists all three, and an unbuilt one is an unlinked row until its route lands, so nothing else changes. A menu row is a separate decision (§86): the LIVE menu is the CMS's, and needs a CMS nav item for the slug.
 
 ### R1f — A Consulting child
@@ -443,8 +441,6 @@ The Consulting & Entrepreneurship children (`/consulting/ids` today; Continuing 
 1. **Route file** `src/app/[locale]/consulting/<page>/page.tsx`, a copy of `ids/page.tsx`: `backFallback="/consulting"`, `heroPlaceholder={false}`, the body's `clamp` at 8 lines (the landing's count). No `siblingParent`: the band is named by the fixture's `backNav`, "More in Consulting & Entrepreneurship". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/consulting-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.consulting`, `backNav` Consulting & Entrepreneurship, `siblingBand: consultingBand(PATH)`. CMS files (PDFs) are LIVE only; films and other external URLs may be copied. A hero the landing already has a copy of reuses that file.
 3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug (check `PATH_BY_CMS_SLUG`, and that only one document claims the page — IDS had a duplicate, §92), `intro: "heroText"` where it is a summary, `linkBlocks` on the sections that carry LINK blocks.
-4. **Floors** (`cms-floors.ts`): `documentSections`, and `documentLinkBlocks` where the page lists files.
-
 The band (`consultingBand`, from the landing's rail) and `KEEP_UNBUILT_BAND` already cover all five children: a new one links in every sibling's band, the landing's rail and Ahmedabad's Services & Centres with no other change.
 
 ### R1g — A People child
@@ -454,9 +450,7 @@ The People children (`/people/governing-council`, `/people/senate`, `/people/sta
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
 3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
-4. **Floors** (`cms-floors.ts`): `documentSections`; an item floor once a section lists person records.
-
-A child with no CMS document yet (Pride of NID, STAGE-0-NOTES §108) skips steps 3 and 4: a `FIXTURES` entry alone, as CTL (§103), until the document exists.
+A child with no CMS document yet (Pride of NID, STAGE-0-NOTES §108) skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
 
@@ -468,11 +462,10 @@ A page sitemap.json files under "12 Miscellaneous" (Careers and Tenders today, S
 2. **Fixture** `src/lib/content/fixtures/<page>.ts`: `parent: null`, `backNav` Home, `siblingBand: []`. With no siblings the template draws no band and no separator for it: the page ends last section › one rule › footer.
 3. **`PAGE_CONFIG`**: the CMS slug (most footer slugs are already in `PATH_BY_CMS_SLUG`, so the CMS footer links the route, 404ing, until it is built), `intro: "heroText"`, `textTitle` per section. Text the CMS lacks may be held on the fixture under a `textTitle` rule of its own, so the CMS's section of that title replaces it the day it arrives.
 4. **`UNLISTED_PAGES`** (`nav-content.ts`): the page's title, so a page reached from it can name it in its back link.
-5. **Floors**: `documentSections`.
 
 The footer's row needs no change: footer links are not gated, so the row already points at the route.
 
-A list that expires (openings, tender notices) is never in the fixture: an empty `links` section with `{ textTitle: "<the CMS section>", linkBlocks: true }` and `documentLists`, which the gate removes, separator and all, while the CMS sends none. No floor on it: none is a valid state.
+A list that expires (openings, tender notices) is never in the fixture: an empty `links` section with `{ textTitle: "<the CMS section>", linkBlocks: true }` and `documentLists`, which the gate removes, separator and all, while the CMS sends none: none is a valid state.
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
@@ -481,9 +474,9 @@ A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NO
 1. **Probe first.** Try the obvious slugs at `/public/content/<slug>` and search every type at `/public/content-types`; the backend adds documents.
 2. **Fixture**: the source's words verbatim (nid.edu, when that is the source), its own markup deciding the paragraph breaks. A content pack is for words, not breaks. Build every body with the adapter's rules, `joinBlocks(paragraphs.map((p) => richParagraphs(p).text)).body`, so the day the CMS sends the same text nothing changes: a raw `&` is the byte that differs otherwise (§103). Say at the top of the file that it is not in the CMS, and name the backend ask.
 3. **Route, `PAGE_ID`/`PATH`, `BUILT_ROUTES`**, and a way in. In LIVE the header menu is the CMS's, so a `nav-content.ts` row shows in FIXTURE only; if nothing else links the page, put one link on the closest related page whose rule keeps fixture links in LIVE, marked TODO(review).
-4. **No floor and no request** until the document exists.
+4. **No request** until the document exists.
 
-**When the document lands:** one `PAGE_CONFIG` entry (its slug, the intro source, a rule per section), the slug in `PATH_BY_CMS_SLUG`, and a `documentSections` floor. Check which shape it came in. With a `heroText` (a summary the editor wrote): `intro: "heroText"` and the section whole (`{ textTitle: "About" }`), and the fixture takes the same shape. Without one: FDP's pattern, the first TEXT block the standfirst (`{ textTitle: "About", afterIntro: true }`). §103 has both for CTL. Rehearse it first: a scratch copy with those lines against a proxy serving the document, and the fixture-only copy against the same proxy, both built LIVE. The output must be identical, with exactly one more request.
+**When the document lands:** one `PAGE_CONFIG` entry (its slug, the intro source, a rule per section) and the slug in `PATH_BY_CMS_SLUG`. Check which shape it came in. With a `heroText` (a summary the editor wrote): `intro: "heroText"` and the section whole (`{ textTitle: "About" }`), and the fixture takes the same shape. Without one: FDP's pattern, the first TEXT block the standfirst (`{ textTitle: "About", afterIntro: true }`). §103 has both for CTL. Rehearse it first: a scratch copy with those lines against a proxy serving the document, and the fixture-only copy against the same proxy, both built LIVE. The output must be identical, with exactly one more request.
 
 ### R1k — Add a lab
 
@@ -502,9 +495,7 @@ A CMS section of `type: "STRUCTURED"` with `structuredContentType.key: "person"`
 1. **Fixture**: a `rail` section (`groupBy: "none"`) whose people are copies of the CMS items in CMS order: `id` (the item's), `slug`, `name`, `designation`, and a portrait copy at `public/people/faculty/<slug>.jpg`, 288px square. Reuse a copy the site already has. Never re-sort or group the items.
 2. **`PAGE_CONFIG`**: `{ structuredKey: "person" }` on that section id (`nth` if the document has two). The CMS section's title becomes the heading unless the rule says `keepTitle`. A rejected photo leaves the person without one, in place.
 3. **Route**: `railThreeUp` for three across with the designation overline (the faculty pages' rail, §72). Without it the rail is two-up and shows names only. Portraits stay two across on phones (NID-CONTEXT §5.3).
-4. **Floors**: `documentItems["<slug>"]` at the live count less one. A changed membership should not fail a deploy, but the list vanishing should.
-
-A card links to `/people/faculty/<slug>` only when that member page builds (the faculty index, §83); anyone else's card is unlinked. A section whose CMS items are empty keeps the fixture's people (the per-unit fallback), and below the floor the LIVE build fails.
+A card links to `/people/faculty/<slug>` only when that member page builds (the faculty index, §83); anyone else's card is unlinked. A section whose CMS items are empty keeps the fixture's people (the per-unit fallback).
 
 A person whose `heroText` is a bio rather than a role (Alumni's Notable Alumni, §100) takes AlumniCard, Home's Notable Alumni tile, instead: a fixture `cards` section whose items hang off a page `CARD_KIND_BY_PARENT` maps to `"alumni"`, and the rule `{ structuredKey: "person", unlinked: true }` (the cards never link, so no route is looked up). `whole: true` makes an empty or missing CMS list drop the section instead of keeping the fixture's; `requireTitle` takes the section only under its own title, so a document with two person sections cannot feed the rule the wrong one.
 
@@ -1232,9 +1223,10 @@ Plus, depending on what you touched:
 | Locally, every CMS image is missing (article heroes gone, archive/award thumbnails blank or broken), and the dev server logs `upstream image … hostname resolved to private IP ["64:ff9b::…"]` | Your network uses DNS64/NAT64: the CMS host resolves to a `64:ff9b::` address, which Next 16's image optimizer refuses as private, so `/_next/image` answers 400 and `HideOnImageError` removes the hero. Not a code or CMS fault — on Vercel the host resolves normally. Add `NEXT_IMAGE_UNOPTIMIZED=1` to `.env.local` (it sets `images.unoptimized` in `next.config.ts`, so the browser loads images straight from the CMS). Never set it on Vercel, and don't reach for `dangerouslyAllowLocalIP`. Unset it (`NEXT_IMAGE_UNOPTIMIZED= npm run build`) when you compare built HTML against a baseline: it changes every image's `src`. |
 | The site deployed with most news links dead, only two news articles, or pages showing placeholder copy | A FIXTURE build, or (before 24 Sep 2026) a LIVE build that lost the CMS and fell back silently. Look for the `FIXTURE BUILD` banner or the summary box's `MODE` line in the Vercel build log. Set `CMS_API_URL` for that environment and redeploy. |
 | `[cms] BUILD REFUSED — CMS_API_URL is not set, and this build requires the CMS (…)` | A production build (or `CMS_REQUIRED=true`) with no CMS configured. Add `CMS_API_URL` to that environment's variables. Nothing is wrong with the code. |
-| `[cms] FETCH FAILED — /public/content/<slug>: HTTP 404` (or `no response in 10s, 3 attempts`) | `CMS_API_URL` is set, so the build is LIVE, and one document didn't arrive. The message names the floors that count that document. A timeout has already been retried twice (§84), so three in a row means the CMS is down or stuck, not slow: check it, then redeploy. A 404 means the document was removed or renamed in the CMS. To build without the CMS on purpose, unset `CMS_API_URL`. |
+| `[cms] FETCH FAILED — /public/content/<slug>: HTTP 404` (or `no response in 10s, 3 attempts`) | `CMS_API_URL` is set, so the build is LIVE, and one document didn't arrive. A timeout has already been retried twice (§84), so three in a row means the CMS is down or stuck, not slow: check it, then redeploy. A 404 means the document was removed or renamed in the CMS. To build without the CMS on purpose, unset `CMS_API_URL`. |
 | The deploy is older than `main`: pages you merged (the faculty directory, member pages…) 404 in production | First find out whether it is. `vercel ls x-website` lists every deployment; `049cda7`-era deploys took about 3 minutes, so a page probed while its deploy builds 404s for those minutes. A deploy marked **Error** left production on the one before it: open its build log and decode the error with this table (on 24 Sep 2026 it was a `tsc` error). Every push to `main` deploys to production with no promotion step, so a Ready deploy of the latest commit *is* production. Also check the probe: `/people/faculty/by/discipline` is not a route (Discipline is `/people/faculty`, §82), and a member slug 404s unless it is on the CMS `faculty` list (§83). |
-| `[cms] FLOOR NOT MET — <what>: expected at least N, got M (from <document>)` | The CMS answered, but with less than the site is built to show: an empty or unpublished list, a deleted section. Fix the content in the CMS. If the drop is intended, lower that number in `src/lib/content/cms-floors.ts` and say why in the commit. |
+| `[cms] PAGING SHORT — /public/content-items?contentType=<type>: N unique items across pages, pagination.total says M` | The list endpoint's own total disagrees with what its pages delivered: the API's order moved between pages and an item was skipped (STAGE-0-NOTES §65). A contract fault, not a content count; retry the build, and if it repeats, tell the backend. |
+| A page has fewer sections, items or links than it used to, and the build passed | Intended: the CMS controls the front end, and a LIVE build never counts content (STAGE-0-NOTES §126). If the drop is a mistake, fix it in the CMS and rebuild. `FLOOR NOT MET` no longer exists. |
 | `screenshot needs a FIXTURE build and .next/ holds a LIVE one` | You ran `node scripts/screenshot.mjs` after a normal build. Use `npm run screenshot`, which builds the right mode. |
 | Every CMS image is broken locally; the server logs `upstream image … hostname resolved to private IP ["64:ff9b::…"]` | Your network is IPv6-only (NAT64 / CLAT46 — phone hotspots, some ISPs). See *CMS images refused on an IPv6-only network* below. |
 

@@ -15,10 +15,8 @@
 // HOME_TILES (scripts/lint-fixtures.mjs).
 import { cache } from "react";
 import { HOME_TILES, type HomeTile } from "@/lib/home-content";
-import { assertFloor } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { mediaExists } from "@/lib/api/media";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import { isContentItems, isPublicContentResponse, type Section } from "@/lib/api/types";
 import {
   filmFrom,
@@ -104,7 +102,6 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     for (const tile of HOME_TILES) if (tile.kind !== "pattern") markStatic(staticSlots, tile.id, `static:home-content.ts#${tile.id}`);
     return { tiles, copy: {}, seo: { title: STATIC_TITLE }, staticSlots: staticSlotsOf("/", staticSlots) };
   }
-  assertFloor("document home: sections", CMS_FLOORS.documentSections.home ?? 0, api.sections.length, "/public/content/home");
 
   // The news tile reads the content-items lists (§88): the featured news (one
   // request of its own), and the news list the archive already fetches
@@ -113,13 +110,6 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     cmsFetch(FEATURED_NEWS, isContentItems),
     listedItems(),
   ]);
-  if (featured && listed.ok) {
-    const slugs = new Set([
-      ...featured.items.map((i) => i.slug),
-      ...listed.items.filter((i) => i.contentType.key === "news").map((i) => i.slug),
-    ]);
-    assertFloor("home news items (featured + news list)", CMS_FLOORS.homeNews, slugs.size, FEATURED_NEWS);
-  }
 
   const bySource = new Map<string, Section>();
   for (const source of SECTION_SOURCES) {

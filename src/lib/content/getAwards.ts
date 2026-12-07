@@ -14,11 +14,10 @@
 // Known limitation: `awardYear` is null on every record, so there is one group,
 // not one per year.
 import type { MediaAsset, PageResponse } from "@/lib/content-model";
-import { assertFloor, report } from "@/lib/api/build-mode";
+import { report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import { awardDetail, isPublicContentResponse, type CardRef } from "@/lib/api/types";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import type { AwardEntry } from "@/lib/content/editorial";
 import { plainText } from "@/lib/content/format";
 import { PAGE_ID, pathOf } from "@/lib/content/pages";
@@ -152,14 +151,11 @@ async function loadAwards(): Promise<AwardsResponse> {
   let groups: AwardGroup[];
   let apiLine = "api=none";
   if (doc) {
-    const source = `/public/content/${DOC}`;
-    assertFloor(`document ${DOC}: sections`, CMS_FLOORS.documentSections[DOC] ?? 0, doc.sections.length, source);
     const section = doc.sections.find(
       (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "student_award",
     );
     const items = section?.items ?? [];
     const rows = await liveRows(items, log, staticSlots);
-    assertFloor("student-awards rows (records with a recipient)", CMS_FLOORS.awardItems, rows.length, source);
     groups = rows.length ? [{ label: section?.title?.trim() || "All Awards", items: rows }] : [];
     apiLine = `api=title,seo,section "${section?.title ?? "none"}"(${items.length}),records(${rows.length})`;
   } else {

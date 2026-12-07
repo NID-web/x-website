@@ -6,7 +6,6 @@
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
-import { assertFloor } from "@/lib/api/build-mode";
 import { fileServes } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
@@ -20,9 +19,7 @@ import { withAwardRecords } from "@/lib/content/getAwards";
 import { articleFeed } from "@/lib/content/getArticle";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import { labConfig, labIndex, resourcesFixture, withLabParts } from "@/lib/content/getResources";
-import { labSlugOf } from "@/lib/content/resources";
 import { SITEMAP_PATH, withSitemapSections } from "@/lib/content/getSitemap";
-import { CMS_FLOORS } from "@/lib/content/cms-floors";
 import {
   detailSections,
   referencedSlugs,
@@ -881,30 +878,6 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     labIndex(),
   ]);
 
-  // The gate runs on every page, CMS or not: a fixture links to unbuilt routes
-  // just as the API does.
-  if (api && config) {
-    const source = `/public/content/${config.slug}`;
-    const sectionFloor = CMS_FLOORS.documentSections[config.slug] ?? (labSlugOf(path) ? CMS_FLOORS.labSections : 0);
-    assertFloor(`document ${config.slug}: sections`, sectionFloor, api.sections.length, source);
-    const itemFloor = CMS_FLOORS.documentItems[config.slug];
-    if (itemFloor !== undefined) {
-      const items = api.sections.reduce((n, s) => n + (s.items?.length ?? 0), 0);
-      assertFloor(`document ${config.slug}: listed items`, itemFloor, items, source);
-    }
-    // A list of documents is LINK blocks, not STRUCTURED items, so it has a
-    // floor of its own — counted as the CMS sends them, before a file that
-    // 404s is dropped (§86).
-    const linkFloor = CMS_FLOORS.documentLinkBlocks[config.slug];
-    if (linkFloor !== undefined) {
-      const links = api.sections.reduce(
-        (n, s) => n + (s.blocks ?? []).filter((b) => (b.blockType as string) === "LINK").length,
-        0,
-      );
-      assertFloor(`document ${config.slug}: LINK blocks`, linkFloor, links, source);
-    }
-  }
-
   // Referenced records (a person's designation is only on the record), fetched
   // here so the merge stays synchronous. One request each, memoised like the
   // document; a failure is a null the adapter falls back from.
@@ -940,6 +913,8 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     for (const section of page.page.sections) keepUnbuilt.add(section.id);
   }
   if (KEEP_UNBUILT_BAND.has(path)) keepUnbuilt.add(SIBLING_BAND);
+  // The gate runs on every page, CMS or not: a fixture links to unbuilt routes
+  // just as the API does.
   const { response, audit } = gatePage(page, {
     // The campus pages' detail-derived sections list records, so an unbuilt
     // link there stays as an unlinked row (route-gate.ts, STAGE-0-NOTES §58).
