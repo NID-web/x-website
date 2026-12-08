@@ -1,4 +1,5 @@
 import { Tile } from "@/components/home/Tile";
+import { StatementHeading } from "@/components/home/StatementHeading";
 import type { HomeTile, Translate } from "@/lib/home-content";
 
 type StatementTileData = Extract<HomeTile, { kind: "statement" }>;
@@ -21,9 +22,9 @@ export function StatementTile({ tile, t }: { tile: StatementTileData; t: Transla
     <Tile as="section" surface="page" square="laptop" padding={false}>
       {/* The home page's one <h1>: every page has exactly one (STAGE-0-NOTES
           §107). Styled by text-statement alone, as the <p> it replaced. */}
-      <h1 className="font-primary text-statement text-text-primary text-balance">
+      <StatementHeading className="font-primary text-statement text-text-primary text-balance">
         {withAccentPeriods(t(tile.textKey))}
-      </h1>
+      </StatementHeading>
     </Tile>
   );
 }

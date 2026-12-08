@@ -245,12 +245,20 @@
      The panel's text size stops at 125% here. At 150% the single word
      "tomorrow." is wider than its 1-column tile at 1440 and 1024 and runs into
      the tile beside it, and a word cannot wrap. At 125% it fits at every width
-     (STAGE-0-NOTES §97, §107). */
+     (STAGE-0-NOTES §97, §107).
+
+     --nid-statement-fit is the same cap for zoom the CSS cannot see. Safari's
+     text-only zoom (View > Make Text Bigger, remembered per site) multiplies
+     the rendered size after this calc, so the 1.25 above cannot hold it.
+     StatementHeading measures the heading and sets the factor below 1 only
+     when a word would otherwise be wider than the column (§128). */
   --text-statement: calc(
-    var(--nid-type-home-statement-size) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25)
+    var(--nid-type-home-statement-size) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25) *
+      var(--nid-statement-fit, 1)
   );
   --text-statement--line-height: calc(
-    var(--nid-type-home-statement-lh) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25)
+    var(--nid-type-home-statement-lh) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25) *
+      var(--nid-statement-fit, 1)
   );
   --text-statement--letter-spacing: var(--nid-type-home-statement-tracking);
   --text-statement--font-weight: var(--nid-weight-heavy);

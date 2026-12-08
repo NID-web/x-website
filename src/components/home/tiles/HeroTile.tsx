@@ -22,13 +22,16 @@ export async function HeroTile({ tile }: { tile: HeroTileData }) {
     />
   ) : null;
 
+  // One grid row tall from tablet up, never the row's height. It used to
+  // stretch to row 1 at 3 and 4 columns, so anything that made the statement
+  // taller than its square dragged the hero with it: Safari's text-only zoom
+  // turned the 2.07:1 strip into 1.08:1 (STAGE-0-NOTES §128).
   return (
     <Tile
       as="figure"
       surface="raised"
       square="max-tablet"
-      stretch="laptop"
-      className="tablet:max-laptop:h-grid-column"
+      className="tablet:h-grid-column"
       padding={false}
       radius={false}
     >

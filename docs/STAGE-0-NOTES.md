@@ -9221,3 +9221,42 @@ search result reaches it. Server-rendering it would mean a per-route `generateSt
   the rest are the pages in the build log's "removed in LIVE" lines, plus Home (no still), the
   student awards (fixture portraits gone), the campus pages (CMS bodies under the new titles), and
   the research centres (a later slice of one CMS section carries no heading).
+
+## 128. Safari's text-only zoom stretched the home hero to a square
+
+**Reported** at the 4 Dec kickoff (Ravi, Safari 26.6.2): "the proportions are getting distorted
+in Safari". His screenshot showed 4 columns, the position statement on 8 lines with the last word
+broken ("tomorrow / ."), and the hero at about 1.1:1 instead of 2.07:1.
+
+**Cause: Safari's text-only zoom**, View > Make Text Bigger (⌥⌘+, or Option-click the View menu).
+Chrome on the Mac has no equivalent. It multiplies the rendered text size *after* the CSS has
+computed it, so the statement's 125% cap (§97, §107) never sees it, and it leaves widths alone,
+so the grid keeps its columns. Safari remembers it per site, so one accidental ⌥⌘+ persists.
+Reproduced on 9 Dec with two steps at full width: 4 columns, 8 lines ("tomorro / w."), hero
+1107 × 1026 in the screenshot, **1.08:1**. The statement grows past its square, row 1 grows with
+it, and the hero, which stretched to row 1 at 3 and 4 columns (`laptop:h-full`), followed.
+
+**Ruled out first**, so they are not chased again:
+- *Safari's engine.* Playwright WebKit 26.5 against Chromium on x-website-two, 363 matched
+  measurements each (15 fresh-load widths 1024–1600, live resizes 1470 → 700 → 1600 and 900 → 1600
+  without a reload, text size 100 / 125 / 150): **0 differences**, 0 stale values. `cqi`,
+  `tan(atan2())` and the registered `@property` values compute identically.
+- *Stale styles after a resize* (WebKit bugs 307984 / 310086 / 273062; this page has every
+  ingredient of 307984: a `container-type` grid, column media queries, `min-h-screen`). Not
+  reproduced in Safari 26.6 by dragging the window, the sidebar, leaving full screen, or loading
+  narrow and widening.
+- *The panel's text size alone.* The cap holds it to 6 lines and 1.66–1.71:1 at every width in
+  both engines; it cannot reach 8 lines.
+
+**Fix, two parts:**
+- **The hero is one grid row tall from tablet up** (`tablet:h-grid-column`, which used to apply
+  only at 2 columns), never the row's height. At 100% nothing moves: row 1 is the column, so the
+  hero's height is the same number it stretched to. When the statement is taller (the panel's
+  125/150%, browser zoom), the hero keeps 2:1 and the space opens below it. `Tile`'s `stretch`
+  prop had no other user and is gone.
+- **`StatementHeading` extends the 125% cap to zoom the CSS cannot see.** It turns word-breaking
+  off, and if any word is wider than the heading it brings the size down by exactly the overflow
+  through `--nid-statement-fit` (a factor in `--text-statement`). It measures rather than
+  predicts, so it holds for any zoom; it resets to 1 on every run, so it lets go when the zoom is
+  undone; without JavaScript the heading breaks the word, as before. At 100% and at the panel's
+  sizes no word overflows, so the factor stays 1 and nothing changes.
