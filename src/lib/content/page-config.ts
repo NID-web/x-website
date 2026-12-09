@@ -6,15 +6,17 @@
 // has no CMS source yet. Moved out of getPage.ts so published.ts can read the
 // list without importing the loaders.
 import type { PageMergeConfig } from "@/lib/content/page-adapter";
-import { RESEARCH_CENTRE_SLICES } from "@/lib/content/fixtures/research-centres";
 import { researchPath, type ResearchCentre } from "@/lib/content/research-centres";
 import { PAGE_ID, cmsSlugOf } from "@/lib/content/pages";
 
 // Keys are content-type keys from GET /public/content-types.
 export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
+  // "About" block 1 is the standfirst; blocks 2–6 follow it as a section of
+  // their own, under the CMS's title (appendText, STAGE-0-NOTES §132).
   "/about": {
     slug: "about-nid",
     subPagesKey: "static",
+    appendText: true,
     sections: {
       "section-about-news": { structuredKey: "news", slugUnderParent: true },
       "section-about-campuses": { structuredKey: "campus" },
@@ -41,14 +43,21 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // "About the Campus" section (titled "About" until 7 Dec 2026) plus a typed
   // `detail` record, which the adapter turns into key-info values and ordinary
   // sections (STAGE-0-NOTES §57). A detail list with no board slot is logged,
-  // never given a section of its own.
+  // never given a section of its own. Where the CMS sends a section for the slot
+  // a detail list feeds (Workshops, Labs & Facilities), the two share it: the
+  // CMS's prose is the body, the routable records the column-4 links (§130).
   // TODO(review): "Programmes" key-info rows stay static on all three, waiting
   // for a CMS source (§127) — the API has no programmes summary, and composing
   // one from counted disciplines would invent a figure.
   "/about/campuses/ahmedabad": {
     slug: "ahmedabad-campus",
     intro: "heroText",
-    sections: { "section-ahmedabad-about": { textTitle: "About the Campus" } },
+    sections: {
+      "section-ahmedabad-about": { textTitle: "About the Campus" },
+      // TODO(review): content — its one block is "Content need to be provided or
+      // added by NID", and shows as sent (§130). So is the unused "Disciplines".
+      "section-ahmedabad-workshops": { textTitle: "Workshops, Labs & Facilities" },
+    },
     detail: {
       keyInfo: { Established: "establishedYear" },
       lists: {
@@ -70,7 +79,10 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/gandhinagar": {
     slug: "gandhinagar-campus",
     intro: "heroText",
-    sections: { "section-gandhinagar-about": { textTitle: "About the Campus" } },
+    sections: {
+      "section-gandhinagar-about": { textTitle: "About the Campus" },
+      "section-gandhinagar-workshops": { textTitle: "Workshops, Labs & Facilities" },
+    },
     detail: {
       keyInfo: { Address: "address" },
       lists: {
@@ -84,7 +96,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     intro: "heroText",
     // The board draws the campus contacts in the key-info rail (4119:230974).
     contactsTo: "keyInfo",
-    sections: { "section-bengaluru-about": { textTitle: "About the Campus" } },
+    sections: {
+      "section-bengaluru-about": { textTitle: "About the Campus" },
+      // The research labs (e-Kalpa, Digital Hampi), not detail.labAndFacilities'
+      // four teaching labs, which have no slot here: nothing overlaps (§130).
+      "section-bengaluru-research": { textTitle: "Research Labs" },
+    },
     detail: {
       keyInfo: { Inaugurated: "establishedYear" },
       lists: { disciplines: "section-bengaluru-disciplines" },
@@ -105,6 +122,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       // Not in the document yet; shows the day the CMS sends a section so titled.
       "section-charter-ten-mandates": { textTitle: "The Ten Mandates" },
     },
+    // "Mission, Vision, Values" (§130).
+    appendText: true,
   },
   "/about/directors-message": {
     slug: "directors-message",
@@ -133,10 +152,15 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     // it "Key Info"), not a first section's contacts.
     contactsTo: "keyInfo",
     sections: {
-      "section-history-origins": { textTitle: "Origins" },
+      // The CMS's one "History of NID" (seven paragraphs) is the board's Origins,
+      // The India Report and The Sarabhais run together: it renders whole, in the
+      // first slot, under its own title (§130). The other two are not shown.
+      "section-history-origins": { textTitle: "History of NID" },
       "section-history-india-report": { textTitle: "The India Report" },
       "section-history-sarabhais": { textTitle: "The Sarabhais" },
-      "section-history-convocation": { textTitle: "Convocation Through the Years" },
+      // The 48 `convocation` records, one photograph a year, as cards that
+      // never link: the slot the board draws as prose (§130).
+      "section-history-convocation": { structuredKey: "convocation", itemParent: PAGE_ID.history, unlinked: true },
       "section-history-past-directors": { textTitle: "Past Directors" },
       // TODO(review): backend — `person` or `academic_faculty`? Both are content
       // types (GET /public/content-types); the document sends neither yet.
@@ -171,57 +195,67 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     sections: {},
   },
   // About's shape (STAGE-0-NOTES §69). The document's two SPECIFIC sections
-  // both carry orderIndex 1, so nothing here reads it: the intro is the first
-  // SPECIFIC section no rule claims by title ("About", block 1; block 2 has no
-  // slot and is logged), and every slot keeps the fixture's order.
-  // TODO(review): backend — both SPECIFIC sections carry orderIndex 1 (logged
-  // on every build); and there is no STRUCTURED section listing the six
-  // children, nor `programme` records for FDP, Industry & Online or
-  // International (the three that exist have no altText and 404 thumbnails).
+  // tied on orderIndex 1 until December 2026, so nothing here reads it: the
+  // intro is the first SPECIFIC section no rule claims by title ("About", block
+  // 1; blocks 2–4 have no slot and are logged), and every slot keeps the
+  // fixture's order.
+  // TODO(review): backend — Industry & Online's record still has the slug
+  // `yet-to-confirm-industry-online-programmes` and no thumbnail.
   // TODO(review): content — the hero renders hero[0], a workshop photo; the
   // board's hero is hero[1], the night film shoot. An editor swaps the two in
   // the CMS; the front end adds no rule for picking a hero.
   "/programmes": {
     slug: "programmes",
-    // The document has no STRUCTURED section listing children, and the
-    // navigation gives Programmes none; switches over once one covers all six.
+    // The CMS's `static` list routes five of the rail's six (no Industry &
+    // Online), so the rail stays the navigation's until it reaches all six.
     subPagesKey: "static",
     sections: {
       "section-programmes-curriculum": { textTitle: "Curriculum Objectives" },
-      // Inert on purpose, and leave it so: the CMS has 3 `programme` records
-      // (bachelor-of-design, master-of-design, doctorate) against the board's 6
-      // cards, and `doctorate` is not the `phd` page. None of those slugs is in
-      // PATH_BY_CMS_SLUG, so a programme section routes nothing and LIVE shows
-      // no cards (§127) until the CMS sends one record per programme.
-      "section-programmes-list": { structuredKey: "programme" },
+      // The CMS types its curated "Programmes" list `static` (its six items mix
+      // programme and static records). Five route (§129); Industry & Online's
+      // `yet-to-confirm-…` slug does not, and stays out until it does (§130).
+      // The sub-page rail turns the same list down (no Industry & Online), so
+      // it is free for this rule.
+      "section-programmes-list": { structuredKey: "static" },
     },
   },
-  // The programme pages (STAGE-0-NOTES §70): Generic Page documents, "About"
-  // block 1 the standfirst as on /programmes. Five have no board; their fixtures
-  // are snapshots of these documents.
+  // The programme pages (STAGE-0-NOTES §70): "About" block 1 the standfirst as
+  // on /programmes. Five have no board; their fixtures are snapshots of these
+  // documents. B.Des, M.Des and Ph.D are `programme` records whose slugs are
+  // not the route's (§129).
   // TODO(review): content — the CMS title is "Bachelor of Design (B.Des.)" and
   // wins live; the board and the /programmes card say "Bachelor of Design".
   // TODO(review): content — the hero renders hero[0], the handmade paper; the
   // board's glaze tiles are hero[1]. An editor swaps them in the CMS.
   "/programmes/bdes": {
-    slug: "bdes",
+    slug: "bachelor-of-design",
     sections: {
-      // About block 2 is the admissions line: it becomes the Apply section's
-      // body, so the DAT is not said twice. The board's Disciplines prose is
-      // unused — the cards are the records (DISCIPLINES below).
-      "section-bdes-apply": { textTitle: "About", afterIntro: true },
+      // The CMS's own "Apply": its text the body, its portal LINK the filled
+      // button (§130). About block 2, the one-line admissions summary, has no
+      // slot and is logged. The board's Disciplines prose is unused — the cards
+      // are the records (DISCIPLINES in getPage.ts).
+      "section-bdes-apply": { textTitle: "Apply", linkBlocks: true },
     },
   },
   "/programmes/mdes": {
-    slug: "mdes",
-    // The prose is the fallback; the records replace it (DISCIPLINES).
-    sections: { "section-mdes-disciplines": { textTitle: "Disciplines" } },
+    slug: "master-of-design",
+    sections: {
+      // The prose is the fallback; the records replace it (DISCIPLINES).
+      "section-mdes-disciplines": { textTitle: "Disciplines" },
+      // As B.Des: the CMS's "Apply", its portal LINK the filled button (§132).
+      "section-mdes-apply": { textTitle: "Apply", linkBlocks: true },
+    },
   },
   "/programmes/phd": {
-    slug: "phd",
-    // TODO(review): designer — "About" is the CMS section's own title for the
-    // blocks after the standfirst (Ph.D 2–4, FDP 2); no board names them.
-    sections: { "section-phd-about": { textTitle: "About", afterIntro: true } },
+    slug: "doctorate",
+    sections: {
+      // TODO(review): designer — "About" is the CMS section's own title for the
+      // blocks after the standfirst (Ph.D 2–7, FDP 2); no board names them.
+      "section-phd-about": { textTitle: "About", afterIntro: true },
+      // As B.Des (§132). The CMS's "Apply" is one LINK block and no text: the
+      // section is its button alone.
+      "section-phd-apply": { textTitle: "Apply", linkBlocks: true },
+    },
   },
   "/programmes/fdp": {
     slug: "fdp",
@@ -229,19 +263,29 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     contactsTo: "keyInfo",
     sections: { "section-fdp-about": { textTitle: "About", afterIntro: true } },
   },
+  // "About" is the standfirst. The board's Collaboration Models is the CMS's
+  // "How We Collaborate" by meaning (the forms engagement takes); the other
+  // titled sections render in CMS order (appendText, §130). The STRUCTURED
+  // "Partner Directory" (100 `partner` records: no route, no thumbnail, a
+  // location) has no shape on this site yet and stays unused, logged.
+  // TODO(designer): a directory for partners; backend — the region grouping
+  // arrives grouped, never bucketed here.
   "/programmes/international": {
     slug: "international",
+    appendText: true,
     sections: {
-      "section-international-models": { textTitle: "Collaboration Models" },
+      "section-international-models": { textTitle: "How We Collaborate" },
       "section-international-partners": { textTitle: "Partner Institutions" },
     },
   },
   "/programmes/curriculum-objectives": {
     slug: "curriculum-objectives",
-    // No "About" section: the standfirst is the document's summary line, and
-    // Objectives renders whole.
+    // The standfirst is the document's summary line; "About" fills the board's
+    // one section, and the four numbered objectives follow it as sections of
+    // their own (appendText, §130). The CMS has no "Objectives" any more.
     intro: "heroText",
-    sections: { "section-curriculum-objectives": { textTitle: "Objectives" } },
+    appendText: true,
+    sections: { "section-curriculum-objectives": { textTitle: "About" } },
   },
   // The third primary page (STAGE-0-NOTES §73). The standfirst is "About" block
   // 1, as on /programmes; block 2 and the "Overview" section have no slot and
@@ -259,42 +303,44 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     subPagesKey: "static",
     sections: {},
   },
-  // Study at NID's first child (STAGE-0-NOTES §74). Mapped by meaning, not by
-  // title: the CMS's "How to Apply" (register, DAT, studio test, interview) is
-  // the standfirst — the first SPECIFIC section no rule claims — and is
-  // consumed; its "Admissions" section is the board's "How to Apply", whole:
-  // the text block is the body, the portal LINK block the CTA. The board's
-  // dates and fake-website paragraphs are fixture-only and never mix into it.
-  // heroText is logged, unused. B.Des, M.Des and Ph.D have no CMS data.
-  // TODO(review): backend — the CMS titles the section "Admissions"; both
-  // sections carry orderIndex 1; no handbook files, contacts, section images
-  // or an admissions-status field.
+  // Study at NID's first child (STAGE-0-NOTES §74). Since December 2026 the CMS
+  // sends the board's four sections under the board's titles, each whole; the
+  // standfirst is heroText (§130). The board's dates and fake-website
+  // paragraphs are fixture-only and never mix into them. The section images are
+  // shown as sent: the CMS's "image needed" placeholders are the editors' to
+  // remove (§131), not refused here.
+  // TODO(review): content — M.Des's one block is "Content need to be provided
+  // or added by NID", and shows as sent. Backend — no handbook files, contacts
+  // or admissions-status field.
   "/study/admission": {
     slug: "admission-process",
+    intro: "heroText",
     sectionImages: true,
-    sections: { "section-admission-how": { textTitle: "Admissions", linkBlocks: true } },
+    sections: {
+      "section-admission-how": { textTitle: "How to Apply", linkBlocks: true },
+      "section-admission-bdes": { textTitle: "Bachelor of Design (B.Des)" },
+      "section-admission-mdes": { textTitle: "Master of Design (M.Des)" },
+      "section-admission-phd": { textTitle: "Ph.D" },
+    },
   },
   // Admission Process's pattern with one section (STAGE-0-NOTES §75). The CMS's
   // "About" is the board's "About the Scheme", whole — text blocks and the
-  // portal LINK block. No standfirst (`intro: "static"`, §127): heroText says
-  // something else, and the SEO description is not read into it.
-  // TODO(review): backend — the board's sentence belongs in heroText (it is
-  // already the SEO description); the document has two sections, and the one
-  // titled "About the Scheme" is not the scheme's description (unused, logged);
-  // the hero has no alt text and its file returns 404.
+  // portal LINK block. The standfirst is heroText, now the board's sentence
+  // (§130; `intro: "static"` until then, when heroText said something else).
+  // TODO(review): backend — the hero has no alt text.
   "/study/pm-vidyalaxmi": {
     slug: "pm-vidyalaxmi-scheme",
-    intro: "static",
+    intro: "heroText",
     sections: { "section-pmv-about": { textTitle: "About", linkBlocks: true } },
   },
   // The last three Study at NID children (STAGE-0-NOTES §76), the same pattern.
-  // Life at NID: the standfirst is "Overview" (the first section no rule
-  // claims); each board section is its same-titled CMS section, whole.
-  // TODO(review): editor — the document also has "Extracurricular Activities"
-  // (orderIndex 7), a one-line duplicate of "Extra Curricular Activities";
-  // unused and logged.
+  // Life at NID: each board section is its same-titled CMS section, whole. The
+  // standfirst is heroText: every section is claimed, so there is no first
+  // unclaimed section to take it from (with "Extracurricular Activities"
+  // unmatched, its first paragraph was the standfirst; §132).
   "/study/life-at-nid": {
     slug: "life-at-nid",
+    intro: "heroText",
     sectionImages: true,
     sections: {
       "section-life-hostel": { textTitle: "Hostel" },
@@ -302,7 +348,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-life-guest-house": { textTitle: "Guest House" },
       "section-life-health-care": { textTitle: "Health Care" },
       "section-life-counselling": { textTitle: "Counselling" },
-      "section-life-extra-curricular": { textTitle: "Extra Curricular Activities" },
+      "section-life-extra-curricular": { textTitle: "Extracurricular Activities" },
     },
   },
   // Academic Notifications: the standfirst is heroText (the text block would
@@ -314,48 +360,35 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     intro: "heroText",
     sections: { "section-notifications-downloads": { textTitle: "Notifications", linkBlocks: true } },
   },
-  // Young Designers: no standfirst (`intro: "static"`, §127). Three CMS images are
-  // refused by id, so a new upload shows with no code change (§77): the hero
-  // is a 1298 × 337 banner with its text baked in, which the hero crop cuts;
-  // About's and Convocation Messages' are square portraits the 684:330 row
-  // would crop (§76).
-  // TODO(review): backend — a photograph with alt text for the hero and for
-  // each section; the board's sentence in heroText (it is the SEO description).
+  // Young Designers: the standfirst is heroText. The images show as sent
+  // (§132): the hero is a 1298 × 337 banner with its text baked in, which the
+  // hero crop cuts, and About's and Convocation Messages' are square portraits
+  // the 684:330 row crops (§76). The editors replace them; no refusal by id.
   "/study/young-designers": {
     slug: "young-designers",
-    intro: "static",
+    intro: "heroText",
     sectionImages: true,
-    rejectMedia: [
-      "cmu8sbyho0000c4o2sp7dwa73", // young-designers-hero.png, the banner
-      "cmu8sbynb0001c4o2eisw3llb", // young-designers-vijai-singh-katiyar.png
-      "cmu8sbyqs0003c4o2cwjp7wc1", // young-designers-ashok-mondal.png
-    ],
     sections: {
       "section-yd-about": { textTitle: "About", linkBlocks: true },
       "section-yd-disciplines": { textTitle: "Disciplines" },
       "section-yd-convocation": { textTitle: "Convocation Messages" },
     },
   },
-  // The fourth primary page (STAGE-0-NOTES §78). Research at NID is three CMS
-  // sections merged by meaning: the board's title, "About" as the body, the
-  // research_center list as the tiles. "Research at NID" (one sentence on the
-  // centres) is then the standfirst — the first SPECIFIC section no rule
-  // claims. The rail is the fixture's: the list has no NID Press, and it feeds
-  // the tiles. Both CMS heroes are other photographs (a railway coach render,
-  // the bamboo room), refused by id, so the page has no hero until a new upload
-  // (§127).
+  // The fourth primary page (STAGE-0-NOTES §78). Research at NID is two CMS
+  // sections merged by meaning under the board's title: "About" as the body,
+  // the research_center list as the tiles. The standfirst is heroText: the CMS
+  // retired "Research at NID", the section it used to come from (§132). The
+  // rail is the fixture's: the list has no NID Press, and it feeds the tiles.
+  // Both CMS heroes are other photographs (a railway coach render, the bamboo
+  // room); they show as sent until the editors replace them (§132).
   // TODO(review): backend — "About" should carry the board's full text (the
   // four Research Chairs, "mid-1960s"); upload the board's photo as hero 1;
   // fix the list thumbnails of Natural Fiber and Railway (404, no alt text);
-  // the SEO description says "Six" centres, the list has seven; "About" and
-  // "Research at NID" share orderIndex 1.
+  // heroText (the standfirst) says "Six" centres, the list has seven.
   "/research": {
     slug: "research-publications",
     subPagesKey: "static",
-    rejectMedia: [
-      "cmu8sd8g60000omo2x1x7q57g", // research-landing-hero-1.jpg, a railway coach render
-      "cmu8sd8ij0001omo277uxzi4o", // research-landing-hero-2.jpg, the bamboo room
-    ],
+    intro: "heroText",
     sections: {
       "section-research-at-nid": {
         structuredKey: "research_center",
@@ -369,14 +402,16 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // Services" is the standfirst (its paragraph 1, §69's rule) and the IDS body
   // (the rest, with its FAQ PDF as a CTA); "IDS Resources" — two films, the
   // clients list and the completed projects (PDFs) — is a links section in CMS
-  // order. Each contact goes to the section its label names; the Continuing
-  // Education Programme's three are dropped and logged. "Continuing Education
-  // Programme" and "National Design Business Incubator" are not on the board:
-  // unused, logged. TODO(designer): both; backend — contacts per section.
+  // order. "Continuing Education Programme" and "National Design Business
+  // Incubator" are not on the board: they follow in CMS order (appendText,
+  // §130). Each contact goes to the section its label names, so the Continuing
+  // Education Programme's three now sit beside its section.
+  // TODO(designer): both sections; backend — contacts per section.
   "/consulting": {
     slug: "consulting-and-entrepreneurship",
     subPagesKey: "static",
     contactsTo: "sections",
+    appendText: true,
     sections: {
       "section-consulting-ids": { textTitle: "Integrated Design Services", afterIntro: true, linkBlocks: true },
       "section-consulting-resources": { textTitle: "IDS Resources", linkBlocks: true },
@@ -410,13 +445,17 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   // The sixth primary page (STAGE-0-NOTES §81): no sections on the board. The
   // standfirst is "About", claimed BY TITLE: it and "Overview" tie at orderIndex
-  // 1, so "the first section" would be whichever the API sent first. Overview,
-  // Explore (five child links) and the Pride of NID person list have no slot:
-  // unused, logged. TODO(review): backend — break the tie.
+  // 1, so "the first section" would be whichever the API sent first. "Explore"
+  // (five LINK blocks referencing the children's pages) renders as a section of
+  // links after the standfirst (appendText, §130); the rail beside it is the
+  // navigation's eight. The Pride of NID person list has no slot: unused,
+  // logged. TODO(review): backend — break the tie; designer — Explore repeats
+  // five of the rail's eight.
   "/people": {
     slug: "people",
     subPagesKey: "static",
     introTitle: "About",
+    appendText: true,
     sections: {},
   },
   // The first People child (§95): heroText the standfirst, Members whole, each
@@ -536,27 +575,73 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-rti-key-documents": { textTitle: "Key Documents", linkBlocks: true },
     },
   },
+  // Knowledge Management Centre (§125), CMS-owned since 9 Dec 2026 (§130): a
+  // seven-section document whose titles are the fixture's. "About" block 1 is
+  // the standfirst (the mission paragraph), blocks 2–3 the About section; each
+  // other section is its same-titled CMS section, whole, LINK blocks its links.
+  // The fixture's "Contact us" has no CMS section, so in LIVE the route puts
+  // the page's contacts in About's column 4. The CMS writes the board's tables
+  // as lines of text ("Per Day Membership: Rs. 250/-"), and they render so.
+  // TODO(review): content — Quick Links' and E-Resources' "E-Resources" link is
+  // nid.edu's old page, not /kmc/e-resources (a page reference would route
+  // here); backend — a table block (§125).
+  "/kmc": {
+    slug: "knowledge-management-centre",
+    appendText: true,
+    sections: {
+      "section-kmc-about": { textTitle: "About", afterIntro: true },
+      "section-kmc-quick-links": { textTitle: "Quick Links", linkBlocks: true },
+      "section-kmc-design-classics": { textTitle: "Design Classic Collection", linkBlocks: true },
+      "section-kmc-services": { textTitle: "Services", linkBlocks: true },
+      "section-kmc-database": { textTitle: "KMC Database", linkBlocks: true },
+      "section-kmc-e-resources": { textTitle: "E-Resources", linkBlocks: true },
+      "section-kmc-guidelines": { textTitle: "Guidelines" },
+    },
+  },
 };
 
-/** The research centres (§79), one config each, from the fixture's slices: every
- *  centre's document has ONE "About" section whose paragraphs are the board's
- *  sections, so each fixture section claims its paragraphs of it, guarded by
- *  the count (§59: any other count and every slice is left out, loudly, §127). The standfirst is heroText — "About" is claimed. The
+/** A research centre (§79): heroText the standfirst, one rule per CMS section
+ *  the board has a slot for, by its title, and every other titled CMS section
+ *  a section of its own in CMS order (appendText, §130). Until December 2026
+ *  each document was one "About" whose paragraphs were sliced into the board's
+ *  sections; now the CMS sends titled sections, and a board section it does
+ *  not send (ICIC's Approach, Bamboo's Activities, IPR's Role and Recognition,
+ *  NID Press's Catalogue) is not shown in LIVE — their words are in About. The
  *  CMS slug is the route's in PATH_BY_CMS_SLUG, else the route slug itself. */
+function researchCentre(slug: ResearchCentre, sections: Record<string, string>): [string, PageMergeConfig] {
+  const path = researchPath(slug);
+  return [
+    path,
+    {
+      slug: cmsSlugOf(path) ?? slug,
+      intro: "heroText",
+      appendText: true,
+      sections: Object.fromEntries(
+        Object.entries(sections).map(([key, textTitle]) => [`section-${slug}-${key}`, { textTitle }]),
+      ),
+    },
+  ];
+}
+
 function researchCentreConfigs(): Record<string, PageMergeConfig> {
+  // Each centre's rules, keyed by the fixture section's last id part. Keyed by
+  // ResearchCentre, so a centre that builds without an entry fails tsc. Inside
+  // the function, not a module const: PAGE_CONFIG calls this during its own
+  // initialisation, above any const declared below it.
+  const rules: Record<ResearchCentre, Record<string, string>> = {
+    "natural-fiber": { about: "About", "mission-vision": "Mission & Vision" },
+    icic: { about: "About" },
+    bamboo: { about: "About" },
+    // The CMS orders About, Vision & Mission, Focus Areas, Student & Faculty
+    // Engagement, Projects: the extras land between and after the board's two.
+    railway: { about: "About", "focus-areas": "Focus Areas" },
+    handloom: { about: "About", purpose: "Purpose" },
+    ipr: { about: "About" },
+    "nid-press": { about: "About" },
+  };
   return Object.fromEntries(
-    (Object.entries(RESEARCH_CENTRE_SLICES) as Array<[ResearchCentre, (typeof RESEARCH_CENTRE_SLICES)[ResearchCentre]]>).map(
-      ([slug, { of, sections }]) => {
-        const path = researchPath(slug);
-        const config: PageMergeConfig = {
-          slug: cmsSlugOf(path) ?? slug,
-          intro: "heroText",
-          sections: Object.fromEntries(
-            Object.entries(sections).map(([id, blocks]) => [id, { textTitle: "About", blocks, of }]),
-          ),
-        };
-        return [path, config];
-      },
+    (Object.entries(rules) as Array<[ResearchCentre, Record<string, string>]>).map(([slug, sections]) =>
+      researchCentre(slug, sections),
     ),
   );
 }

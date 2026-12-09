@@ -63,7 +63,12 @@ export async function PrimaryTemplate({
   const sections = page.sections
     .map((s) => (moved && s.id === contactsIn ? { ...s, contacts: [...s.contacts, ...page.contacts] } : s))
     .filter(hasContent);
-  const below = subPages === "below-intro";
+  // With no hero, "beside-hero" has nothing to sit beside: the rail stood alone
+  // in column 1 with columns 2–4 empty for its whole height (/research in LIVE,
+  // where the CMS's heroes are refused, §127). The page then takes People's
+  // layout, links three-up in columns 2–4 below the standfirst (§81). A page
+  // with a hero, every fixture among them, is unchanged.
+  const below = subPages === "below-intro" || (!hero && derived.subPageLinks.length > 0);
   const contactSlot = !moved && page.contacts.length > 0 && (
     <GridItem span={1} start="2-laptop" {...staticMark(slots.contacts)}>
       <ContactList contacts={page.contacts} />

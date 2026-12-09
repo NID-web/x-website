@@ -8863,7 +8863,8 @@ nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new 
 
 ### The pages
 
-Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. FIXTURE and LIVE
+Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. (`/kmc` is CMS-owned
+since §130; `/kmc/e-resources` still fixture-only.) FIXTURE and LIVE
 render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
 nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
 grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
@@ -9173,7 +9174,8 @@ render its `<h1>`.
 Each is static in LIVE and marked, a backend ask, not an exception:
 
 - Fixture-only pages: `/programmes/ctl`, `/programmes/industry-online`, `/consulting/outreach`,
-  `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc`, `/kmc/e-resources`.
+  `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
+  until §130).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
 - Home: the 13 tiles with no CMS section (study, academic, national-importance, alumni,
   drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research,
@@ -9181,14 +9183,15 @@ Each is static in LIVE and marked, a backend ask, not an exception:
 - Key-info fact rows: the three campuses' Programmes, the 14 labs' Faculty, B.Des `KEY_INFO`,
   Natural Fiber and Railway, the five Study children, History's India Report row.
 - Director's Message pull quotes (two). The AFD demo Resources section.
-- The Apply rail button on B.Des and M.Des.
+- The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
 five-block "About" into "About", "The Three Campuses" and "Visiting NID", and renamed each campus
 page's "About" to "About the Campus". `page-config.ts` follows: the campuses `blocks` shim is gone
 and the three campus rules read "About the Campus". Left unmapped and logged as unused, because
 they overlap a detail list the page already draws: Bengaluru's SPECIFIC "Research Labs", and
-Ahmedabad's and Gandhinagar's SPECIFIC "Workshops, Labs & Facilities".
+Ahmedabad's and Gandhinagar's SPECIFIC "Workshops, Labs & Facilities". (Mapped in §130: they do not
+overlap.)
 
 **Known limit: an unpublished page is blank without JavaScript.** A static route that calls
 `notFound()` is prerendered with status 404, `noindex`, and an HTML body that holds only the
@@ -9221,6 +9224,20 @@ search result reaches it. Server-rendering it would mean a per-route `generateSt
   the rest are the pages in the build log's "removed in LIVE" lines, plus Home (no still), the
   student awards (fixture portraits gone), the campus pages (CMS bodies under the new titles), and
   the research centres (a later slice of one CMS section carries no heading).
+
+### Follow-up, 7 Dec 2026: two layout holes the removal left
+
+- **Research centres: one CMS section, folded back to one.** (Superseded by §130: the slicing and
+  `foldUntitledSlices` are gone.) Each centre's CMS document is one "About"
+  section of two or three TEXT blocks with no sub-headings; the config slices it into the board's titled
+  sections. Only the first slice takes the CMS's title, so the next rendered as a section with an empty
+  title column. `foldUntitledSlices` (cms-only.ts) joins a slice that lost its heading to the section
+  before it, which is what the CMS sends. Only a slice whose fixture section had a title folds: the
+  Director's Message continues untitled on its board and is unchanged. LIVE only, as the rest of this pass.
+- **A primary page with no hero takes People's layout.** "beside-hero" left the sub-page rail alone in
+  column 1 with columns 2–4 empty for its height (/research, both CMS heroes refused). With no hero and
+  sub-pages to show, PrimaryTemplate uses "below-intro" (§81). Every fixture has a hero, so FIXTURE builds
+  are unchanged; /kmc has no hero but no sub-pages either.
 
 ## 128. Safari's text-only zoom stretched the home hero to a square
 
@@ -9260,3 +9277,209 @@ it, and the hero, which stretched to row 1 at 3 and 4 columns (`laptop:h-full`),
   predicts, so it holds for any zoom; it resets to 1 on every run, so it lets go when the zoom is
   undone; without JavaScript the heading breaks the word, as before. At 100% and at the panel's
   sizes no word overflows, so the factor stays 1 and nothing changes.
+
+## 129. B.Des, M.Des and Ph.D read the CMS's `programme` records; the menu's missing slugs
+
+**The backend retired three pages, 9 Dec 2026** (NID-backend `prisma/retire-pages.ts`): `bdes`,
+`mdes` and `phd` are soft-deleted and 404, their content moved to the `programme` records
+`bachelor-of-design`, `master-of-design` and `doctorate`. Under §127 the LIVE build reported all three
+routes UNPUBLISHED and withdrew every link to them. The routes keep their short names; only the
+CMS slugs change, in `page-config.ts` and `PATH_BY_CMS_SLUG` (`pages.ts`). `sitemap.json` holds routes,
+not CMS slugs, and the discipline loaders key on the discipline records' `-bdes`/`-mdes` suffix, so
+neither changes.
+
+**The menu dropped five more items that have a route.** `PATH_BY_CMS_SLUG` had no entry for
+`curriculum-objectives`, `fdp`, `international`, `faculty` or `knowledge-management-centre`; each
+document is published, and each route is built. (The `programmes/…` prefix in the build log's
+"menu dropped" list is the log's `parent/child` format, not the slug.) Added. KMC's entry is for links
+only: `/kmc` stays fixture-only (§125) although the CMS now serves a seven-section document for it, a
+backend ask. (Reversed the same day: §130 makes `/kmc` CMS-owned.) With it the CMS menu has nine sections, and the summary's "menu lacks kmc" is gone.
+
+The `yet-to-confirm-*` items are left unrouted on purpose: the editors rename them in the CMS.
+
+**What the new documents change.** They are shaped differently from the Generic Pages they replace:
+B.Des and M.Des send "About", a STRUCTURED "Faculties & Disciplines" and an "Apply" section; Ph.D sends
+"About" and "Apply". Nothing in `page-config.ts` reads the new "Apply" sections yet, so:
+- B.Des: "About" block 2 still becomes the Apply section's body, but the old document's Apply link
+  is not in it, and is removed in LIVE (§127). The rail's Apply button is unchanged (static, §127 B).
+  (§130 reads B.Des's "Apply" for both.)
+- M.Des: no "Disciplines" prose section any more; the records still fill the cards (19).
+- `/programmes`: its list rule asks for `structuredKey: "programme"`, but the CMS types the curated
+  "Programmes" list `static`, so it still matches nothing and LIVE shows no cards. Five of its six
+  items would now route; switching the key is a separate decision. (Decided: §130.)
+
+**Verified** (LIVE, `nidapi.smartdiner.co`): `tsc` and `npm run lint` clean; build exit 0, 187 pages,
+251 documents fetched, 0 failed; no UNPUBLISHED; `MENU CMS, 9 sections`; the three pages render with the
+CMS's titles as their `<h1>`, 8 and 19 discipline cards on B.Des and M.Des.
+
+## 130. CMS-first: a section the CMS sends shows, under its own title, in CMS order
+
+**Decided 9 Dec 2026 (Sohrab):** whatever the CMS sends for a CMS-owned page shows. The LIVE build
+log had pages where a board section was "removed in LIVE" while the document sent the same content
+under another title or shape ("unused api sections"). This pass maps those, and still adds no
+fixture fallback (§127): a slot the CMS does not feed stays empty.
+
+### The mechanism (page-adapter.ts)
+
+- **`appendText`** (opt-in per page, as `appendSections`). Every titled SPECIFIC section no rule
+  claims becomes a `text` section of its own, id `section-cms-<api section id>`: TEXT blocks the
+  body, LINK blocks its links (as `linkBlocks`). It goes after the page section fed by the nearest
+  CMS section before it in orderIndex order; before any fed section, in front of the next one fed;
+  with none fed at all, at the end. So a document with more sections than the board has slots reads
+  in CMS order around the board's own. On: the seven research centres, Curriculum Objectives,
+  International, Charter, Consulting, People, KMC.
+- **A LINK block that references a page** (`referencedItem` whose slug routes) is a page link. A
+  text section of links alone is the CMS's section (People's "Explore"); it no longer falls back.
+- **`itemParent` on a structured rule** turns a fixture `text` slot into `cards` in LIVE, items
+  hanging off that parent: History's convocation. `CARD_KIND_BY_PARENT` gains History → Thumb.
+- **The sub-page rail consumes its STRUCTURED list only when it adopts it.** Programmes' `static`
+  list is both its children and its programme cards; the rail refuses it (no Industry & Online), so
+  the cards rule can take it. Side effect, log only: About's "Explore About NID" list, which its
+  rail also refuses, is now listed as unused instead of silently consumed.
+- **Renumbering moved after the identity checks.** The adapter no longer renumbers `order` when it
+  appends; `cmsOnly` does, last. The trap, met on the first build: renumbering made every fixture
+  section after an appended one a new object, and `cmsOnly` finds fixture content by identity (§127),
+  so it read Charter's untouched "The Ten Mandates" as CMS-fed and logged its "lead-in text" instead
+  of the section. The same was latent in `appendSections`. Nothing renders by `order`.
+- **The research-centre slicing is gone.** The CMS now sends titled sections (Natural Fiber, Railway,
+  Handloom); each centre has one rule per board slot by its title, plus `appendText`.
+  `RESEARCH_CENTRE_SLICES`, the fixture's `cms`/`of` fields and `foldUntitledSlices` (§127's
+  follow-up) are deleted. ICIC, Bamboo, IPR and NID Press still send one "About": it fills the About
+  slot whole, and the board's Approach, Activities, Role and Recognition are now logged as removed —
+  their words are in About, which is what the page showed before too.
+
+### Per page
+
+| Route | Now (LIVE) |
+|---|---|
+| `/programmes/curriculum-objectives` | "About" in the board's slot; the four numbered objectives follow as sections |
+| `/programmes/international` | "About" the standfirst; Collaboration Models ← "How We Collaborate" (by meaning); the five other SPECIFIC sections in CMS order; "Partner Institutions" in its slot |
+| `/study/admission` | the four sections under the board's own titles; standfirst heroText; the section images as sent (the "image needed" placeholders: no longer refused, §131) |
+| `/research/handloom`, `/railway`, `/natural-fiber` | each CMS section in its slot or as its own section: Railway 5, Natural Fiber 7, Handloom 2 |
+| `/about/history` | "History of NID" whole in the Origins slot; convocation by `structuredKey`: 48 unlinked Thumb cards, three-up |
+| `/about/campuses/*` | Bengaluru's "Research Labs" and Gandhinagar's and Ahmedabad's "Workshops, Labs & Facilities" in their slots |
+| `/about/charter` | "Mission, Vision, Values" after Mandate |
+| `/consulting` | "Continuing Education Programme" and "National Design Business Incubator" after IDS Resources; CEP's three contacts now land beside its section (`contactsTo: "sections"`) |
+| `/people` | "Explore" (five page links) after the standfirst |
+| `/study/pm-vidyalaxmi` | standfirst heroText, now the board's sentence |
+| `/programmes/bdes` | the CMS's "Apply" (text, portal button); the rail's Apply reads its link too |
+| `/programmes` | the `static` list as five cards; Industry & Online stays out until its slug routes |
+| `/kmc` | CMS-owned (below) |
+
+**The campus sections do not overlap the detail lists.** Bengaluru has no slot for
+`labAndFacilities` (its four teaching labs are logged, no board slot); "Research Labs" is e-Kalpa and
+Digital Hampi. On Gandhinagar and Ahmedabad the CMS's prose and the detail list share the one slot,
+as the board draws it: the prose is the body, the routable records the column-4 links. None of the
+lab records routes today, so the slot draws no record links; Gandhinagar's KMC and ICNF page links
+stay (structure, §127 C).
+
+**Not shown, on purpose:**
+- International's STRUCTURED "Partner Directory": 100 `partner` records with no route, no
+  thumbnail, a location each. No card or list on this site fits 100 unlinked names, and grouping
+  them by region on the client is out (groupBy arrives grouped). TODO(designer).
+- `/study`: the document is one "About"; it sends nothing for Academic Notifications, Life at NID
+  or PM Vidyalaxmi, which stay removed. Its block 2 has no slot (logged).
+- History's "The India Report", "The Sarabhais", "Past Directors" text slots: the CMS has none.
+
+### `/kmc` is CMS-owned
+
+Its document's seven sections carry the fixture's titles: "About" block 1 the standfirst, blocks 2–3
+About, the rest whole with their LINK blocks. Differences from the fixture, all the CMS's:
+- No "Contact us" section, so the route puts the page's contacts in About's column 4, labelled (the
+  secondary pages' place); under the standfirst, unlabelled, three would be bare addresses. The
+  contacts' `personName` ("Dr. Lalitha Poluru, Head KMC") has no slot and is dropped (logged).
+- The tables are lines of text ("**Per Day Membership:** Rs. 250/-"); the CMS has no table block.
+- A hero (three, alt text present); the fixture has none.
+- The four files §125 held back serve from CMS media and show; the fixture still holds them back.
+- "E-Resources" in Quick Links and "Browse E-Resources" link nid.edu's old page in a new tab, not
+  `/kmc/e-resources`. TODO(review): content — a page reference would route here.
+
+### Shown as sent: placeholder copy
+
+"Content need to be provided or added by NID" is the whole of Railway's "Projects", Admission's M.Des
+and Ahmedabad's "Workshops, Labs & Facilities", and the last block of International's "Student
+Experiences" and "Student Exchange at NID". The front end does not filter copy. TODO(review):
+content, before the 15 Dec beta.
+
+### Known limits
+
+- A CMS `<ul><li>` collapsed to one paragraph (richText dropped both tags). Fixed in §131.
+- A route cannot clamp or anchor an appended section: its id is the CMS's section id.
+- GATE counts the 48 convocation cards as unlinked (`/about/history/<slug> ×48`); they have no
+  page by design.
+
+### Verified (9 Dec 2026)
+
+`tsc` and `npm run lint` clean. LIVE build in a scratch copy (`nidapi.smartdiner.co`): exit 0, 187
+pages, every `[locale]` route `●`/`○`, 252 documents, 0 failed, no UNPUBLISHED. `REMOVED` 43 units on
+22 pages → 36 on 18; `STATIC` 102 on 41 → 90 on 40 (/kmc's 11 gone); `GATE` 51 → 99 (the convocation
+cards). "Unused api sections" is now none on every page above but International ("Partner
+Directory"), People ("Pride of NID"), B.Des ("Faculties & Disciplines"), the campuses ("Other
+Campuses", and Ahmedabad's placeholder "Disciplines") and About ("Explore About NID", above).
+Each page's built HTML checked: one `<h1>`, the sections and their order as listed.
+FIXTURE build (scratch, no `.env.local`): exit 0, 94 pages; `/kmc` and History render their
+fixtures as before. Not byte-compared (test R): every change is in the LIVE-only adapter and
+`cmsOnly`, or a route prop that a FIXTURE section does not use.
+
+## 131. The CMS's lists render as lists; Admission's placeholder images are the editors' to remove
+
+**Lists.** International's "How We Collaborate" and Ph.D's About are each one TEXT block that is a
+`<ul>` of `<li>`s; `richText` dropped both tags, so each read as one run-on paragraph (§130, known
+limits). `richText` now keeps `ul`, `ol` and `li` beside `strong`/`em`, and `richParagraphs` puts
+every list on a body block of its own, because `Prose` draws a chunk as a list only when the list is
+the whole chunk ("<p>Intro</p><ul>…</ul>" becomes two blocks). Flat lists only: a nested list would
+split mid-list; no document sends one. Every LIVE body read through `richParagraphs` gains it:
+sections, articles, faculty bios, discipline text. No fixture passes list HTML through it, so the
+FIXTURE build is unchanged. The adapter's "stripped" note now lists only tags the body loses; it
+used to name `<strong>` and `<em>` too, which were always kept.
+
+**Admission's images.** §130 refused the CMS's "image needed" placeholder by media id on
+`/study/admission`. Decided 9 Dec 2026 (Sohrab): the editors remove the placeholder images in the
+CMS instead; the front end shows what the CMS sends. `rejectMedia` is gone from Admission's config.
+Until the editors act, the four sections show the placeholder image. The other `rejectMedia` entries
+are real photographs refused for a crop or caption; Young Designers' and Research's went too (§132),
+the labs' and CEP's stay.
+
+## 132. The final mapping pass: every section the CMS sends, and the standfirsts it has
+
+**Decided 9 Dec 2026 (Sohrab)**, after the §131 LIVE check sorted every removed unit and unused
+section into "missing in the CMS" and "a front-end mapping issue". This pass closes the second list.
+
+| Route | Was (LIVE) | Now |
+|---|---|---|
+| `/study/life-at-nid` | "Extra Curricular Activities" removed: the CMS titles it "Extracurricular Activities". Unclaimed, it was also the standfirst's source, so the standfirst was SAC's first paragraph and the other four blocks were dropped | the section in its slot, whole; the standfirst is heroText (with every section claimed there is no unclaimed one to take it from) |
+| `/about` | "About" block 1 the standfirst, blocks 2–6 dropped (no slot) | blocks 2–6 a text section under "About", right after the standfirst (`appendText`, below) |
+| `/programmes/mdes`, `/phd` | "Apply" unused; the rail's button the fixture's URL (M.Des) or a LINK block About no longer has (Ph.D) | "Apply" a section of its own with a filled button, and the rail's button reads its LINK, as B.Des (§130). Ph.D's "Apply" is one LINK block and no text: the section is its button alone |
+| `/study/young-designers` | no standfirst (`intro: "static"`); the hero and two section images refused by id | standfirst heroText; the three images as sent |
+| `/research` | no standfirst (its source, "Research at NID", is retired); both heroes refused by id | standfirst heroText; hero[0] as sent |
+
+**`appendText` and the standfirst's section.** The standfirst takes block 1 of the first SPECIFIC
+section no rule claims, which consumes the section; appendText skipped consumed sections, so
+About's blocks 2–6 had nowhere to go. Now, on an `appendText` page, when no `afterIntro` rule takes
+the blocks after the standfirst, they become a text section (`afterIntro`'s filtering, the CMS's
+title) and open the page, before every board section: it is the standfirst's own section, and CMS
+order puts it first. Without `appendText` they are still dropped and logged, as before: a page that
+has not opted in gets no section its board does not draw. Of the `appendText` pages only About gains
+one; the others' standfirst sections are one block, or have an `afterIntro` rule (KMC).
+
+**The images are the editors' to replace**, as Admission's (§131): Young Designers' 1298 × 337
+banner has its text baked in and the hero crop cuts it; its two portraits are square in a 684:330
+row; Research's heroes are a railway coach render and the bamboo room. They show as sent until new
+uploads arrive. `rejectMedia` stays on the labs and CEP (not part of this decision).
+
+**FIXTURE.** M.Des and Ph.D gain an "Apply" section in their fixtures, the CMS's own wording, so the
+FIXTURE build matches LIVE (both fixtures are snapshots of their documents, §70). Nothing else changes
+in FIXTURE: the other edits are LIVE-only config and the adapter.
+
+
+### Verified (9 Dec 2026)
+
+`tsc` and `npm run lint` clean. LIVE build in a scratch copy (`nidapi.smartdiner.co`): exit 0, 187
+pages, 252 documents, 0 failed, no UNPUBLISHED. `REMOVED` 36 units on 18 pages → 32 on 16 (Research's
+hero and standfirst, Young Designers' standfirst, Life at NID's section; Life at NID keeps two removed
+Hostel contact links the CMS does not send). `STATIC` 90 on 40 → 88 on 38. Against the §131 log only
+these five pages' lines change; About is the only `appendText` page that gains a section. Built
+HTML: one `<h1>` on each; About's "About" carries five paragraphs; M.Des and Ph.D each have an
+"Apply" section and two portal links (section and rail); Ph.D's About lists render as `<ul>`.
+FIXTURE build (scratch, no `.env.local`): exit 0, 94 pages; M.Des and Ph.D render their new "Apply"
+sections and rail buttons, one `<h1>` each. `npm run verify:a11y` (scratch): 27 passed, 0 failed.

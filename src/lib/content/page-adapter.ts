@@ -55,6 +55,11 @@ export interface SectionMergeRule {
    *  section key (backend ask AL4, §100): the rule matches by order, so a
    *  document that loses this list would feed it the next one of the same type. */
   requireTitle?: string;
+  /** The parent every item hangs off, for a fixture section with no items to
+   *  inherit one from. With it a fixture `text` section becomes a `cards`
+   *  section in LIVE: History's convocation records fill a slot the board
+   *  draws as prose (§130). */
+  itemParent?: string;
 }
 
 /** A SPECIFIC section's TEXT blocks feed a fixture `text` section's body.
@@ -136,9 +141,11 @@ function personRefs(as: ApiSection | undefined): CardRef[] {
 
 /** A section's LINK blocks as links (TextMergeRule.linkBlocks): an absolute
  *  `url` is an external link; no url but a `media` file is a document link
- *  carrying the file's URL (documents.ts). A block with neither, or no label,
- *  is counted as unusable. Ids are `link-cms-<block id>`: getPage checks the
- *  files among them before the page renders (§76). */
+ *  carrying the file's URL (documents.ts); neither, but a `referencedItem`
+ *  whose slug has a route, a page link (People's "Explore", §130). Any other
+ *  block, or one with no label, is counted as unusable. Ids are
+ *  `link-cms-<block id>`: getPage checks the files among them before the page
+ *  renders (§76). */
 function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: number } {
   const links: Link[] = [];
   let unusable = 0;
@@ -152,7 +159,12 @@ function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: numb
     } else if (label && b.media && file && /^https?:\/\//.test(file)) {
       const link: CmsFileLink = { id: `link-cms-${b.id}`, label, targetType: "document", document: b.media.id, file };
       links.push(link);
-    } else unusable++;
+    } else {
+      const path = b.referencedItem ? pathOfCmsSlug(b.referencedItem.slug) : undefined;
+      const page = path ? pageIdOf(path) : undefined;
+      if (label && page) links.push({ id: `link-cms-${b.id}`, label, targetType: "page", page });
+      else unusable++;
+    }
   }
   return { links, unusable };
 }
@@ -216,6 +228,15 @@ export interface PageMergeConfig {
    *  arbitrary sections into a designed page. A named section the API does not
    *  send appends nothing, so a page with no CMS renders its fixture exactly. */
   appendSections?: AppendRule[];
+  /** Every titled SPECIFIC section no rule claims becomes a `text` section of
+   *  its own — TEXT blocks the body, LINK blocks its links, as `linkBlocks` —
+   *  id `section-cms-<api section id>`. Each goes after the page section fed
+   *  by the nearest CMS section before it (or before the one fed by the
+   *  nearest after it), so a document with more sections than the board has
+   *  slots reads in CMS order (§130). The standfirst's own section, when no
+   *  rule takes its blocks after the standfirst, opens the page with them
+   *  (§132). Opt-in, as appendSections. */
+  appendText?: true;
 }
 
 export interface AppendRule extends SectionMergeRule {
@@ -224,8 +245,8 @@ export interface AppendRule extends SectionMergeRule {
   /** Inserted immediately after this FIXTURE section; several naming the same
    *  one keep their config order. */
   after: string;
-  /** The parent every item hangs off. A replaced section inherits its fixture
-   *  items' parent; an appended one has none to inherit. */
+  /** Required here: a replaced section inherits its fixture items' parent; an
+   *  appended one has none to inherit. */
   itemParent: string;
 }
 
@@ -387,7 +408,8 @@ export function toPageResponse(
           rule.afterIntro &&
           rule.textTitle.trim().toLowerCase() === (introSection.title ?? "").trim().toLowerCase(),
       );
-      if (rest.length && !restRuled) {
+      // appendText shows them as a section of their own (below), and logs it.
+      if (rest.length && !restRuled && !config.appendText) {
         const types = [...new Set(rest.map((b) => b.blockType))].join("/");
         log.notes.push(`dropped ${rest.length} ${types} block${rest.length === 1 ? "" : "s"}`);
       }
@@ -511,7 +533,9 @@ export function toPageResponse(
     const section = structured(api, { structuredKey: config.subPagesKey }, consumed);
     if (typeof section === "string") log.static.push(`subPages(${section})`);
     else {
-      consumed.add(section);
+      // Consumed only when adopted: a list the rail turns down is still free
+      // for a section rule — Programmes' `static` list is both its children
+      // and its programme cards, and the rail refuses it (no Industry & Online).
       const links: Array<{ label: string; href: string }> = [];
       for (const item of section.items ?? []) {
         const href = routeOf(item, undefined);
@@ -523,6 +547,7 @@ export function toPageResponse(
         .filter((href) => !links.some((l) => l.href === href));
       if (missing.length) log.static.push(`subPages(api lacks ${missing.join(",")})`);
       else {
+        consumed.add(section);
         derived = { ...derived, subPageLinks: links };
         log.api.push("subPages");
       }
@@ -621,12 +646,16 @@ export function toPageResponse(
 
   const sliced = new Set<ApiSection>();
   const titled = new Set<ApiSection>();
+  /** Which page section each API section fed, so appendText can place the
+   *  sections no rule claims in CMS order. */
+  const fedBy = new Map<ApiSection, string>();
   const cmsTitle = (as: ApiSection) => as.title?.trim() ?? "";
-  const textBody = (fs: Section, rule: TextMergeRule, name: string): Section => {
+  /** `found`: the API section, already chosen (appendText); otherwise the
+   *  SPECIFIC section titled `rule.textTitle`. */
+  const textBody = (fs: Section, rule: TextMergeRule, name: string, found?: ApiSection): Section => {
     const wanted = rule.textTitle.trim().toLowerCase();
-    const as = api.sections.find(
-      (s) => s.type === "SPECIFIC" && (s.title ?? "").trim().toLowerCase() === wanted,
-    );
+    const as =
+      found ?? api.sections.find((s) => s.type === "SPECIFIC" && (s.title ?? "").trim().toLowerCase() === wanted);
     if (!as) {
       log.static.push(`${name}(no api section titled "${rule.textTitle}")`);
       return fs;
@@ -660,6 +689,7 @@ export function toPageResponse(
         log.notes.push(`${name}: dropped ${other.length} ${types} block${other.length === 1 ? "" : "s"} (a list has no body)`);
       }
       log.api.push(`${name}(${linked.length} link block${linked.length === 1 ? "" : "s"})`);
+      fedBy.set(as, fs.id);
       return { ...fs, title: cmsTitle(as), items: linked };
     }
     // A cards section takes a body too: the lead-in above its cards (§78).
@@ -676,10 +706,12 @@ export function toPageResponse(
       const [from, to] = rule.blocks;
       texts = texts.slice(from - 1, to);
     }
-    // The body keeps its <strong>/<em>, and a run of "- " blocks is a list
-    // (format.ts; Prose.tsx renders both).
-    const body = joinBlocks(texts.map((t) => t.text).filter(Boolean)).body;
-    if (!body) {
+    // The body keeps its <strong>/<em> and its <ul>/<ol>, and a run of "- "
+    // blocks is a list too (format.ts; Prose.tsx renders them).
+    // A section of links alone is still the CMS's section (People's "Explore"):
+    // it renders its title and links, and no fixture body.
+    const body = joinBlocks(texts.map((t) => t.text).filter(Boolean)).body || undefined;
+    if (!body && !linked.length) {
       log.static.push(`${name}(api section "${rule.textTitle}" has no TEXT)`);
       return fs;
     }
@@ -687,7 +719,9 @@ export function toPageResponse(
     // log says so rather than the page quietly changing shape.
     const breaks = texts.reduce((n, t) => n + t.breaks, 0);
     if (breaks) log.notes.push(`${name}: ${breaks} authored paragraph break${breaks === 1 ? "" : "s"} kept`);
-    const tags = [...new Set(texts.flatMap((t) => t.tags))];
+    // Only what the body loses: p, strong, em and the list tags are kept as
+    // paragraphs or markup (richParagraphs).
+    const tags = [...new Set(texts.flatMap((t) => t.tags))].filter((t) => !/^(p|strong|em|ul|ol|li)$/.test(t));
     if (tags.length) log.notes.push(`${name}: stripped <${tags.join(">, <")}>`);
     // Not for a slice: several rules share its section, and each would take
     // the same photo. An IMAGE block looked at here is logged here, taken or
@@ -726,6 +760,7 @@ export function toPageResponse(
     // the slices after it continue the same section untitled.
     const title = name.endsWith(".body") ? fs.title : rule.blocks && titled.has(as) ? "" : cmsTitle(as);
     titled.add(as);
+    fedBy.set(as, fs.id);
     cmsBodies.add(fs.id);
     // The CMS's links replace the fixture's external and document ones in the
     // same place, in block order; with none, the fixture's stand (getPage then
@@ -826,7 +861,9 @@ export function toPageResponse(
       const fields = ["name", ...(designation ? ["designation"] : []), ...(photo ? ["photo"] : [])];
       log.api.push(`${name}#${i + 1}(${ref.slug}: ${fields.join(",")})`);
     });
-    return people.length ? { ...fs, title: cmsTitle(as), items: people } : fs;
+    if (!people.length) return fs;
+    fedBy.set(as, fs.id);
+    return { ...fs, title: cmsTitle(as), items: people };
   };
 
   // A section a detail list feeds is logged by the detail block below, once.
@@ -858,28 +895,37 @@ export function toPageResponse(
       return fs;
     }
     consumed.add(as);
-    if (fs.type === "rail") return railItems(fs, as, name, rule.keepTitle);
-    if (fs.type !== "cards") {
+    if (fs.type === "rail") {
+      const rail = railItems(fs, as, name, rule.keepTitle);
+      if (rail !== fs) fedBy.set(as, fs.id);
+      return rail;
+    }
+    if (fs.type !== "cards" && !(fs.type === "text" && rule.itemParent)) {
       log.static.push(`${name}(fixture section is ${fs.type}, not cards)`);
       return fs;
     }
 
     // cardKind() and pagePath() read an item's parent, so an API item takes the
-    // parent its fixture siblings hang off.
-    const parent = fs.items.find((i): i is Page => "parent" in i)?.parent ?? null;
+    // parent its fixture siblings hang off, or the rule's.
+    const parent =
+      rule.itemParent ?? (fs.type === "cards" ? fs.items.find((i): i is Page => "parent" in i)?.parent : undefined) ?? null;
     if (!parent) {
       log.static.push(`${name}(fixture items have no routable parent)`);
       return fs;
     }
     const items = toCards(as, rule, parent, name);
     if (!items) return fs;
+    fedBy.set(as, fs.id);
 
     // An API-fed section takes the API's title, unless the rule keeps the
     // fixture's. The fixture's links stay: the API has no link model for a
-    // section.
+    // section. A text slot's body rides along as a lead-in, which getPage
+    // removes in LIVE like any other (cms-only.ts).
     const title = rule.keepTitle ? fs.title : cmsTitle(as);
     log.api.push(`${name}${title === fs.title ? "" : `→"${title}"`}(${items.length})`);
-    return { ...fs, title, items };
+    return fs.type === "cards"
+      ? { ...fs, title, items }
+      : { id: fs.id, page: fs.page, order: fs.order, type: "cards", title, body: fs.body, items, links: fs.links, contacts: fs.contacts };
   }
 
   if (detail) {
@@ -946,6 +992,7 @@ export function toPageResponse(
     }
     const items = toCards(as, rule, rule.itemParent, name);
     if (!items) continue;
+    fedBy.set(as, rule.id);
     log.appended.push(`${rule.structuredKey} "${title}"(${items.length})`);
     const list = appendedAfter.get(rule.after) ?? [];
     list.push({
@@ -960,11 +1007,60 @@ export function toPageResponse(
     });
     appendedAfter.set(rule.after, list);
   }
+  // Appended sections arrive with order 0, and nothing is renumbered here:
+  // a renumbered fixture section is a new object, which cms-only.ts would read
+  // as CMS-fed. It renumbers the page once it has removed the fixture's (§130).
   page.sections = appendedAfter.size
-    ? sections
-        .flatMap((s) => [s, ...(appendedAfter.get(s.id) ?? [])])
-        .map((s, i) => ({ ...s, order: i + 1 }))
+    ? sections.flatMap((s) => [s, ...(appendedAfter.get(s.id) ?? [])])
     : sections;
+
+  if (config.appendText) {
+    // Walk the document in CMS order. A section a rule fed moves the anchor; a
+    // section nothing claimed follows the anchor, or, before any fed section,
+    // waits for the next one and goes in front of it. With none fed after it,
+    // it closes the page.
+    const after = new Map<string, Section[]>();
+    const before = new Map<string, Section[]>();
+    let anchor: string | undefined;
+    let waiting: Section[] = [];
+    // The standfirst's own section, when no rule takes the blocks after the
+    // one it used: those blocks open the page, right under the standfirst, so
+    // nothing the CMS sends is dropped for want of a slot (About NID's five
+    // paragraphs after its first, STAGE-0-NOTES §132).
+    let lead: Section | undefined;
+    for (const as of [...api.sections].sort((a, b) => a.orderIndex - b.orderIndex)) {
+      const fed = fedBy.get(as);
+      if (fed) {
+        if (waiting.length) before.set(fed, [...(before.get(fed) ?? []), ...waiting]);
+        waiting = [];
+        anchor = fed;
+        continue;
+      }
+      const isIntro = as === introPick?.section;
+      if (as.type !== "SPECIFIC" || (consumed.has(as) && !isIntro)) continue;
+      if (isIntro && !(as.blocks ?? []).some((b) => b !== introPick!.block)) continue;
+      const title = cmsTitle(as);
+      if (!title) {
+        // A section title is column 1 of the section's first row; none to show.
+        log.static.push(`appended:${as.id}(api section has no title)`);
+        continue;
+      }
+      const blank: Section = { id: `section-cms-${as.id}`, page: fixture.page.id, order: 0, type: "text", title: "", items: [], links: [], contacts: [] };
+      const rule: TextMergeRule = isIntro ? { textTitle: title, linkBlocks: true, afterIntro: true } : { textTitle: title, linkBlocks: true };
+      const made = textBody(blank, rule, `appended:"${title}"`, as);
+      if (made === blank) continue;
+      if (isIntro) lead = made;
+      else if (anchor) after.set(anchor, [...(after.get(anchor) ?? []), made]);
+      else waiting.push(made);
+    }
+    if (lead || after.size || before.size || waiting.length) {
+      page.sections = [
+        ...(lead ? [lead] : []),
+        ...page.sections.flatMap((s) => [...(before.get(s.id) ?? []), s, ...(after.get(s.id) ?? [])]),
+        ...waiting,
+      ];
+    }
+  }
 
   if (contactsTo === "sections") {
     const owner = (label: string) =>

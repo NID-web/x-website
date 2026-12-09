@@ -133,7 +133,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
   "/regulatory/rti": REGULATORY_RTI,
-  // Fixture-only, as CTL: KMC's links are added in the CMS later (§125).
+  // CMS-owned since §130; E-Resources is still fixture-only, as CTL (§125).
   "/kmc": KMC_PAGE,
   "/kmc/e-resources": KMC_E_RESOURCES,
   ...Object.fromEntries(
@@ -193,14 +193,14 @@ const DISCIPLINES: Record<string, { level: ProgrammeLevel; section: string }> = 
 };
 
 // The rail's Apply button (a filled Cta, the events rail's `apply` link). Only
-// a real URL renders it: the CMS's own LINK block in the named section where it
-// has one (Ph.D), else the fixture's (Ph.D's is the snapshot of that link).
+// a real URL renders it: the CMS's own LINK block in its "Apply" section (B.Des
+// §130, M.Des and Ph.D §132), else the fixture's.
 // The header's Apply points at /study/admission (APPLY_HREF, nav-content.ts),
 // the page that explains admissions; these buttons go straight to the portal.
 const APPLY: Record<string, { href: string; linkIn?: string }> = {
-  "/programmes/bdes": { href: ADMISSIONS_URL },
-  "/programmes/mdes": { href: ADMISSIONS_URL },
-  "/programmes/phd": { href: ADMISSIONS_URL, linkIn: "About" },
+  "/programmes/bdes": { href: ADMISSIONS_URL, linkIn: "Apply" },
+  "/programmes/mdes": { href: ADMISSIONS_URL, linkIn: "Apply" },
+  "/programmes/phd": { href: ADMISSIONS_URL, linkIn: "Apply" },
 };
 
 // Key info a board draws that the CMS does not serve (B.Des only; a page with no

@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const ABOUT = "section-kmc-about";
 const CONTACT = "section-kmc-contact";
 const GUIDELINES = "section-kmc-guidelines";
 
@@ -23,16 +24,20 @@ const GUIDELINES = "section-kmc-guidelines";
  * page as it reads (STAGE-0-NOTES §125). The anchors are what the menu rows,
  * the Home tile and nid.edu's own fragments land on (src/lib/kmc.ts). The
  * page's contacts sit in Contact us, each under its label: three of them are
- * campus addresses the link alone would not name.
+ * campus addresses the link alone would not name. The CMS sends no "Contact
+ * us" section, so in LIVE they go to About's column 4, the secondary pages'
+ * place for them (STAGE-0-NOTES §130); unlabelled under the standfirst, three
+ * of the five would be bare addresses.
  */
 export default async function KmcPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
+  const contactsIn = response.page.sections.some((s) => s.id === CONTACT) ? CONTACT : ABOUT;
   return (
     <PrimaryTemplate
       response={response}
-      contactsIn={CONTACT}
-      labelledContacts={new Set([CONTACT, GUIDELINES])}
+      contactsIn={contactsIn}
+      labelledContacts={new Set([contactsIn, GUIDELINES])}
       anchors={{
         "section-kmc-design-classics": "design-classics",
         "section-kmc-services": "services",

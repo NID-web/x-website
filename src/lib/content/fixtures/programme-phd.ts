@@ -2,12 +2,13 @@
 // snapshot of the CMS document (30 Sep 2026) as the adapter renders it, so FIXTURE and
 // LIVE show the same content today. It is not a design source.
 //
-// "About" block 1 is the standfirst and blocks 2–4 the About section; its LINK block
-// (Apply via NID Admissions) is the rail's Apply button (getPage.ts).
+// "About" block 1 is the standfirst and the rest the About section. "Apply" is one
+// LINK block (Apply via NID Admissions): the section's button and the rail's
+// (getPage.ts, STAGE-0-NOTES §132).
 import type { PageResponse } from "@/lib/content-model";
 import { PAGE_ID } from "@/lib/content/pages";
 import { mediaAsset } from "@/lib/media";
-import { PUBLISHED, programmeDerived, textSection } from "@/lib/content/fixtures/programme-parts";
+import { ADMISSIONS_URL, PUBLISHED, programmeDerived, textSection } from "@/lib/content/fixtures/programme-parts";
 
 export const PROGRAMME_PHD: PageResponse = {
   page: {
@@ -29,6 +30,16 @@ export const PROGRAMME_PHD: PageResponse = {
         "About",
         "<strong>Practice-led Research</strong> involves original investigation undertaken to gain new knowledge mostly by means of practice; creative outcomes may include artefacts such as objects, images, film, fashion, music, design collections, models, samples, prototypes, digital media, performances, and exhibitions. <strong>Theory-led Research</strong> focuses on advancing knowledge about or within practice through textual thesis work.\n\n<strong>Full-time PhD</strong> — <strong>Duration:</strong> maximum 3 years, extendable to 5. <strong>Residence:</strong> campus residence required, eligible for occasional financial support. <strong>Part-time PhD</strong> — maximum 5 years, extendable to 7; presence required for scheduled coursework; ineligible for financial support; working professionals must provide an <strong>Employer's No-Objection Certificate</strong>.\n\nThe curriculum aims to foster original research, deepen understanding of design methods, further NID's pedagogic principles, enable advanced research collaboration, and contribute to design for dignity and service to society.",
       ),
+      {
+        id: "section-phd-apply",
+        page: PAGE_ID.programmePhd,
+        order: 2,
+        type: "text",
+        title: "Apply",
+        items: [],
+        links: [{ id: "link-phd-apply", label: "Apply via NID Admissions", targetType: "external", url: ADMISSIONS_URL }],
+        contacts: [],
+      },
     ],
     contacts: [],
     seoTitle: "Ph.D | National Institute of Design",

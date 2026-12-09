@@ -163,5 +163,10 @@ export function cmsOnly(
     return [out];
   });
 
+  // Renumbered here, after the identity checks above and never before them:
+  // the adapter leaves its appended sections at order 0 so that every fixture
+  // section it kept is still the fixture's own object (STAGE-0-NOTES §130).
+  page.sections = page.sections.map((s, i) => (s.order === i + 1 ? s : { ...s, order: i + 1 }));
+
   return { response: { ...response, page }, removed };
 }
