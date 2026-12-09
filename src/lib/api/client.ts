@@ -1,18 +1,35 @@
 // The one door to the CMS API. Server-only by construction: every caller is a
-// Server Component or generateMetadata, run at build time in Node — so browser
-// CORS never applies, and the site stays static (no `NEXT_PUBLIC_` variable, no
-// client fetch).
+// Server Component or generateMetadata, run in Node at build time and, since
+// STAGE-0-NOTES §133, again when `next start` refreshes a page from the CMS
+// (ISR) — so browser CORS never applies (no `NEXT_PUBLIC_` variable, no client
+// fetch).
 //
-// Under `next dev` a CMS that is down, slow or wrong costs nothing: every
-// failure becomes one `[cms]` warning and a null, and the caller keeps its
-// static content. In a LIVE build (CMS_API_URL set) the same failure ends the
-// build — a fallback there ships a fraction of the site with exit 0
-// (build-mode.ts). CMS_REQUIRED=true also throws under `next dev`.
+// A failure means three different things:
+//   LIVE build     it ends the build — a fallback there ships a fraction of the
+//                  site with exit 0 (build-mode.ts);
+//   next start     it throws, and Next keeps serving the page's last good
+//                  version (§133): never a fixture, never an empty page;
+//   next dev       one `[cms]` warning and a null, and the caller keeps its
+//                  static content. CMS_REQUIRED=true throws here too.
+//
+// Responses are cached with tags (cmsCached, cms-tags.ts) in a LIVE build and
+// on the server that serves it, refreshed after CMS_REVALIDATE_SECONDS or when
+// the CMS's webhook revalidates a tag (src/app/api/revalidate/route.ts).
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { IS_BUILD, report, strictBuild } from "@/lib/api/build-mode";
+import {
+  IS_BUILD,
+  cmsCacheOn,
+  cmsRevalidateSeconds,
+  liveRuntime,
+  report,
+  runtimeFailure,
+  strictBuild,
+} from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
+import { CMS_TAG, tagsFor } from "@/lib/api/cms-tags";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
  *  p99 1.9s alone, 8.6s at worst with 24 requests in flight (STAGE-0-NOTES
@@ -31,8 +48,18 @@ export function cmsBaseUrl(): URL | null {
   }
 }
 
+/** A CMS request that failed while `next start` refreshed a page. Thrown, not
+ *  returned: Next then keeps the page's last good version (§133). */
+export class CmsUnavailable extends Error {
+  override name = "CmsUnavailable";
+}
+
 function fail(path: string, reason: string): null {
   report({ t: "doc", path, ok: false, reason });
+  if (liveRuntime()) {
+    runtimeFailure(path, reason);
+    throw new CmsUnavailable(`[cms] ${path}: ${reason}`);
+  }
   if (strictBuild()) {
     throw new Error(
       `[cms] FETCH FAILED — ${path}: ${reason}. ` +
@@ -52,9 +79,10 @@ function fail(path: string, reason: string): null {
  *  response to .next/cache/fetch-cache with a one-year lifetime and serves it
  *  back to the next build — measured: a hand-edited cache entry reached the
  *  built page with no request made. CI restores .next/cache between deploys, so
- *  CMS edits would never ship. `cache: "no-store"` avoids that but makes the
- *  route dynamic, and the worker ignores experimental.isrFlushToDisk. A plain
- *  Node request is invisible to Next: no data cache, and the route stays static. */
+ *  CMS edits never shipped (§84). `cache: "no-store"` avoids that but makes the
+ *  route dynamic. A plain Node request is invisible to Next's implicit fetch
+ *  cache; what is cached, and for how long, is decided once, in cmsCached
+ *  below, under a key no earlier build shares (§133). */
 function get(url: URL): Promise<{ status: number; body: string; retryAfter?: string }> {
   const request = url.protocol === "http:" ? httpRequest : httpsRequest;
   return new Promise((resolve, reject) => {
@@ -78,7 +106,7 @@ function get(url: URL): Promise<{ status: number; body: string; retryAfter?: str
   });
 }
 
-// ── Build only: one limiter, 429s waited out, transient failures retried ─────
+// ── One limiter, 429s waited out, transient failures retried ─────────────────
 // The per-worker memo below still leaves a build over the API's 100 requests a
 // minute once a page reads records one request each (the programme pages'
 // disciplines, STAGE-0-NOTES §70): measured 72 fetches and five HTTP 429s, and a
@@ -88,6 +116,12 @@ function get(url: URL): Promise<{ status: number; body: string; retryAfter?: str
 // to MAX_ATTEMPTS. When attempts run out the fetch fails like any other, and a
 // LIVE build still stops (§65). `next dev` and FIXTURE builds neither queue nor
 // wait: dev never retries, and FIXTURE never fetches.
+//
+// `next start` (§133) shares the limiter — every CMS entry of a build goes
+// stale at the same moment, and one visit can refresh a page's dozens — but
+// never waits out a 429 and retries a transient failure once, after 1s: a
+// visitor may be waiting on that render, and a failed refresh costs nothing,
+// since the page keeps its last good version and the next visit tries again.
 //
 // A timeout, a dropped connection or a 502/503/504 is transient too (§84): five
 // requests sent together after a 60s Retry-After were held past 10s, and each
@@ -101,14 +135,16 @@ const MAX_ATTEMPTS = 5;
 const TRANSIENT_ATTEMPTS = 3;
 const TRANSIENT_BACKOFF_MS = 2000;
 const TRANSIENT_STATUS = new Set([502, 503, 504]);
+const RUNTIME_BACKOFF_MS = 1000;
 let inFlight = 0;
 const waiting: Array<() => void> = [];
 
-/** Runs `task` in one of this worker's CMS request slots during a build; runs
- *  it straight away otherwise. A freed slot passes directly to the next waiter,
- *  so a newcomer cannot slip in between and push past the limit. */
+/** Runs `task` in one of this process's CMS request slots during a build or on
+ *  a LIVE server; runs it straight away under `next dev`. A freed slot passes
+ *  directly to the next waiter, so a newcomer cannot slip in between and push
+ *  past the limit. */
 export async function withCmsSlot<T>(task: () => Promise<T>): Promise<T> {
-  if (!IS_BUILD) return task();
+  if (!IS_BUILD && !liveRuntime()) return task();
   if (inFlight < MAX_IN_FLIGHT) inFlight++;
   else await new Promise<void>((resolve) => waiting.push(resolve));
   try {
@@ -150,7 +186,8 @@ function transientReason(outcome: { status: number } | Error): string | null {
  *  the slot is held through every wait, since releasing it would let the queue
  *  fire straight back into the limit. Returns the last response, with how many
  *  attempts and ms it took; throws TransientFailure when the last of
- *  TRANSIENT_ATTEMPTS fails too. Outside a build, one attempt, as it was. */
+ *  TRANSIENT_ATTEMPTS fails too. On a LIVE server one retry of a transient
+ *  failure and no 429 wait; under `next dev` one attempt. */
 export async function retrying<T extends { status: number; retryAfter?: string }>(
   request: () => Promise<T>,
   path: string,
@@ -169,6 +206,11 @@ export async function retrying<T extends { status: number; retryAfter?: string }
     const ms = Date.now() - started;
     const reason = transientReason(outcome);
     if (!IS_BUILD) {
+      if (reason && attempt === 1 && liveRuntime()) {
+        waited += RUNTIME_BACKOFF_MS;
+        await new Promise((resolve) => setTimeout(resolve, RUNTIME_BACKOFF_MS));
+        continue;
+      }
       if (outcome instanceof Error) throw outcome;
       return { ...outcome, attempt, waited };
     }
@@ -199,33 +241,82 @@ export async function retrying<T extends { status: number; retryAfter?: string }
   }
 }
 
-// cache(): generateMetadata and the page both ask for the same document, and a
-// build must make one request per path, not one per caller — the API allows
-// 100 requests a minute per IP. React's cache() lasts ONE render, though, so on
-// its own every page re-fetched the chrome: measured 24 requests each for
-// site-config, contact-details, collaborations and home?locale=en, 125 in one
-// build, and the requests past the limit timed out. During a build the result
-// is also kept per worker process for the whole build (a build is a fresh
-// process); `next dev` keeps only the per-render cache, so edits still show.
+// ── The tagged cache (STAGE-0-NOTES §133) ────────────────────────────────────
+// In a LIVE build and on the server that serves it, a CMS response is stored
+// under the build's own key with its tags (cms-tags.ts) and a revalidate time.
+// A page's cached copy takes the tags and the shortest revalidate of what it
+// read, so it refreshes when a tag it used is revalidated, or a visit comes
+// after CMS_REVALIDATE_SECONDS (measured in the §133 spike: the routes report
+// that revalidate, and the prerendered .meta files carry the tags).
+//
+// Only what the CMS sent is stored, parsed and checked against its guard, so a
+// response that breaks the contract is never kept. Never anything built from
+// it: cms-only.ts and the static markers find fixture content by object
+// identity (§127), and a value read back from the cache is a copy.
+//
+// NID_CMS_CACHE_KEY is new for every build (scripts/with-cms-cache.mjs) and
+// inlined by next.config.ts, so the server reads the entries its build wrote
+// and no entry an earlier build stored is ever read again (§84's leak).
+const CACHE_KEY = process.env.NID_CMS_CACHE_KEY || "unkeyed";
+let isrReported = false;
+
+/** `load` through the tagged cache when it is on; straight through otherwise
+ *  (`next dev`, FIXTURE, CMS_REVALIDATE_SECONDS=off).
+ *
+ *  Make this call in every render that needs the value. A per-process memo
+ *  belongs INSIDE `load`, never around this call: a build worker renders many
+ *  pages, and a page that got its value from a memo instead of from here
+ *  records neither the tags nor the revalidate time, so it is never refreshed.
+ *
+ *  Nested inside another cmsCached `load`, Next skips the inner read and the
+ *  inner tags do not reach the outer entry (measured, §133): the published
+ *  index relies on it. */
+export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<T>): Promise<T> {
+  const seconds = cmsRevalidateSeconds();
+  if (!isrReported) {
+    isrReported = true;
+    report({ t: "isr", seconds: cmsCacheOn() ? seconds : null });
+  }
+  if (!cmsCacheOn() || seconds === null) return load();
+  return unstable_cache(load, ["cms", CACHE_KEY, ...key], {
+    tags: [CMS_TAG, ...tags.filter((tag) => tag !== CMS_TAG)],
+    revalidate: seconds,
+  })();
+}
+
+// The per-process memo, inside the cache. generateMetadata and the page both
+// ask for the same document, and a build must make one request per path, not
+// one per caller — the API allows 100 requests a minute per IP. React's cache()
+// lasts ONE render, though, so on its own every page re-fetched the chrome:
+// measured 24 requests each for site-config, contact-details, collaborations
+// and home?locale=en, 125 in one build, and the requests past the limit timed
+// out. During a build the result is also kept per worker process for the whole
+// build (a build is a fresh process). On a server the cache above is the
+// memory; `next dev` keeps only the per-render cache, so edits still show.
 const buildMemo = new Map<string, Promise<unknown>>();
+
+function memoised<R>(key: string, load: () => Promise<R>): Promise<R> {
+  if (!IS_BUILD) return load();
+  let pending = buildMemo.get(key) as Promise<R> | undefined;
+  if (!pending) {
+    pending = load();
+    buildMemo.set(key, pending);
+  }
+  return pending;
+}
 
 export const cmsFetch = cache(async function cmsFetch<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
 ): Promise<T | null> {
-  if (!IS_BUILD) return fetchDocument(path, guard);
-  let pending = buildMemo.get(path) as Promise<T | null> | undefined;
-  if (!pending) {
-    pending = fetchDocument(path, guard);
-    buildMemo.set(path, pending);
-  }
-  return pending as Promise<T | null>;
+  return cmsCached(["doc", path], tagsFor(path), () => memoised(path, () => fetchDocument(path, guard)));
 });
 
 /** A page document's 404, which is an answer and not a failure: the backend
  *  serves a document only while it is published, not deleted and not expired
  *  (PublicPageService.getBySlug), so 404 means "not published" (STAGE-0-NOTES
- *  §127). */
+ *  §127). Cached like a document, under the document's tag: publishing it
+ *  again revalidates the tag, and the page comes back (§133). */
 export const NOT_PUBLISHED = "not-published" as const;
 
 /** cmsFetch for a CMS-owned PAGE document (published.ts): a 404 returns
@@ -236,14 +327,9 @@ export const cmsFetchPage = cache(async function cmsFetchPage<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
 ): Promise<T | typeof NOT_PUBLISHED | null> {
-  if (!IS_BUILD) return fetchDocument(path, guard, true);
-  const key = `page:${path}`;
-  let pending = buildMemo.get(key) as Promise<T | typeof NOT_PUBLISHED | null> | undefined;
-  if (!pending) {
-    pending = fetchDocument(path, guard, true);
-    buildMemo.set(key, pending);
-  }
-  return pending;
+  return cmsCached(["page", path], tagsFor(path), () =>
+    memoised(`page:${path}`, () => fetchDocument(path, guard, true)),
+  );
 });
 
 /** Sections and STRUCTURED items in a response, for the build summary. */

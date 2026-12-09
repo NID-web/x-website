@@ -16,7 +16,7 @@
 // Known limitation: `awardYear` is null on every record, so there is one group,
 // not one per year.
 import type { MediaAsset, PageResponse } from "@/lib/content-model";
-import { report } from "@/lib/api/build-mode";
+import { logDetail, report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import { awardDetail, isPublicContentResponse, type CardRef } from "@/lib/api/types";
@@ -29,6 +29,7 @@ import { AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-a
 import { routeTitle } from "@/lib/nav-content";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { STUDENT_AWARDS_SLUG, pageDocument, publishedIndex } from "@/lib/content/published";
+import { renderMemo } from "@/lib/content/render-memo";
 
 export { AWARDS_SECTION };
 
@@ -180,7 +181,7 @@ async function loadAwards(): Promise<AwardsResponse | null> {
   };
   const gated = gatePage(response);
 
-  console.info(
+  logDetail(
     `[cms] ${PATH}: ${apiLine}` +
       ` · rows ${rows.length}` +
       (api
@@ -202,12 +203,12 @@ async function loadAwards(): Promise<AwardsResponse | null> {
   };
 }
 
-// Memoised per process, like the archive: the gallery and About both read it.
-let awards: Promise<AwardsResponse | null> | undefined;
+// Memoised like the archive (render-memo.ts): the gallery and About both read it.
+const awards = renderMemo(loadAwards);
 
 /** The gallery, or null when its document is not published (§127). */
 export function getAwards(): Promise<AwardsResponse | null> {
-  return (awards ??= loadAwards());
+  return awards();
 }
 
 /** About's Student Awards section: its own selection (which students), the

@@ -11,7 +11,7 @@
 import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
 import type { HomeTile } from "@/lib/home-content";
 import { builtHref, cardHref, contactCta, ctaProps } from "@/lib/content/links";
-import { report } from "@/lib/api/build-mode";
+import { logDetail, report } from "@/lib/api/build-mode";
 import { cardKind, pagePath } from "@/lib/content/pages";
 
 export interface RouteAudit {
@@ -223,5 +223,5 @@ export function logMissingRoutes(path: string, audit: RouteAudit) {
   const list = [...audit.missing]
     .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
     .map(([prefix, paths]) => `${prefix} ×${paths.size}`);
-  console.info(`[routes] ${path}: ${list.join(", ")}`);
+  logDetail(`[routes] ${path}: ${list.join(", ")}`);
 }

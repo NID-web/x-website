@@ -8,9 +8,12 @@ import { articleRedirect, articlePath, articleSlugs, getArticle, isEventArticle 
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Exactly the slugs getArticle builds, and nothing else: an unknown slug is a
-// 404 at the edge, never a render — the route gate links only these (links.ts).
-export const dynamicParams = false;
+// The build prerenders every slug the feed names. A slug the CMS adds later
+// renders on its first visit and is then cached like the rest (STAGE-0-NOTES
+// §133); any other slug is a 404 from the cached feed (getArticle returns null
+// before asking the CMS for a record). The route gate links the feed's slugs
+// only (links.ts).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await articleSlugs()).map((slug) => ({ slug }));

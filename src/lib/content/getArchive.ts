@@ -12,7 +12,7 @@
 // whose section is DYNAMIC with a year grouping (GroupBy has no "year"; "month"
 // is the mosaic's), or a grouped endpoint.
 import type { Link, Page, PageResponse } from "@/lib/content-model";
-import { report } from "@/lib/api/build-mode";
+import { logDetail, report } from "@/lib/api/build-mode";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import type { CardRef } from "@/lib/api/types";
 import { yearInIndia } from "@/lib/content/format";
@@ -27,6 +27,7 @@ import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { publishedIndex } from "@/lib/content/published";
+import { renderMemo } from "@/lib/content/render-memo";
 
 export { ARCHIVE_SECTION };
 
@@ -183,7 +184,7 @@ async function loadArchive(): Promise<ArchiveResponse> {
   const gated = gatePage(response);
 
   const reject = thumbs.rejected.length ? `, thumb rejected ${thumbs.rejected.length} (${thumbs.rejected.join("; ")})` : "";
-  console.info(
+  logDetail(
     `[cms] ${PATH}: ` +
       (live
         ? `api=items(${LISTED_TYPES.map((t) => `${t} ${listed.served[t]}`).join(", ")})`
@@ -206,12 +207,12 @@ async function loadArchive(): Promise<ArchiveResponse> {
   };
 }
 
-// Memoised per process, like the article feed: the archive page and the
-// listing's Archive row both need it, and it reads only build-time data.
-let archive: Promise<ArchiveResponse> | undefined;
+// Memoised like the article feed (render-memo.ts): the archive page and the
+// listing's Archive row both need it.
+const archive = renderMemo(loadArchive);
 
 export function getArchive(): Promise<ArchiveResponse> {
-  return (archive ??= loadArchive());
+  return archive();
 }
 
 // TODO(review): designer — "Older" opens the whole archive. Should it be its

@@ -1,21 +1,37 @@
-// Which CMS-owned pages are published in this build (STAGE-0-NOTES §127). A page
-// document that answers 404 is not published — the backend serves one only
-// while it is PUBLISHED, not deleted and not expired — and one with no title
-// cannot render its <h1>, so it is treated the same. Either way the route is not
-// generated (its page.tsx calls notFound()), nothing links it, the build summary
-// lists it under UNPUBLISHED, and the build does not fail. No fixture stands in.
+// Which CMS-owned pages are published (STAGE-0-NOTES §127). A page document
+// that answers 404 is not published — the backend serves one only while it is
+// PUBLISHED, not deleted and not expired — and one with no title cannot render
+// its <h1>, so it is treated the same. Either way the page is a 404 (its
+// page.tsx calls notFound()), nothing links it, the build summary lists it
+// under UNPUBLISHED, and the build does not fail. No fixture stands in.
 //
-// The route gate is synchronous and per build worker, so it has to know before
-// any page gates a link: every loader that gates links awaits publishedIndex()
-// first, as it awaits articleFeed() or labIndex(). The index asks for every
-// CMS-owned document once; each one is the same request its page makes, shared
-// through cmsFetchPage's memo and the build cache, so a build makes no extra
-// requests. FIXTURE: no request, everything published.
-import { report } from "@/lib/api/build-mode";
-import { NOT_PUBLISHED, cmsFetchPage } from "@/lib/api/client";
+// The route gate is synchronous, so it has to know before any page gates a
+// link: every loader that gates links awaits publishedIndex() first, as it
+// awaits articleFeed() or labIndex(). FIXTURE: no request, everything published.
+//
+// Pages regenerate one at a time on the server (§133), and the index is what
+// keeps them agreeing. It is ONE cached entry, tagged PUBLISHED_TAG, read by
+// every page through the chrome, so every page's cached copy carries that tag.
+// When the CMS reports a status change (published, unpublished, deleted,
+// expired, renamed, retitled), the webhook revalidates the tag and every page
+// regenerates on its next visit, withdrawing or restoring its links. Between
+// webhooks the index refreshes after CMS_REVALIDATE_SECONDS like any entry.
+//
+// The documents inside are fetched through cmsFetchPage, nested in the index's
+// cached load: Next then skips their cached copy, and their tags stay off the
+// index (measured, §133). Were they on it, every page would carry every
+// document's tag, and editing one page's body would regenerate the whole site.
+// Refreshing the index re-asks for every CMS-owned document, about 40
+// requests; at build they are the same requests the pages make, shared through
+// the build memo and the build cache. A backend endpoint listing the published
+// slugs would make it one request (DEVELOPER-MANUAL, backend asks).
+import { logDetail, report } from "@/lib/api/build-mode";
+import { PUBLISHED_TAG } from "@/lib/api/cms-tags";
+import { NOT_PUBLISHED, cmsCached, cmsFetchPage } from "@/lib/api/client";
 import { isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
 import { registerUnpublished } from "@/lib/content/links";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
+import { renderMemo } from "@/lib/content/render-memo";
 
 /** The student awards gallery reads its own document (getAwards.ts), outside
  *  PAGE_CONFIG; it is CMS-owned all the same. */
@@ -43,27 +59,30 @@ export async function pageDocument(slug: string): Promise<PageDocument> {
   return { api: doc };
 }
 
-let index: Promise<ReadonlyMap<string, string>> | undefined;
+/** [route, why it is not published] for every CMS-owned page that is not.
+ *  An array, not a Map: it is stored in the cache as JSON. */
+async function loadIndex(): Promise<Array<[string, string]>> {
+  const entries = Object.entries(CMS_PAGES);
+  const docs = await Promise.all(entries.map(([, slug]) => pageDocument(slug)));
+  const unpublished: Array<[string, string]> = [];
+  entries.forEach(([path, slug], i) => {
+    const doc = docs[i]!;
+    if (!("unpublished" in doc)) return;
+    unpublished.push([path, doc.unpublished]);
+    report({ t: "unpublished", path, slug, reason: doc.unpublished });
+  });
+  if (unpublished.length) {
+    logDetail(`[cms] not published, a 404 and linked from nowhere: ${unpublished.map(([p, why]) => `${p} (${why})`).join(", ")}`);
+  }
+  return unpublished;
+}
+
+const index = renderMemo(async () => new Map(await cmsCached(["published-index"], [PUBLISHED_TAG], loadIndex)));
 
 /** Route → why it is not published, for every CMS-owned page that is not;
- *  registered with the route gate before it resolves. */
-export function publishedIndex(): Promise<ReadonlyMap<string, string>> {
-  return (index ??= (async () => {
-    const entries = Object.entries(CMS_PAGES);
-    const docs = await Promise.all(entries.map(([, slug]) => pageDocument(slug)));
-    const unpublished = new Map<string, string>();
-    entries.forEach(([path, slug], i) => {
-      const doc = docs[i]!;
-      if (!("unpublished" in doc)) return;
-      unpublished.set(path, doc.unpublished);
-      report({ t: "unpublished", path, slug, reason: doc.unpublished });
-    });
-    registerUnpublished(unpublished.keys());
-    if (unpublished.size) {
-      console.info(
-        `[cms] not published, not generated: ${[...unpublished].map(([p, why]) => `${p} (${why})`).join(", ")}`,
-      );
-    }
-    return unpublished;
-  })());
+ *  registered with this render's route gate before it resolves. */
+export async function publishedIndex(): Promise<ReadonlyMap<string, string>> {
+  const unpublished = await index();
+  registerUnpublished(unpublished.keys());
+  return unpublished;
 }

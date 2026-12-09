@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
 import { PAGE_TIMEOUT_S, onceAcrossBuild } from "./src/lib/api/build-cache";
+import { cmsRevalidateSeconds } from "./src/lib/api/build-mode";
 import { routing } from "./src/i18n/routing";
 import { academicsRedirects } from "./src/lib/legacy-redirects";
 
@@ -108,7 +109,26 @@ function announceMode(phase: string) {
     );
     return;
   }
-  console.info(`[cms] LIVE build — ${cmsUrl.host}${required ? " (CMS required)" : ""}`);
+  // STAGE-0-NOTES §133: a LIVE build is refreshed from the CMS after it ships,
+  // through a cache whose keys carry a per-build key (scripts/with-cms-cache.mjs).
+  // Without the key a build could read what an earlier one stored, the leak
+  // that kept CMS edits off the site before (§84), so a LIVE build refuses to
+  // run without it. cmsRevalidateSeconds() throws on a malformed value here,
+  // before a page is built.
+  const seconds = cmsRevalidateSeconds();
+  if (seconds !== null && !process.env.NID_CMS_CACHE_KEY?.trim()) {
+    throw new Error(
+      `[cms] BUILD REFUSED — NID_CMS_CACHE_KEY is not set. A LIVE build runs through ` +
+        `scripts/with-cms-cache.mjs (npm run build), which gives each build its own cache key. ` +
+        `Run npm run build, not next build.`,
+    );
+  }
+  console.info(
+    `[cms] LIVE build — ${cmsUrl.host}${required ? " (CMS required)" : ""} · ` +
+      (seconds === null
+        ? "refresh OFF (CMS_REVALIDATE_SECONDS=off): every page static until the next build"
+        : `pages refresh from the CMS every ${seconds}s, and on the CMS webhook`),
+  );
 }
 
 // The only redirects are nid.edu's old Academics URLs, KMC's among them
@@ -142,8 +162,20 @@ export default async function config(phase: string): Promise<NextConfig> {
   const unoptimized = process.env.NEXT_IMAGE_UNOPTIMIZED === "1";
 
   return withNextIntl({
-    // Read back by src/lib/api/media.ts. Hostnames, not secrets.
-    env: { CMS_MEDIA_HOSTS: mediaHosts.join(",") },
+    // Inlined into the build. CMS_MEDIA_HOSTS is read back by
+    // src/lib/api/media.ts (hostnames, not secrets). The other three make the
+    // running server agree with the build that made it (STAGE-0-NOTES §133):
+    // the CMS it refreshes from, the cache key its entries were written under,
+    // and the refresh time the prerender manifest already holds. CMS_API_URL
+    // is the one that matters most: read at runtime, a LIVE build started
+    // without it would be FIXTURE to the server, and its next refresh would
+    // replace every CMS page with its fixture. (An origin, not a secret.)
+    env: {
+      CMS_API_URL: process.env.CMS_API_URL?.trim() ?? "",
+      CMS_MEDIA_HOSTS: mediaHosts.join(","),
+      NID_CMS_CACHE_KEY: process.env.NID_CMS_CACHE_KEY?.trim() ?? "",
+      CMS_REVALIDATE_SECONDS: process.env.CMS_REVALIDATE_SECONDS?.trim() ?? "",
+    },
     images: { remotePatterns, dangerouslyAllowLocalIP, ...(unoptimized ? { unoptimized } : {}) },
     // STAGE-0-NOTES §70, §91: during a build the CMS rate-limits (HTTP 429,
     // Retry-After 60s) and client.ts waits it out, so a page can take minutes.

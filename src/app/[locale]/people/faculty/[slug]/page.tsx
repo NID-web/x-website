@@ -6,10 +6,12 @@ import { facultyIndex, getFacultyMember } from "@/lib/content/getFaculty";
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Exactly the faculty list's people — the slugs facultyIndex registers with
-// the route gate (STAGE-0-NOTES §83). Anyone else is a 404 at the edge. A
-// static `by` segment beside this keeps the directory's views (§82).
-export const dynamicParams = false;
+// The faculty list's people — the slugs facultyIndex registers with the route
+// gate (STAGE-0-NOTES §83). One the CMS adds after the build renders on its
+// first visit (§133); anyone else is a 404 from the cached list, before any
+// record is asked for. A static `by` segment beside this keeps the
+// directory's views (§82).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await facultyIndex()).map((slug) => ({ slug }));

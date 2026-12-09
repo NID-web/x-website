@@ -8,9 +8,11 @@ type Params = { params: Promise<{ discipline: string }> };
 
 const LEVEL = "mdes";
 
-// Exactly the disciplines getDiscipline builds — the same list the route gate
-// links (STAGE-0-NOTES §72); anything else is a 404 at the edge.
-export const dynamicParams = false;
+// The disciplines getDiscipline lists — the same list the route gate links
+// (STAGE-0-NOTES §72). One the CMS adds after the build renders on its first
+// visit (§133); anything else is a 404 from the cached list, before any record
+// is asked for.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await disciplineSlugs(LEVEL)).map((discipline) => ({ discipline }));

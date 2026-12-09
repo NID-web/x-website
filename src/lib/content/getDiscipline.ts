@@ -9,6 +9,7 @@
 // Everything is read through cmsFetch, so through the build cache (§71): the
 // discipline list and records are the programme pages' own, and each person and
 // work record is one request per build however many pages show it.
+import { logDetail } from "@/lib/api/build-mode";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, PageResponse, Person, Section, UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
@@ -28,6 +29,7 @@ import { facultyIndex } from "@/lib/content/getFaculty";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { registerBuiltParams } from "@/lib/content/links";
+import { renderMemo } from "@/lib/content/render-memo";
 import { disciplineBase } from "@/lib/content/discipline-route";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { routeTitle } from "@/lib/nav-content";
@@ -73,25 +75,27 @@ type Card = { slug: string; name: string };
 
 /** Each programme's disciplines in the programme page's card order (faculty,
  *  then name). LIVE: the records; without the CMS, the demo alone, under the
- *  B.Des fixture's card order. Registered with the route gate, so a card or a
- *  band link reaches exactly the pages generateStaticParams builds. */
-const index = new Map<ProgrammeLevel, Promise<Card[]>>();
-export function disciplineIndex(level: ProgrammeLevel): Promise<Card[]> {
-  let pending = index.get(level);
-  if (!pending) {
-    pending = (async () => {
-      const live = await programmeDisciplines(level);
-      const cards: Card[] = live
-        ? live.groups.flatMap((g) => g.items.map((i) => ({ slug: i.slug, name: i.name })))
-        : level === "bdes"
-          ? fixtureCards().filter((c) => c.slug === DEMO_DISCIPLINE.slug)
-          : [];
-      registerBuiltParams(DISCIPLINE_ROUTE[level], cards.map((c) => disciplineBase(c.slug, level)));
-      return cards;
-    })();
-    index.set(level, pending);
-  }
-  return pending;
+ *  B.Des fixture's card order. Registered with this render's route gate, so a
+ *  card or a band link reaches exactly the pages the route renders. Memoised
+ *  per render (render-memo.ts). */
+async function loadCards(level: ProgrammeLevel): Promise<Card[]> {
+  const live = await programmeDisciplines(level);
+  return live
+    ? live.groups.flatMap((g) => g.items.map((i) => ({ slug: i.slug, name: i.name })))
+    : level === "bdes"
+      ? fixtureCards().filter((c) => c.slug === DEMO_DISCIPLINE.slug)
+      : [];
+}
+
+const index: Record<ProgrammeLevel, () => Promise<Card[]>> = {
+  bdes: renderMemo(() => loadCards("bdes")),
+  mdes: renderMemo(() => loadCards("mdes")),
+};
+
+export async function disciplineIndex(level: ProgrammeLevel): Promise<Card[]> {
+  const cards = await index[level]();
+  registerBuiltParams(DISCIPLINE_ROUTE[level], cards.map((c) => disciplineBase(c.slug, level)));
+  return cards;
 }
 
 /** The B.Des fixture's cards, in its board order: the demo's band without the CMS. */
@@ -309,7 +313,7 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   };
   const { response: gated, audit } = gatePage(response);
   const path = `${programmePath}/${base}`;
-  console.info(
+  logDetail(
     `[cms] ${path}: ${live ? "record" : "fixture"}${live && isDemo ? " + demo Resources" : ""} · ` +
       `rail ${keyInfo.length} · faculty ${source.people.length} · works ${source.studentWork.works.length}` +
       (log.length ? ` · ${log.join(" · ")}` : "") +
