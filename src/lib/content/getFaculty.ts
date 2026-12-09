@@ -36,6 +36,7 @@ import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { staticSlotsOf } from "@/lib/static-markers";
+import { publishedIndex } from "@/lib/content/published";
 
 const DOCUMENT = "/public/content/faculty";
 
@@ -80,7 +81,10 @@ function toPerson(source: FacultyPersonSource): Person {
  *  build process: the directory, the member index and every member page read
  *  the same answer. */
 let directoryOnce: Promise<Directory> | undefined;
-const directory = () => (directoryOnce ??= readDirectory());
+// publishedIndex() rides along: every faculty page and every page that awaits
+// facultyIndex() (getPage, getDiscipline) then gates links knowing which
+// CMS-owned pages are not published (published.ts, §127).
+const directory = () => (directoryOnce ??= Promise.all([readDirectory(), publishedIndex()]).then(([d]) => d));
 
 async function readDirectory(): Promise<Directory> {
   const notes: string[] = [];

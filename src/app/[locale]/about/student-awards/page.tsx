@@ -1,5 +1,6 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { AwardRow } from "@/components/cards/AwardRow";
 import { RowGroup } from "@/components/cards/RowGroup";
 import { GridItem } from "@/components/layout/GridItem";
@@ -14,7 +15,9 @@ import { AWARDS_SECTION, getAwards } from "@/lib/content/getAwards";
 import { staticMark } from "@/lib/static-markers";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { page } = await getAwards();
+  const awards = await getAwards();
+  if (!awards) return {};
+  const { page } = awards;
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription,
@@ -27,7 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * (getAwards.ts); nothing here sorts or buckets.
  */
 export default async function StudentAwardsPage() {
-  const { page, derived, groupedItems, siblingBandParent, staticSlots: slots } = await getAwards();
+  // Not published in the CMS: no page (STAGE-0-NOTES §127).
+  const awards = await getAwards();
+  if (!awards) notFound();
+  const { page, derived, groupedItems, siblingBandParent, staticSlots: slots } = awards;
   const groups = groupedItems[AWARDS_SECTION] ?? [];
 
   return (

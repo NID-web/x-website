@@ -96,8 +96,9 @@ export async function withSitemapSections(
   const rendered = groups.filter((g) => g.rows.length > 0);
   // markStatic: the menu's sections, and Quick Links unless a footer row (the CMS's in LIVE) joined it, are nav-content.ts's;
   // markStatic: Resources' rows are the CMS's lab list, under a heading of this file's.
-  markStatic(staticSlots, rendered.filter((g) => g.id !== RESOURCES.id && (g.id !== QUICK_LINKS.id || quick.every((row) => UNLISTED_PAGES.some((p) => p.href === row.href)))).map((g) => `section:${sectionId(g.id)}`), "static:nav-content.ts");
-  markStatic(staticSlots, `title:${sectionId(RESOURCES.id)}`, "static:getSitemap.ts#RESOURCES");
+  // Front-end structure, not content (§127): counted with NAV, kept in LIVE.
+  markStatic(staticSlots, rendered.filter((g) => g.id !== RESOURCES.id && (g.id !== QUICK_LINKS.id || quick.every((row) => UNLISTED_PAGES.some((p) => p.href === row.href)))).map((g) => `section:${sectionId(g.id)}`), "structure:nav-content.ts");
+  markStatic(staticSlots, `title:${sectionId(RESOURCES.id)}`, "structure:getSitemap.ts#RESOURCES");
   const last = rendered[rendered.length - 1]?.id;
   const sections: Section[] = rendered.map((group, i) => ({
     id: sectionId(group.id),

@@ -219,6 +219,30 @@ export const cmsFetch = cache(async function cmsFetch<T>(
     pending = fetchDocument(path, guard);
     buildMemo.set(path, pending);
   }
+  return pending as Promise<T | null>;
+});
+
+/** A page document's 404, which is an answer and not a failure: the backend
+ *  serves a document only while it is published, not deleted and not expired
+ *  (PublicPageService.getBySlug), so 404 means "not published" (STAGE-0-NOTES
+ *  §127). */
+export const NOT_PUBLISHED = "not-published" as const;
+
+/** cmsFetch for a CMS-owned PAGE document (published.ts): a 404 returns
+ *  NOT_PUBLISHED instead of failing the build. Everything else fails exactly as
+ *  cmsFetch does. List endpoints, the chrome and the records a list names stay
+ *  on cmsFetch: a 404 there means the CMS contradicts itself. */
+export const cmsFetchPage = cache(async function cmsFetchPage<T>(
+  path: `/${string}`,
+  guard: (v: unknown) => v is T,
+): Promise<T | typeof NOT_PUBLISHED | null> {
+  if (!IS_BUILD) return fetchDocument(path, guard, true);
+  const key = `page:${path}`;
+  let pending = buildMemo.get(key) as Promise<T | typeof NOT_PUBLISHED | null> | undefined;
+  if (!pending) {
+    pending = fetchDocument(path, guard, true);
+    buildMemo.set(key, pending);
+  }
   return pending;
 });
 
@@ -235,7 +259,17 @@ function counts(body: unknown) {
   return Array.isArray(b.items) ? { items: b.items.length } : {};
 }
 
-async function fetchDocument<T>(path: `/${string}`, guard: (v: unknown) => v is T): Promise<T | null> {
+async function fetchDocument<T>(path: `/${string}`, guard: (v: unknown) => v is T): Promise<T | null>;
+async function fetchDocument<T>(
+  path: `/${string}`,
+  guard: (v: unknown) => v is T,
+  notFoundIsAnswer: true,
+): Promise<T | typeof NOT_PUBLISHED | null>;
+async function fetchDocument<T>(
+  path: `/${string}`,
+  guard: (v: unknown) => v is T,
+  notFoundIsAnswer = false,
+): Promise<T | typeof NOT_PUBLISHED | null> {
   const base = cmsBaseUrl();
   if (!base) return null;
 
@@ -253,6 +287,10 @@ async function fetchDocument<T>(path: `/${string}`, guard: (v: unknown) => v is 
   }
   if (res.status === 429 && (res.attempt ?? 1) > 1) {
     return fail(path, `HTTP 429 after ${res.attempt} attempts, ${(res.waited ?? 0) / 1000}s waited (${url.href})`);
+  }
+  if (res.status === 404 && notFoundIsAnswer) {
+    report({ t: "doc", path, ok: true, notPublished: true });
+    return NOT_PUBLISHED;
   }
   if (res.status < 200 || res.status >= 300) return fail(path, `HTTP ${res.status}`);
 

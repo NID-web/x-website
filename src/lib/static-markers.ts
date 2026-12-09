@@ -23,6 +23,8 @@ export const STATIC_MARKERS: boolean = process.env.NEXT_PUBLIC_STATIC_MARKERS ==
 
 /** Slot id → where its content comes from ("fixture:history.ts#…",
  *  "static:home-content.ts#pride", "static:resources.ts#LAB_GROUPS", "public:/…").
+ *  A source starting "structure" is front-end structure — links to pages this
+ *  site builds, kept in LIVE (STAGE-0-NOTES §127) — and counts with NAV.
  *
  *  Slot ids: "title", "hero", "intro", "keyInfo", "keyInfo:<row label>",
  *  "contacts", "railLinks", "backNav", "derived.subPageLinks",
@@ -35,8 +37,10 @@ export type StaticSlots = Record<string, string>;
 export type StaticMark = { "data-static"?: string };
 
 /** The navigation boxes, counted on their own line: they stay static until the
- *  CMS sends the page tree (parent and children, NID-CONTEXT §8.1). */
-const NAV = new Set(["backNav", "derived.subPageLinks", "derived.siblingBand"]);
+ *  CMS sends the page tree (parent and children, NID-CONTEXT §8.1). Any slot
+ *  whose source is "structure…" joins them. */
+const NAV_SLOTS = new Set(["backNav", "derived.subPageLinks", "derived.siblingBand"]);
+const isNav = (slot: string, source: string) => NAV_SLOTS.has(slot) || source.startsWith("structure");
 
 /** Every back link names its destination from nav-content.ts's route table
  *  (BackNav's routeTitle), never from the CMS: there is no page tree to read. */
@@ -113,15 +117,17 @@ const ownContactsCell = (path: string, page: Page) =>
 export function staticSlotsOf(path: string, slots: StaticSlots, response?: Rendered): StaticSlots {
   const out: StaticSlots = response ? rendered(path, slots, response) : { ...slots };
   for (const [slot, source] of Object.entries(out)) {
-    if (source === "fixture") out[slot] = `fixture:${fixtureFile(path)}#${slot.replace(/^section:/, "")}`;
+    if (source === "fixture" || source === "structure") out[slot] = `${source}:${fixtureFile(path)}#${slot.replace(/^section:/, "")}`;
   }
+  const entries = Object.entries(out);
   report({
     t: "static",
     path,
     markers: STATIC_MARKERS,
-    content: Object.keys(out).filter((s) => !NAV.has(s)).length,
-    nav: Object.keys(out).filter((s) => NAV.has(s)).length,
-    slots: Object.keys(out),
+    content: entries.filter(([s, src]) => !isNav(s, src)).length,
+    nav: entries.filter(([s, src]) => isNav(s, src)).length,
+    slots: entries.filter(([s, src]) => !isNav(s, src)).map(([s]) => s),
+    navSlots: entries.filter(([s, src]) => isNav(s, src)).map(([s]) => s),
   });
   return out;
 }
@@ -155,7 +161,7 @@ function rendered(path: string, slots: StaticSlots, { page, derived, railLinks }
       ...(s.links.length ? [slots[`links:${s.id}`]] : []),
       ...(s.contacts.length ? [slots[`contacts:${s.id}`]] : []),
     ];
-    if (parts.length && parts.every(Boolean)) out[`column:${s.id}`] = "fixture";
+    if (parts.length && parts.every(Boolean)) out[`column:${s.id}`] = parts.every((p) => p!.startsWith("structure")) ? "structure" : "fixture";
     // Pull quotes exist only on fixtures (EditorialSection), beside a CMS body.
     if ((s as { pullQuote?: string }).pullQuote) out[`quote:${s.id}`] = "fixture";
   }

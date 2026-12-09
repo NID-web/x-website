@@ -92,7 +92,7 @@ export async function resourcesFixture(path: string): Promise<PageResponse | und
 /** One rule for every lab document (§104): no standfirst (heroText is an
  *  excerpt of block 1, logged unused), About whole, the named person a
  *  key-info row, the small heroes refused, and the document's contacts and
- *  heroes whole — empty means empty, never the fixture's. TODO(review): when RS4 brings a
+ *  heroes whole — empty means empty, never the fixture's (§127). TODO(review): when RS4 brings a
  *  real heroText, `intro: "heroText"`, CTL's way (§103). */
 export function labConfig(path: string): PageMergeConfig | undefined {
   const slug = labSlugOf(path);
@@ -102,7 +102,6 @@ export function labConfig(path: string): PageMergeConfig | undefined {
     intro: "static",
     namedContacts: "nameRow",
     rejectMedia: REFUSED_LAB_HEROES,
-    wholeHero: true,
     sections: { "section-lab-about": { textTitle: "About" } },
   };
 }

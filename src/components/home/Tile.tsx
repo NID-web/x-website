@@ -21,10 +21,6 @@ const SQUARE: Record<string, string> = {
   "max-laptop": "max-laptop:aspect-square",
   "max-tablet": "max-tablet:aspect-square",
 };
-const STRETCH: Record<string, string> = {
-  always: "h-full",
-  laptop: "laptop:h-full",
-};
 type SquareRange = "tablet" | "laptop" | "desktop" | "max-laptop" | "max-tablet";
 const range = (v: boolean | SquareRange | undefined) =>
   v === true ? "always" : v === false || v === undefined ? undefined : v;
@@ -34,8 +30,6 @@ export interface TileProps {
   surface?: TileSurface;
   /** Keep square aspect ratio (or restrict to breakpoint range). */
   square?: boolean | SquareRange;
-  /** Fill the full height of the row. */
-  stretch?: boolean | "laptop";
   /** Apply default 24px padding. */
   padding?: boolean;
   /** Apply rounded corners. */
@@ -51,7 +45,6 @@ export function Tile({
   as: Tag = "article",
   surface = "raised",
   square = true,
-  stretch = false,
   padding = true,
   radius = true,
   interactive = false,
@@ -60,7 +53,6 @@ export function Tile({
   children,
 }: TileProps) {
   const squareRange = range(square);
-  const stretchRange = range(stretch);
   return (
     <Tag
       data-nid-tile
@@ -70,7 +62,6 @@ export function Tile({
         padding && "p-6",
         SURFACE[surface],
         squareRange && SQUARE[squareRange],
-        stretchRange && STRETCH[stretchRange],
         interactive && "transition-colors duration-150 ease-in-out hover:bg-surface-hover",
         className,
       )}

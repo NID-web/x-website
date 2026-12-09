@@ -1,8 +1,12 @@
 // The seam for everything that is on EVERY page: the header menu and the four
-// footer columns. Same discipline as getHome — per unit, API over static, with
-// the reason for each fallback in one `[cms] chrome:` line — but the units here
-// are the menu, the two footer link columns, the contacts, the social row and
-// the collaboration logos.
+// footer columns. Same discipline as getHome — per unit, with the reason in one
+// `[cms] chrome:` line — but the units here are the menu, the two footer link
+// columns, the contacts, the social row and the collaboration logos. A unit
+// whose request arrived is the CMS's, empty included: it never falls back to
+// the static modules (STAGE-0-NOTES §127). They stand in only when there was no
+// request — FIXTURE, or `next dev` with a CMS that did not answer (a LIVE build
+// has already failed). A link to a CMS-owned page that is not published is
+// withdrawn (published.ts).
 //
 // Four requests at most per build, all of them shared by every page through
 // cache() and cmsFetch()'s own cache(). The menu comes out of the home document
@@ -39,6 +43,7 @@ import {
   type SocialPlatform,
 } from "@/lib/footer-content";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { publishedIndex } from "@/lib/content/published";
 
 export interface SiteChrome {
   menu: NavSection[];
@@ -88,7 +93,13 @@ const FOOTER_SECONDARY_SLUGS = new Set([
 ]);
 
 const byOrder = (a: NavItem, b: NavItem) => a.orderIndex - b.orderIndex;
-const routeOf = (item: NavItem) => item.path ?? pathOfCmsSlug(item.slug);
+let unpublished: ReadonlyMap<string, string> = new Map();
+/** A nav item's route; none for a page that is not published (§127), so it
+ *  drops like an item with no route — and says why. */
+const routeOf = (item: NavItem) => {
+  const route = item.path ?? pathOfCmsSlug(item.slug);
+  return route && unpublished.has(route) ? undefined : route;
+};
 
 /** A nav item with no route and no children is neither a link nor a disclosure
  *  heading — it names a page the site has no route for, so the menu drops it
@@ -129,7 +140,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     "/public/content-items",
   ] as const;
 
-  const [home, config, contacts, collaborations] = await Promise.all([
+  const [home, config, contacts, collaborations, notPublished] = await Promise.all([
     cmsFetch(`${api[0]}?locale=${encodeURIComponent(locale)}`, isPublicContentResponse),
     cmsFetch(api[1], isSiteConfig),
     cmsFetch(api[2], isContactDetails),
@@ -137,12 +148,19 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
       `${api[3]}?contentType=collaboration&isFeatured=true&sort=orderIndex:asc`,
       isContentItems,
     ),
+    publishedIndex(),
   ]);
+  unpublished = notPublished;
 
   const fromApi: string[] = [];
   const fromStatic: string[] = [];
   const notes: string[] = [];
   const copy: Record<string, string> = {};
+
+  /** A unit with nothing usable: none at all when its request arrived (§127),
+   *  the static module's only when there was no request. */
+  const none = (arrived: unknown, unit: string, why: string) =>
+    arrived ? fromApi.push(`${unit}(none: ${why})`) : fromStatic.push(`${unit}(${why})`);
 
   const label = (key: string, value: string) => {
     copy[`api.footer.${key}`] = value;
@@ -150,7 +168,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   };
 
   // ── header menu: one unit, API wholesale ───────────────────────────────
-  let menu = MENU_SECTIONS;
+  let menu = home ? [] : MENU_SECTIONS;
   const dropped: string[] = [];
   const deeper: string[] = [];
   const apiMenu = [...(home?.navigation?.header ?? [])]
@@ -159,7 +177,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   if (apiMenu.length) {
     menu = apiMenu;
     fromApi.push(`menu(${apiMenu.length} sections, paths from slugs)`);
-    if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json)`);
+    if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json, or not published)`);
     if (deeper.length) notes.push(`menu has no third level for ${deeper.join(",")}`);
     // The static sections are NOT merged into a CMS menu: a NavItem has no URL
     // field, so an external row (Alpavirama) could not be carried even if it
@@ -167,8 +185,11 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     const lost = MENU_SECTIONS.filter((s) => !apiMenu.some((a) => a.title === s.title));
     if (lost.length) notes.push(`menu lacks ${lost.map((s) => s.id).join(",")}`);
     report({ t: "menu", source: "cms", sections: apiMenu.length, lacks: lost.map((s) => s.id) });
+  } else if (home) {
+    fromApi.push("menu(none: no header navigation)");
+    report({ t: "menu", source: "cms", sections: 0, lacks: MENU_SECTIONS.map((s) => s.id) });
   } else {
-    fromStatic.push("menu(no header navigation)");
+    fromStatic.push("menu(no home document)");
     report({ t: "menu", source: "static", sections: menu.length, lacks: [] });
   }
 
@@ -196,11 +217,11 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     "secondary",
   );
   if (primaryLinks) fromApi.push("footer.primary");
-  else fromStatic.push("footer.primary(api empty)");
+  else none(home, "footer.primary", "api empty");
   if (secondaryLinks) fromApi.push("footer.secondary(split from navigation.footer)");
-  else fromStatic.push("footer.secondary(api empty)");
+  else none(home, "footer.secondary", "api empty");
   if (footerDropped.length) {
-    notes.push(`footer dropped ${footerDropped.join(",")} (no route in sitemap.json)`);
+    notes.push(`footer dropped ${footerDropped.join(",")} (no route in sitemap.json, or not published)`);
   }
 
   // ── contacts: the API sends label/type/value, the href is ours ──────────
@@ -219,10 +240,10 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     if (contactLinks.length) fromApi.push("contacts");
     else {
       contactLinks = null;
-      fromStatic.push("contacts(no usable entry)");
+      none(contacts, "contacts", "no usable entry");
     }
   } else {
-    fromStatic.push("contacts(api empty)");
+    none(contacts, "contacts", "api empty");
   }
 
   // ── social: one JSON setting ───────────────────────────────────────────
@@ -244,10 +265,10 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     if (social.length) fromApi.push("social");
     else {
       social = null;
-      fromStatic.push("social(no usable platform)");
+      none(config, "social", "no usable platform");
     }
   } else {
-    fromStatic.push("social(no social_links setting)");
+    none(config, "social", "no social_links setting");
   }
 
   // ── collaboration logos ────────────────────────────────────────────────
@@ -289,10 +310,10 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     if (partners.length) fromApi.push("collaborations");
     else {
       partners = null;
-      fromStatic.push("collaborations(no usable logo)");
+      none(collaborations, "collaborations", "no usable logo");
     }
   } else {
-    fromStatic.push("collaborations(api empty)");
+    none(collaborations, "collaborations", "api empty");
   }
 
   if (home || config || contacts || collaborations) {
@@ -302,20 +323,28 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     );
   }
 
+  // A unit whose request arrived is the CMS's, empty included (§127).
+  const own = <T,>(arrived: unknown, value: T[] | null): T[] | null => value ?? (arrived ? [] : null);
+  const footerPrimary = own(home, primaryLinks);
+  const footerSecondary = own(home, secondaryLinks);
+  const footerContacts = own(contacts, contactLinks);
+  const footerSocial = own(config, social);
+  const footerPartners = own(collaborations, partners);
+
   const staticSlots: StaticSlots = {};
   markStatic(staticSlots, menu === MENU_SECTIONS ? "menu" : [], "static:nav-content.ts#MENU_SECTIONS");
-  markStatic(staticSlots, [...(primaryLinks ? [] : ["footer.primary"]), ...(secondaryLinks ? [] : ["footer.secondary"]), ...(contactLinks ? [] : ["footer.contacts"]), ...(social ? [] : ["footer.social"]), ...(partners ? [] : ["footer.collaborations"])], "static:footer-content.ts");
+  markStatic(staticSlots, [...(footerPrimary ? [] : ["footer.primary"]), ...(footerSecondary ? [] : ["footer.secondary"]), ...(footerContacts ? [] : ["footer.contacts"]), ...(footerSocial ? [] : ["footer.social"]), ...(footerPartners ? [] : ["footer.collaborations"])], "static:footer-content.ts");
   return {
     staticSlots: staticSlotsOf("(site-wide)", staticSlots),
     menu,
     copy,
     footer: {
       ...FOOTER,
-      ...(primaryLinks ? { primaryLinks } : {}),
-      ...(secondaryLinks ? { secondaryLinks } : {}),
-      ...(contactLinks ? { contacts: contactLinks } : {}),
-      ...(social ? { social } : {}),
-      ...(partners ? { collaborations: partners } : {}),
+      ...(footerPrimary ? { primaryLinks: footerPrimary } : {}),
+      ...(footerSecondary ? { secondaryLinks: footerSecondary } : {}),
+      ...(footerContacts ? { contacts: footerContacts } : {}),
+      ...(footerSocial ? { social: footerSocial } : {}),
+      ...(footerPartners ? { collaborations: footerPartners } : {}),
     },
   };
 });

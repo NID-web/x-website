@@ -181,7 +181,9 @@ A build is exactly one of these (`src/lib/api/build-mode.ts`):
 | **LIVE** | `CMS_API_URL` set, every request answered in the shape the contract expects | `[cms] LIVE build — <host>` at the top, and the summary box at the end: `MODE LIVE`, `DOCUMENTS n fetched, 0 failed`, `TIMEOUTS n retried, 0 failed`, `SLOWEST` (five URLs), `/about/news-events/[slug]: n routes` |
 | **FAIL** | anything else | The build stops on the first `[cms] BUILD REFUSED`, `[cms] FETCH FAILED` or `[cms] PAGING SHORT` (§12 decodes each) |
 
-`CMS_API_URL` set means LIVE, so a CMS that can't be reached, answers with an error, or breaks the contract **fails the build**. A single timeout, dropped connection or 502/503/504 is retried first (3 attempts, about 2s then 4s apart); only a URL that fails all three ends the build (STAGE-0-NOTES §84). It no longer ships with fixtures quietly standing in. `next dev` still warns and falls back, so a flaky CMS never stops local work. **What the CMS sends is never counted**: a document with fewer sections, items or links than last week builds as sent, because the CMS controls the front end and an editor's cut is not an outage (STAGE-0-NOTES §126, which removed the floors).
+**In LIVE, a CMS-owned page shows only what the CMS sends** (STAGE-0-NOTES §127): a section, hero, standfirst, contact or list item the document does not send is not on the page, and no fixture fills in. The build log says what each page lost: `[cms] <path>: removed in LIVE — …`, totalled in the summary's `REMOVED` line (the CMS team's content to-do list). A CMS-owned page whose document answers **404, or has no title, is not published**: its route is not generated, nothing links to it, and the summary lists it under `UNPUBLISHED` — the build passes.
+
+`CMS_API_URL` set means LIVE, so a CMS that can't be reached, answers with an error, or breaks the contract **fails the build**; so does a 404 on a list endpoint, the chrome (home/menu, site-config) or a record a list names. A single timeout, dropped connection or 502/503/504 is retried first (3 attempts, about 2s then 4s apart); only a URL that fails all three ends the build (STAGE-0-NOTES §84). It no longer ships with fixtures quietly standing in. `next dev` still warns and falls back to the fixture when a request fails, so a flaky CMS never stops local work; a document that arrives is shown as sent, exactly as in LIVE. **What the CMS sends is never counted**: a document with fewer sections, items or links than last week builds as sent, because the CMS controls the front end and an editor's cut is not an outage (STAGE-0-NOTES §126, which removed the floors).
 
 **Vercel needs**, in Project Settings → Environment Variables:
 
@@ -216,13 +218,13 @@ A red dot in the top-right corner of every box whose content did not come from t
 **Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `static:resources.ts#LAB_GROUPS` a named list in one (the labs' group headings on the Resources landing); `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
 
 ```
-STATIC     132 content boxes on 51 pages (markers off) + site-wide on every page: footer.social
-NAV        216 navigation boxes (back links, sibling bands, sub-page rails) on 176 pages
+STATIC     101 content boxes on 40 pages (markers off)
+NAV        239 navigation boxes (back links, sibling bands, sub-page rails, page links) on 181 pages
 ```
 
-STATIC goes down as the backend fills documents. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band and sub-page rail is the front end's.
+Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — fixture-only pages, Home's tiles with no CMS section, fact rows in key info, pull quotes, the Apply button, the labs' Faculty row — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
 
-**A new static fallback marks itself.** A loader that keeps a fixture or static value records it with `markStatic(staticSlots, slot, source)` (page-adapter.ts does it by reference for everything the merge keeps), or the dot count lies (CLAUDE.md).
+**A static unit marks itself, and only one with no CMS source may exist.** A loader that keeps a fixture or static value in LIVE records it with `markStatic(staticSlots, slot, source)`, or the dot count lies (CLAUDE.md) — and it is allowed only for a unit the CMS has no field or document for, added to §127's "waiting for a CMS source" list. A unit the CMS owns never falls back: `cms-only.ts` removes it.
 
 ### Removing the static-content markers
 
@@ -235,20 +237,21 @@ STATIC goes down as the backend fills documents. NAV reaches 0 only when the CMS
 2. Delete `src/lib/static-markers.ts`.
 3. `src/app/globals.css`: delete from the comment line `/* ---- static-content markers (TEMPORARY, STAGE-0-NOTES §119)` to the end of the file, with the blank line before it.
 4. `scripts/build-summary.mjs`: delete from `// TEMPORARY — the static-content markers` to the closing `}` of `if (statics.length) {`.
-5. Every other line the grep lists, in `src/`:
+5. **First, `src/lib/content/cms-only.ts`** (§127): it reads `staticSlots` for the two LIVE units it cannot tell by identity — the standfirst (`slots.intro`) and the key-info rows getPage adds (`slots.keyInfo`, `slots["keyInfo:…"]`). Give it those as the adapter gives it `cmsBodies` (a record returned by the step that sets them), then delete its `slots` parameter and every `delete slots…` / `slots[…] = "structure"` line. Deleting the parameter alone compiles once the reads go, and LIVE silently shows the fixture's standfirst again.
+6. Every other line the grep lists, in `src/`:
    - a line that names `static-markers` — every `import … from "@/lib/static-markers"`, SectionRenderer's `/** The page's static slots (src/lib/static-markers.ts) … */`: delete the line. Not `[locale]/layout.tsx`'s `<html>` line: its `"data-static-markers"` matches too, but it only loses a spread (last bullet);
    - a line that calls `markStatic(…)`, or a `// markStatic:` / `// staticSlots:` comment: delete the line;
    - a marker local — `const staticSlots: StaticSlots = …`, ArticleTemplate's `const slots = response.staticSlots ?? {};`, `const sectionMark = …`, `const titleMark = …`: delete the line;
-   - a parameter `staticSlots: StaticSlots,` or an argument `, staticSlots` (the `with…` steps in getPage.ts, `liveRows`, `withSitemapSections`): delete it;
+   - a parameter `staticSlots: StaticSlots,` or an argument `, staticSlots` (the `with…` steps in getPage.ts, `withSitemapSections`): delete it;
    - a field: `staticSlots: StaticSlots;`, `staticSlots?: StaticSlots;`, `staticSlots: staticSlotsOf(…),`, `, staticSlots` in a `return { … }`, `staticSlots: slots` or `staticSlots` in a destructure: delete it; in a one-line type (`PageData`, `ArticleResponse`) delete `; staticSlots…`;
    - a component prop: `staticMark,` / `staticSlots,` in the parameter list, `staticMark?: StaticMark;` / `staticSlots?: StaticSlots;` in its type (in a one-line signature — ContactList, SectionBody, Blockquote, AwardRow, Header — just those names and types), and in JSX every `staticMark={…}`, `staticSlots={…}`, `{...staticMark(…)}`, `{...staticMarkOf(…)}` (ContactList's rows), `{...staticMarkProp(…)}`, `{...staticMark}` and BackNav's `{...(label === titles?.[route] && !routeTitle(route) ? {} : staticMark)}`: delete it, and the line too when it was alone on its line;
    - three things go back: PrimaryTemplate's `response: PageResponse & { staticSlots: StaticSlots }` → `response: PageResponse`; Cta's `CtaProps & { staticMark?: StaticMark }` → `CtaProps`; getDiscipline.ts's `return { ...gated, staticSlots: … };` → `return gated;`;
    - `[locale]/layout.tsx`: delete `{...(STATIC_MARKERS ? { "data-static-markers": "" } : {})}` from `<html>`, and `, staticSlots` from the `getSiteChrome` destructure.
-6. `package.json`: delete `NEXT_PUBLIC_STATIC_MARKERS= ` from `verify:a11y`, `screenshot` and `screenshot:live`.
-7. `.env.example`: delete the `TEMPORARY — the static-content markers` block (five comment lines), with the blank line before it.
-8. `CLAUDE.md`: delete the Content line that begins "Until the static-content markers are removed (§119)". In this manual, delete this section (up to, not including, "**Reading `npm run build` output:**"), the "Static-content markers" section above and the launch bullet. STAGE-0-NOTES §119 stays, as history.
-9. Vercel: delete `NEXT_PUBLIC_STATIC_MARKERS` from Production and Preview; locally, from `.env.local`.
-10. Check: the grep in step 1 prints nothing, and `git diff` shows no marker line left anywhere (rehearsed on 2 Dec 2026, with the two fixes above: `src/`, `scripts/`, `package.json`, `.env.example`, CLAUDE.md and this manual came back byte-identical to the commit before the markers; STAGE-0-NOTES keeps §119); `npx tsc --noEmit && npm run lint`; `npm run build` LIVE and FIXTURE; R against a markers-off build of the commit before (§100's normalisation): every page identical; `npm run verify:a11y`.
+7. `package.json`: delete `NEXT_PUBLIC_STATIC_MARKERS= ` from `verify:a11y`, `screenshot` and `screenshot:live`.
+8. `.env.example`: delete the `TEMPORARY — the static-content markers` block (five comment lines), with the blank line before it.
+9. `CLAUDE.md`: in the Content line that begins "A unit with **no CMS source yet**", delete "only marked through markStatic and" and the last sentence's "marked "structure", counted under NAV"; the §127 list stays the backend ask. In this manual, delete this section (up to, not including, "**Reading `npm run build` output:**"), the "Static-content markers" section above and the launch bullet. STAGE-0-NOTES §119 stays, as history.
+10. Vercel: delete `NEXT_PUBLIC_STATIC_MARKERS` from Production and Preview; locally, from `.env.local`.
+11. Check: the grep in step 1 prints nothing, and `git diff` shows no marker line left anywhere (rehearsed on 2 Dec 2026, with the two fixes above: `src/`, `scripts/`, `package.json`, `.env.example`, CLAUDE.md and this manual came back byte-identical to the commit before the markers; STAGE-0-NOTES keeps §119); `npx tsc --noEmit && npm run lint`; `npm run build` LIVE and FIXTURE; R against a markers-off build of the commit before (§100's normalisation): every page identical; `npm run verify:a11y`.
 
 The files, by kind (50): the module; loaders — page-adapter, getPage, getHome, getSiteChrome, getArticle, getAwards, getArchive, getDiscipline, getFaculty, getResources, getSitemap; templates — SecondaryTemplate, PrimaryTemplate, ArticleTemplate; sections — SectionRenderer, TextSection, LinksSection, CardsSection, RailSection, NoticesSection, StudentWorkSection, SiblingBand, parts.tsx (ContactList, SectionBody); spine — Title, PageHero, BackNav, Blockquote, Cta, Footer; cards — LinkedRow, AwardRow, RowGroup; Header, MainMenu; HomeGrid; the root layout; eight page files (campuses, charter, directors-message, history, news-events, archive, our-themes, student-awards); globals.css; build-summary.mjs; package.json; .env.example; CLAUDE.md.
 
@@ -354,7 +357,7 @@ Check the build output line for `/[locale]/about/history` says `●`, not `ƒ`.
 The recipe above hand-writes the grid. A page that will one day come from the CMS does **not** — it asks `getPage()` for its data and lets the section components lay it out. A **primary** page (sitemap.json `"template": "primary"`: About, Programmes, Study at NID, Research & Publications, Consulting & Entrepreneurship, People) is a fixture, a `getPage` entry and a five-line route that renders `PrimaryTemplate` (`src/components/sections/PrimaryTemplate.tsx`, STAGE-0-NOTES §69) — copy `src/app/[locale]/study/page.tsx`. If its children are designed but unbuilt, add the path to `KEEP_UNBUILT` in `getPage.ts` so the rail and the sections' own links keep them as unlinked rows (§69, §73), and name the page in `UNLISTED_PAGES` (`nav-content.ts`) when the menu does not link it, so the back link can. Per-page presentation is a `PrimaryTemplate` prop, as on the secondary template: `clamp` (a line count per section id), `thumbMeta={false}` (Thumb tiles with the title alone), `contactsIn` (the page's contacts in a named section's column 4 instead of under the standfirst) — `src/app/[locale]/research/page.tsx` uses all three (§78) — and `subPages="below-intro"` (the sub-page links three across in columns 2–4 under the standfirst, column 1 empty beside the hero; People, §81). The template's body is the pattern below.
 
 ```tsx
-const response = await getPage("/about");     // fixture now, API later
+const response = await getPage("/about");     // FIXTURE: the fixture; LIVE: the CMS's document
 if (!response) notFound();
 const { page, derived } = response;
 
@@ -382,11 +385,11 @@ A **collection item** (an article, a discipline) is built from its record, not f
 
 Three rules that come with it:
 
-1. **Only `src/lib/content/` may import a fixture.** `getPage` is the seam; `npm run lint` fails on any other import (`scripts/lint-fixtures.mjs`). When the API arrives, `getPage.ts` is the only file that changes.
+1. **Only `src/lib/content/` may import a fixture.** `getPage` is the seam; `npm run lint` fails on any other import (`scripts/lint-fixtures.mjs`). A page becomes CMS-owned with one `PAGE_CONFIG` entry in `page-config.ts`.
 2. **Page prose lives in the fixture, not `messages/en.json`** — it is CMS content. `en.json` keeps UI strings only (`Page.subPages`, `Page.seeMore`, `Cards.latest`, `Footer.*`).
 3. **`Title`, `Separator` and `Footer` emit their own `GridItem`s** into the page's one grid. Don't wrap them.
 
-Map CMS sections to board slots by what they say, not by their titles: a text rule claims a CMS section by title for whichever fixture section it means (`textTitle`), the standfirst takes the first section no rule claims, and `linkBlocks: true` takes a section's portal links with its text (§74). A CMS-filled section is the CMS's whole — never mix fixture paragraphs into it. One page section may merge several CMS sections when the board draws them as one block: a `structuredKey` rule for its cards plus `bodyTitle` for its prose and `keepTitle` for the board's title (Research at NID, §78). `rejectMedia` refuses a CMS image by id (the next upload shows); `photoFallback` gives a CMS card whose photo is refused or 404s the fixture card's photo at the same route — only where the fixture's photos are copies of each record's own CMS photo (§77, §78). `introTitle` takes the standfirst from the section with that exact title rather than the first unclaimed one — use it whenever two sections tie on orderIndex, or the standfirst flips with the API's order (§81). `contactsTo: "sections"` sends each CMS contact to the section its label names (the label is the section's title, or the title plus " (…)"), and logs every contact no section claims (§80).
+Map CMS sections to board slots by what they say, not by their titles: a text rule claims a CMS section by title for whichever fixture section it means (`textTitle`), the standfirst takes the first section no rule claims, and `linkBlocks: true` takes a section's portal links with its text (§74). A CMS-filled section is the CMS's whole — never mix fixture paragraphs into it — and in LIVE it carries the CMS's own section title, not the board's (a slice of one CMS section: the first slice takes the title, the rest none). One page section may merge several CMS sections when the board draws them as one block: a `structuredKey` rule for its cards plus `bodyTitle` for its prose and `keepTitle` for the board's title (Research at NID, §78). `rejectMedia` refuses a CMS image by id (the next upload shows; until then the page has no hero in LIVE). **A fixture slot with no rule, or a rule the document does not satisfy, is not shown in LIVE** (§127): the config decides what CMS content goes where, never what fills in for it. `introTitle` takes the standfirst from the section with that exact title rather than the first unclaimed one — use it whenever two sections tie on orderIndex, or the standfirst flips with the API's order (§81). `contactsTo: "sections"` sends each CMS contact to the section its label names (the label is the section's title, or the title plus " (…)"), and logs every contact no section claims (§80).
 
 If the board needs a field the model doesn't have, use the closest existing field and leave a `TODO(review):` naming the proposed field. Never edit `content-model.ts` to make a page fit — it's the backend contract.
 
@@ -431,7 +434,7 @@ The Regulatory pages (`/regulatory/nid-act`, `/regulatory/annual-reports`, `/reg
 
 1. **Route file** `src/app/[locale]/regulatory/<page>/page.tsx`, a copy of `nid-act/page.tsx`: `backFallback="/about"`, `heroPlaceholder={false}`, `documentLists` naming its documents section, `siblingParent={REGULATORY_TITLE}`. Add the path to `BUILT_ROUTES` (`links.ts`) or `npm run lint` fails.
 2. **Fixture** `src/lib/content/fixtures/regulatory-<page>.ts`: the CMS's words as sent, a `links` section of the PDFs as `targetType: "external"` links (↗, new tab, no file glyph: the one rule for every Regulatory list), `siblingBand: regulatoryBand(PATH)`. Its hero, if any, is a copy of the CMS's hero[0] in `public/regulatory/<page>/`. Register it in `FIXTURES` (`getPage.ts`).
-3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug, the standfirst's source, and `{ textTitle: "<the CMS section>", linkBlocks: true }` for the documents section. Map the slug in `PATH_BY_CMS_SLUG` (`pages.ts`) if it is not there.
+3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug, the standfirst's source, and `{ textTitle: "<the CMS section>", linkBlocks: true }` for the documents section. Map the slug in `PATH_BY_CMS_SLUG` (`pages.ts`) if it is not there.
 The band (`REGULATORY_CHILDREN`, `regulatory.ts`) already lists all three, and an unbuilt one is an unlinked row until its route lands, so nothing else changes. A menu row is a separate decision (§86): the LIVE menu is the CMS's, and needs a CMS nav item for the slug.
 
 ### R1f — A Consulting child
@@ -440,7 +443,7 @@ The Consulting & Entrepreneurship children (`/consulting/ids` today; Continuing 
 
 1. **Route file** `src/app/[locale]/consulting/<page>/page.tsx`, a copy of `ids/page.tsx`: `backFallback="/consulting"`, `heroPlaceholder={false}`, the body's `clamp` at 8 lines (the landing's count). No `siblingParent`: the band is named by the fixture's `backNav`, "More in Consulting & Entrepreneurship". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/consulting-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.consulting`, `backNav` Consulting & Entrepreneurship, `siblingBand: consultingBand(PATH)`. CMS files (PDFs) are LIVE only; films and other external URLs may be copied. A hero the landing already has a copy of reuses that file.
-3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug (check `PATH_BY_CMS_SLUG`, and that only one document claims the page — IDS had a duplicate, §92), `intro: "heroText"` where it is a summary, `linkBlocks` on the sections that carry LINK blocks.
+3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (check `PATH_BY_CMS_SLUG`, and that only one document claims the page — IDS had a duplicate, §92), `intro: "heroText"` where it is a summary, `linkBlocks` on the sections that carry LINK blocks.
 The band (`consultingBand`, from the landing's rail) and `KEEP_UNBUILT_BAND` already cover all five children: a new one links in every sibling's band, the landing's rail and Ahmedabad's Services & Centres with no other change.
 
 ### R1g — A People child
@@ -449,7 +452,7 @@ The People children (`/people/governing-council`, `/people/senate`, `/people/sta
 
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
-3. **`PAGE_CONFIG`** (`getPage.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
+3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
 A child with no CMS document yet (Pride of NID, STAGE-0-NOTES §108) skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
@@ -460,7 +463,7 @@ A page sitemap.json files under "12 Miscellaneous" (Careers and Tenders today, S
 
 1. **Route file** `src/app/[locale]/<page>/page.tsx`, a copy of `careers/page.tsx`: `backFallback="/"` (the link reads "Home", `HOME_NAV`), `heroPlaceholder={false}`. Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/<page>.ts`: `parent: null`, `backNav` Home, `siblingBand: []`. With no siblings the template draws no band and no separator for it: the page ends last section › one rule › footer.
-3. **`PAGE_CONFIG`**: the CMS slug (most footer slugs are already in `PATH_BY_CMS_SLUG`, so the CMS footer links the route, 404ing, until it is built), `intro: "heroText"`, `textTitle` per section. Text the CMS lacks may be held on the fixture under a `textTitle` rule of its own, so the CMS's section of that title replaces it the day it arrives.
+3. **`PAGE_CONFIG`**: the CMS slug (most footer slugs are already in `PATH_BY_CMS_SLUG`, so the CMS footer links the route, 404ing, until it is built), `intro: "heroText"`, `textTitle` per section. Text the CMS lacks is not shown in LIVE (§127): a `textTitle` rule of its own shows the CMS's section of that title the day it arrives (Careers' "Important").
 4. **`UNLISTED_PAGES`** (`nav-content.ts`): the page's title, so a page reached from it can name it in its back link.
 
 The footer's row needs no change: footer links are not gated, so the row already points at the route.
@@ -469,7 +472,7 @@ A list that expires (openings, tender notices) is never in the fixture: an empty
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
-A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NOTES §103) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always.
+A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NOTES §103) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
 
 1. **Probe first.** Try the obvious slugs at `/public/content/<slug>` and search every type at `/public/content-types`; the backend adds documents.
 2. **Fixture**: the source's words verbatim (nid.edu, when that is the source), its own markup deciding the paragraph breaks. A content pack is for words, not breaks. Build every body with the adapter's rules, `joinBlocks(paragraphs.map((p) => richParagraphs(p).text)).body`, so the day the CMS sends the same text nothing changes: a raw `&` is the byte that differs otherwise (§103). Say at the top of the file that it is not in the CMS, and name the backend ask.
@@ -495,9 +498,9 @@ A CMS section of `type: "STRUCTURED"` with `structuredContentType.key: "person"`
 1. **Fixture**: a `rail` section (`groupBy: "none"`) whose people are copies of the CMS items in CMS order: `id` (the item's), `slug`, `name`, `designation`, and a portrait copy at `public/people/faculty/<slug>.jpg`, 288px square. Reuse a copy the site already has. Never re-sort or group the items.
 2. **`PAGE_CONFIG`**: `{ structuredKey: "person" }` on that section id (`nth` if the document has two). The CMS section's title becomes the heading unless the rule says `keepTitle`. A rejected photo leaves the person without one, in place.
 3. **Route**: `railThreeUp` for three across with the designation overline (the faculty pages' rail, §72). Without it the rail is two-up and shows names only. Portraits stay two across on phones (NID-CONTEXT §5.3).
-A card links to `/people/faculty/<slug>` only when that member page builds (the faculty index, §83); anyone else's card is unlinked. A section whose CMS items are empty keeps the fixture's people (the per-unit fallback).
+A card links to `/people/faculty/<slug>` only when that member page builds (the faculty index, §83); anyone else's card is unlinked. A section whose CMS items are empty, or that the CMS does not send, is not shown in LIVE (§127).
 
-A person whose `heroText` is a bio rather than a role (Alumni's Notable Alumni, §100) takes AlumniCard, Home's Notable Alumni tile, instead: a fixture `cards` section whose items hang off a page `CARD_KIND_BY_PARENT` maps to `"alumni"`, and the rule `{ structuredKey: "person", unlinked: true }` (the cards never link, so no route is looked up). `whole: true` makes an empty or missing CMS list drop the section instead of keeping the fixture's; `requireTitle` takes the section only under its own title, so a document with two person sections cannot feed the rule the wrong one.
+A person whose `heroText` is a bio rather than a role (Alumni's Notable Alumni, §100) takes AlumniCard, Home's Notable Alumni tile, instead: a fixture `cards` section whose items hang off a page `CARD_KIND_BY_PARENT` maps to `"alumni"`, and the rule `{ structuredKey: "person", unlinked: true }` (the cards never link, so no route is looked up). `requireTitle` takes the section only under its own title, so a document with two person sections cannot feed the rule the wrong one.
 
 A page whose only section is the person list (Staff, §99) needs no `clamp`. The rail cannot group a flat list: groups arrive grouped or not at all. Three CMS sections titled by group would be three fixture rail sections bound with `nth`; a `groupBy` on one section needs code (§99).
 

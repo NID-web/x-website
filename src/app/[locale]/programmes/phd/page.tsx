@@ -7,5 +7,5 @@ export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function PhdPage() {
   // The back link follows the visitor, else goes to Programmes; no hero, no box.
-  return <SecondaryTemplate path={PATH} backFallback="/programmes" heroPlaceholder={false} />;
+  return <SecondaryTemplate path={PATH} backFallback="/programmes" heroPlaceholder={false} filledLinks="section-phd-apply" />;
 }

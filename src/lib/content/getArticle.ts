@@ -6,8 +6,10 @@
 // collection item with no board of its own, so its sections, their order, titles
 // and count are the document's. The boards are the layout contract only.
 //
-// Two fixture articles (fixtures/articles.ts) render when the API has no document
-// for their slug. An API document replaces a fixture whole, never merges over it.
+// The fixture articles (fixtures/articles.ts) are a FIXTURE build's pages. In
+// LIVE the feed decides which articles exist: a fixture with no CMS record is no
+// page (STAGE-0-NOTES §127), and an API document replaces a fixture whole,
+// never merges over it.
 import { cache } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
@@ -26,6 +28,7 @@ import { formatEventDate, joinBlocks, plainText, richParagraphs } from "@/lib/co
 import { registerBuiltParams } from "@/lib/content/links";
 import { PAGE_ID, SAME_STORY, isEventType, itemPath, pageIdOf, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
+import { pageDocument, publishedIndex } from "@/lib/content/published";
 import { RAIL_LINK_ORDER, type RailLink } from "@/lib/content/editorial";
 import { ARTICLE_CMS_SLUG, ARTICLES, EVENT_ARTICLES, type ArticleFixture } from "@/lib/content/fixtures/articles";
 import { routeTitle } from "@/lib/nav-content";
@@ -182,10 +185,11 @@ function refusal(slug: string): string | null {
 }
 
 async function loadFeed(): Promise<Feed> {
-  const [doc, listed] = await Promise.all([
-    cmsFetch(`/public/content/${FEED_SLUG}`, isPublicContentResponse),
-    listedItems(),
-  ]);
+  // The feed is News & Events' own document, CMS-owned: not published, it
+  // feeds nothing — but the request arrived, so no fixture article stands in.
+  const [feed, listed] = await Promise.all([pageDocument(FEED_SLUG), listedItems()]);
+  const arrived = !("api" in feed) || feed.api !== null;
+  const doc = "api" in feed ? feed.api : null;
   const bySlug = new Map<string, CardRef>();
   const dropped: string[] = [];
   for (const section of doc?.sections ?? []) {
@@ -251,7 +255,7 @@ async function loadFeed(): Promise<Feed> {
     }
     const entry = pages.get(path);
     if (entry) entry.fixture = fixture;
-    else pages.set(path, { slug, event, fixture });
+    else if (!arrived) pages.set(path, { slug, event, fixture });
   }
   for (const path of pages.keys()) redirects.delete(path);
 
@@ -598,7 +602,8 @@ export async function isEventArticle(path: string): Promise<boolean | undefined>
 /** One article or event page, by its full path, as the renderer consumes it —
  *  or null for a path the route does not build as a page (unknown, or a 308). */
 export const getArticle = cache(async (path: string): Promise<ArticleResponse | null> => {
-  const index = await articleFeed();
+  // publishedIndex(): an article's links skip unpublished pages (§127).
+  const [index] = await Promise.all([articleFeed(), publishedIndex()]);
   const entry = index.pages.get(path);
   if (!entry) return null;
   const { card, fixture, event: events } = entry;

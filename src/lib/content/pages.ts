@@ -199,6 +199,9 @@ const CARD_KIND_BY_PARENT: Record<UUID, CardKind> = {
   [PAGE_ID.disciplines]: "thumb",
   // Research & Publications' centres (STAGE-0-NOTES §78).
   [PAGE_ID.research]: "thumb",
+  // History's convocation records: a photograph and a year each, no page
+  // (STAGE-0-NOTES §130).
+  [PAGE_ID.history]: "thumb",
 };
 
 export function cardKind(item: Pick<Page, "parent">): CardKind | undefined {
@@ -231,6 +234,15 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "gandhinagar-campus": "/about/campuses/gandhinagar",
   "bengaluru-campus": "/about/campuses/bengaluru",
   programmes: "/programmes",
+  // The three degree pages are `programme` records under their own slugs; the
+  // routes keep the short names (STAGE-0-NOTES §129). `bdes`, `mdes` and `phd`
+  // are retired in the CMS and 404.
+  "bachelor-of-design": "/programmes/bdes",
+  "master-of-design": "/programmes/mdes",
+  doctorate: "/programmes/phd",
+  "curriculum-objectives": "/programmes/curriculum-objectives",
+  fdp: "/programmes/fdp",
+  international: "/programmes/international",
   "study-at-nid": "/study",
   "admission-process": "/study/admission",
   "life-at-nid": "/study/life-at-nid",
@@ -238,6 +250,7 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "pm-vidyalaxmi-scheme": "/study/pm-vidyalaxmi",
   "young-designers": "/study/young-designers",
   people: "/people",
+  faculty: "/people/faculty",
   "governing-council": "/people/governing-council",
   "nid-senate": "/people/senate",
   staff: "/people/staff",
@@ -265,6 +278,7 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "privacy-policy": "/privacy",
   "terms-and-conditions": "/terms",
   sitemap: "/sitemap",
+  "knowledge-management-centre": "/kmc",
   // The two events sitemap.json names by a short path (09 Events), stated
   // rather than matched on title (STAGE-0-NOTES §68). Under News & Events, as
   // every event is: there is no /events route (§85).

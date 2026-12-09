@@ -97,21 +97,26 @@ const PARAGRAPH_BREAK = /\n[^\S\n]*\n\s*|<\/p\s*>\s*<p\b[^>]*>|(?:<br\s*\/?>\s*)
 // A section body may carry a closed set of tags, rendered by Prose.tsx and
 // nothing else: p, ul, ol, li, strong, em, and a table (tableBlock below). We
 // set the list ourselves (the backend is frozen). The CMS sends only <strong>
-// and <em> inline, and lists as runs of "- " TEXT blocks (joinBlocks below); no
-// document uses <ul>. Tables are fixture-only: richText drops a CMS document's
-// table tags as it drops every tag outside this set, so the day the CMS sends
-// KMC's tables it needs a rule of its own (STAGE-0-NOTES §125).
+// and <em> inline. It authors a list two ways: a TEXT block that is a <ul>/<ol>
+// (International's "How We Collaborate", Ph.D's About — kept by richText, and
+// each list made a body block of its own by richParagraphs; STAGE-0-NOTES
+// §131), or a run of "- " TEXT blocks (joinBlocks below). Tables are
+// fixture-only: richText drops a CMS document's table tags as it drops every
+// tag outside this set, so the day the CMS sends KMC's tables it needs a rule
+// of its own (STAGE-0-NOTES §125).
 //
 // The body STRING is markup-safe: text between allowed tags is entity-escaped
 // (&, <, >), so a literal "<strong>" typed as text stays text. Prose decodes
 // exactly those entities after it has parsed the tags.
 
 const INLINE = new Set(["strong", "em"]);
+const LIST_TAG = new Set(["ul", "ol", "li"]);
 const escapeText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** One authored paragraph of CMS HTML as body markup: <strong>/<em> kept
- *  (attributes dropped), every other tag dropped, script and style with their
- *  content, text decoded then re-escaped. Whitespace as plainText. */
+/** One authored paragraph of CMS HTML as body markup: <strong>/<em> and
+ *  ul/ol/li kept (attributes dropped), every other tag dropped, script and
+ *  style with their content, text decoded then re-escaped. Whitespace as
+ *  plainText. */
 function richText(html: string): { text: string; tags: string[] } {
   const tags = new Set<string>();
   const cleaned = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, (_, t: string) => {
@@ -124,7 +129,7 @@ function richText(html: string): { text: string; tags: string[] } {
     out += escapeText(decodeRaw(cleaned.slice(last, m.index)));
     const name = m[2]!.toLowerCase();
     tags.add(name);
-    if (INLINE.has(name)) out += `<${m[1]}${name}>`;
+    if (INLINE.has(name) || LIST_TAG.has(name)) out += `<${m[1]}${name}>`;
     else out += /^(p|div|br|li|ul|ol|h[1-6]|blockquote)$/.test(name) ? " " : "";
     last = m.index! + m[0].length;
   }
@@ -137,6 +142,10 @@ function richText(html: string): { text: string; tags: string[] } {
     .replace(/ <\/(strong|em)>/g, "</$1> ")
     .replace(/\s+/g, " ")
     .replace(/<(strong|em)><\/\1>/g, "")
+    // List tags take no whitespace at their edges: Prose reads the space
+    // between items as nothing, but inside an item it would lead the text.
+    .replace(/ ?(<\/?(?:ul|ol|li)>) ?/g, "$1")
+    .replace(/<li><\/li>/g, "")
     .trim();
   return { text, tags: [...tags] };
 }
@@ -155,7 +164,14 @@ function decodeRaw(s: string): string {
  *  splitter. Single-paragraph fields (a standfirst, a tile's statement) stay
  *  on plainText. */
 export function richParagraphs(html: string): { text: string; tags: string[]; breaks: number } {
-  const parts = html.split(PARAGRAPH_BREAK).map(richText);
+  // A list is a block of its own: Prose draws a chunk as a list only when the
+  // list is the whole chunk, so "<p>Intro</p><ul>…</ul>" splits in two. Flat
+  // lists only: the lazy match ends at the first close tag, so a nested list
+  // would be split mid-list. No CMS document sends one (9 Dec 2026).
+  const parts = html
+    .replace(/<(ul|ol)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "\n\n$&\n\n")
+    .split(PARAGRAPH_BREAK)
+    .map(richText);
   const kept = parts.filter((p) => p.text);
   return {
     text: kept.map((p) => p.text).join("\n\n"),
