@@ -14,7 +14,7 @@ import { cache } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { ARROW_CHARS } from "@/lib/content-model";
-import { report, strictBuild } from "@/lib/api/build-mode";
+import { liveRuntime, logDetail, report, runtimeFailure, strictBuild } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { toMediaAsset } from "@/lib/api/media";
 import {
@@ -29,6 +29,7 @@ import { registerBuiltParams } from "@/lib/content/links";
 import { PAGE_ID, SAME_STORY, isEventType, itemPath, pageIdOf, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
+import { renderMemo } from "@/lib/content/render-memo";
 import { RAIL_LINK_ORDER, type RailLink } from "@/lib/content/editorial";
 import { ARTICLE_CMS_SLUG, ARTICLES, EVENT_ARTICLES, type ArticleFixture } from "@/lib/content/fixtures/articles";
 import { routeTitle } from "@/lib/nav-content";
@@ -89,19 +90,24 @@ async function listType(type: ListedType): Promise<CardRef[] | null> {
   // 2026-01-01): page 2 repeated slugs from page 1 when probed, so an item can
   // also be skipped. Deduping hides the repeat; only the count shows the skip.
   // Not a content count: the API's own pagination.total disagrees with what its
-  // pages delivered, a broken contract, so it still ends a LIVE build (§126).
+  // pages delivered, a broken contract, so it still ends a LIVE build (§126),
+  // and on a LIVE server it fails the refresh, so the page keeps its last good
+  // version (§133).
   report({ t: "paging", type, total, got: bySlug.size });
   if (bySlug.size !== total) {
+    const list = `/public/content-items?contentType=${type}`;
     const message =
-      `[cms] PAGING SHORT — /public/content-items?contentType=${type}: ${bySlug.size} unique items ` +
+      `[cms] PAGING SHORT — ${list}: ${bySlug.size} unique items ` +
       `across pages, pagination.total says ${total}. The API's order moved between pages.`;
     if (strictBuild()) throw new Error(message);
+    if (liveRuntime()) {
+      runtimeFailure(list, `PAGING SHORT, ${bySlug.size} unique items, pagination.total ${total}`);
+      throw new Error(message);
+    }
     console.warn(message);
   }
   return [...bySlug.values()];
 }
-
-let listed: Promise<Listed> | undefined;
 
 async function loadListed(): Promise<Listed> {
   const lists = await Promise.all(LISTED_TYPES.map(listType));
@@ -123,10 +129,12 @@ async function loadListed(): Promise<Listed> {
   return { items, served, calendar, ok: lists.every(Boolean) };
 }
 
+const listed = renderMemo(loadListed);
+
 /** News, events and workshops from the list endpoints: three requests per build
- *  today, memoised per process like the feed. */
+ *  today, memoised like the feed (render-memo.ts). */
 export function listedItems(): Promise<Listed> {
-  return (listed ??= loadListed());
+  return listed();
 }
 
 /** One page the route builds: the CMS record it renders, and/or the fixture
@@ -154,6 +162,8 @@ interface Feed {
   dropped: string[];
   /** Records that are another record's story (SAME_STORY), so no page. */
   duplicates: string[];
+  /** The route's [slug] values with a page or a 308: what the gate links. */
+  params: string[];
 }
 
 // The listing document's items are the article index: every card on
@@ -163,12 +173,12 @@ interface Feed {
 // calendar entry is not an article and nothing links one. News, events and
 // workshops share /about/news-events (itemPath, §85), one slug namespace.
 //
-// Memoised per PROCESS, not per render (react `cache`): every article page and
-// every gate needs the same list, and one request per page would spend the
-// API's 100-a-minute budget on a document that cannot change mid-build. A build
-// is a fresh process. Under `next dev` the list is read once per server start —
-// restart to see an article added in the CMS.
-let feed: Promise<Feed> | undefined;
+// Every article page and every gate needs the same list. Memoised per render in
+// a build and on a LIVE server, so a refreshed page sees the CMS of that moment
+// (a new article is linked, and its page renders on its first visit); the
+// documents underneath are memoised per build process in client.ts, so a build
+// still makes one request each. Under `next dev` the list is read once per
+// server start — restart to see an article added in the CMS (render-memo.ts).
 
 const typeOf = (card: CardRef) => card.contentType?.key;
 
@@ -260,18 +270,19 @@ async function loadFeed(): Promise<Feed> {
   for (const path of pages.keys()) redirects.delete(path);
 
   const base = `${PARENT}/`;
-  registerBuiltParams(
-    NEWS_ROUTE,
-    [...pages.keys(), ...redirects.keys()].filter((p) => p.startsWith(base)).map((p) => p.slice(base.length)),
-  );
-  return { items, listedOnly, pages, redirects, dropped, duplicates };
+  const params = [...pages.keys(), ...redirects.keys()].filter((p) => p.startsWith(base)).map((p) => p.slice(base.length));
+  return { items, listedOnly, pages, redirects, dropped, duplicates, params };
 }
 
-/** The article index, registered with the route gate. Every page that gates
- *  links awaits this first, so a card to a built article is linked and one to
- *  an unbuilt slug is not. */
-export function articleFeed(): Promise<Feed> {
-  return (feed ??= loadFeed());
+const feed = renderMemo(loadFeed);
+
+/** The article index, registered with this render's route gate. Every page
+ *  that gates links awaits this first, so a card to an article with a page is
+ *  linked and one to any other slug is not. */
+export async function articleFeed(): Promise<Feed> {
+  const index = await feed();
+  registerBuiltParams(NEWS_ROUTE, index.params);
+  return index;
 }
 
 /** generateStaticParams' slugs — the route's pages and its 308s — with the one
@@ -294,7 +305,7 @@ export async function articleSlugs(): Promise<string[]> {
     fixtureOnly,
     redirects: moves.map(([from, to]) => `${from} → ${to}`),
   });
-  console.info(
+  logDetail(
     `[cms] ${route}: ${own.length} pages — ${fromFeed} from the api feed, ${fromLists} from the list endpoints only, ` +
       `${fixtureOnly} fixture-only · ${moves.length} redirecting${moves.length ? ` (${moves.map(([f, t]) => `${f} → ${t}`).join(", ")})` : ""}` +
       ` · ${own.filter(([, e]) => e.event).length} of them events` +
@@ -670,7 +681,7 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
   const gated = gatePage({ ...response, derived });
   if (api || !fixture) {
     const reject = [...new Set(log.rejected)];
-    console.info(
+    logDetail(
       `[cms] ${path}: api=${log.api.join(",") || "none"}` +
         (events ? " · static=none" : ` · static=backNav,${next ? "siblingLink(feed)" : "siblingLink(none)"},allNewsLink`) +
         (log.absent.length ? ` · absent=${log.absent.join(",")}` : "") +
@@ -679,7 +690,7 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
         ` · ${source} · ${auditSummary(gated.audit)}`,
     );
   } else {
-    console.info(`[cms] ${path}: ${source} · all slots static · ${auditSummary(gated.audit)}`);
+    logDetail(`[cms] ${path}: ${source} · all slots static · ${auditSummary(gated.audit)}`);
   }
   logMissingRoutes(path, gated.audit);
   const staticSlots: StaticSlots = {};

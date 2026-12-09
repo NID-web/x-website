@@ -77,7 +77,7 @@ import { RESEARCH_CHILDREN, researchPath } from "@/lib/content/research-centres"
 import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
-import { report } from "@/lib/api/build-mode";
+import { logDetail, report } from "@/lib/api/build-mode";
 import { cmsOnly, hasContent } from "@/lib/content/cms-only";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
@@ -169,7 +169,7 @@ async function withServedFiles(path: string, response: PageResponse): Promise<Pa
   const served = new Map(await Promise.all(files.map(async (href) => [href, await fileServes(href)] as const)));
   const gone = [...served].filter(([, ok]) => !ok).map(([href]) => href);
   if (!gone.length) return response;
-  console.info(`[cms] ${path}: dropped ${gone.length} CMS file${gone.length === 1 ? "" : "s"} that 404 (${gone.join(", ")})`);
+  logDetail(`[cms] ${path}: dropped ${gone.length} CMS file${gone.length === 1 ? "" : "s"} that 404 (${gone.join(", ")})`);
   const keep = (l: Link) => {
     const href = fileOf(l);
     return !href || served.get(href) !== false;
@@ -327,7 +327,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
       : null;
   const page = stripped?.response ?? assembled;
   if (stripped?.removed.length) {
-    console.info(`[cms] ${path}: removed in LIVE — ${stripped.removed.join(" · ")}`);
+    logDetail(`[cms] ${path}: removed in LIVE — ${stripped.removed.join(" · ")}`);
     report({ t: "removed", path, units: stripped.removed });
   }
   // The gate runs on every page, CMS or not: a fixture links to unbuilt routes
@@ -339,8 +339,8 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   });
   if (merged) {
     const { sources } = merged;
-    for (const line of sources.lines ?? []) console.info(`[cms] ${path}: ${line}`);
-    console.info(
+    for (const line of sources.lines ?? []) logDetail(`[cms] ${path}: ${line}`);
+    logDetail(
       `[cms] ${path}: api=${sources.api.join(",") || "none"}` +
         (sources.appended.length ? ` · appended=${sources.appended.join(",")}` : "") +
         ` · static=${sources.static.join(",") || "none"}` +
@@ -409,7 +409,7 @@ async function withProgrammeParts(
         groupedItems: { ...out.groupedItems, [fs.id]: result.groups },
       };
     }
-    console.info(
+    logDetail(
       `[cms] ${path} disciplines: ` +
         (result
           ? `${count} records in ${result.groups.length} faculties (${result.groups.map((g) => `${g.label} ${g.items.length}`).join(", ")})` +

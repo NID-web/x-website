@@ -2,11 +2,13 @@
 // their pages that come from it rather than from one document — the landing's
 // groups, a lab's band and its Faculty row. getPage calls these; the pages
 // themselves still come from getPage, CMS first, like every page.
+import { logDetail } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems } from "@/lib/api/types";
 import type { PageResponse } from "@/lib/content-model";
 import { FIXTURE_LABS, labPage, resourcesLanding } from "@/lib/content/fixtures/resources";
 import { registerBuiltParams } from "@/lib/content/links";
+import { renderMemo } from "@/lib/content/render-memo";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 import type { PageMergeConfig } from "@/lib/content/page-adapter";
 import { labPageId } from "@/lib/content/pages";
@@ -33,18 +35,20 @@ export interface LabListing {
 
 /** The labs that build: the CMS list minus WITHHELD_LABS, in the list's order
  *  (FIXTURE: the fixture's 18). Registered with the route gate, so the
- *  landing's rows and every band link exactly the pages generateStaticParams
- *  makes — every function that gates a lab link awaits this first (getPage). */
-let index: Promise<LabListing[]> | undefined;
-export function labIndex(): Promise<LabListing[]> {
-  return (index ??= (async () => {
-    const list = await cmsFetch(LIST, isContentItems);
-    const labs = list
-      ? list.items.filter((item) => !WITHHELD_LABS.has(item.slug)).map(({ slug, title }) => ({ slug, title }))
-      : FIXTURE_LABS.map(({ slug, title }) => ({ slug, title }));
-    registerBuiltParams(LAB_ROUTE, labs.map((lab) => lab.slug));
-    return labs;
-  })());
+ *  landing's rows and every band link exactly the pages the route renders —
+ *  every function that gates a lab link awaits this first (getPage). Memoised
+ *  per render, registered on every render (render-memo.ts). */
+const index = renderMemo(async (): Promise<LabListing[]> => {
+  const list = await cmsFetch(LIST, isContentItems);
+  return list
+    ? list.items.filter((item) => !WITHHELD_LABS.has(item.slug)).map(({ slug, title }) => ({ slug, title }))
+    : FIXTURE_LABS.map(({ slug, title }) => ({ slug, title }));
+});
+
+export async function labIndex(): Promise<LabListing[]> {
+  const labs = await index();
+  registerBuiltParams(LAB_ROUTE, labs.map((lab) => lab.slug));
+  return labs;
 }
 
 /** The labs by nid.edu's groups, in its order. A lab no group names goes last
@@ -57,7 +61,7 @@ function grouped(labs: readonly LabListing[]): Array<{ group: LabGroup; labs: La
   if (!logged) {
     logged = true;
     for (const lab of unnamed) {
-      console.info(`[cms] ${RESOURCES_PATH}: ${lab.slug} has no group, listed under ${DEFAULT_LAB_GROUP.title}`);
+      logDetail(`[cms] ${RESOURCES_PATH}: ${lab.slug} has no group, listed under ${DEFAULT_LAB_GROUP.title}`);
     }
   }
   return LAB_GROUPS.map((group) => ({

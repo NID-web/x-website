@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { linkIcon, linkNewTab, type LabelValue, type Link } from "@/lib/content-model";
 import { documentHref } from "@/lib/content/documents";
 import { pagePath, pathOf } from "@/lib/content/pages";
@@ -76,48 +77,61 @@ export const BUILT_ROUTES = [
 
 const BUILT = BUILT_ROUTES.map((route) => route.split("/").filter(Boolean));
 
-// The values a `[param]` route actually builds, by route. A dynamic route is
-// built for exactly its generateStaticParams and nothing else (dynamicParams =
-// false), so "any segment" would be a lie: /about/news-events/[slug] matching
-// any slug would relink every card whose slug the build did not generate,
-// straight to a 404 — the reason the campus pages are three route files and not
-// a `[campus]` folder (§57).
-// Unregistered means NOT built: a gate that runs before registration withholds
-// the link rather than guessing it. Build-time state, set by the route's own
-// data module (getArticle.ts) before any page gates its links.
-const BUILT_PARAMS = new Map<string, ReadonlySet<string>>();
+// The values a `[param]` route has pages for, by route. "Any segment" would be
+// a lie: /about/news-events/[slug] matching any slug would link every card
+// whose record the route does not render, straight to a 404 — the reason the
+// campus pages are three route files and not a `[campus]` folder (§57).
+// Unregistered means NO page: a gate that runs before registration withholds
+// the link rather than guessing it.
+//
+// Two registries. Lists in code are registered once, at module load. Lists from
+// the CMS are registered PER RENDER (STAGE-0-NOTES §133): `next start`
+// regenerates pages one at a time from the CMS of that moment, and a process
+// lives for weeks, so a module-level set would keep the first list it saw, and
+// two pages refreshing at once would share one. Each loader that reads a list
+// registers it in its accessor, which every loader that gates links awaits
+// first (getArticle.ts, getFaculty.ts, getDiscipline.ts, getResources.ts).
+// React's cache() is the render's scope; outside a render (generateStaticParams)
+// it is a fresh registry per call, and nothing gates links there.
+const STATIC_PARAMS = new Map<string, ReadonlySet<string>>();
 
+const renderRegistry = cache(() => ({
+  params: new Map<string, ReadonlySet<string>>(),
+  unpublished: new Set<string>(),
+}));
+
+/** A CMS list's values for this render: the pages its route renders. */
 export function registerBuiltParams(route: (typeof BUILT_ROUTES)[number], values: Iterable<string>) {
-  BUILT_PARAMS.set(route, new Set(values));
+  renderRegistry().params.set(route, new Set(values));
 }
 
 // The research centres are a static list (research-centres.ts), so they are
 // registered here, at module load, rather than by a data module a page awaits:
 // a campus page or an article links a centre without ever loading the centres'
 // data, and a gate that ran first would withhold the link (§79).
-registerBuiltParams("/research/[slug]", BUILT_RESEARCH_CENTRES);
+STATIC_PARAMS.set("/research/[slug]", new Set(BUILT_RESEARCH_CENTRES));
 // The faculty directory's views, the same way: a static list (faculty-views.ts),
 // linked from every view's band and switcher (§82).
-registerBuiltParams("/people/faculty/by/[view]", FACULTY_VIEW_PARAMS);
+STATIC_PARAMS.set("/people/faculty/by/[view]", new Set(FACULTY_VIEW_PARAMS));
 
-// CMS-owned pages whose document is not published in this build (a 404, or no
-// title): the route is not generated, so nothing links it (STAGE-0-NOTES §127).
-// Registered by publishedIndex() (published.ts), which every loader that gates
-// links awaits first — the same discipline as BUILT_PARAMS.
-const UNPUBLISHED = new Set<string>();
-
+// CMS-owned pages whose document is not published (a 404, or no title): the
+// page is a 404, so nothing links it (STAGE-0-NOTES §127). Registered per
+// render by publishedIndex() (published.ts), which every loader that gates
+// links awaits first — the same discipline as the CMS lists above.
 export function registerUnpublished(paths: Iterable<string>) {
-  for (const path of paths) UNPUBLISHED.add(normalise(path));
+  const unpublished = renderRegistry().unpublished;
+  for (const path of paths) unpublished.add(normalise(path));
 }
 
 /** Whether a locale-less site path has a page. Query and hash are ignored. */
 export function isBuiltRoute(path: string): boolean {
   const bare = normalise(path.split(/[?#]/)[0] ?? "");
-  if (UNPUBLISHED.has(bare)) return false;
+  const registry = renderRegistry();
+  if (registry.unpublished.has(bare)) return false;
   const segments = bare.split("/").filter(Boolean);
   return BUILT.some((route, r) => {
     if (route.length !== segments.length) return false;
-    const params = BUILT_PARAMS.get(BUILT_ROUTES[r]!);
+    const params = STATIC_PARAMS.get(BUILT_ROUTES[r]!) ?? registry.params.get(BUILT_ROUTES[r]!);
     return route.every((part, i) =>
       /^\[.+\]$/.test(part) ? Boolean(params?.has(segments[i]!)) : part === segments[i],
     );

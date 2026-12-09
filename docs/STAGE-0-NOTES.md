@@ -9166,7 +9166,8 @@ render its `<h1>`.
   links awaits the index first, as it awaits `articleFeed()`. Each request is the one its page
   makes anyway, shared through the per-worker memo and the build cache: no extra requests.
 - The route is not generated (the page calls `notFound()`; `research/[slug]` filters its static
-  params), every link to it is withdrawn like a link to an unbuilt route, and the summary lists it
+  params — superseded by §133: all seven centres generate, and an unpublished page is a `notFound()`
+  that refreshes), every link to it is withdrawn like a link to an unbuilt route, and the summary lists it
   under `UNPUBLISHED` with its slug and `HTTP 404` or `no title`. The build passes.
 
 ### Waiting for a CMS source
@@ -9483,3 +9484,193 @@ HTML: one `<h1>` on each; About's "About" carries five paragraphs; M.Des and Ph.
 "Apply" section and two portal links (section and rail); Ph.D's About lists render as `<ul>`.
 FIXTURE build (scratch, no `.env.local`): exit 0, 94 pages; M.Des and Ph.D render their new "Apply"
 sections and rail buttons, one `<h1>` each. `npm run verify:a11y` (scratch): 27 passed, 0 failed.
+
+## 133. CMS content refreshes without a build: prerendered pages, refreshed by ISR
+
+**Decided 9 Dec 2026 (Sohrab).** Until now the site was static on purpose: `client.ts` made a plain
+Node request so Next never cached CMS data, and an edit appeared at the next build. Now every route
+is still prerendered at build, and a LIVE build's pages refresh from the CMS while they are served:
+every `CMS_REVALIDATE_SECONDS` (default 300), and at once when the CMS calls the webhook. Shipped
+on; `CMS_REVALIDATE_SECONDS=off` is the emergency switch (it takes a rebuild).
+
+### The mechanism
+
+- **No Cache Components, no `fetch`.** `client.ts` still makes its own Node request (the §70/§84
+  timeouts, retries and 429 waits stay), and stores the parsed response with `unstable_cache` in
+  `cmsCached()`. Rejected: `cacheComponents` / `"use cache"` — a 50s limit on filling a cache entry
+  (a 429 wait is 60s), an in-memory default store, and a site-wide migration three days before launch.
+  `unstable_cache` is the documented API for this version without Cache Components; it is the
+  "previous model", so a later migration is a known cost.
+- **The revalidate time reaches the route.** A page's ISR time is the shortest `revalidate` of the
+  cache entries it read, so a runtime value works (spike a): every LIVE page is `●` with Revalidate
+  300, and the prerender manifest says `initialRevalidateSeconds: 300` for all 187.
+- **Tags** (`src/lib/api/cms-tags.ts`, one module for both sides): every entry carries `cms`; a
+  document `cms:doc:<slug>`; a list `cms:list:content-items` plus `cms:type:<contentType>`; the
+  chrome (home document, site-config, contact-details, the collaboration list) `cms:chrome`; the
+  published index `cms:published`; media HEAD checks `cms:media`. A page carries the tags of every
+  entry it read, so revalidating a tag refreshes exactly the pages that used it.
+- **The rule that makes it work: every render calls `cmsCached` itself.** A render records a
+  cache entry's tags and revalidate time only when it makes the call. The old per-process memos
+  (`buildMemo`, the loaders' `let once`) sat outside, so a build worker's second page read the memo,
+  recorded nothing, and would never refresh. The memos now sit inside `cmsCached`'s `load`, and the
+  loaders' per-page state (`renderMemo`, `render-memo.ts`) is React `cache()`: per render in a build
+  and under `next start`, per process under `next dev` (which is uncached, and would otherwise send
+  ~60 requests a page). The build summary fails a LIVE build whose page has no revalidate time.
+- **Nested entries.** `publishedIndex()` is one entry that reads ~60 documents through their own
+  entries. A nested `unstable_cache` call skips its read and its tags stay off the outer entry
+  (spike e): a page that reads the index carries `cms:published`, not sixty `cms:doc:` tags.
+
+### The leak §71 and §84 guarded against
+
+A Next data cache under `.next/cache` survives between builds on the same machine, and Vercel
+restores it between deploys: a cache that outlives its build serves an earlier build's CMS content,
+which is why `client.ts` stayed out of it. Two things keep that from happening now:
+
+1. **Every key carries a per-build key.** `scripts/with-cms-cache.mjs` generates `NID_CMS_CACHE_KEY`
+   (12 random bytes) for each LIVE build; `next.config.ts` inlines it, so the server that serves a
+   build reads only entries written under that build's key. Nothing an earlier build stored can be
+   read. A LIVE build without the key (`next build` run bare) is refused: `[cms] BUILD REFUSED —
+   NID_CMS_CACHE_KEY is not set`.
+2. The wrapper also deletes `.next/cache/fetch-cache` before a LIVE build, so old entries do not pile up.
+
+The §71 build cache (one request per URL across the build's processes) is unchanged and still
+dies with its build.
+
+### At runtime (`next start` serving a LIVE build)
+
+`liveRuntime()` (`build-mode.ts`): what a failure means after the build.
+
+| The CMS… | What a visitor gets |
+|---|---|
+| answers | the refreshed page, in the background (stale-while-revalidate: the visit that triggers it gets the old one) |
+| 404s a CMS-owned page's document, or sends it without a title | `notFound()`: the page 404s from its next refresh, and links to it go when every page regenerates (below) |
+| times out, drops the connection or answers 5xx (one retry after 1s; a 429 is not waited out) | `CmsUnavailable` is thrown. A stale entry is served again; with none, the render fails and Next keeps the last good page. One line: `[cms] runtime: <path>: <reason>; serving the last good page` |
+| breaks the contract (a guard, `PAGING SHORT`) | the same: thrown, logged, last good page kept |
+
+Never a fixture, never an empty page. Spike (b) and the outage check below are the evidence.
+`CMS_API_URL` is inlined into the build too: read at runtime, a LIVE build started without it
+would be FIXTURE to the server, and its next refresh would replace every CMS page with its fixture.
+The loaders' per-page `[cms]`/`[routes]` lines are off under `next start` (`logDetail`) unless
+`CMS_RUNTIME_LOG=verbose`; failures always print.
+
+### What stays strict at build
+
+All of it. A LIVE build still fails when the CMS cannot be reached, answers with an error after the
+retries, or breaks the contract; a 404 on a CMS-owned page is still "not published" and listed under
+`UNPUBLISHED` (§127). FIXTURE builds are untouched: no cache, no revalidate, the same HTML.
+
+### The published index and the route gate, one page at a time
+
+§127 assumed a whole-site build: `publishedIndex()` ran once, registered every unpublished page
+with the route gate, and every page withdrew its links. Pages now regenerate one at a time, so:
+
+- The gate's registries (`links.ts`) are per render (React `cache()`), not per build worker: each
+  render registers the index and the lists it read, and gates its links against those.
+- The index is one cache entry tagged `cms:published`, and every page reads it (through the chrome).
+  **An unpublish, publish, delete, expiry or rename is the webhook's `status` event**, which
+  revalidates `cms:published`, so every page regenerates on its next visit with the new index:
+  links to the page go (or come back) everywhere, not just on the page itself.
+- The dynamic routes (news articles, faculty members, labs, B.Des and M.Des disciplines) set
+  `dynamicParams = true`: a record published after the build renders on its first visit. Their
+  loaders return null for a slug their list does not name, before any record request, so a junk slug
+  costs no CMS request and 404s.
+- `research/[slug]` keeps `dynamicParams = false` and now generates all seven built centres (§127
+  filtered unpublished ones out): an unpublished centre is a prerendered 404 that refreshes into the
+  page when it is published.
+
+### Build-only versus per request
+
+- `cms-only.ts` and `markStatic` run in the loaders, so they apply on every refresh exactly as at
+  build: a unit the CMS stops sending is removed at the next refresh.
+- The static-content markers (`NEXT_PUBLIC_STATIC_MARKERS`) are inlined at build; a refresh keeps
+  the build's setting.
+- The build summary is build-only (`report()` writes nothing outside a build). It gains an `ISR`
+  line (`every 300s and on the CMS webhook: 187 of 187 pages refresh`), fails a LIVE build where a
+  page has no revalidate time, and fails any build where a `[locale]` route renders per request
+  (`ƒ`). The one `ƒ` route is `/api/revalidate`.
+
+### The webhook
+
+`POST /api/revalidate`, `Authorization: Bearer <CMS_REVALIDATE_SECRET>`, JSON body:
+
+| `event` | When | Refreshes |
+|---|---|---|
+| `update` + `slug` (+ `contentType` for a list record) | a published document's content changed | the pages that read that document (and the lists of that type) |
+| `status` + `slug` (+ `previousSlug`, `contentType`) | published, unpublished, deleted, expired, renamed, or retitled | every page (the published index) plus the document |
+| `chrome` | menu, footer, site settings, contact details, partner logos | every page |
+| `all` | manual, or when in doubt | everything |
+
+`revalidateTag(tag, "max")`: the first visit after the call still gets the old page while the new one
+renders; **the second visit shows the change** (spike d). Editors must be told, or it will be
+reported as a bug. Not `{ expire: 0 }`: with the CMS down at that moment, a visitor would wait on a
+render that fails rather than be served the stale page. No secret on the server → 503; a wrong one →
+401; a body that is not one of the four events → 400. The full contract for the backend is
+`docs/BACKEND-REVALIDATE.md`.
+
+### Hosting
+
+ISR needs one long-running `next start` process with a writable `.next`: the regenerated pages and
+the tag state live there. A pm2 cluster or several containers would each keep their own cache and
+their own idea of what was revalidated, and a webhook reaching one would leave the others stale. Not
+without a shared `cacheHandler`, which does not exist yet.
+
+### Step 0, the spike (a scratch Next 16.3.2 app, before any real code)
+
+| | Question | Result |
+|---|---|---|
+| a | Does a `revalidate` read from an env var at runtime reach the route? | Yes: `○ /a 20s 1y`. No literal `revalidate = 300` fallback needed |
+| b | A refresh that fails: stale entry, and no entry? | A 500 with a stale entry served "a v1" again; a throw with no entry kept the build-time page |
+| c | Can a page go 200 → 404 and a build-time 404 → 200 by refresh? | Both |
+| d | After `revalidateTag(…, "max")`? | First load STALE (v5), second v6 |
+| e | Do nested entries' tags reach the outer page? | No: `/n` carried only `cms`, `cms:published` |
+| f | Will a CMS response fit the 2 MB entry limit? | Largest of 52 real responses 57.7 KB (`international`) |
+| g | Does a slow fill survive a build? | A 65s fetch built fine (Cache Components would have stopped at 50s) |
+
+### Risks, accepted
+
+- **Refresh bursts against the 100-a-minute limit.** A `status`, `chrome` or `all` event regenerates
+  every page on its next visit, and the index refetches ~60 documents: some get a 429, keep their
+  stale entry, and refresh a window later (seen below). Backend ask: exempt the front-end server.
+- **Junk slugs** on the `dynamicParams` routes are cached as 404s, and they now meet §127's known
+  limit: a `notFound()` thrown by a page leaves the HTML body empty (`<html id="__next_error__">`,
+  status 404, `noindex`) and the `[locale]` not-found page ("That page doesn't exist.", one `<h1>`)
+  renders when the client hydrates; without JavaScript the page is blank. Before §133 those slugs got
+  `app/not-found.tsx` server-rendered, because `dynamicParams = false` 404ed them before the page
+  ran. **Accepted for launch (Sohrab, 9 Dec 2026)**: the alternative is a record published after
+  the build that 404s while its list links to it. **Post-launch fix**, the one §127 names: Next's
+  `global-not-found` (experimental flag), or a `proxy.ts` rewrite of unknown slugs to a
+  server-rendered 404. `research/[slug]` (still `dynamicParams = false`) logs
+  `Error: Internal: NoFallbackError` for each unknown slug at runtime: Next's own log line for
+  that 404, harmless.
+- **Media hosts** (`CMS_MEDIA_HOSTS`, `images.remotePatterns`) are still fixed at build: an image on a
+  new host needs a rebuild.
+- **Supersedes:** §127's "the route is not generated … `research/[slug]` filters its static params"
+  (now a `notFound()` that refreshes, and all seven centres generate), and client.ts's "Next never
+  caches CMS data".
+
+### Verified (9 Dec 2026)
+
+`tsc` and `npm run lint` clean. Builds in scratch copies, never the repo's `.next/`:
+
+- **FIXTURE against HEAD** (both without `.env.local`): exit 0, 94 pages each; summary `ISR none: a
+  FIXTURE build is static`. 574 of 574 prerendered files equal under the R normalisation (§127)
+  but for serialisation, no content: the route tree now names its new `api` sibling, prefetch-hint
+  numbers, and one faculty page whose payload outlines a script tag into its own row.
+- **LIVE** (`nidapi.smartdiner.co`, no `.env.local`, `CMS_API_URL` given to the build only): exit 0,
+  187 pages, 252 documents, 0 failed; every `[locale]` route `●`, `/api/revalidate` the one `ƒ`;
+  `ISR every 300s and on the CMS webhook: 187 of 187 pages refresh`; prerender manifest
+  `initialRevalidateSeconds: 300` on all 187. Page tags as designed: `/en/swatch` carries `cms`,
+  `cms:doc:home`, `cms:chrome`, `cms:list:content-items`, `cms:type:collaboration`, `cms:published`;
+  `/en/about` adds `cms:doc:about-nid` and the documents its sections read.
+- **`next start` on that build, with no `CMS_API_URL` in its environment:** prerendered pages HIT; the
+  webhook answered 401 (no or wrong secret), 400 (`update` without a slug), 405 (GET), 200
+  `{"revalidated":["cms:doc:about-nid"]}`; `/en/about` then STALE, and HIT ten seconds later,
+  regenerated from the CMS (visible text identical to the build's), so the inlined origin holds;
+  `/en/kmc`, which does not read `about-nid`, stayed HIT. Unknown slugs on the five `dynamicParams`
+  routes 404, the not-found page rendering after hydration; a legacy article slug still 308s.
+- **Outage** (the server pointed at a closed port, in a run before `CMS_API_URL` was inlined): after
+  an `all` webhook, `/en/about` and `/en/kmc` served STALE, then HIT, with their `<h1>` and content
+  unchanged, and the log held one `[cms] runtime: …: connect ECONNREFUSED …; serving the last good
+  page` per failed document. With the CMS up, an `all` regenerated the pages, and a few of the ~60
+  index documents met `HTTP 429` and kept their stale entries (the rate-limit risk above).
+

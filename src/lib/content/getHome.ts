@@ -18,6 +18,7 @@
 // No CMS, or a failed fetch, returns HOME_TILES with only the route gate
 // applied (route-gate.ts) — the same gate the CMS-fed page goes through. Nothing outside src/lib/content/ may import
 // HOME_TILES (scripts/lint-fixtures.mjs).
+import { logDetail } from "@/lib/api/build-mode";
 import { cache } from "react";
 import { HOME_TILES, type HomeTile } from "@/lib/home-content";
 import { cmsFetch } from "@/lib/api/client";
@@ -240,7 +241,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // markStatic: a tile kept as it was is static; the hero's still is its own unit (§119).
   const staticSlots: StaticSlots = {};
   for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" && tile.media ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
-  console.info(
+  logDetail(
     `[cms] home: api=${fromApi.join(",") || "none"} · static=${fromStatic.join(",") || "none"}` +
       ` · order=static` +
       (unused.length ? ` · ${unused.join("; ")}` : "") +

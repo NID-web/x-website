@@ -7,10 +7,11 @@ import { RESOURCES_PATH, labGroupOf, labPath } from "@/lib/content/resources";
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Exactly the labs the CMS list holds, less the withheld seeds — the slugs
-// labIndex registers with the route gate (STAGE-0-NOTES §104). Anything else
-// is a 404 at the edge.
-export const dynamicParams = false;
+// The labs the CMS list holds, less the withheld seeds — the slugs labIndex
+// registers with the route gate (STAGE-0-NOTES §104). A lab the CMS adds after
+// the build renders on its first visit (§133); anything else is a 404 from the
+// cached list, before any document is asked for.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await labIndex()).map(({ slug }) => ({ slug }));

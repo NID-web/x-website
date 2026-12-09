@@ -9,7 +9,8 @@
 // withdrawn (published.ts).
 //
 // Four requests at most per build, all of them shared by every page through
-// cache() and cmsFetch()'s own cache(). The menu comes out of the home document
+// cache() and cmsFetch()'s own cache(); on a server, refreshed with CHROME_TAG
+// (cms-tags.ts, §133). The menu comes out of the home document
 // the page already fetched rather than /public/navigation/header, which serves
 // the identical tree — one request fewer for the same bytes.
 //
@@ -22,7 +23,7 @@
 // Footer renders `t(link.labelKey)`, so an API label is stored under an
 // `api.*` key that the page's translator resolves first. No component changes.
 import { cache } from "react";
-import { report } from "@/lib/api/build-mode";
+import { logDetail, report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import {
   isContactDetails,
@@ -93,20 +94,26 @@ const FOOTER_SECONDARY_SLUGS = new Set([
 ]);
 
 const byOrder = (a: NavItem, b: NavItem) => a.orderIndex - b.orderIndex;
-let unpublished: ReadonlyMap<string, string> = new Map();
+
+type RouteOf = (item: NavItem) => string | undefined;
+
 /** A nav item's route; none for a page that is not published (§127), so it
- *  drops like an item with no route — and says why. */
-const routeOf = (item: NavItem) => {
-  const route = item.path ?? pathOfCmsSlug(item.slug);
-  return route && unpublished.has(route) ? undefined : route;
-};
+ *  drops like an item with no route — and says why. Built per call from this
+ *  render's published index: a server regenerates pages one at a time, and a
+ *  module-level copy would be the first one it ever read (§133). */
+const routesExcept =
+  (unpublished: ReadonlyMap<string, string>): RouteOf =>
+  (item) => {
+    const route = item.path ?? pathOfCmsSlug(item.slug);
+    return route && unpublished.has(route) ? undefined : route;
+  };
 
 /** A nav item with no route and no children is neither a link nor a disclosure
  *  heading — it names a page the site has no route for, so the menu drops it
  *  instead of rendering a row that goes nowhere. The menu is two levels deep,
  *  so a grandchild (About NID › Campuses › Ahmedabad) has no row to live in: it
  *  is reported, never silently flattened into its parent's list. */
-function toNavSection(item: NavItem, dropped: string[], deeper: string[]): NavSection | null {
+function toNavSection(item: NavItem, routeOf: RouteOf, dropped: string[], deeper: string[]): NavSection | null {
   const links = [...(item.children ?? [])].sort(byOrder).flatMap((child) => {
     if (child.children?.length) deeper.push(`${item.slug}/${child.slug}(${child.children.length})`);
     const href = routeOf(child);
@@ -150,7 +157,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
     ),
     publishedIndex(),
   ]);
-  unpublished = notPublished;
+  const routeOf = routesExcept(notPublished);
 
   const fromApi: string[] = [];
   const fromStatic: string[] = [];
@@ -173,7 +180,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   const deeper: string[] = [];
   const apiMenu = [...(home?.navigation?.header ?? [])]
     .sort(byOrder)
-    .flatMap((item) => toNavSection(item, dropped, deeper) ?? []);
+    .flatMap((item) => toNavSection(item, routeOf, dropped, deeper) ?? []);
   if (apiMenu.length) {
     menu = apiMenu;
     fromApi.push(`menu(${apiMenu.length} sections, paths from slugs)`);
@@ -317,7 +324,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   }
 
   if (home || config || contacts || collaborations) {
-    console.info(
+    logDetail(
       `[cms] chrome: api=${fromApi.join(",") || "none"} · static=${fromStatic.join(",") || "none"}` +
         (notes.length ? ` · ${notes.join("; ")}` : ""),
     );

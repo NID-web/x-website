@@ -17,6 +17,7 @@ const events = existsSync(REPORT)
   ? readFileSync(REPORT, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
   : [];
 const manifest = JSON.parse(readFileSync(path.join(NEXT, "prerender-manifest.json"), "utf8"));
+const appRoutes = Object.values(JSON.parse(readFileSync(path.join(NEXT, "app-path-routes-manifest.json"), "utf8")));
 
 const first = events[0];
 const mode = first?.mode ?? "fixture";
@@ -52,7 +53,21 @@ const redirects = [];
 const failedDocs = [...docs.values()].filter((d) => !d.ok);
 const shortPaging = [...paging.values()].filter((p) => p.got !== p.total);
 const withheld = [...gates.values()].reduce((n, g) => n + g.unlinked + g.dropped, 0);
-const bad = mode === "live" && (failedDocs.length || shortPaging.length);
+
+// STAGE-0-NOTES §133. A [locale] route is prerendered, never rendered on every
+// request (ƒ): every one of them is a prerendered route Next lists in
+// dynamicRoutes, and one missing from it is ƒ. In a LIVE build with refresh
+// on, every prerendered page must also carry a revalidate time — every page
+// reads the CMS through the chrome — or the server would never refresh it:
+// that page read the CMS outside client.ts's cmsCached.
+const renderedPerRequest = appRoutes.filter((r) => r.startsWith("/[locale]") && !(r in manifest.dynamicRoutes));
+const isr = events.findLast((e) => e.t === "isr");
+const refreshSeconds = mode === "live" ? (isr?.seconds ?? null) : null;
+const neverRefreshed = refreshSeconds
+  ? pages.filter(([, r]) => typeof r.initialRevalidateSeconds !== "number").map(([p]) => p)
+  : [];
+const bad =
+  renderedPerRequest.length || neverRefreshed.length || (mode === "live" && (failedDocs.length || shortPaging.length));
 
 const W = 78;
 // A media HEAD's key is its full URL; the origin adds nothing at this width.
@@ -73,6 +88,15 @@ for (const [src, n] of bySrc) {
   );
 }
 line(`REDIRECTS  ${redirects.length ? redirects.join("; ") : "none"}`);
+line(
+  mode !== "live"
+    ? "ISR        none: a FIXTURE build is static"
+    : refreshSeconds
+      ? `ISR        every ${refreshSeconds}s and on the CMS webhook: ${pages.length - neverRefreshed.length} of ${pages.length} pages refresh`
+      : "ISR        OFF (CMS_REVALIDATE_SECONDS=off): every page static until the next build",
+);
+for (const p of neverRefreshed) line(`   ✗ ${p} never refreshes: it read the CMS outside cmsCached (client.ts)`);
+for (const r of renderedPerRequest) line(`   ✗ ${r} renders on every request (ƒ): a [locale] route must be prerendered`);
 if (mode === "live") {
   line(`DOCUMENTS  ${docs.size} fetched, ${failedDocs.length} failed`);
   // build-cache.ts: one fetch per URL across every process of the build. The

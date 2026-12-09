@@ -12,9 +12,10 @@
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import type { MediaAsset } from "@/lib/content-model";
-import { IS_BUILD, report, strictBuild } from "@/lib/api/build-mode";
+import { IS_BUILD, logDetail, report, strictBuild } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { CMS_TIMEOUT_MS, cmsBaseUrl, retrying, withCmsSlot } from "@/lib/api/client";
+import { MEDIA_TAG } from "@/lib/api/cms-tags";
+import { CMS_TIMEOUT_MS, cmsBaseUrl, cmsCached, retrying, withCmsSlot } from "@/lib/api/client";
 import type { MediaRef } from "@/lib/api/types";
 
 export type MediaResult =
@@ -137,7 +138,9 @@ const unanswered = (err: unknown) => ({
 const GONE = new Set([404, 410]);
 
 // One HEAD per URL per build, kept per worker process like cmsFetch's documents
-// (client.ts): every page that asks about the same file shares the answer.
+// (client.ts): every page that asks about the same file shares the answer. On a
+// LIVE server the answer is in the tagged cache instead (MEDIA_TAG, §133), so a
+// page refresh does not HEAD every image against the API's rate limit again.
 const headMemo = new Map<string, Promise<boolean>>();
 
 /** Whether a CMS media file actually serves, checked once per build. For slots
@@ -164,6 +167,12 @@ export function fileServes(href: string): Promise<boolean> {
     return Promise.resolve(true); // a local public/ path: in the repo, so it exists
   }
   const key = url.href;
+  // The memo inside the cache, as client.ts's documents: every render makes
+  // the cmsCached call, so its page records the tag (client.ts, cmsCached).
+  return cmsCached(["head", key], [MEDIA_TAG], () => headOnce(url, key));
+}
+
+function headOnce(url: URL, key: string): Promise<boolean> {
   let pending = IS_BUILD ? headMemo.get(key) : undefined;
   if (!pending) {
     // The build's one CMS limiter and 429 retry (client.ts). Only a 404 or 410
@@ -181,7 +190,7 @@ export function fileServes(href: string): Promise<boolean> {
     ).then((res: { status: number; body: string; error?: string; attempt?: number; waited?: number }) => {
       if (res.body) {
         const hops = JSON.parse(res.body) as string[];
-        console.info(`[cms] HEAD ${key}: ${hops.length} redirect${hops.length === 1 ? "" : "s"} → ${hops.join(" → ")} (HTTP ${res.status})`);
+        logDetail(`[cms] HEAD ${key}: ${hops.length} redirect${hops.length === 1 ? "" : "s"} → ${hops.join(" → ")} (HTTP ${res.status})`);
       }
       if (res.status >= 200 && res.status < 300) {
         report({ t: "head", url: key, ok: true, status: res.status });
@@ -196,7 +205,7 @@ export function fileServes(href: string): Promise<boolean> {
         `HTTP ${res.status}${res.status === 429 ? ` after ${res.attempt ?? 1} attempts, ${(res.waited ?? 0) / 1000}s waited` : ""}`;
       if (!firstParty(url)) {
         report({ t: "head", url: key, ok: true, unchecked: true, status: res.status, reason });
-        console.info(`[cms] HEAD ${key}: unchecked (${reason}) — not a first-party host, the link is kept`);
+        logDetail(`[cms] HEAD ${key}: unchecked (${reason}) — not a first-party host, the link is kept`);
         return true;
       }
       report({ t: "head", url: key, ok: false, status: res.status, reason });

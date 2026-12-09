@@ -13,7 +13,17 @@
 // appended to .next/cms-build-report.jsonl for the build summary.
 // FIXTURE: no directory, and any inherited NID_CMS_BUILD_CACHE is removed — the
 // build fetches nothing, as before.
+//
+// LIVE also gets NID_CMS_CACHE_KEY, a fresh random key per build (STAGE-0-NOTES
+// §133). next.config.ts inlines it, and client.ts puts it in every tagged
+// cache entry's key, so the running server reads the entries this build wrote
+// and nothing an earlier build stored is ever read: .next/cache survives
+// between builds (Vercel restores it; an in-place build on a server keeps it),
+// and before §133 a year-old response in it reached a built page (§84). The old
+// entries are unreachable from then on, so .next/cache/fetch-cache is emptied
+// here only to save the disk they take.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -21,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 
 const ENV = "NID_CMS_BUILD_CACHE";
+const KEY_ENV = "NID_CMS_CACHE_KEY";
 const PREFIX = "nid-cms-build-";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT = path.join(ROOT, ".next", "cms-build-report.jsonl");
@@ -50,12 +61,15 @@ for (const name of readdirSync(os.tmpdir())) {
 // the command still gets the environment it would have had without the wrapper.
 const env = { ...process.env };
 delete env[ENV];
+delete env[KEY_ENV];
 nextEnv.loadEnvConfig(ROOT, false, { info: () => {}, error: console.error });
 let dir = null;
 if (process.env.CMS_API_URL?.trim()) {
   dir = mkdtempSync(path.join(os.tmpdir(), PREFIX));
   writeFileSync(path.join(dir, "owner.json"), JSON.stringify({ pid: process.pid }));
   env[ENV] = dir;
+  env[KEY_ENV] = randomBytes(12).toString("hex");
+  rmSync(path.join(ROOT, ".next", "cache", "fetch-cache"), { recursive: true, force: true });
 }
 
 let cleaned = false;

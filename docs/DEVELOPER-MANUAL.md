@@ -158,7 +158,7 @@ npm run dev      # http://localhost:3000/en
 | `npm run dev` | dev server | always |
 | `npx tsc --noEmit` | type check | before every commit |
 | `npm run lint` | ESLint **+ the no-hex rule + the no-fixture-import rule** | before every commit |
-| `npm run build` | production build — wrapped by `scripts/with-cms-cache.mjs`, so a LIVE build fetches each CMS URL once across all its processes (§71) — then the **built-HTML guard** (fails on any page with bytes after its `</html>`, §70) and a **build summary** (mode, documents, rate-limit retries, timeouts, media, routes, withheld links) | before every commit |
+| `npm run build` | production build — wrapped by `scripts/with-cms-cache.mjs`, so a LIVE build fetches each CMS URL once across all its processes (§71) and gets its own cache key (§133) — then the **built-HTML guard** (fails on any page with bytes after its `</html>`, §70) and a **build summary** (mode, documents, rate-limit retries, timeouts, media, routes, refresh, withheld links) | before every commit |
 | `npm run verify:tokens` | FIXTURE build (no CMS — tokens don't need it), then 667 assertions in a real browser: all 20 theme states, the grid at the four artboard widths **and** at 1600 / 1200 / 900 / 430 between them | after touching `themes.css`, `globals.css`, `PageGrid`, `GridItem` |
 | `npm run verify:parity` | checks `design/tokens/*` still matches its `src/` copy | fast; runs inside `verify:tokens` |
 | `npm run verify:fonts` | confirms all four font families actually loaded | after font changes |
@@ -181,7 +181,7 @@ A build is exactly one of these (`src/lib/api/build-mode.ts`):
 | **LIVE** | `CMS_API_URL` set, every request answered in the shape the contract expects | `[cms] LIVE build — <host>` at the top, and the summary box at the end: `MODE LIVE`, `DOCUMENTS n fetched, 0 failed`, `TIMEOUTS n retried, 0 failed`, `SLOWEST` (five URLs), `/about/news-events/[slug]: n routes` |
 | **FAIL** | anything else | The build stops on the first `[cms] BUILD REFUSED`, `[cms] FETCH FAILED` or `[cms] PAGING SHORT` (§12 decodes each) |
 
-**In LIVE, a CMS-owned page shows only what the CMS sends** (STAGE-0-NOTES §127): a section, hero, standfirst, contact or list item the document does not send is not on the page, and no fixture fills in. The build log says what each page lost: `[cms] <path>: removed in LIVE — …`, totalled in the summary's `REMOVED` line (the CMS team's content to-do list). A CMS-owned page whose document answers **404, or has no title, is not published**: its route is not generated, nothing links to it, and the summary lists it under `UNPUBLISHED` — the build passes.
+**In LIVE, a CMS-owned page shows only what the CMS sends** (STAGE-0-NOTES §127): a section, hero, standfirst, contact or list item the document does not send is not on the page, and no fixture fills in. The build log says what each page lost: `[cms] <path>: removed in LIVE — …`, totalled in the summary's `REMOVED` line (the CMS team's content to-do list). A CMS-owned page whose document answers **404, or has no title, is not published**: the page is a 404, nothing links to it, and the summary lists it under `UNPUBLISHED` — the build passes.
 
 `CMS_API_URL` set means LIVE, so a CMS that can't be reached, answers with an error, or breaks the contract **fails the build**; so does a 404 on a list endpoint, the chrome (home/menu, site-config) or a record a list names. A single timeout, dropped connection or 502/503/504 is retried first (3 attempts, about 2s then 4s apart); only a URL that fails all three ends the build (STAGE-0-NOTES §84). It no longer ships with fixtures quietly standing in. `next dev` still warns and falls back to the fixture when a request fails, so a flaky CMS never stops local work; a document that arrives is shown as sent, exactly as in LIVE. **What the CMS sends is never counted**: a document with fewer sections, items or links than last week builds as sent, because the CMS controls the front end and an editor's cut is not an outage (STAGE-0-NOTES §126, which removed the floors).
 
@@ -201,6 +201,74 @@ The Build Command must be `npm run build` (the Vercel default when `package.json
 - A machine sitemap and robots: `app/sitemap.ts` from the same generator as the Sitemap page (`getSitemap.ts`) plus every registered dynamic child (articles, faculty members, disciplines, labs), with the canonical domain; and `app/robots.ts` pointing at it. Neither exists today (STAGE-0-NOTES §106).
 - Decide whether the static-content markers stay on for launch. They are allowed in production; remove them (recipe below) once the LIVE summary reads `STATIC 0` and `NAV 0` (STAGE-0-NOTES §119).
 - Give bold prose a real weight, site-wide. A `<strong>` in a section body computes to 400 on the body's 300 (browser `bolder`), so it reads barely heavier than its paragraph: Governing Council's names (§95), the labs' sub-headings (§104), every CMS `<strong>`. One rule in Prose (or `globals.css`) fixes it, and changes every page with bold prose: one R pass, every such page listed.
+
+### After the build: pages refresh from the CMS (ISR)
+
+STAGE-0-NOTES §133 has the reasoning and the evidence. Every route is prerendered at build, as before. A **LIVE** build served by `next start` then refreshes its pages from the CMS without a rebuild: every `CMS_REVALIDATE_SECONDS`, and at once when the CMS calls the webhook. A FIXTURE build is static and never refreshes. `next dev` never caches: an edit in the CMS shows on the next reload.
+
+**Environment variables:**
+
+| Variable | Where | What |
+|---|---|---|
+| `CMS_API_URL` | build | The CMS origin. Inlined into the build, so the server refreshes from the CMS the build used, whatever its own environment says. |
+| `CMS_REVALIDATE_SECONDS` | build | How long a CMS response stays fresh, in seconds. Unset means **300**. `off` is the emergency switch: no cache and no refresh, every page static until the next build, as before §133. Inlined into the build, so **changing it takes a rebuild**. |
+| `CMS_REVALIDATE_SECRET` | server | The webhook's shared secret, given to the backend. Unset, the webhook answers 503 and nothing refreshes early (the 300s refresh still runs). |
+| `CMS_RUNTIME_LOG` | server | `verbose` prints the loaders' per-page `[cms]` lines on every refresh. Leave it unset: failures always print. |
+| `NID_CMS_CACHE_KEY` | — | **Never set it.** `npm run build` makes a new one per LIVE build, so no build can read what an earlier one cached (§133). |
+
+**Hosting requirement (NID's own server).** Run **one** `next start` process, with a **writable `.next` directory**. The regenerated pages and the record of what the webhook revalidated live in `.next`, in that process. **No pm2 cluster mode and no multiple containers or instances**: each would keep its own cache, the webhook would reach only one, and the others would serve stale pages indefinitely. That changes only if a shared `cacheHandler` is added to `next.config.ts`, which does not exist yet. Restarting the process is fine; deleting `.next` is a redeploy.
+
+**NID's server, every variable in one place:**
+
+```bash
+# Build (npm run build). Read when the build runs; changing one takes a rebuild.
+CMS_API_URL=https://<cms host>      # the CMS origin, no trailing slash, no /api; inlined into the build
+CMS_REQUIRED=true                   # refuse a FIXTURE build (off Vercel, nothing else implies it)
+CMS_REVALIDATE_SECONDS=300          # optional: unset is 300; "off" is the emergency switch
+# NEXT_PUBLIC_STATIC_MARKERS=on     # optional, temporary: red dots on static content (§119)
+
+# Runtime (next start). Read when the process starts.
+CMS_REVALIDATE_SECRET=<openssl rand -hex 32>   # the webhook's secret, shared with the backend
+# CMS_RUNTIME_LOG=verbose           # optional: per-page [cms] lines on every refresh
+# PORT=4180                         # next start's port, if :3000 is the CMS's
+
+# Never set
+# NID_CMS_CACHE_KEY                 # npm run build makes one per build
+# NEXT_IMAGE_UNOPTIMIZED            # local DNS64 workaround only (§12)
+# VERCEL_ENV                        # Vercel sets it; on NID's server CMS_REQUIRED replaces it
+```
+
+Run `npm run build`, then `npm start` (`next start`) from the same directory, with the runtime variables in its environment. `CMS_API_URL` may also be present at runtime; the server uses the value baked in at build either way.
+
+**What a visitor sees when the CMS misbehaves.** A page that refreshes while the CMS is down, slow, rate-limiting or sending a malformed response **keeps its last good version**, and the server logs one line: `[cms] runtime: <path>: <reason>; serving the last good page`. Never a fixture, never an empty page. A CMS-owned page whose document starts answering 404 (unpublished, deleted, expired) becomes a 404 at its next refresh.
+
+**The webhook contract** (summary; the backend's full brief, with which event to send for each change, the call's timeout and the asks, is `docs/BACKEND-REVALIDATE.md`):
+
+```
+POST /api/revalidate
+Authorization: Bearer <CMS_REVALIDATE_SECRET>
+Content-Type: application/json
+
+{ "event": "update", "slug": "about-nid" }
+```
+
+| `event` | Send it when | Fields |
+|---|---|---|
+| `update` | A published document's content changes | `slug`; `contentType` too for a list record (news, event, faculty, lab…), so lists showing its card refresh |
+| `status` | A document is published, unpublished, deleted, expires, is renamed, or its title changes | `slug`; `previousSlug` on a rename; `contentType` for a list record. Regenerates every page, so links to it appear or go everywhere |
+| `chrome` | Menu, footer, site settings, contact details, partner logos change | none |
+| `all` | Manually, or when unsure what changed | none |
+
+Answers: `200 {"revalidated": [tags]}`; `400` with the reason for a body that is not one of these; `401` for a wrong or missing secret; `503` if the server has no secret configured.
+
+**A change shows on the second load, not the first.** The webhook marks the pages stale; the next visit is still served the old page while the new one renders in the background, and the visit after that shows the change. That is how it is meant to work (stale-while-revalidate: no visitor ever waits on the CMS). **Editors must be told this**, or it will be reported as a bug. Without the webhook a change shows within 300s plus one visit.
+
+**Backend asks:**
+
+1. Call the webhook on every edit, publish, unpublish, delete, expiry and rename, with the events above.
+2. Tell editors that a change shows on the **second** page load after saving (stale-while-revalidate), so it is not reported as a bug.
+3. One "published slugs" endpoint (every published document's slug and title), so the published index is one request instead of ~60 on every `status` event.
+4. Exempt the front-end server from the 100-requests-a-minute limit: a `status`, `chrome` or `all` event regenerates every page, and the burst hits the limit. A rate-limited refresh keeps the stale page and retries a window later, so nothing breaks; pages just take longer to catch up.
 
 ### Static-content markers (temporary)
 
@@ -1212,7 +1280,11 @@ Plus, depending on what you touched:
 | What you see | What it means |
 |---|---|
 | `Literal hex colours found outside src/styles/themes.css` | You wrote a `#hex` in a component. Use a layer-2 token (§C1). |
-| Route shows `ƒ` in the build output | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of static rendering. |
+| Route shows `ƒ` in the build output, or the summary says `renders on every request (ƒ)` | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of prerendering. `/api/revalidate` is the one route that is meant to be `ƒ`. |
+| I edited a page in the CMS and the site still shows the old version | Load it **twice**: the first visit after the webhook gets the old page while the new one renders (§133). Without the webhook, wait up to `CMS_REVALIDATE_SECONDS` (300s), then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
+| `[cms] runtime: <path>: <reason>; serving the last good page` in the server log | A refresh could not read the CMS (down, slow, 429, malformed response). Visitors still get the last good page; the next refresh tries again. Many lines with `HTTP 429` right after a `status`, `chrome` or `all` webhook are the rate limit on the regeneration burst: expected, they catch up. |
+| `[cms] BUILD REFUSED — NID_CMS_CACHE_KEY is not set` | A LIVE build ran as bare `next build`. Use `npm run build`, which gives every build its own cache key (§133). |
+| The summary box says `✗ <page> never refreshes: it read the CMS outside cmsCached (client.ts)` | A page read CMS data without going through `client.ts`'s `cmsCached`, or behind a memo that sits outside it, so the server would never refresh it. The rule is in §133: every render calls `cmsCached` itself; memos go inside its `load`. |
 | `useTheme must be used inside ThemeProvider` | A client component using `useTheme()` is rendering outside the provider tree. |
 | Your `md:` / `lg:` class does nothing | Those breakpoints don't exist here. Use `tablet:` `laptop:` `desktop:`. |
 | Your gradient doesn't appear | Tailwind v4 uses `bg-linear-to-r`, not `bg-gradient-to-r`. |

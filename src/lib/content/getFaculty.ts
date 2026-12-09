@@ -10,6 +10,7 @@
 // hand-made table (STAGE-0-NOTES §82). The discipline list and the programme
 // records are the programme pages' own requests, shared through the build cache
 // (§71); this adds the faculty document and the Foundation Programme's record.
+import { logDetail } from "@/lib/api/build-mode";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, Person, Section, UUID } from "@/lib/content-model";
@@ -18,6 +19,7 @@ import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
 import { richParagraphs } from "@/lib/content/format";
 import { registerBuiltParams } from "@/lib/content/links";
+import { renderMemo } from "@/lib/content/render-memo";
 import { campusName } from "@/lib/content/campus-names";
 import {
   FACULTY_VIEWS,
@@ -78,13 +80,14 @@ function toPerson(source: FacultyPersonSource): Person {
 }
 
 /** The people and the disciplines, from the CMS or the fixture — once per
- *  build process: the directory, the member index and every member page read
- *  the same answer. */
-let directoryOnce: Promise<Directory> | undefined;
-// publishedIndex() rides along: every faculty page and every page that awaits
-// facultyIndex() (getPage, getDiscipline) then gates links knowing which
-// CMS-owned pages are not published (published.ts, §127).
-const directory = () => (directoryOnce ??= Promise.all([readDirectory(), publishedIndex()]).then(([d]) => d));
+ *  render (render-memo.ts): the directory, the member index and every member
+ *  page read the same answer. */
+const directoryOnce = renderMemo(readDirectory);
+// publishedIndex() rides along, outside the memo so every render registers it:
+// every faculty page and every page that awaits facultyIndex() (getPage,
+// getDiscipline) then gates links knowing which CMS-owned pages are not
+// published (published.ts, §127).
+const directory = async () => (await Promise.all([directoryOnce(), publishedIndex()]))[0];
 
 async function readDirectory(): Promise<Directory> {
   const notes: string[] = [];
@@ -166,99 +169,101 @@ interface Grouped {
   live: boolean;
 }
 
-/** All four views, built once per build. */
-let grouped: Promise<Grouped> | undefined;
-function facultyDirectory(): Promise<Grouped> {
-  return (grouped ??= (async () => {
-    const [d, t] = await Promise.all([directory(), getTranslations("Faculty")]);
-    const notes = [...d.notes];
-    const bySlug = new Map(d.people.map((p) => [p.slug, p]));
-
-    // A discipline is its name at a campus: the B.Des and M.Des records of one
-    // discipline list the same people, and merge here.
-    const merged = new Map<string, { name: string; campus: UUID; faculty: string; members: Set<string> }>();
-    for (const dsc of d.disciplines) {
-      const key = `${dsc.name}\u0000${dsc.campus}`;
-      const at = merged.get(key);
-      if (at && at.faculty !== dsc.faculty) notes.push(`${dsc.slug}: design faculty "${dsc.faculty}", its pair says "${at.faculty}" (kept)`);
-      const entry = at ?? { name: dsc.name, campus: dsc.campus, faculty: dsc.faculty, members: new Set<string>() };
-      dsc.members.forEach((m) => entry.members.add(m));
-      merged.set(key, entry);
-    }
-    const disciplines = [...merged.values()];
-
-    // People a discipline lists who are not in the faculty list are not shown.
-    const outside = [...new Set(disciplines.flatMap((x) => [...x.members]).filter((m) => !bySlug.has(m)))];
-    if (outside.length) notes.push(`not in the faculty list, not shown: ${outside.sort().join(",")}`);
-
-    const membersOf = (slugs: Iterable<string>) =>
-      [...slugs].flatMap((s) => bySlug.get(s) ?? []).sort(byName);
-    const grouped = new Set(disciplines.flatMap((x) => [...x.members]));
-    const ungrouped = d.people.filter((p) => !grouped.has(p.slug)).sort(byName);
-    for (const p of ungrouped) notes.push(`"Other faculty": ${p.slug} (in no discipline)`);
-    const other: FacultyGroup[] = ungrouped.length ? [{ label: t("otherFaculty"), items: ungrouped }] : [];
-
-    const discipline: FacultyGroup[] = disciplines
-      .sort((a, b) => a.name.localeCompare(b.name) || CAMPUS_ORDER.indexOf(a.campus) - CAMPUS_ORDER.indexOf(b.campus))
-      .map((x) => ({ label: x.name, sublabel: campusName(x.campus), items: membersOf(x.members) }))
-      .filter((g) => g.items.length);
-
-    const campus: FacultyGroup[] = CAMPUS_ORDER.map((id) => ({
-      label: campusName(id) ?? id,
-      items: membersOf(new Set(disciplines.filter((x) => x.campus === id).flatMap((x) => [...x.members]))),
-    })).filter((g) => g.items.length);
-
-    const faculties = [...new Set(disciplines.map((x) => x.faculty))].sort((a, b) => a.localeCompare(b));
-    const faculty: FacultyGroup[] = faculties
-      .map((f) => ({
-        label: f,
-        items: membersOf(new Set(disciplines.filter((x) => x.faculty === f).flatMap((x) => [...x.members]))),
-      }))
-      .filter((g) => g.items.length);
-
-    const letters = new Map<string, Person[]>();
-    for (const p of [...d.people].sort(byName)) {
-      const letter = sortKey(p.name).charAt(0).toUpperCase();
-      letters.set(letter, [...(letters.get(letter) ?? []), p]);
-    }
-    const name: FacultyGroup[] = [...letters].map(([label, items]) => ({ label, items }));
-
-    const memberships = new Map(
-      d.people.map((p) => {
-        const mine = disciplines.filter((x) => x.members.has(p.slug));
-        return [
-          p.slug,
-          {
-            faculties: [...new Set(mine.map((x) => x.faculty))].sort((a, b) => a.localeCompare(b)),
-            campuses: CAMPUS_ORDER.filter((id) => mine.some((x) => x.campus === id)),
-          },
-        ] as const;
-      }),
-    );
-
-    if (d.live) {
-      const count = discipline.reduce((n, g) => n + g.items.length, 0);
-      notes.push(`discipline view ${discipline.length} groups / ${count} cards`);
-    }
-    // Printed once per build process, not once per view.
-    console.info(
-      `[cms] /people/faculty (directory): ${d.live ? "faculty document + discipline records" : "fixture"} · ${d.people.length} people` +
-        (notes.length ? ` · ${notes.join(" · ")}` : ""),
-    );
-    return {
-      title: d.title,
-      people: d.people,
-      views: {
-        discipline: [...discipline, ...other],
-        name,
-        campus: [...campus, ...other],
-        faculty: [...faculty, ...other],
-      },
-      memberships,
-      live: d.live,
-    };
-  })());
+/** All four views, built once per render (render-memo.ts). */
+async function facultyDirectory(): Promise<Grouped> {
+  // publishedIndex(): registered on every render, memo or not (render-memo.ts).
+  return (await Promise.all([grouped(), publishedIndex()]))[0];
 }
+
+const grouped = renderMemo(async (): Promise<Grouped> => {
+  const [d, t] = await Promise.all([directory(), getTranslations("Faculty")]);
+  const notes = [...d.notes];
+  const bySlug = new Map(d.people.map((p) => [p.slug, p]));
+
+  // A discipline is its name at a campus: the B.Des and M.Des records of one
+  // discipline list the same people, and merge here.
+  const merged = new Map<string, { name: string; campus: UUID; faculty: string; members: Set<string> }>();
+  for (const dsc of d.disciplines) {
+    const key = `${dsc.name}\u0000${dsc.campus}`;
+    const at = merged.get(key);
+    if (at && at.faculty !== dsc.faculty) notes.push(`${dsc.slug}: design faculty "${dsc.faculty}", its pair says "${at.faculty}" (kept)`);
+    const entry = at ?? { name: dsc.name, campus: dsc.campus, faculty: dsc.faculty, members: new Set<string>() };
+    dsc.members.forEach((m) => entry.members.add(m));
+    merged.set(key, entry);
+  }
+  const disciplines = [...merged.values()];
+
+  // People a discipline lists who are not in the faculty list are not shown.
+  const outside = [...new Set(disciplines.flatMap((x) => [...x.members]).filter((m) => !bySlug.has(m)))];
+  if (outside.length) notes.push(`not in the faculty list, not shown: ${outside.sort().join(",")}`);
+
+  const membersOf = (slugs: Iterable<string>) =>
+    [...slugs].flatMap((s) => bySlug.get(s) ?? []).sort(byName);
+  const grouped = new Set(disciplines.flatMap((x) => [...x.members]));
+  const ungrouped = d.people.filter((p) => !grouped.has(p.slug)).sort(byName);
+  for (const p of ungrouped) notes.push(`"Other faculty": ${p.slug} (in no discipline)`);
+  const other: FacultyGroup[] = ungrouped.length ? [{ label: t("otherFaculty"), items: ungrouped }] : [];
+
+  const discipline: FacultyGroup[] = disciplines
+    .sort((a, b) => a.name.localeCompare(b.name) || CAMPUS_ORDER.indexOf(a.campus) - CAMPUS_ORDER.indexOf(b.campus))
+    .map((x) => ({ label: x.name, sublabel: campusName(x.campus), items: membersOf(x.members) }))
+    .filter((g) => g.items.length);
+
+  const campus: FacultyGroup[] = CAMPUS_ORDER.map((id) => ({
+    label: campusName(id) ?? id,
+    items: membersOf(new Set(disciplines.filter((x) => x.campus === id).flatMap((x) => [...x.members]))),
+  })).filter((g) => g.items.length);
+
+  const faculties = [...new Set(disciplines.map((x) => x.faculty))].sort((a, b) => a.localeCompare(b));
+  const faculty: FacultyGroup[] = faculties
+    .map((f) => ({
+      label: f,
+      items: membersOf(new Set(disciplines.filter((x) => x.faculty === f).flatMap((x) => [...x.members]))),
+    }))
+    .filter((g) => g.items.length);
+
+  const letters = new Map<string, Person[]>();
+  for (const p of [...d.people].sort(byName)) {
+    const letter = sortKey(p.name).charAt(0).toUpperCase();
+    letters.set(letter, [...(letters.get(letter) ?? []), p]);
+  }
+  const name: FacultyGroup[] = [...letters].map(([label, items]) => ({ label, items }));
+
+  const memberships = new Map(
+    d.people.map((p) => {
+      const mine = disciplines.filter((x) => x.members.has(p.slug));
+      return [
+        p.slug,
+        {
+          faculties: [...new Set(mine.map((x) => x.faculty))].sort((a, b) => a.localeCompare(b)),
+          campuses: CAMPUS_ORDER.filter((id) => mine.some((x) => x.campus === id)),
+        },
+      ] as const;
+    }),
+  );
+
+  if (d.live) {
+    const count = discipline.reduce((n, g) => n + g.items.length, 0);
+    notes.push(`discipline view ${discipline.length} groups / ${count} cards`);
+  }
+  // Printed once per build process, not once per view.
+  logDetail(
+    `[cms] /people/faculty (directory): ${d.live ? "faculty document + discipline records" : "fixture"} · ${d.people.length} people` +
+      (notes.length ? ` · ${notes.join(" · ")}` : ""),
+  );
+  return {
+    title: d.title,
+    people: d.people,
+    views: {
+      discipline: [...discipline, ...other],
+      name,
+      campus: [...campus, ...other],
+      faculty: [...faculty, ...other],
+    },
+    memberships,
+    live: d.live,
+  };
+});
 
 /** One view of the directory as a page, gated, its groups beside it. cache():
  *  generateMetadata and the page both call it; one log line per render. */
@@ -313,7 +318,7 @@ export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => 
       ],
     },
   });
-  console.info(
+  logDetail(
     `[cms] ${path}: ${groups.length} groups · ${groups.reduce((n, g) => n + g.items.length, 0)} cards (${items.length} people)` +
       ` · ${auditSummary(audit)}`,
   );
@@ -327,14 +332,10 @@ export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => 
  *  links exactly the member pages generateStaticParams builds. The list comes
  *  from the CMS, so — like the article index (§59) — every function that gates
  *  person cards awaits this first: getPage, getDiscipline, getFaculty. */
-let index: Promise<string[]> | undefined;
-export function facultyIndex(): Promise<string[]> {
-  return (index ??= (async () => {
-    const d = await directory();
-    const slugs = d.people.map((p) => p.slug);
-    registerBuiltParams("/people/faculty/[slug]", slugs);
-    return slugs;
-  })());
+export async function facultyIndex(): Promise<string[]> {
+  const slugs = (await directory()).people.map((p) => p.slug);
+  registerBuiltParams("/people/faculty/[slug]", slugs);
+  return slugs;
 }
 
 /** A member page, with the portrait the template draws beside the key info.
@@ -461,7 +462,7 @@ export const getFacultyMember = cache(
         siblingBand: [],
       },
     });
-    console.info(
+    logDetail(
       `[cms] ${path}: ${dir.live ? "person record" : "fixture"} · key info ${keyInfo.length}` +
         (notes.length ? ` · ${notes.join(" · ")}` : "") +
         ` · ${auditSummary(audit)}`,
