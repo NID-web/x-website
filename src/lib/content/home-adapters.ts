@@ -10,7 +10,7 @@
 // translator resolves before next-intl ever sees them — the tiles keep taking
 // keys, exactly as they do for messages/en.json. That indirection is why the
 // tile components have not changed across three shapes of this API.
-import type { CopyKey, HomeTile, HomeVideo, NewsRow } from "@/lib/home-content";
+import { MAX_SPINES, type CopyKey, type HomeTile, type HomeVideo, type NewsRow, type SpineBook } from "@/lib/home-content";
 import type { MediaAsset } from "@/lib/content-model";
 import type { CardRef, PublicContentResponse, Section } from "@/lib/api/types";
 import { mediaHosts, toMediaAsset } from "@/lib/api/media";
@@ -35,6 +35,14 @@ type Tile<K extends HomeTile["kind"]> = Extract<HomeTile, { kind: K }>;
 export const STATEMENT_MAX = 60;
 
 const NEWS_ROWS = 3;
+
+/** Lowercased, punctuation and whitespace collapsed: "NID  Film", "NID-Film"
+ *  and "nid film" are one title; a reworded one is not, and says so in the log. */
+export const normaliseTitle = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 
 /** Copy keys are namespaced by section id (or a unit's own name), so two
  *  sources can never collide. */
@@ -155,4 +163,54 @@ export function filmFrom(section: Section, fallbackTitle: string): HomeVideo | {
 export function heroStill(api: PublicContentResponse): { media: MediaAsset } | { keep: string } {
   const still = toMediaAsset(api.hero[0]);
   return "rejected" in still ? { keep: still.rejected } : { media: still.asset };
+}
+
+/** The KMC tile's shelf from the KMC page's document (§134). Two STRUCTURED
+ *  `book` sections, found by title: "Books List", every book in KMC order, is
+ *  the set the browser picks from; "Recommended Books" (DYNAMIC, `sort=random`)
+ *  gives only its size, the count the editors set in the CMS. Its items are not
+ *  shown: the cache freezes a server-side random pick until the next refresh,
+ *  which is why the pick happens in the browser (SpineShelf).
+ *
+ *  Without "Books List" the Recommended items are the set; without
+ *  "Recommended Books" the count is what fits. Neither, or no books, is an
+ *  empty shelf — never the static titles beside CMS state (§127). Only slug
+ *  and title go on: the set is serialised into the page for the client. */
+export function kmcBooksFrom(sections: Section[]): { books: SpineBook[]; count: number; notes: string[] } {
+  const find = (title: string) =>
+    sections.find(
+      (s) =>
+        s.type === "STRUCTURED" &&
+        s.structuredContentType?.key === "book" &&
+        normaliseTitle(s.title ?? "") === normaliseTitle(title),
+    );
+  const list = find("Books List");
+  const recommended = find("Recommended Books");
+  const source = list ?? recommended;
+  const notes: string[] = [];
+
+  const books: SpineBook[] = [];
+  const seen = new Set<string>();
+  let dropped = 0;
+  for (const item of source?.items ?? []) {
+    const title = item.title.trim();
+    if (!title || seen.has(item.slug)) {
+      dropped++;
+      continue;
+    }
+    seen.add(item.slug);
+    books.push({ slug: item.slug, title });
+  }
+
+  const asked = recommended ? (recommended.items?.length ?? 0) : MAX_SPINES;
+  const count = Math.min(asked, MAX_SPINES);
+
+  if (!source) notes.push('no "Books List" or "Recommended Books", empty shelf');
+  else if (!list) notes.push('no "Books List", set from "Recommended Books"');
+  if (list && !recommended) notes.push(`no "Recommended Books", count ${MAX_SPINES}`);
+  if (asked > MAX_SPINES) notes.push(`count ${asked} capped at ${MAX_SPINES}`);
+  if (dropped) notes.push(`${dropped} dropped (blank title or repeated slug)`);
+  if (source && !books.length) notes.push("no books, empty shelf");
+  else if (source && !count) notes.push("count 0, empty shelf");
+  return { books, count, notes: [`set ${books.length}, count ${count}`, ...notes] };
 }

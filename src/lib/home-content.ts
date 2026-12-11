@@ -1,5 +1,8 @@
 /**
- * Home / Landing page tile data and static content definitions.
+ * Home / Landing page tile data and static content definitions. This is the
+ * whole page in FIXTURE; in LIVE getHome replaces the units the CMS feeds (the
+ * hero, the news rows, the KMC shelf, a statement that fits) and the rest stay
+ * static, marked (STAGE-0-NOTES §127, §134).
  */
 import type { MediaAsset } from "@/lib/content-model";
 import { mediaAsset } from "@/lib/media";
@@ -37,6 +40,17 @@ export interface CalendarRow {
    *  goes nowhere is a lie about what a click will do. */
   href?: string;
 }
+
+/** One book on the KMC tile's shelf (§134). The slug is the React key: two
+ *  books may share a title. */
+export interface SpineBook {
+  slug: string;
+  title: string;
+}
+
+/** The spines the KMC tile has room for: the Home board draws eleven at its
+ *  28px pitch (STAGE-0-NOTES §21's 308px shelf). A CMS count above it is capped (§134). */
+export const MAX_SPINES = 11;
 
 export interface NewsRow {
   headlineKey: CopyKey;
@@ -129,7 +143,11 @@ export type HomeTile =
   | (Base & {
       kind: "spine";
       headingKey: CopyKey;
-      spines: string[];
+      /** The set the shelf draws from. In LIVE, KMC's "Books List" (§134). */
+      books: SpineBook[];
+      /** How many spines show: the first `count` in the server HTML, then a
+       *  random `count` of `books` once the page runs (SpineShelf). */
+      count: number;
       href?: string;
     });
 
@@ -334,19 +352,24 @@ export const HOME_TILES: HomeTile[] = [
     kind: "spine",
     headingKey: "kmc.heading",
     href: KMC.landing,
-    // Book titles displayed on the vertical spine shelf.
-    spines: [
-      "The India Report",
-      "Design of the Indian Subcontinent",
-      "Designing Design",
-      "A Pattern Language",
-      "Visual Thinking",
-      "Hand Made in India",
-      "Design - A Primer",
-      "The Vision of the Past,",
-      "Design as Art",
-      "Film as Art",
-      "Thoughtless Acts?",
+    // The board's eleven titles, for a build with no CMS (FIXTURE, or a KMC
+    // document that did not arrive in `next dev`). In LIVE getHome replaces the
+    // set with KMC's "Books List" and the count with "Recommended Books"' size
+    // (§134); these never stand beside CMS books. The slugs are made up, stable
+    // React keys. With no more books than `count` the shelf does not shuffle.
+    books: [
+      { slug: "static-the-india-report", title: "The India Report" },
+      { slug: "static-design-of-the-indian-subcontinent", title: "Design of the Indian Subcontinent" },
+      { slug: "static-designing-design", title: "Designing Design" },
+      { slug: "static-a-pattern-language", title: "A Pattern Language" },
+      { slug: "static-visual-thinking", title: "Visual Thinking" },
+      { slug: "static-hand-made-in-india", title: "Hand Made in India" },
+      { slug: "static-design-a-primer", title: "Design - A Primer" },
+      { slug: "static-the-vision-of-the-past", title: "The Vision of the Past," },
+      { slug: "static-design-as-art", title: "Design as Art" },
+      { slug: "static-film-as-art", title: "Film as Art" },
+      { slug: "static-thoughtless-acts", title: "Thoughtless Acts?" },
     ],
+    count: MAX_SPINES,
   },
 ];

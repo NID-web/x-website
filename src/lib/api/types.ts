@@ -46,6 +46,9 @@ export interface CardRef {
   thumbnail: MediaRef | null;
   contentType: ContentTypeRef;
   publishedAt: string | null;
+  /** A `book` record's own fields (KMC's book lists, §134); absent on every
+   *  other type. */
+  book?: { author: string | null; discipline: string | null } | null;
 }
 
 export interface SectionBlock {
@@ -181,7 +184,8 @@ export function isCardRef(v: unknown): v is CardRef {
     isStr(v.title) &&
     isStrOrNull(v.publishedAt) &&
     isStrOrNull(v.path) &&
-    (v.thumbnail === null || v.thumbnail === undefined || isMediaRef(v.thumbnail))
+    (v.thumbnail === null || v.thumbnail === undefined || isMediaRef(v.thumbnail)) &&
+    (v.book === null || v.book === undefined || (isObj(v.book) && isStrOrNull(v.book.author) && isStrOrNull(v.book.discipline)))
   );
 }
 
