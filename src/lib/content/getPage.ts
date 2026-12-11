@@ -203,8 +203,9 @@ const APPLY: Record<string, { href: string; linkIn?: string }> = {
   "/programmes/phd": { href: ADMISSIONS_URL, linkIn: "Apply" },
 };
 
-// Key info a board draws that the CMS does not serve (B.Des only; a page with no
-// board gets no invented rows). Used only when the page has none of its own.
+// Key info the B.Des board draws, for a FIXTURE build only (a page with no board
+// gets no invented rows). In LIVE the page's key info is its document's `facts`,
+// `[]` included, and these rows are logged as not shown (§137).
 const KEY_INFO: Record<string, typeof BDES_KEY_INFO> = {
   "/programmes/bdes": BDES_KEY_INFO,
 };
@@ -320,7 +321,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // have shown: a removed section the gate would have emptied is not listed.
   const stripped =
     api && merged
-      ? cmsOnly(assembled, fixture, api, config, staticSlots, merged.cmsBodies, () => {
+      ? cmsOnly(assembled, fixture, api, staticSlots, merged.cmsBodies, () => {
           const shown = gatePage(assembled, { keepUnbuilt }).response.page.sections;
           return (id) => shown.some((s) => s.id === id && hasContent(s));
         })
@@ -363,7 +364,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
 });
 
 /** A programme page's parts from outside its document: the discipline records
- *  as grouped cards, and the board's key-info rows where the CMS has none. */
+ *  as grouped cards, and, with no document, the board's key-info rows. */
 async function withProgrammeParts(
   path: string,
   response: PageResponse,
@@ -372,14 +373,18 @@ async function withProgrammeParts(
 ): Promise<PageResponse> {
   let out = response;
   const rows = KEY_INFO[path];
-  if (rows && out.page.keyInfo.length === 0) {
+  if (rows && (api || out.page.keyInfo.length === 0)) {
     const t = await getTranslations("KeyInfo");
     const keyInfo: LabelValue[] = rows.flatMap((row) => {
       const value = row.key === "campus" ? campusName(row.campus) : row.value;
       return value ? [{ label: t(row.key), value }] : [];
     });
-    out = { ...out, page: { ...out.page, keyInfo } };
-    markStatic(staticSlots, "keyInfo", `fixture:programme-bdes.ts#BDES_KEY_INFO`);
+    if (api) {
+      logDetail(`[cms] ${path}: key info: fixture fact rows not shown (§137) — ${keyInfo.map((r) => `"${r.label}" ${r.value}`).join(" · ")}`);
+    } else {
+      out = { ...out, page: { ...out.page, keyInfo } };
+      markStatic(staticSlots, "keyInfo", `fixture:programme-bdes.ts#BDES_KEY_INFO`);
+    }
   }
   const disciplines = DISCIPLINES[path];
   // The discipline pages this build makes, registered with the route gate so

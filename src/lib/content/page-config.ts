@@ -41,14 +41,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   // The three campus pages read a "Campus Detail" document: one SPECIFIC
   // "About the Campus" section (titled "About" until 7 Dec 2026) plus a typed
-  // `detail` record, which the adapter turns into key-info values and ordinary
-  // sections (STAGE-0-NOTES §57). A detail list with no board slot is logged,
-  // never given a section of its own. Where the CMS sends a section for the slot
+  // `detail` record, which the adapter turns into ordinary sections (STAGE-0-
+  // NOTES §57); their key info is the document's `facts`, as every page's
+  // (§137). A detail list with no board slot is logged, never given a section
+  // of its own. Where the CMS sends a section for the slot
   // a detail list feeds (Workshops, Labs & Facilities), the two share it: the
   // CMS's prose is the body, the routable records the column-4 links (§130).
-  // TODO(review): "Programmes" key-info rows stay static on all three, waiting
-  // for a CMS source (§127) — the API has no programmes summary, and composing
-  // one from counted disciplines would invent a figure.
   "/about/campuses/ahmedabad": {
     slug: "ahmedabad-campus",
     intro: "heroText",
@@ -59,7 +57,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-ahmedabad-workshops": { textTitle: "Workshops, Labs & Facilities" },
     },
     detail: {
-      keyInfo: { Established: "establishedYear" },
       lists: {
         // The CMS's list, as sent (§127). It was held on the board's five until
         // 7 Dec 2026; the CMS's four (Printing & Reprographics, Design Clinic,
@@ -84,7 +81,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-gandhinagar-workshops": { textTitle: "Workshops, Labs & Facilities" },
     },
     detail: {
-      keyInfo: { Address: "address" },
       lists: {
         labAndFacilities: "section-gandhinagar-workshops",
         disciplines: "section-gandhinagar-disciplines",
@@ -103,7 +99,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-bengaluru-research": { textTitle: "Research Labs" },
     },
     detail: {
-      keyInfo: { Inaugurated: "establishedYear" },
       lists: { disciplines: "section-bengaluru-disciplines" },
     },
   },
