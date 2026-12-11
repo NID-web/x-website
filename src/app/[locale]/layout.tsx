@@ -14,6 +14,9 @@ import { HeadShell } from "../head-shell";
 import "../globals.css";
 import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
 
+const HINDI_ONLY = new Set(["LanguageSwitch", "MainMenu", "Header"]);
+const SERVER_ONLY = new Set(["Campus"]);
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -34,11 +37,18 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // The switch's and the drawer's Apply namespaces reach the client only when
-  // the build has Hindi: the messages are serialized into every page, so with
-  // the flag off their strings would change all of them for controls that are
-  // not there (STAGE-0-NOTES §136).
-  const { LanguageSwitch, MainMenu, ...messages } = await getMessages();
+  // The messages are serialized into every page, so a namespace a client
+  // component does not read must not reach the client (STAGE-0-NOTES §136).
+  // HINDI_ONLY: the switch, the drawer's Apply and the header's labels, read
+  // only when the build has Hindi (with the flag off the header renders its
+  // English literals, src/components/header/labels.ts). SERVER_ONLY: read by
+  // server code alone. Filtered, not respread, so every other namespace keeps
+  // its order and the English-only payload its bytes.
+  const messages = Object.fromEntries(
+    Object.entries(await getMessages()).filter(
+      ([ns]) => !SERVER_ONLY.has(ns) && (HINDI || !HINDI_ONLY.has(ns)),
+    ),
+  );
   const t = await getTranslations("Accessibility");
   // A fetch in a layout is fine — every route stays static. cookies()/headers()
   // would not be (CLAUDE.md, Rendering).
@@ -54,7 +64,7 @@ export default async function LocaleLayout({
         {/* First in the document, so it is the first tab stop on every page.
             Its target is the page's <Main> (src/components/spine/Main.tsx). */}
         <SkipLink label={t("skip")} />
-        <NextIntlClientProvider messages={HINDI ? { ...messages, LanguageSwitch, MainMenu } : messages}>
+        <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
             {/* Records the route on EVERY page so the next page's BackNav can
                 name this one — including pages that show no back link

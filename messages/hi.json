@@ -193,5 +193,22 @@
   },
   "MainMenu": {
     "apply": "आवेदन करें"
+  },
+  "Header": {
+    "home": "राष्ट्रीय डिज़ाइन संस्थान — मुखपृष्ठ",
+    "theme": "थीम",
+    "chooseTheme": "थीम चुनें",
+    "light": "हल्का",
+    "dark": "गहरा",
+    "learnThemes": "थीमों के बारे में अधिक जानें",
+    "search": "खोजें",
+    "mainMenu": "मुख्य मेनू",
+    "closeMenu": "मेनू बंद करें",
+    "menu": "मेनू"
+  },
+  "Campus": {
+    "ahmedabad": "अहमदाबाद",
+    "gandhinagar": "गांधीनगर",
+    "bengaluru": "बेंगलुरु"
   }
 }

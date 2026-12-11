@@ -9,6 +9,7 @@ import { ThemeSwitcher } from "@/components/header/ThemeSwitcher";
 import { AccessibilityButton } from "@/components/header/AccessibilityButton";
 import { MainMenu } from "@/components/header/MainMenu";
 import { LanguageSwitch } from "@/components/header/LanguageSwitch";
+import { useHeaderLabel } from "@/components/header/labels";
 import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
@@ -22,6 +23,7 @@ import { PILL_LINK } from "@/components/header/pill";
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const label = useHeaderLabel();
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -67,7 +69,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         <div className="flex flex-1 items-center">
           <Link
             href="/"
-            aria-label="National Institute of Design — home"
+            aria-label={label("home")}
             className="inline-flex items-center no-underline"
           >
             <span className="hidden tablet:inline-flex">
@@ -111,7 +113,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
           <AccessibilityButton />
           <IconButton
             icon="search"
-            label="Search"
+            label={label("search")}
             size="small"
             // Search index is Stage 5 — the control is present but inert.
             onClick={() => {}}
@@ -119,7 +121,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
           <IconButton
             ref={menuToggleRef}
             icon={menuOpen ? "close" : "menu"}
-            label={menuOpen ? "Close menu" : "Main menu"}
+            label={label(menuOpen ? "closeMenu" : "mainMenu")}
             size="small"
             expanded={menuOpen}
             controls={menuId}

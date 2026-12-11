@@ -22,7 +22,7 @@ import {
   studentWorkDetail,
   type CardRef,
 } from "@/lib/api/types";
-import { campusName } from "@/lib/content/campus-names";
+import { campusName, campusNames } from "@/lib/content/campus-names";
 import type { EditorialSection, StudentWorkCard } from "@/lib/content/editorial";
 import { formatNumber } from "@/i18n/format";
 import { HINDI, routing } from "@/i18n/routing";
@@ -230,15 +230,18 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   if (!source) return null;
 
   const [tKey, tSection] = await Promise.all([getTranslations("KeyInfo"), getTranslations("Discipline")]);
-  // No await for the locale in an English-only build (src/i18n/format.ts).
-  const locale = HINDI ? await getLocale() : routing.defaultLocale;
+  // No await for the locale or the campus names in an English-only build
+  // (src/i18n/format.ts).
+  const [locale, nameOf] = HINDI
+    ? await Promise.all([getLocale(), campusNames()])
+    : [routing.defaultLocale, campusName];
   const programmePath = pathOf(PROGRAMME_PAGE[level])!;
   const keyInfo: LabelValue[] = [
     ...(source.faculty ? [{ label: tKey("faculty"), value: source.faculty }] : []),
     { label: tKey("programme"), value: tSection(`programme.${level}`) },
     ...(source.seats ? [{ label: tKey("seats"), value: formatNumber(source.seats, locale) }] : []),
     ...(source.campuses.length
-      ? [{ label: tKey("campus"), value: source.campuses.flatMap((id) => campusName(id) ?? []).join(", ") }]
+      ? [{ label: tKey("campus"), value: source.campuses.flatMap((id) => nameOf(id) ?? []).join(", ") }]
       : []),
   ].filter((row) => row.value);
 

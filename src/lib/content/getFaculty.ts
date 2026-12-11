@@ -21,7 +21,8 @@ import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/a
 import { richParagraphs } from "@/lib/content/format";
 import { registerBuiltParams } from "@/lib/content/links";
 import { renderMemo } from "@/lib/content/render-memo";
-import { campusName } from "@/lib/content/campus-names";
+import { campusName, campusNames } from "@/lib/content/campus-names";
+import { HINDI } from "@/i18n/routing";
 import {
   FACULTY_VIEWS,
   facultyMemberPath,
@@ -178,6 +179,8 @@ async function facultyDirectory(): Promise<Grouped> {
 
 const grouped = renderMemo(async (): Promise<Grouped> => {
   const [d, t] = await Promise.all([directory(), getTranslations("Faculty")]);
+  // No await for the campus names in an English-only build (campus-names.ts).
+  const nameOf = HINDI ? await campusNames() : campusName;
   const notes = [...d.notes];
   const bySlug = new Map(d.people.map((p) => [p.slug, p]));
 
@@ -207,11 +210,11 @@ const grouped = renderMemo(async (): Promise<Grouped> => {
 
   const discipline: FacultyGroup[] = disciplines
     .sort((a, b) => a.name.localeCompare(b.name) || CAMPUS_ORDER.indexOf(a.campus) - CAMPUS_ORDER.indexOf(b.campus))
-    .map((x) => ({ label: x.name, sublabel: campusName(x.campus), items: membersOf(x.members) }))
+    .map((x) => ({ label: x.name, sublabel: nameOf(x.campus), items: membersOf(x.members) }))
     .filter((g) => g.items.length);
 
   const campus: FacultyGroup[] = CAMPUS_ORDER.map((id) => ({
-    label: campusName(id) ?? id,
+    label: nameOf(id) ?? id,
     items: membersOf(new Set(disciplines.filter((x) => x.campus === id).flatMap((x) => [...x.members]))),
   })).filter((g) => g.items.length);
 
@@ -349,6 +352,7 @@ export const getFacultyMember = cache(
       getTranslations("KeyInfo"),
       facultyIndex(),
     ]);
+    const nameOf = HINDI ? await campusNames() : campusName;
     const person = dir.people.find((p) => p.slug === slug);
     if (!person) return null;
     const path = facultyMemberPath(slug);
@@ -396,7 +400,7 @@ export const getFacultyMember = cache(
       ...(person.designation ? [{ label: tKey("designation"), value: person.designation }] : []),
       ...(email ? [{ label: tKey("contact"), value: email }] : []),
       ...(membership.campuses.length
-        ? [{ label: tKey("campus"), value: membership.campuses.flatMap((id) => campusName(id) ?? []).join(", ") }]
+        ? [{ label: tKey("campus"), value: membership.campuses.flatMap((id) => nameOf(id) ?? []).join(", ") }]
         : []),
     ];
 

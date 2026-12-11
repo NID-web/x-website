@@ -12,6 +12,7 @@ import { SiteLink } from "@/components/spine/SiteLink";
 import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import { PILL_LINK } from "@/components/header/pill";
+import { useHeaderLabel } from "@/components/header/labels";
 import type { StaticMark } from "@/lib/static-markers";
 
 /**
@@ -158,6 +159,7 @@ export function MainMenu({
   sections: NavSection[];
   staticMark?: StaticMark;
 }) {
+  const label = useHeaderLabel();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [wasOpen, setWasOpen] = useState(open);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -236,7 +238,7 @@ export function MainMenu({
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        aria-label="Close menu"
+        aria-label={label("closeMenu")}
         onClick={onClose}
         className={clsx(
           // surface/inverse is the semantic that reads as "the opposite of the
@@ -250,19 +252,19 @@ export function MainMenu({
         id={id}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={label("menu")}
         className={clsx(
           "absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col overflow-y-auto bg-surface-page",
           "transition-transform duration-300 ease-out motion-reduce:transition-none",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
-        <nav aria-label="Main menu" className="flex flex-col gap-4 px-6 pb-8" {...staticMark}>
+        <nav aria-label={label("mainMenu")} className="flex flex-col gap-4 px-6 pb-8" {...staticMark}>
           <div className="flex h-14 shrink-0 items-center gap-2">
             <IconButton
               ref={closeRef}
               icon="close"
-              label="Close menu"
+              label={label("closeMenu")}
               size="medium"
               tone="primary"
               onClick={onClose}

@@ -10096,14 +10096,12 @@ shows the Devanagari) goes to Ravi/NID. 70 of its 133 rows carry a note on somet
   the chandrabindu plural (सेवाएँ, not सेवाएं). Event is आयोजन, so कार्यक्रम stays for academic
   programmes, as the CMS has it.
 - **What the messages do not reach.** The menu's section titles are the CMS's (the FIXTURE menu is
-  English). Hard-coded English names stay English on Hindi pages: the header's "Search", "Main menu",
-  "Close menu", "Menu", "Theme" and "Choose a theme", the wordmark's "National Institute of Design —
-  home", and the theme names. The campus names (`campus-names.ts`) are English constants. Each needs a
-  message key before Hindi ships. In the FIXTURE build all page text, fixture dates included, is English.
-- **Overlines and Devanagari.** The footer's "संपर्क" and "सहयोग" take the overline style's
-  letter-spacing, which pulls Devanagari letters apart and breaks the headline stroke (शिरोरेखा). It
-  shows in the screenshots below and is not changed here. Tracking under `:lang(hi)` is a type
-  decision, for the same pass as the Devanagari fallback face.
+  English). The theme names (Kiln, Lantern, Loom, Circuit, Threshold, Confluence) stay English in
+  both languages: the backend treats them as the same in both, and the review sheet asks NID to
+  decide. The FIXTURE build's page text, fixture dates included, is English. The header's labels and
+  the campus names were hard-coded English until the change below ("The header's labels and the
+  campus names").
+- **Overlines and Devanagari.** Tracking and uppercase are off on Hindi pages (below, ":lang(hi)").
 
 **Dates** go through next-intl's `createFormatter` (`formatterFor` in `src/i18n/format.ts`), pinned
 to `Asia/Kolkata` as before. Each part (day, month, year) is formatted on its own and assembled in
@@ -10158,3 +10156,72 @@ FIXTURE builds ran in scratch copies, never the repo's `.next/` (which holds the
   आकार 125%". No console errors. Devanagari renders in the system fallback face, as above.
 - **Not done**: a LIVE build with the new messages, and `verify:a11y`. No heading, landmark or clamp
   changed: some strings are longer, but no clamp holds a message.
+
+### The header's labels and the campus names
+
+**11 Dec 2026 (Sohrab).** Two new namespaces in both message files, at the end of each:
+
+- `Header`: the wordmark link's name ("National Institute of Design — home"), the theme picker
+  ("Theme", "Choose a theme", "Light", "Dark", "Learn more about the themes"), "Search", "Main
+  menu", "Close menu" and the drawer's "Menu". Read by four client components (`Header`,
+  `ThemeSwitcher`, `ThemeMenu`, `MainMenu`) through one hook, `useHeaderLabel`
+  (`src/components/header/labels.ts`).
+- `Campus`: Ahmedabad, Gandhinagar, Bengaluru (अहमदाबाद, गांधीनगर, बेंगलुरु). Read on the server
+  only, by `campusNames()` (`campus-names.ts`), wherever a campus is named: the B.Des/M.Des cards'
+  meta line, a discipline's and a programme's key info, a faculty member's key info, and the faculty
+  directory's campus groups.
+
+**How the English-only build stays identical.** Every namespace in `en.json` is serialized into
+every page through the client provider. `[locale]/layout.tsx` now filters the client messages. The
+`HINDI_ONLY` namespaces (`LanguageSwitch`, `MainMenu`, `Header`) go to the client only when the
+build has Hindi. The `SERVER_ONLY` one (`Campus`) never goes. The layout filters rather than
+respreads, so every other namespace keeps its order. With the flag off the header renders
+`labels.ts`'s English literals, which must say what `en.json`'s `Header` group says: the flag-on
+English pages read the messages. Their keys are tied by type to `en.json`'s, their values by that
+comment. The campus names follow the locale's pattern (`src/i18n/format.ts`):
+`HINDI ? await campusNames() : campusName`, so the English-only build takes no extra await.
+
+The wordmark's own `aria-label` ("National Institute of Design", `Wordmark.tsx`) is still English.
+The link's name overrides it, so a screen reader does not announce it in the header.
+
+### `:lang(hi)`: no tracking, no uppercase
+
+**11 Dec 2026 (Sohrab).** These rules are independent of the Devanagari face. Devanagari joins its
+letters along the headline (शिरोरेखा), and letter-spacing opens gaps in it: the footer's "संपर्क"
+and "सहयोग" read as separate letters (seen in the screenshots above). In `globals.css`, unlayered:
+
+- `html:lang(hi)` sets all 23 `--nid-type-*-tracking` tokens to `normal`. Every text style reads
+  its tracking through `var()` from these tokens, so this covers them all in one place, the 0 ones
+  too, in case a style gains tracking later. The selector is 0,1,1, above the tokens' `:root` 0,1,0.
+  The tokens are never redeclared in a media query. The wordmark's `tracking-tight` is a Tailwind
+  value, not a token, so it stays: the mark is the same in both languages.
+- `:lang(hi)` on `.uppercase`, `.nid-label-overline` and `.nid-label-button` sets
+  `text-transform: none`. Uppercase does nothing to Devanagari, but on a Hindi page it would still
+  capitalise the Latin in it. Unlayered, so it beats `uppercase` in `@layer utilities`.
+
+Neither rule matches anything on an English page: the `/en` footer overline still computes `1.92px`
+and `uppercase`.
+
+### Verified, labels and `:lang(hi)` (11 Dec 2026)
+
+`tsc` and `npm run lint` clean (lint-messages: 146 keys in both files). `npm run verify:tokens`:
+PASS 667. It builds into the repo's `.next/`, which replaced the LIVE build held there: rebuild LIVE
+to read the CMS's Hindi pages again. FIXTURE builds in scratch copies:
+
+- **Flag off against `a177eda`**: 94 pages, the route table identical, **574 of 574** prerendered
+  files identical with the build id and chunk names normalised. The first comparison was 573:
+  `/en/programmes/resources.html` had its Typekit preconnect at a different place. HEAD's own two
+  builds disagreed on that page in the same way, and against HEAD's second build all 574 matched.
+  The preconnect race above is not deterministic on every page, so a single differing preconnect
+  needs a second baseline build before it counts.
+- **Flag on**: 188 pages (en 94, hi 94), `/api/revalidate` the one `ƒ` route.
+- **Browser** (Playwright, `next start`, a fresh page per check, `/hi/about` at 1440 and 390):
+  - The header reads "राष्ट्रीय डिज़ाइन संस्थान — मुखपृष्ठ", "थीम", "खोजें", "मुख्य मेनू".
+  - The drawer is "मेनू", its nav "मुख्य मेनू", and both close controls "मेनू बंद करें".
+  - The theme list is "थीम चुनें", with six "हल्का" buttons, and its link reads "थीमों के बारे में
+    अधिक जानें".
+  - The footer overline computes `letter-spacing: normal`, `text-transform: none`.
+  - The Hindi discipline page's campus row reads अहमदाबाद.
+  - No console errors. Screenshots of the header, menu, footer, Accessibility panel and theme menu
+    are in `Claude outputs/hi-screenshots/`.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).

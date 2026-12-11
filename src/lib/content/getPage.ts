@@ -14,7 +14,8 @@ import { fileServes } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
 import { isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
-import { campusName } from "@/lib/content/campus-names";
+import { campusName, campusNames } from "@/lib/content/campus-names";
+import { HINDI } from "@/i18n/routing";
 import type { RailLink } from "@/lib/content/editorial";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { disciplineIndex } from "@/lib/content/getDiscipline";
@@ -380,8 +381,10 @@ async function withProgrammeParts(
   const rows = KEY_INFO[path];
   if (rows && out.page.keyInfo.length === 0) {
     const t = await getTranslations("KeyInfo");
+    // No await for the campus names in an English-only build (campus-names.ts).
+    const nameOf = HINDI ? await campusNames() : campusName;
     const keyInfo: LabelValue[] = rows.flatMap((row) => {
-      const value = row.key === "campus" ? campusName(row.campus) : row.value;
+      const value = row.key === "campus" ? nameOf(row.campus) : row.value;
       return value ? [{ label: t(row.key), value }] : [];
     });
     out = { ...out, page: { ...out.page, keyInfo } };
