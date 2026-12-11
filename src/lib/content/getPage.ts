@@ -234,12 +234,12 @@ export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: Sta
 // other page still drops an unbuilt link (§58).
 const KEEP_UNBUILT = new Set(["/programmes", "/study", "/research", "/consulting", "/people"]);
 
-// Pages whose sibling band keeps an unbuilt sibling as an unlinked row: Study at
-// NID's children, read from its own rail — the band of a landing whose children
-// are built one at a time would otherwise thin out or vanish (§74, §75). A
-// sibling that is built links as usual.
+// Pages whose sibling band keeps an unbuilt sibling as an unlinked row — the
+// band of a landing whose children are built one at a time would otherwise thin
+// out or vanish (§74, §75). A sibling that is built links as usual. Every page
+// whose band is read from the menu (`siblingBandFrom`, Study at NID's children,
+// §139) is one too.
 const KEEP_UNBUILT_BAND = new Set([
-  ...STUDY.derived.subPageLinks.map((link) => link.href),
   // Research & Publications' centres: a withheld one (Nation Building) stays an
   // unlinked row in every centre's band (§79).
   ...RESEARCH_CHILDREN.map((c) => researchPath(c.slug)),
@@ -318,7 +318,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     keepUnbuilt.add(SUB_PAGE_RAIL);
     for (const section of assembled.page.sections) keepUnbuilt.add(section.id);
   }
-  if (KEEP_UNBUILT_BAND.has(path)) keepUnbuilt.add(SIBLING_BAND);
+  if (KEEP_UNBUILT_BAND.has(path) || config?.siblingBandFrom === "menu") keepUnbuilt.add(SIBLING_BAND);
   // LIVE: only what the CMS sends (§127). Before the gate, so a removed
   // section's links are not counted as withheld. The log names only what would
   // have shown: a removed section the gate would have emptied is not listed.

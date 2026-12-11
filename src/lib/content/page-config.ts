@@ -295,7 +295,9 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // night film shoot (Programmes' photograph). An editor's fix in the CMS.
   "/study": {
     slug: "study-at-nid",
-    subPagesKey: "static",
+    // The rail is the menu's children under Study at NID (§139). The document
+    // sends no list of them.
+    subPagesFrom: "menu",
     sections: {},
   },
   // Study at NID's first child (STAGE-0-NOTES §74). Since December 2026 the CMS
@@ -309,6 +311,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // or admissions-status field.
   "/study/admission": {
     slug: "admission-process",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {
@@ -325,6 +328,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(review): backend — the hero has no alt text.
   "/study/pm-vidyalaxmi": {
     slug: "pm-vidyalaxmi-scheme",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-pmv-about": { textTitle: "About", linkBlocks: true } },
   },
@@ -335,6 +339,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // unmatched, its first paragraph was the standfirst; §132).
   "/study/life-at-nid": {
     slug: "life-at-nid",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {
@@ -352,6 +357,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // "Notifications".
   "/study/notifications": {
     slug: "academic-notifications",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-notifications-downloads": { textTitle: "Notifications", linkBlocks: true } },
   },
@@ -361,6 +367,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // the 684:330 row crops (§76). The editors replace them; no refusal by id.
   "/study/young-designers": {
     slug: "young-designers",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {
