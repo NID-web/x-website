@@ -43,7 +43,8 @@ export function programmesBand(path: string): DerivedPageContext["siblingBand"] 
 }
 
 /** "More in Study at NID": the /study rail — sitemap.json's five children, in its
- *  order — minus `path` (§74). */
+ *  order — minus `path` (§74). The FIXTURE build's band: in LIVE the five pages
+ *  read it from the header menu (`siblingBandFrom`, §139). */
 export function studyBand(path: string): DerivedPageContext["siblingBand"] {
   return STUDY.derived.subPageLinks
     .filter((link) => link.href !== path)
