@@ -14,9 +14,10 @@
 // a fed section is a fixture lead-in over a CMS list.
 //
 // What stays, by category (§127's table):
-//   B — no CMS source yet, kept and still marked static: a key-info row that
-//       states a fact (a contact row is the CMS's `contacts`), pull quotes,
-//       the Apply button, and the rows getPage adds from static modules.
+//   B — no CMS source yet, kept and still marked static: pull quotes, the
+//       Apply button, and the rows getPage adds from static modules (the labs'
+//       Faculty). Key info's fact rows are the document's `facts` (§137) and
+//       its contact rows its `contacts`.
 //   C — front-end structure: links to pages this site builds (a section's
 //       page links, RTI's "On this website", News & Events' "Older"),
 //       re-marked "structure" so they count with the navigation, not as
@@ -24,7 +25,6 @@
 import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
 import type { PublicContentResponse } from "@/lib/api/types";
 import { contactCta } from "@/lib/content/links";
-import type { PageMergeConfig } from "@/lib/content/page-adapter";
 import type { StaticSlots } from "@/lib/static-markers";
 
 /** The model's rule: a section with no body, image, links or items renders
@@ -53,7 +53,6 @@ export function cmsOnly(
   response: PageResponse,
   fixture: PageResponse,
   api: PublicContentResponse,
-  config: PageMergeConfig | undefined,
   slots: StaticSlots,
   /** Sections whose body the document fed (page-adapter.ts). */
   cmsBodies: ReadonlySet<string>,
@@ -82,13 +81,13 @@ export function cmsOnly(
     delete slots.contacts;
   }
 
-  // Key info: a static row (the fixture's own, or one getPage added) goes when
-  // it is a contact, or a value the CMS has a field for (a campus detail
-  // field); a fact row with no CMS field stays (B, F5).
-  const detailLabels = new Set(Object.keys(config?.detail?.keyInfo ?? {}));
+  // Key info: a static contact row (the fixture's own, or one getPage added)
+  // goes. Fact rows are already the document's `facts` (page-adapter.ts,
+  // §137); a static fact row here is one a loader adds from a module with no
+  // CMS source (the labs' Faculty, B), and stays.
   const staticRow = (row: LabelValue) =>
     f.keyInfo.includes(row) || Boolean(slots.keyInfo) || Boolean(slots[`keyInfo:${row.label}`]);
-  const gone = page.keyInfo.filter((row) => staticRow(row) && (isContact(row) || detailLabels.has(row.label)));
+  const gone = page.keyInfo.filter((row) => staticRow(row) && isContact(row));
   if (gone.length) {
     page.keyInfo = page.keyInfo.filter((row) => !gone.includes(row));
     for (const row of gone) {

@@ -9182,8 +9182,9 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research,
   young-designers; kmc was here until §134), and the statement until the CMS sends one of 60
   characters or fewer.
-- Key-info fact rows: the three campuses' Programmes, the 14 labs' Faculty, B.Des `KEY_INFO`,
-  Natural Fiber and Railway, the five Study children, History's India Report row.
+- Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
+  Fiber and Railway, the five Study children and History's India Report row were here until
+  §137: a CMS-owned page's fact rows are its document's `facts`.)
 - Director's Message pull quotes (two). The AFD demo Resources section.
 - The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
@@ -9792,3 +9793,84 @@ Stage 1 "for the day it is honoured".
   that `/public/content-types` lists.
 - No other page sends `lang` yet. For Hindi, every call adds it in the same language (the guide's
   rule), which changes every URL and so every cache key.
+
+## 137. Key info from the CMS `facts`
+
+**Confirmed 11 Dec 2026 (Sharmila):** the key-info rail beside the hero comes from the document's
+top-level `facts`: `[{ "label": "Established", "value": "1961" }, …]`, in display order, both plain
+editable text, `[]` when none (NID-backend `docs/frontend-api-guide.md` §3, the `facts` row;
+`cms-guide.md`, "Page facts"). The front end never read it, so Ahmedabad's "Programmes" row was the
+fixture's (a red dot), and the campus rows came from `detail.establishedYear` / `detail.address`
+through `DetailRules.keyInfo`. On 11 Dec eleven documents send facts: the three campuses, B.Des,
+M.Des, Ph.D, Admission Process, Life at NID, Railway, Handloom and Natural Fiber. Every other
+document sends `[]`, the 18 labs, History and RTI included.
+
+### What the front end does
+
+- **`types.ts`**: `PublicContentResponse.facts?: Fact[]`. `isPublicContentResponse` accepts it
+  missing; present, it must be an array of `{ label: string, value: string }`, checked as `contacts`
+  is: a malformed list breaks the contract, which fails a LIVE build like any `is…Response` guard.
+- **`page-adapter.ts`**: for every document the adapter merges (`PAGE_CONFIG` and the labs), key
+  info's **fact rows** (every row that is not a `mailto:`/`tel:` contact) are the document's
+  `facts`, whole and in CMS order. No fixture fact row survives beside or instead of them, and `[]`
+  means none (§127). Labels and values render as sent, the CMS's placeholders included ("Content
+  need to be provided or added by NID", §130). The contact rows follow the facts and work as before:
+  `contactsTo: "keyInfo"` replaces the fixture's contact rows with the CMS's `contacts` (Bengaluru,
+  History, FDP); `namedContacts` puts its named rows after the facts (RTI's officers, the labs' name
+  row); on any other page the fixture's contact rows stay for `cms-only.ts` to remove, as before.
+  The one ordering change: `contactsTo: "keyInfo"` put the CMS's contacts where the fixture's first
+  contact row was; now they follow the facts.
+- **Deleted:** `DetailRules.keyInfo`, its `DetailField` type, the three campuses' `detail.keyInfo`
+  entries, the "Programmes" `TODO(review)`, and `cms-only.ts`'s rule that removed a static row a
+  detail field mapped (and so its `config` parameter). `detail.lists` is unchanged, and every
+  detail field the page no longer uses is logged as `detail unused: …`.
+- **B.Des's `KEY_INFO`** (Duration, Campus from `programme-bdes.ts`) is FIXTURE-only. It was used
+  whenever the page had no key info of its own, which in LIVE was always.
+- **Unchanged:** the discipline pages (`getDiscipline.ts`; the guide says their facts come from
+  `detail`, not `facts`), the articles, and the labs' static Faculty row (`withLabParts`, still B on
+  §127's waiting list: it is not in the lab documents).
+
+### The log
+
+The page's `[cms]` line names the unit, `keyInfo←facts(n)`, or `keyInfo(api has no facts)` under
+`static=` when a document omits the field (none did on 11 Dec). Each page whose fixture draws fact
+rows the page no longer shows prints them, every build:
+`[cms] <path>: key info: fixture fact rows not shown (§137) — "Label" value · …`. Not on RTI or
+the labs, whose fixture rows name people the CMS's named contacts already replaced. On 11 Dec:
+
+| Page | CMS `facts` | Fixture rows not shown |
+|---|---|---|
+| /about/campuses/ahmedabad | Established 1961 · Programmes "8 B.Des, 7 M.Des, Ph.D" | Established, Programmes (same words) |
+| /about/campuses/gandhinagar | Programmes · Address "GH-0, Extension Road, Near Infocity" | Programmes · Address ("Nr. Infocity") |
+| /about/campuses/bengaluru | Inaugurated "March 2006 · 2-acre site" · Programmes | Inaugurated, Programmes (same words) |
+| /programmes/bdes | Duration (placeholder) · Campus Ahmedabad | `KEY_INFO`: Duration "4 years" · Campus |
+| /programmes/mdes | Duration (placeholder) · Campus "Ahmedabad · Gandhinagar · Bengaluru" | none (the page had no key info) |
+| /programmes/phd | Duration "5 years" · Campus · Mode | none (the page had no key info) |
+| /study/admission | Applications open (placeholder) · Apply at | Apply at (same) |
+| /study/life-at-nid | Campuses · Hostel capacity "Approximately 450 (Paldi) · 200 (Gandhinagar)" | Campuses · Hostel capacity ("~450 Paldi • ~200 Gandhinagar") |
+| /research/railway | Established 2015 | Campus Ahmedabad · Established "MoU with Ministry of Railways, 10 April 2015" |
+| /research/natural-fiber | Priority Fibres | Campus Gandhinagar · Priority fibres |
+| /research/handloom | Funding support | none |
+| /about/history | `[]` | The India Report (PDF) |
+| /study/notifications | `[]` | Type |
+| /study/pm-vidyalaxmi | `[]` | Type · Introduced |
+| /study/young-designers | `[]` | 45th Convocation · Microsite |
+
+### Static markers
+
+A row built from `facts` is a new object, so `keptByReference` never marks it, and every fixture
+fact row on these pages is gone: no key-info dot remains on any CMS-owned page except the labs'
+Faculty row. §127's waiting list drops the campuses' Programmes, B.Des `KEY_INFO`, Natural Fiber and
+Railway, the five Study children and History's India Report row. **STATIC 87 content boxes on 38
+pages → 75 on 26** (LIVE, 11 Dec): one key-info box each on the three campuses, B.Des, Natural
+Fiber, Railway, the five Study children and History.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0, 187 pages, every `[locale]` route `●`/`○`, 253 documents fetched, 0 failed; `REMOVED 32 on
+16 pages`, `GATE 97`, `NAV 241`, all as on `main` the same hour; `STATIC` as above.
+The same build with `NEXT_PUBLIC_STATIC_MARKERS=on`, under `next start` at 1440 (Playwright):
+Ahmedabad, Gandhinagar, Bengaluru, B.Des and Admission Process each show their CMS facts in CMS
+order, placeholders as sent, Bengaluru's four contacts after them, and no `data-static` on the
+key-info list or any row; each contact value appears once on its page outside the footer.

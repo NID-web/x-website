@@ -120,6 +120,11 @@ export interface CampusDetail {
   labAndFacilities: CardRef[];
 }
 
+export interface Fact {
+  label: string;
+  value: string;
+}
+
 export interface PublicContentResponse {
   id: number;
   slug: string;
@@ -130,6 +135,9 @@ export interface PublicContentResponse {
   publishedAt: string | null;
   seo: Seo | null;
   contacts?: ContactRef[];
+  /** The key-info rail's facts, in display order, both plain editable text; `[]`
+   *  when none (backend frontend-api-guide §3, STAGE-0-NOTES §137). */
+  facts?: Fact[];
   sections: Section[];
   /** A template's typed record — `CampusDetail` on "Campus Detail", null on a
    *  generic page. Unvalidated here on purpose: a malformed detail must cost
@@ -200,6 +208,10 @@ function isBlock(v: unknown): v is SectionBlock {
 }
 
 function isContactRef(v: unknown): v is ContactRef {
+  return isObj(v) && isStr(v.label) && isStr(v.value);
+}
+
+function isFact(v: unknown): v is Fact {
   return isObj(v) && isStr(v.label) && isStr(v.value);
 }
 
@@ -348,6 +360,7 @@ export function isPublicContentResponse(v: unknown): v is PublicContentResponse 
     v.hero.every(isMediaRef) &&
     (v.seo === null || v.seo === undefined || isSeo(v.seo)) &&
     (v.contacts === undefined || (Array.isArray(v.contacts) && v.contacts.every(isContactRef))) &&
+    (v.facts === undefined || (Array.isArray(v.facts) && v.facts.every(isFact))) &&
     Array.isArray(v.sections) &&
     v.sections.every(isSection)
   );

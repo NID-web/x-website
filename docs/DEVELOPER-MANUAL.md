@@ -290,7 +290,7 @@ STATIC     101 content boxes on 40 pages (markers off)
 NAV        239 navigation boxes (back links, sibling bands, sub-page rails, page links) on 181 pages
 ```
 
-Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — fixture-only pages, Home's tiles with no CMS section, fact rows in key info, pull quotes, the Apply button, the labs' Faculty row — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
+Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — fixture-only pages, Home's tiles with no CMS section, pull quotes, the Apply button, the labs' Faculty row (a CMS-owned page's other key-info fact rows are its document's `facts`, §137) — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
 
 **A static unit marks itself, and only one with no CMS source may exist.** A loader that keeps a fixture or static value in LIVE records it with `markStatic(staticSlots, slot, source)`, or the dot count lies (CLAUDE.md) — and it is allowed only for a unit the CMS has no field or document for, added to §127's "waiting for a CMS source" list. A unit the CMS owns never falls back: `cms-only.ts` removes it.
 
