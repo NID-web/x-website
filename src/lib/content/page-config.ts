@@ -201,16 +201,14 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // the CMS; the front end adds no rule for picking a hero.
   "/programmes": {
     slug: "programmes",
-    // The CMS's `static` list routes five of the rail's six (no Industry &
-    // Online), so the rail stays the navigation's until it reaches all six.
-    subPagesKey: "static",
+    // The rail is the menu's children under Programmes (§139, §141); the
+    // `static` list below feeds only the cards.
+    subPagesFrom: "menu",
     sections: {
       "section-programmes-curriculum": { textTitle: "Curriculum Objectives" },
-      // The CMS types its curated "Programmes" list `static` (its six items mix
-      // programme and static records). Five route (§129); Industry & Online's
-      // `yet-to-confirm-…` slug does not, and stays out until it does (§130).
-      // The sub-page rail turns the same list down (no Industry & Online), so
-      // it is free for this rule.
+      // The CMS types its curated "Programmes" list `static` (its items mix
+      // programme and static records). Five route (§129); a slug with no route
+      // (Integrated Masters, Industry & Online) stays out until it has one (§130).
       "section-programmes-list": { structuredKey: "static" },
     },
   },
@@ -224,6 +222,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // board's glaze tiles are hero[1]. An editor swaps them in the CMS.
   "/programmes/bdes": {
     slug: "bachelor-of-design",
+    siblingBandFrom: "menu",
     sections: {
       // The CMS's own "Apply": its text the body, its portal LINK the filled
       // button (§130). About block 2, the one-line admissions summary, has no
@@ -234,6 +233,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/programmes/mdes": {
     slug: "master-of-design",
+    siblingBandFrom: "menu",
     sections: {
       // The prose is the fallback; the records replace it (DISCIPLINES).
       "section-mdes-disciplines": { textTitle: "Disciplines" },
@@ -243,6 +243,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/programmes/phd": {
     slug: "doctorate",
+    siblingBandFrom: "menu",
     sections: {
       // TODO(review): designer — "About" is the CMS section's own title for the
       // blocks after the standfirst (Ph.D 2–7, FDP 2); no board names them.
@@ -254,6 +255,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/programmes/fdp": {
     slug: "fdp",
+    siblingBandFrom: "menu",
     // The Centre's email and phone, in the rail beside the hero.
     contactsTo: "keyInfo",
     sections: { "section-fdp-about": { textTitle: "About", afterIntro: true } },
@@ -267,6 +269,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // arrives grouped, never bucketed here.
   "/programmes/international": {
     slug: "international",
+    siblingBandFrom: "menu",
     appendText: true,
     sections: {
       "section-international-models": { textTitle: "How We Collaborate" },
@@ -275,6 +278,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/programmes/curriculum-objectives": {
     slug: "curriculum-objectives",
+    siblingBandFrom: "menu",
     // The standfirst is the document's summary line; "About" fills the board's
     // one section, and the four numbered objectives follow it as sections of
     // their own (appendText, §130). The CMS has no "Objectives" any more.

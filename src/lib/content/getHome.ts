@@ -5,21 +5,26 @@
 //
 // LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
 // and film, the news rows, the KMC shelf, the two portraits, the academic
-// calendar and the Director's quote. The statement stays static until the CMS
-// sends one that fits the tile (60 characters): it is Home's <h1>. The other
-// tiles have no CMS source yet and stay static, marked.
+// calendar, the Director's quote, Research & Publications, Campuses and the
+// two workshop cards. The statement stays static until the CMS sends one that
+// fits the tile (60 characters): it is Home's <h1>. National Importance has a
+// source (the nid-act document) whose title and heroText overflow the disc,
+// and stays static (§141). Study, Faculty and Young Designers have no CMS
+// source yet. The static tiles are marked.
 //
 // The backend's Home recipe (§138): the home document carries only the hero,
 // the Position Statement, the NID Film and SEO; every other tile is its own
 // list call, made in parallel — the news (§88), Notable Alumni, Pride of NID
-// and the academic calendar. Editors choose which records show (taxonomy
-// term, Featured, orderIndex), not which tile sits where. A list that arrived
-// with nothing usable, or a portrait whose photo is refused or does not
-// serve, leaves its tile undrawn, and the tiles after it move up one cell.
+// and the academic calendar, and the featured workshops (§141). Editors choose
+// which records show (taxonomy term, Featured, orderIndex), not which tile
+// sits where. A list that arrived with nothing usable, or a portrait whose
+// photo is refused or does not serve, leaves its tile undrawn, and the tiles
+// after it move up one cell.
 //
 // The Director's quote reads the /about/directors-message page's document
 // through pageDocument(), as the KMC shelf reads /kmc's (below): the same
-// request and cache entry as that page.
+// request and cache entry as that page. Research & Publications and Campuses
+// read /research's and /about/campuses' the same way (§141).
 //
 // The KMC shelf reads the /kmc page's own document, through the same
 // pageDocument() call and cache entry as that page (§134): no request or cache
@@ -53,17 +58,19 @@ import {
   kmcBooksFrom,
   newsFromItems,
   normaliseTitle,
+  pageCardFrom,
   portraitFrom,
   statementAdapter,
   type Copy,
   type TileFill,
+  workshopCardFrom,
 } from "@/lib/content/home-adapters";
 import { ACADEMIC_CALENDAR_LIST } from "@/lib/content/academic-calendar";
 import { articleFeed, listedItems } from "@/lib/content/getArticle";
 import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
-import { pageDocument, publishedIndex } from "@/lib/content/published";
+import { pageDocument, publishedIndex, type PageDocument } from "@/lib/content/published";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { KMC } from "@/lib/kmc";
 
@@ -83,11 +90,10 @@ const STATIC_TITLE = "National Institute of Design";
  *  line of the backend report. Never matched by orderIndex or position.
  *
  *  "Our Campuses" (STRUCTURED, key `campus`) is deliberately absent. It sends
- *  three campus pages; Home has ONE arch-shaped card with its own photograph,
- *  and the generic section carries no media of its own — so the only things it
- *  could supply are the word "Campuses" and a link the tile already has. A
- *  three-up campus treatment on Home is a design decision nobody has made. It is
- *  logged as unused, which is the whole job. */
+ *  three campus pages; Home has ONE arch-shaped card, which reads the
+ *  /about/campuses document's title and thumbnail instead (§141). A three-up
+ *  campus treatment on Home is a design decision nobody has made. It is logged
+ *  as unused, which is the whole job. */
 const SECTION_SOURCES: { staticId: string; structuredKey?: string; titles?: string[] }[] = [
   { staticId: "statement", titles: ["Position Statement"] },
   // The film, folded into the hero tile beside the document's hero[0] still.
@@ -122,6 +128,17 @@ const PRIDE_LIST = "/public/content-items?contentType=person&taxonomyTermSlug=pr
 /** The Director's tile's document is /about/directors-message's (§138). */
 const DIRECTOR_SLUG = PAGE_CONFIG["/about/directors-message"]!.slug;
 
+/** The page cards' documents are the pages they link to (§141). */
+const PAGE_CARDS: Record<string, string> = {
+  research: PAGE_CONFIG["/research"]!.slug,
+  campuses: PAGE_CONFIG["/about/campuses"]!.slug,
+};
+
+/** The workshop cards' list (§141): card n is record n, in the API's order. */
+const WORKSHOP_LIST = "/public/content-items?contentType=workshop&isFeatured=true&limit=2";
+/** The flip cards, in page order: the first is the list's first record. */
+const WORKSHOP_CARDS = HOME_TILES.filter((t) => t.kind === "mediaCard" && t.flip).map((t) => t.id);
+
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
 export const getHome = cache(async (locale: string): Promise<HomeContent> => {
@@ -135,13 +152,15 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // The KMC document carries no language parameter: it is the /kmc page's
   // request, which sends none, and a query of its own would be a second request
   // and cache entry (§134). For Hindi, pages and Home add `lang` together.
-  // The Director's document likewise (§138).
-  const [api, , , kmcDoc, directorDoc] = await Promise.all([
+  // The Director's document likewise (§138), and the page cards' (§141).
+  const [api, , , kmcDoc, directorDoc, researchDoc, campusesDoc] = await Promise.all([
     cmsFetch(`/public/content/home?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
     articleFeed(),
     publishedIndex(),
     pageDocument(KMC_SLUG),
     pageDocument(DIRECTOR_SLUG),
+    pageDocument(PAGE_CARDS.research!),
+    pageDocument(PAGE_CARDS.campuses!),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -156,14 +175,16 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // request of its own), and the news list the archive already fetches
   // (listedItems, memoised, no request of its own). The portraits and the
   // calendar read one list each (§138); /study makes the calendar's request
-  // too, and shares its cache entry. cmsFetch tags each with the content-items
-  // list tag and its type's (cms-tags.ts), so the webhook refreshes Home.
-  const [featured, listed, alumniList, prideList, calendarList] = await Promise.all([
+  // too, and shares its cache entry. The workshop cards read one list (§141).
+  // cmsFetch tags each with the content-items list tag and its type's
+  // (cms-tags.ts), so the webhook refreshes Home.
+  const [featured, listed, alumniList, prideList, calendarList, workshopList] = await Promise.all([
     cmsFetch(FEATURED_NEWS, isContentItems),
     listedItems(),
     cmsFetch(ALUMNI_LIST, isContentItems),
     cmsFetch(PRIDE_LIST, isContentItems),
     cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems),
+    cmsFetch(WORKSHOP_LIST, isContentItems),
   ]);
 
   const bySource = new Map<string, Section>();
@@ -203,8 +224,15 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // The tiles one CMS source fills whole (§138), by tile id. `keep`: the
   // source did not arrive (a LIVE build has already failed), so the static
   // tile stays.
-  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | { keep: string };
+  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | TileFill<"mediaCard"> | { keep: string };
   const lists: Record<string, typeof alumniList> = { alumni: alumniList, pride: prideList };
+  const pageDocs: Record<string, PageDocument> = { research: researchDoc, campuses: campusesDoc };
+  // A media card's photo that does not serve is a refused photo: the card has
+  // no designed state without one.
+  const served = async (fill: TileFill<"mediaCard">): Promise<TileFill<"mediaCard">> =>
+    "tile" in fill && fill.tile.media && !(await mediaExists(fill.tile.media))
+      ? { omit: "photo does not serve" }
+      : fill;
   const fills = new Map<string, Fill>(
     await Promise.all(
       HOME_TILES.map(async (tile): Promise<[string, Fill] | null> => {
@@ -232,6 +260,16 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
             return [tile.id, { ...fill, tile: quote, notes: [...fill.notes, "avatar does not serve"] }];
           }
           return [tile.id, fill];
+        }
+        if (tile.kind === "mediaCard" && tile.id in pageDocs) {
+          const doc = pageDocs[tile.id]!;
+          if ("unpublished" in doc) return [tile.id, { omit: `not published: ${doc.unpublished}` }];
+          if (!doc.api) return [tile.id, { keep: "document unavailable" }];
+          return [tile.id, await served(pageCardFrom(doc.api, tile))];
+        }
+        if (tile.kind === "mediaCard" && WORKSHOP_CARDS.includes(tile.id)) {
+          if (!workshopList) return [tile.id, { keep: "list unavailable" }];
+          return [tile.id, await served(workshopCardFrom(workshopList.items[WORKSHOP_CARDS.indexOf(tile.id)], tile))];
         }
         return null;
       }),
