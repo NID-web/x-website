@@ -257,7 +257,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
         return null;
       }
       copy = { ...copy, ...fill.copy };
-      fromApi.push(`${tile.id}(${fill.notes.join("; ")})`);
+      fromApi.push(fill.notes.length ? `${tile.id}(${fill.notes.join("; ")})` : tile.id);
       return fill.tile;
     }
     const section = bySource.get(tile.id);

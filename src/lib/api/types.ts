@@ -26,12 +26,12 @@ export interface MediaRef {
   title: string | null;
   caption: string | null;
   mimeType: string;
-  // Not served by the deployed API. Kept optional because toMediaAsset reads
-  // them, so real dimensions start flowing the day the DTO exposes them.
-  credit?: string | null;
-  widthPx?: number | null;
-  heightPx?: number | null;
-  focalPoint?: FocalPoint | null;
+  /** Pixels; null for a video, a PDF or a file the backend has not measured
+   *  (NID-backend `MediaRefDto`, frontend-api-guide §3 "IMAGE / VIDEO"). */
+  width?: number | null;
+  height?: number | null;
+  /** 0–1 from the top left; null means centre. */
+  focal?: FocalPoint | null;
 }
 
 export interface CardRef {

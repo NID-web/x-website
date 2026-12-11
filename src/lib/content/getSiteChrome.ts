@@ -69,20 +69,6 @@ const LOGO_HEIGHT: Record<string, number> = {
 };
 const LOGO_HEIGHT_DEFAULT = 36;
 
-/** Intrinsic pixel sizes for the same six marks. next/image in the footer needs
- *  width and height, and every API thumbnail arrives with widthPx/heightPx
- *  null; this is the stand-in until the real files are imported (the media
- *  manifest asks for them). A logo with neither is dropped rather than
- *  rendered at a guessed aspect. */
-const LOGO_INTRINSIC: Record<string, { width: number; height: number }> = {
-  "skill-india": { width: 43, height: 36 },
-  "india-gov-in": { width: 51, height: 32 },
-  "make-in-india": { width: 600, height: 274 },
-  "startup-india": { width: 1080, height: 1080 },
-  "ministry-of-women-and-child-development": { width: 1200, height: 800 },
-  "khelo-india": { width: 571, height: 350 },
-};
-
 /** The footer's second column. The CMS serves the footer as one flat list; the
  *  design has two, and nothing in a NavItem says which one it belongs to. Until
  *  the API grows `navigation.footerSecondary`, these slugs are the tail. */
@@ -281,7 +267,6 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   // ── collaboration logos ────────────────────────────────────────────────
   let partners: Collaborator[] | null = null;
   if (collaborations?.items.length) {
-    const noDims: string[] = [];
     const unknownSlug: string[] = [];
     partners = collaborations.items.flatMap((item) => {
       const media = toMediaAsset(item.thumbnail, { altFallback: item.title });
@@ -289,28 +274,21 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
         notes.push(`collaboration ${item.slug}: ${media.rejected}`);
         return [];
       }
-      const intrinsic = LOGO_INTRINSIC[item.slug];
+      // next/image in the footer needs width and height: a logo the CMS has
+      // not measured is dropped rather than drawn at a guessed aspect (§140).
       if (!media.asset.width || !media.asset.height) {
-        if (!intrinsic) {
-          notes.push(`collaboration ${item.slug}: no dimensions and no known mark`);
-          return [];
-        }
-        noDims.push(item.slug);
+        notes.push(`collaboration ${item.slug}: no dimensions`);
+        return [];
       }
       if (!LOGO_HEIGHT[item.slug]) unknownSlug.push(item.slug);
       return [
         {
           name: item.title,
-          logo: {
-            ...media.asset,
-            width: media.asset.width || intrinsic?.width || 0,
-            height: media.asset.height || intrinsic?.height || 0,
-          },
+          logo: media.asset,
           height: LOGO_HEIGHT[item.slug] ?? LOGO_HEIGHT_DEFAULT,
         },
       ];
     });
-    if (noDims.length) notes.push(`collaborations sized from static: ${noDims.join(",")}`);
     if (unknownSlug.length) {
       notes.push(`collaborations at ${LOGO_HEIGHT_DEFAULT}px (unknown slug): ${unknownSlug.join(",")}`);
     }
