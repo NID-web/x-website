@@ -12,6 +12,7 @@ import {
   personDetail,
   type CardRef,
   type MediaRef,
+  type NavItem,
   type PublicContentResponse,
   type Section as ApiSection,
   type SectionBlock,
@@ -219,8 +220,22 @@ export interface PageMergeConfig {
    *  ordinary sections HERE, so nothing past the adapter knows it exists. Key
    *  info is the document's `facts`, never a detail field (§137). */
   detail?: DetailRules;
-  /** structuredContentType.key of the section listing the page's children. */
+  /** structuredContentType.key of a section listing the page's children: the
+   *  rail before the backend's rule below, adopted only when it reaches every
+   *  page the fixture's rail does. Not with subPagesFrom. */
   subPagesKey?: string;
+  /** `menu`: the sub-page rail is the page's children in the header menu
+   *  (`navigation.header`, which every document carries), whole, in menu
+   *  order, under the menu's labels — the backend's rule for a main page's
+   *  rail (confirmed 11 Dec 2026). CMS-owned (§127): no fixture link survives
+   *  and none is required; a page missing from the menu, or with no children
+   *  there, has an empty rail, logged (STAGE-0-NOTES §139). */
+  subPagesFrom?: "menu";
+  /** `menu`: the sibling band is the page's parent's children in the header
+   *  menu, minus the page — the list the parent's rail reads with
+   *  `subPagesFrom: "menu"`, from this page's own document, so the two cannot
+   *  drift (§139). */
+  siblingBandFrom?: "menu";
   /** Keyed by the FIXTURE section's id. */
   sections: Record<string, SectionMergeRule | TextMergeRule | ReferenceMergeRule>;
   /** API sections that become NEW cards sections, in this order. Opt-in on
@@ -294,6 +309,35 @@ function structured(
   }
   if (consumed.has(found)) return `api section ${label} already used`;
   return found;
+}
+
+/** The header-menu node for `slug` and its parent, depth-first in menu order.
+ *  The menu can list a slug twice (Shifting Paradigms is under Events and
+ *  Industry Connect); the first wins and `count` says how many there were. */
+function menuNode(api: PublicContentResponse, slug: string) {
+  const hits: Array<{ node: NavItem; parent: NavItem | null }> = [];
+  const walk = (items: readonly NavItem[], parent: NavItem | null) => {
+    for (const node of items) {
+      if (node.slug === slug) hits.push({ node, parent });
+      walk(node.children ?? [], node);
+    }
+  };
+  walk(api.navigation?.header ?? [], null);
+  const [first] = hits;
+  return first ? { ...first, count: hits.length } : null;
+}
+
+/** A menu node's children as links, by orderIndex (the API sends them in
+ *  order; sorted anyway, stably). A child with no route is dropped, one note
+ *  each, never rendered with a guessed href. */
+function menuLinks(node: NavItem, unit: string, notes: string[]) {
+  const links: Array<{ slug: string; label: string; href: string }> = [];
+  for (const child of [...(node.children ?? [])].sort((a, b) => a.orderIndex - b.orderIndex)) {
+    const href = pathOfCmsSlug(child.slug);
+    if (href) links.push({ slug: child.slug, label: child.label, href });
+    else notes.push(`${unit}: dropped slug ${child.slug} (no path)`);
+  }
+  return links;
 }
 
 /** The item's route, or undefined — an item with no route is dropped, never
@@ -520,6 +564,29 @@ export function toPageResponse(
   if (api.publishedAt) {
     page.publishedAt = api.publishedAt;
     log.api.push("publishedAt");
+  }
+
+  // The rail and band from the header menu (§139): the menu's list, whole. A
+  // new array, so keptByReference does not mark it.
+  if (config.subPagesFrom === "menu" || config.siblingBandFrom === "menu") {
+    const found = menuNode(api, config.slug);
+    if (found && found.count > 1) log.notes.push(`menu lists ${config.slug} ${found.count} times, the first used`);
+    if (config.subPagesFrom === "menu") {
+      const links = found ? menuLinks(found.node, "subPages", log.notes) : [];
+      derived = { ...derived, subPageLinks: links.map(({ label, href }) => ({ label, href })) };
+      log.api.push(`subPages←menu(${links.length})`);
+      if (!found) log.notes.push(`subPages: ${config.slug} is not in the menu, rail empty`);
+      else if (!links.length) log.notes.push(`subPages: no menu children with a path, rail empty`);
+    }
+    if (config.siblingBandFrom === "menu") {
+      const links = found?.parent ? menuLinks(found.parent, "siblingBand", log.notes).filter((l) => l.slug !== config.slug) : [];
+      derived = {
+        ...derived,
+        siblingBand: links.map(({ label, href }) => ({ id: pageIdOf(href) ?? href, title: label, href })),
+      };
+      log.api.push(`siblingBand←menu(${links.length})`);
+      if (!found?.parent) log.notes.push(`siblingBand: ${config.slug} has no parent in the menu, band empty`);
+    }
   }
 
   // The rail is an editorial list — order and labels are decisions — so the two
@@ -1074,10 +1141,11 @@ export function toPageResponse(
     } else log.static.push(contacts.length ? "contacts(none claimed by a section)" : "contacts(api empty)");
   }
 
-  // The document carries no parent or sibling relationship, so a secondary
-  // page's back-nav and sibling band are always the fixture's.
+  // The back link names its destination from the route table (BackNav), never
+  // the document. The sibling band is the fixture's unless siblingBandFrom
+  // read the menu (§139).
   if (derived.backNav) log.static.push("backNav");
-  if (derived.siblingBand.length) log.static.push("siblingBand");
+  if (derived.siblingBand.length && derived.siblingBand === fixture.derived.siblingBand) log.static.push("siblingBand");
 
   // Page order is the fixture's; the API's orderIndex never reorders a slot.
   // A tie is logged because it makes the API's own order ambiguous.

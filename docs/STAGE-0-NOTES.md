@@ -9960,3 +9960,55 @@ here, because TileImage renders in fill mode. The same build with `NEXT_PUBLIC_S
 under `next start` (Playwright, 1440, 1024 and 390): the four tiles show the CMS's records, none
 carries `data-static`, the grid keeps its columns, and /en/study lists the four CMS rows with no
 marker on the section.
+
+## 139. Sub-page rail from the header menu
+
+**Confirmed 11 Dec 2026 (Sharmila):** a main page's left rail is that page's children in the header
+menu. Every document already carries the menu as `navigation.header` (`NavItem`: `id, label, slug,
+orderIndex, children`). /study's rail was the fixture's five links behind `subPagesKey: "static"`,
+which found no list (the study-at-nid document sends none), so it carried a red dot and counted under
+NAV. The menu's children under Study at NID are the board's five, in the board's order, and all five
+slugs are CMS-owned pages.
+
+### What the front end does
+
+- **`subPagesFrom: "menu"`** (`PageMergeConfig`, read in `page-adapter.ts` beside `subPagesKey`):
+  the page's own node is found in `navigation.header` by the page's slug, anywhere in the tree,
+  depth-first in menu order. The menu can list a slug twice (Shifting Paradigms is under both Events
+  and Industry Connect); the first wins and the `[cms]` line says `menu lists <slug> n times`. The
+  rail is that node's children, by `orderIndex`, label = the menu's `label`, href =
+  `pathOfCmsSlug(slug)`. A child with no path is dropped, `subPages: dropped slug … (no path)`.
+- **CMS-owned (§127)**: the menu's list is the rail, whole. There is no "must reach every fixture
+  link" check, which `subPagesKey` keeps, and no fixture fallback. A page missing from the menu, or
+  whose children all lack a path, has an empty rail, and the `[cms]` line says
+  `subPages: … rail empty`. The unit is `subPages←menu(n)` under `api=`.
+- **`siblingBandFrom: "menu"`**: the "More in …" band is the page's parent's children in the menu,
+  minus the page, read from the child page's own document, so the parent's rail and the children's
+  band are one list and cannot drift. Set on the five Study at NID children (Admission Process,
+  Life at NID, Academic Notifications, PM Vidyalaxmi Scheme, Young Designers). The unit is
+  `siblingBand←menu(n)`; `siblingBand` leaves `static=`. Each still keeps an unbuilt sibling as an
+  unlinked row (`KEEP_UNBUILT_BAND`, §74), now by its config rather than by `STUDY`'s fixture hrefs.
+  `studyBand()` stays as the FIXTURE build's band.
+- **/study** uses `subPagesFrom: "menu"`; its `subPagesKey` is gone. **Nothing else changed**:
+  Programmes' menu children (eight, Integrated Masters and Industry & Online among them) differ from
+  its board's rail, and that is waiting on the backend. Adopting the menu there is one config line.
+
+### Static markers
+
+The rail and the band are new arrays, so `keptByReference` marks neither: /study shows no dot on
+its rail, and the five children none on their band (each keeps its back link's, which names its
+destination from the route table). **NAV 241 on 181 pages → 235 on 180** (LIVE, 11 Dec): /study's
+rail and the five bands. §127's waiting list is unchanged: it lists content units, and these were
+NAV.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0; `REMOVED 31 on 16 pages`, `GATE 97` and `STATIC 71 content boxes on 26 pages`, all as on
+`main` the same hour; NAV as above. /study's line: `api=title,hero,intro,keyInfo←facts(0),seo,
+publishedAt,subPages←menu(5),section:notifications←academic-calendar(4) · static=contacts(api
+empty),section:life,section:vidyalaxmi`. The same build with `NEXT_PUBLIC_STATIC_MARKERS=on` under
+`next start` (Playwright, 1440 and 390): /en/study's rail lists the five in menu order with no
+`data-static` anywhere on the page; /en/study/admission's band lists Life at NID, Academic
+Notifications, PM Vidyalaxmi Scheme and Young Designers, each linked, and its one `data-static` is
+the back link.
