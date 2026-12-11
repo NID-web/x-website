@@ -92,15 +92,15 @@ const FEATURED_NEWS = "/public/content-items?contentType=news&isFeatured=true";
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
 export const getHome = cache(async (locale: string): Promise<HomeContent> => {
-  // The backend ignores `?locale=` (the response is byte-identical without it)
-  // but never rejects it, so the seam's locale reaches the wire for the day it
-  // is honoured.
+  // `lang` is the backend's language parameter (en or hi, default en). It
+  // rejects any parameter it does not list with a 400, which fails a LIVE
+  // build: `?locale=` did, after the backend's Hindi release (§135).
   // articleFeed(): the news rows link /about/news-events/[slug], and the gate
   // links only the slugs that route builds (getArticle.ts).
   // publishedIndex(): no tile links a CMS-owned page that is not published
   // (published.ts, §127).
   const [api] = await Promise.all([
-    cmsFetch(`/public/content/home?locale=${encodeURIComponent(locale)}`, isPublicContentResponse),
+    cmsFetch(`/public/content/home?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
     articleFeed(),
     publishedIndex(),
   ]);
