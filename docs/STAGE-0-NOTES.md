@@ -9128,7 +9128,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
-| 12 Home tiles with no CMS section (13 until KMC's shelf, §134); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
+| 8 Home tiles with no CMS section (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
 | Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
@@ -9178,12 +9178,13 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
   until §130).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
-- Home: the 12 tiles with no CMS section (study, academic, national-importance, alumni,
-  drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research,
-  young-designers; kmc was here until §134), and the statement until the CMS sends one of 60
+- Home: the 8 tiles with no CMS source (study, national-importance, drawing-dialogues, campuses,
+  shifting-paradigms, faculty, research, young-designers; kmc was here until §134, and alumni,
+  pride, academic and director until §138), and the statement until the CMS sends one of 60
   characters or fewer.
-- Key-info fact rows: the three campuses' Programmes, the 14 labs' Faculty, B.Des `KEY_INFO`,
-  Natural Fiber and Railway, the five Study children, History's India Report row.
+- Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
+  Fiber and Railway, the five Study children and History's India Report row were here until
+  §137: a CMS-owned page's fact rows are its document's `facts`.)
 - Director's Message pull quotes (two). The AFD demo Resources section.
 - The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
@@ -10225,3 +10226,267 @@ to read the CMS's Hindi pages again. FIXTURE builds in scratch copies:
   - No console errors. Screenshots of the header, menu, footer, Accessibility panel and theme menu
     are in `Claude outputs/hi-screenshots/`.
 - **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).
+
+## 137. Key info from the CMS `facts`
+
+**Confirmed 11 Dec 2026 (Sharmila):** the key-info rail beside the hero comes from the document's
+top-level `facts`: `[{ "label": "Established", "value": "1961" }, …]`, in display order, both plain
+editable text, `[]` when none (NID-backend `docs/frontend-api-guide.md` §3, the `facts` row;
+`cms-guide.md`, "Page facts"). The front end never read it, so Ahmedabad's "Programmes" row was the
+fixture's (a red dot), and the campus rows came from `detail.establishedYear` / `detail.address`
+through `DetailRules.keyInfo`. On 11 Dec eleven documents send facts: the three campuses, B.Des,
+M.Des, Ph.D, Admission Process, Life at NID, Railway, Handloom and Natural Fiber. Every other
+document sends `[]`, the 18 labs, History and RTI included.
+
+### What the front end does
+
+- **`types.ts`**: `PublicContentResponse.facts?: Fact[]`. `isPublicContentResponse` accepts it
+  missing; present, it must be an array of `{ label: string, value: string }`, checked as `contacts`
+  is: a malformed list breaks the contract, which fails a LIVE build like any `is…Response` guard.
+- **`page-adapter.ts`**: for every document the adapter merges (`PAGE_CONFIG` and the labs), key
+  info's **fact rows** (every row that is not a `mailto:`/`tel:` contact) are the document's
+  `facts`, whole and in CMS order. No fixture fact row survives beside or instead of them, and `[]`
+  means none (§127). Labels and values render as sent, the CMS's placeholders included ("Content
+  need to be provided or added by NID", §130). The contact rows follow the facts and work as before:
+  `contactsTo: "keyInfo"` replaces the fixture's contact rows with the CMS's `contacts` (Bengaluru,
+  History, FDP); `namedContacts` puts its named rows after the facts (RTI's officers, the labs' name
+  row); on any other page the fixture's contact rows stay for `cms-only.ts` to remove, as before.
+  The one ordering change: `contactsTo: "keyInfo"` put the CMS's contacts where the fixture's first
+  contact row was; now they follow the facts.
+- **Deleted:** `DetailRules.keyInfo`, its `DetailField` type, the three campuses' `detail.keyInfo`
+  entries, the "Programmes" `TODO(review)`, and `cms-only.ts`'s rule that removed a static row a
+  detail field mapped (and so its `config` parameter). `detail.lists` is unchanged, and every
+  detail field the page no longer uses is logged as `detail unused: …`.
+- **B.Des's `KEY_INFO`** (Duration, Campus from `programme-bdes.ts`) is FIXTURE-only. It was used
+  whenever the page had no key info of its own, which in LIVE was always.
+- **Unchanged:** the discipline pages (`getDiscipline.ts`; the guide says their facts come from
+  `detail`, not `facts`), the articles, and the labs' static Faculty row (`withLabParts`, still B on
+  §127's waiting list: it is not in the lab documents).
+
+### The log
+
+The page's `[cms]` line names the unit, `keyInfo←facts(n)`, or `keyInfo(api has no facts)` under
+`static=` when a document omits the field (none did on 11 Dec). Each page whose fixture draws fact
+rows the page no longer shows prints them, every build:
+`[cms] <path>: key info: fixture fact rows not shown (§137) — "Label" value · …`. Not on RTI or
+the labs, whose fixture rows name people the CMS's named contacts already replaced. On 11 Dec:
+
+| Page | CMS `facts` | Fixture rows not shown |
+|---|---|---|
+| /about/campuses/ahmedabad | Established 1961 · Programmes "8 B.Des, 7 M.Des, Ph.D" | Established, Programmes (same words) |
+| /about/campuses/gandhinagar | Programmes · Address "GH-0, Extension Road, Near Infocity" | Programmes · Address ("Nr. Infocity") |
+| /about/campuses/bengaluru | Inaugurated "March 2006 · 2-acre site" · Programmes | Inaugurated, Programmes (same words) |
+| /programmes/bdes | Duration (placeholder) · Campus Ahmedabad | `KEY_INFO`: Duration "4 years" · Campus |
+| /programmes/mdes | Duration (placeholder) · Campus "Ahmedabad · Gandhinagar · Bengaluru" | none (the page had no key info) |
+| /programmes/phd | Duration "5 years" · Campus · Mode | none (the page had no key info) |
+| /study/admission | Applications open (placeholder) · Apply at | Apply at (same) |
+| /study/life-at-nid | Campuses · Hostel capacity "Approximately 450 (Paldi) · 200 (Gandhinagar)" | Campuses · Hostel capacity ("~450 Paldi • ~200 Gandhinagar") |
+| /research/railway | Established 2015 | Campus Ahmedabad · Established "MoU with Ministry of Railways, 10 April 2015" |
+| /research/natural-fiber | Priority Fibres | Campus Gandhinagar · Priority fibres |
+| /research/handloom | Funding support | none |
+| /about/history | `[]` | The India Report (PDF) |
+| /study/notifications | `[]` | Type |
+| /study/pm-vidyalaxmi | `[]` | Type · Introduced |
+| /study/young-designers | `[]` | 45th Convocation · Microsite |
+
+### Static markers
+
+A row built from `facts` is a new object, so `keptByReference` never marks it, and every fixture
+fact row on these pages is gone: no key-info dot remains on any CMS-owned page except the labs'
+Faculty row. §127's waiting list drops the campuses' Programmes, B.Des `KEY_INFO`, Natural Fiber and
+Railway, the five Study children and History's India Report row. **STATIC 87 content boxes on 38
+pages → 75 on 26** (LIVE, 11 Dec): one key-info box each on the three campuses, B.Des, Natural
+Fiber, Railway, the five Study children and History.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0, 187 pages, every `[locale]` route `●`/`○`, 253 documents fetched, 0 failed; `REMOVED 32 on
+16 pages`, `GATE 97`, `NAV 241`, all as on `main` the same hour; `STATIC` as above.
+The same build with `NEXT_PUBLIC_STATIC_MARKERS=on`, under `next start` at 1440 (Playwright):
+Ahmedabad, Gandhinagar, Bengaluru, B.Des and Admission Process each show their CMS facts in CMS
+order, placeholders as sent, Bengaluru's four contacts after them, and no `data-static` on the
+key-info list or any row; each contact value appears once on its page outside the footer.
+
+## 138. Home tiles from content-items lists
+
+**The backend's Home recipe** (NID-backend `docs/frontend-api-guide.md` §7, confirmed by Sharmila
+on 11 Dec 2026): the home document carries only the hero, the Position Statement, the NID Film and
+SEO; every other tile is its own list call, made in parallel. The news tile (§88) and the KMC shelf
+(§134) already followed it. Four more tiles had CMS content and still showed static copy (red dots):
+Notable Alumni, Pride of NID, the academic calendar and the Director's quote. Editors change which
+records show (taxonomy term, Featured, orderIndex), not which tile sits where.
+
+### The four tiles
+
+| Tile | Source | Fills |
+|---|---|---|
+| `alumni` | `/public/content-items?contentType=person&taxonomyTermSlug=notable-alumni&sort=orderIndex:asc&limit=1` | name = `title`, bio = `heroText`, photo = `thumbnail` |
+| `pride` | `/public/content-items?contentType=person&taxonomyTermSlug=pride-of-nid&sort=orderIndex:asc&limit=1` | the same |
+| `academic` | `/public/content-items?contentType=event&taxonomyTermSlug=academic-calendar&isFeatured=true&sort=orderIndex:asc&limit=4` (`ACADEMIC_CALENDAR_LIST`) | row label = `title`, date = `heroText` as sent |
+| `director` | the `directors-message` document, through `pageDocument()` (published.ts): the /about/directors-message page's own request and cache entry, as the KMC shelf reads /kmc's | quote = `heroText`, avatar = `thumbnail` |
+
+- **Adapters** (`home-adapters.ts`): `portraitFrom`, `academicFrom`, `directorFrom`, pure, one per
+  tile, CMS strings through the `bag`/`put` copy keys. They return a `TileFill`: the tile, or
+  `omit` with the reason. The tile components did not change. Each replaced tile keeps the static
+  tile's id, `href`, overline, CTA and pattern bed (front-end structure).
+- **Text as sent:** no quote marks added or stripped, no honorific added, nothing truncated. The
+  quote tile draws no glyphs of its own, so the marks are the editor's.
+- **The requests** are made in getHome's existing `Promise.all`s, through `cmsFetch` (the lists,
+  beside `FEATURED_NEWS`) and `pageDocument` (the director, beside KMC), in every render. `tagsFor`
+  tags each list `cms:list:content-items` plus `cms:type:person` or `cms:type:event`, so the
+  webhook's `update` for a person or event record refreshes Home; the director's entry carries
+  `cms:doc:directors-message`. `lang` is client.ts's, from getHome's `locale`, as for every
+  request (§136).
+- **Images** go through `toMediaAsset` with no alt fallback (a person's name does not describe the
+  photograph, as the hero's still), then `mediaExists`, as the news thumbnails do.
+
+### What a short or missing source does
+
+getHome's existing rules. A list that did not arrive keeps the static tile, and in a LIVE build
+`cmsFetch` has already failed it. A list that arrived is the tile, however short. **Not drawn**:
+an empty list, a portrait whose record has no title or whose photo `toMediaAsset` refuses or does
+not serve, a calendar with no row that has both `title` and `heroText`, a Director document that is
+unpublished or has no `heroText`. The `[cms] home:` line says `<tile>(<reason>, not drawn)`. A
+refused or missing Director avatar leaves the quote without one (the avatar is optional in the
+tile), never the static photo.
+
+**An undrawn tile moves every tile after it up one cell** (HomeGrid places tiles in order, auto
+flow), and the last row ends one cell short. The hero, when it has neither still nor film, already
+does this. No fixed cell was kept for an empty tile: a blank square in the bento reads as a fault.
+
+### /study's Academic Notifications
+
+The same rows: `withAcademicCalendar` (getPage.ts) makes the same `ACADEMIC_CALENDAR_LIST`
+request, so one cmsFetch memo and cache entry feeds both pages, and puts the rows into the
+fixture's `section-study-notifications`. The study document sends no such section, so until now a
+LIVE build removed it (§130). Its title and "All notifications" link are the board's (structure).
+With no usable rows the fixture section is left as it is, and cms-only removes it as before. The
+page's `[cms]` line names it `section:notifications←academic-calendar(n)`. `ACADEMIC_CALENDAR` stays
+as the FIXTURE build's rows; its TODO(review) now asks only for a page per record.
+
+### Longer than the board's copy (11 Dec)
+
+- Pride's name is "Lakshmi Murthy" (the board's "Ms. Lakshmi Murthy"). Alumni's name and bio, and
+  Pride's bio, are the board's words.
+- The quote is 104 characters to the board's 102: "‘The World of Indian Design’ is now in a
+  leadership position to contribute to the ‘Design of the World’." It fits the square at 1024,
+  1280 and 1440 (four lines at 1024 and 1440).
+- The calendar's dates are longer: "Monday, 13 July 2026" (board "Mon, July 13 2026"), "09 July & 10
+  July 2026" (board "July 9 & 10 2026"), and "Friday, 07 August 2026; Friday, 16 October 2026" (47
+  characters, board 36), which wraps to two lines at 1024 and 1440. **The calendar tile grows,
+  and row 2 grows with it**, as it already did at 1024 and 1280 on `main`: 330 → 336px at 1440, 295 → 313px at 1280,
+  336 → 356px at 1024 (`main` against this change, same hour). Nothing clips. At 390 the tile is still
+  square.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac: exit 0, 187 pages, every
+`[locale]` route `●`/`○`, 256 documents fetched, 0 failed. **STATIC 75 content boxes on 26 pages
+→ 71 on 26** (the four tiles); **REMOVED 32 on 16 pages → 31** (/study's Academic Notifications);
+`GATE 97` and `NAV 241` unchanged. The `[cms] home:` line: `api=hero(no still (no altText); film
+from api),academic(4 rows),news(featured 2 + latest 1),alumni(sujata-keshavan; no dimensions),
+pride(lakshmi-murthy; no dimensions),director(no dimensions),kmc(set 100, count 10),seo`, with the
+eight out-of-scope tiles and the statement under `static=`. "no dimensions" is `toMediaAsset`'s
+note: the media refs send `width`/`height`, it reads `widthPx`/`heightPx`. That changes nothing
+here, because TileImage renders in fill mode. The same build with `NEXT_PUBLIC_STATIC_MARKERS=on`
+under `next start` (Playwright, 1440, 1024 and 390): the four tiles show the CMS's records, none
+carries `data-static`, the grid keeps its columns, and /en/study lists the four CMS rows with no
+marker on the section.
+
+## 139. Sub-page rail from the header menu
+
+**Confirmed 11 Dec 2026 (Sharmila):** a main page's left rail is that page's children in the header
+menu. Every document already carries the menu as `navigation.header` (`NavItem`: `id, label, slug,
+orderIndex, children`). /study's rail was the fixture's five links behind `subPagesKey: "static"`,
+which found no list (the study-at-nid document sends none), so it carried a red dot and counted under
+NAV. The menu's children under Study at NID are the board's five, in the board's order, and all five
+slugs are CMS-owned pages.
+
+### What the front end does
+
+- **`subPagesFrom: "menu"`** (`PageMergeConfig`, read in `page-adapter.ts` beside `subPagesKey`):
+  the page's own node is found in `navigation.header` by the page's slug, anywhere in the tree,
+  depth-first in menu order. The menu can list a slug twice (Shifting Paradigms is under both Events
+  and Industry Connect); the first wins and the `[cms]` line says `menu lists <slug> n times`. The
+  rail is that node's children, by `orderIndex`, label = the menu's `label`, href =
+  `pathOfCmsSlug(slug)`. A child with no path is dropped, `subPages: dropped slug … (no path)`.
+- **CMS-owned (§127)**: the menu's list is the rail, whole. There is no "must reach every fixture
+  link" check, which `subPagesKey` keeps, and no fixture fallback. A page missing from the menu, or
+  whose children all lack a path, has an empty rail, and the `[cms]` line says
+  `subPages: … rail empty`. The unit is `subPages←menu(n)` under `api=`.
+- **`siblingBandFrom: "menu"`**: the "More in …" band is the page's parent's children in the menu,
+  minus the page, read from the child page's own document, so the parent's rail and the children's
+  band are one list and cannot drift. Set on the five Study at NID children (Admission Process,
+  Life at NID, Academic Notifications, PM Vidyalaxmi Scheme, Young Designers). The unit is
+  `siblingBand←menu(n)`; `siblingBand` leaves `static=`. Each still keeps an unbuilt sibling as an
+  unlinked row (`KEEP_UNBUILT_BAND`, §74), now by its config rather than by `STUDY`'s fixture hrefs.
+  `studyBand()` stays as the FIXTURE build's band.
+- **/study** uses `subPagesFrom: "menu"`; its `subPagesKey` is gone. **Nothing else changed**:
+  Programmes' menu children (eight, Integrated Masters and Industry & Online among them) differ from
+  its board's rail, and that is waiting on the backend. Adopting the menu there is one config line.
+
+### Static markers
+
+The rail and the band are new arrays, so `keptByReference` marks neither: /study shows no dot on
+its rail, and the five children none on their band (each keeps its back link's, which names its
+destination from the route table). **NAV 241 on 181 pages → 235 on 180** (LIVE, 11 Dec): /study's
+rail and the five bands. §127's waiting list is unchanged: it lists content units, and these were
+NAV.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0; `REMOVED 31 on 16 pages`, `GATE 97` and `STATIC 71 content boxes on 26 pages`, all as on
+`main` the same hour; NAV as above. /study's line: `api=title,hero,intro,keyInfo←facts(0),seo,
+publishedAt,subPages←menu(5),section:notifications←academic-calendar(4) · static=contacts(api
+empty),section:life,section:vidyalaxmi`. The same build with `NEXT_PUBLIC_STATIC_MARKERS=on` under
+`next start` (Playwright, 1440 and 390): /en/study's rail lists the five in menu order with no
+`data-static` anywhere on the page; /en/study/admission's band lists Life at NID, Academic
+Notifications, PM Vidyalaxmi Scheme and Young Designers, each linked, and its one `data-static` is
+the back link.
+
+## 140. Media width, height and focal from the API
+
+The backend's media object (NID-backend `src/content/dto/common.dto.ts` `MediaRefDto`;
+`docs/frontend-api-guide.md` §3 "IMAGE / VIDEO") sends `width` and `height` in pixels (null for a
+video, a PDF or an unmeasured file) and `focal` as `{ x, y }` from 0 to 1 (null means centre). The
+front end's `MediaRef` declared `widthPx`, `heightPx` and `focalPoint`, which the API never sends, so
+`toMediaAsset` set every image to 0 × 0, noted "no dimensions" wherever a caller logs its notes (the
+three Home portraits, §138), and dropped every focal point. The footer's six partner logos were sized
+from `LOGO_INTRINSIC`, a hand-written stand-in, logged as `collaborations sized from static`.
+
+### What the front end does
+
+- **`types.ts`**: `MediaRef.width`, `height`, `focal`, each optional and nullable, as before.
+  `isMediaRef` is unchanged (it checks only `id`, `url`, `altText`). `credit` is gone: the DTO does
+  not send it and nothing rendered it. `MediaAsset.credit` stays in the content model, which is the
+  backend contract.
+- **`media.ts`**: `toMediaAsset` reads `width`/`height`/`focal`. "no dimensions" is still noted when
+  either is null or 0.
+- **`getSiteChrome.ts`**: `LOGO_INTRINSIC` is deleted. On 11 Dec the collaboration list sends all six
+  logos with dimensions identical to the stand-in's (Skill India 43 × 36, india.gov.in 51 × 32, Make
+  in India 600 × 274, Startup India 1080 × 1080, Ministry of Women and Child Development 1200 × 800,
+  Khelo India 571 × 350). A logo with no dimensions is now dropped, `collaboration <slug>: no
+  dimensions`, rather than drawn at a guessed aspect.
+- **`getHome.ts`**: a filled tile with no notes is logged as `director`, not `director()`.
+
+### What reads them
+
+- **`TileImage`** (every CMS image the site draws: heroes, section images, cards, Home tiles) is
+  next/image in fill mode. It reads neither width nor height, and sets `focal` as its
+  `object-position`. Focal points start applying wherever an editor sets one. On 11 Dec none is set:
+  all 772 `object-position` values in the LIVE build's HTML are `50% 50%`.
+- **`Footer`**'s partner logos pass `width`/`height` to next/image: the same numbers as before.
+- Nothing else reads a CMS asset's `width`, `height` or `focal`.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0; `REMOVED 31 on 16 pages`, `GATE 97`, `STATIC 71 content boxes on 26 pages`, `NAV 241`, all as
+on `main` the same hour. "no dimensions" in the build log: **3 → 0**; the `[cms] chrome:` line no
+longer says `collaborations sized from static`. `main` (a scratch copy) and this change, both LIVE,
+under `next start` (Playwright, 1440 and 390): /en/about/campuses/ahmedabad and /en/about/news-events
+are pixel-identical; every `<img>` on those and on /en has the same `width`, `height`, style and box,
+the footer logos included. /en differs only in the KMC tile's spines, a new random set on every load
+(§134).

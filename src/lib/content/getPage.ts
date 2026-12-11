@@ -13,7 +13,8 @@ import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-mode
 import { fileServes } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
-import { isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
+import { isContentItems, isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
+import { ACADEMIC_CALENDAR_LIST, calendarFromItems } from "@/lib/content/academic-calendar";
 import { campusName, campusNames } from "@/lib/content/campus-names";
 import { HINDI } from "@/i18n/routing";
 import type { RailLink } from "@/lib/content/editorial";
@@ -25,7 +26,7 @@ import { articleFeed } from "@/lib/content/getArticle";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import { labConfig, labIndex, resourcesFixture, withLabParts } from "@/lib/content/getResources";
 import { SITEMAP_PATH, withSitemapSections } from "@/lib/content/getSitemap";
-import { detailSections, referencedSlugs, toPageResponse } from "@/lib/content/page-adapter";
+import { detailSections, referencedSlugs, toPageResponse, type SourceLog } from "@/lib/content/page-adapter";
 import { SIBLING_BAND, SUB_PAGE_RAIL, auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { ABOUT } from "@/lib/content/fixtures/about";
 import { CAMPUSES } from "@/lib/content/fixtures/campuses";
@@ -206,8 +207,9 @@ const APPLY: Record<string, { href: string; linkIn?: string }> = {
   "/programmes/phd": { href: ADMISSIONS_URL, linkIn: "Apply" },
 };
 
-// Key info a board draws that the CMS does not serve (B.Des only; a page with no
-// board gets no invented rows). Used only when the page has none of its own.
+// Key info the B.Des board draws, for a FIXTURE build only (a page with no board
+// gets no invented rows). In LIVE the page's key info is its document's `facts`,
+// `[]` included, and these rows are logged as not shown (§137).
 const KEY_INFO: Record<string, typeof BDES_KEY_INFO> = {
   "/programmes/bdes": BDES_KEY_INFO,
 };
@@ -238,12 +240,12 @@ export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: Sta
 // other page still drops an unbuilt link (§58).
 const KEEP_UNBUILT = new Set(["/programmes", "/study", "/research", "/consulting", "/people"]);
 
-// Pages whose sibling band keeps an unbuilt sibling as an unlinked row: Study at
-// NID's children, read from its own rail — the band of a landing whose children
-// are built one at a time would otherwise thin out or vanish (§74, §75). A
-// sibling that is built links as usual.
+// Pages whose sibling band keeps an unbuilt sibling as an unlinked row — the
+// band of a landing whose children are built one at a time would otherwise thin
+// out or vanish (§74, §75). A sibling that is built links as usual. Every page
+// whose band is read from the menu (`siblingBandFrom`, Study at NID's children,
+// §139) is one too.
 const KEEP_UNBUILT_BAND = new Set([
-  ...STUDY.derived.subPageLinks.map((link) => link.href),
   // Research & Publications' centres: a withheld one (Nation Building) stays an
   // unlinked row in every centre's band (§79).
   ...RESEARCH_CHILDREN.map((c) => researchPath(c.slug)),
@@ -306,7 +308,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
       ? await withArchiveYears(built, staticSlots)
       : path === "/about"
         ? await withAwardRecords(built, staticSlots)
-        : built;
+        : path === "/study" && merged
+          ? await withAcademicCalendar(built, staticSlots, merged.sources)
+          : built;
   const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
   const parts = await withLabParts(path, served, staticSlots);
   // The Sitemap's sections, generated from the site's navigation; a landing's
@@ -320,13 +324,13 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     keepUnbuilt.add(SUB_PAGE_RAIL);
     for (const section of assembled.page.sections) keepUnbuilt.add(section.id);
   }
-  if (KEEP_UNBUILT_BAND.has(path)) keepUnbuilt.add(SIBLING_BAND);
+  if (KEEP_UNBUILT_BAND.has(path) || config?.siblingBandFrom === "menu") keepUnbuilt.add(SIBLING_BAND);
   // LIVE: only what the CMS sends (§127). Before the gate, so a removed
   // section's links are not counted as withheld. The log names only what would
   // have shown: a removed section the gate would have emptied is not listed.
   const stripped =
     api && merged
-      ? cmsOnly(assembled, fixture, api, config, staticSlots, merged.cmsBodies, () => {
+      ? cmsOnly(assembled, fixture, api, staticSlots, merged.cmsBodies, () => {
           const shown = gatePage(assembled, { keepUnbuilt }).response.page.sections;
           return (id) => shown.some((s) => s.id === id && hasContent(s));
         })
@@ -369,8 +373,39 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   };
 });
 
+const STUDY_CALENDAR_SECTION = "section-study-notifications";
+
+/** /study's Academic Notifications rows in LIVE are Home's calendar tile's:
+ *  the same content-items request, so one cache entry feeds both pages and
+ *  they cannot drift (§138). The study document sends no such section. With
+ *  no usable rows the fixture section stays untouched, and cms-only removes it
+ *  like any section the CMS does not feed. The title and the "All
+ *  notifications" link are the board's (front-end structure). */
+async function withAcademicCalendar(response: PageResponse, staticSlots: StaticSlots, log: SourceLog): Promise<PageResponse> {
+  const list = await cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems);
+  const { entries, notes } = list ? calendarFromItems(list.items) : { entries: [], notes: ["list unavailable"] };
+  log.notes.push(...notes.map((note) => `academic calendar: ${note}`));
+  if (!entries.length) return response;
+  log.static = log.static.filter((unit) => unit !== "section:notifications");
+  log.api.push(`section:notifications←academic-calendar(${entries.length})`);
+  const sections = response.page.sections.map((s): Section =>
+    s.id === STUDY_CALENDAR_SECTION && s.type === "cards"
+      ? {
+          ...s,
+          items: entries.map(({ id, title, date }) => ({ id, title, date, notice: true as const })) as unknown as typeof s.items,
+        }
+      : s,
+  );
+  markStatic(
+    staticSlots,
+    Object.keys(staticSlots).filter((slot) => slot === `section:${STUDY_CALENDAR_SECTION}` || slot.startsWith(`item:${STUDY_CALENDAR_SECTION}:`)),
+    null,
+  );
+  return { ...response, page: { ...response.page, sections } };
+}
+
 /** A programme page's parts from outside its document: the discipline records
- *  as grouped cards, and the board's key-info rows where the CMS has none. */
+ *  as grouped cards, and, with no document, the board's key-info rows. */
 async function withProgrammeParts(
   path: string,
   response: PageResponse,
@@ -379,7 +414,7 @@ async function withProgrammeParts(
 ): Promise<PageResponse> {
   let out = response;
   const rows = KEY_INFO[path];
-  if (rows && out.page.keyInfo.length === 0) {
+  if (rows && (api || out.page.keyInfo.length === 0)) {
     const t = await getTranslations("KeyInfo");
     // No await for the campus names in an English-only build (campus-names.ts).
     const nameOf = HINDI ? await campusNames() : campusName;
@@ -387,8 +422,12 @@ async function withProgrammeParts(
       const value = row.key === "campus" ? nameOf(row.campus) : row.value;
       return value ? [{ label: t(row.key), value }] : [];
     });
-    out = { ...out, page: { ...out.page, keyInfo } };
-    markStatic(staticSlots, "keyInfo", `fixture:programme-bdes.ts#BDES_KEY_INFO`);
+    if (api) {
+      logDetail(`[cms] ${path}: key info: fixture fact rows not shown (§137) — ${keyInfo.map((r) => `"${r.label}" ${r.value}`).join(" · ")}`);
+    } else {
+      out = { ...out, page: { ...out.page, keyInfo } };
+      markStatic(staticSlots, "keyInfo", `fixture:programme-bdes.ts#BDES_KEY_INFO`);
+    }
   }
   const disciplines = DISCIPLINES[path];
   // The discipline pages this build makes, registered with the route gate so

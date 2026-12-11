@@ -65,8 +65,8 @@ export function toMediaAsset(
     notes.push("alt from card title — api altText null");
   }
 
-  const width = ref.widthPx ?? 0;
-  const height = ref.heightPx ?? 0;
+  const width = ref.width ?? 0;
+  const height = ref.height ?? 0;
   if (!width || !height) notes.push("no dimensions");
 
   return {
@@ -74,12 +74,12 @@ export function toMediaAsset(
       id: ref.id,
       file: url.href,
       alt: opts.decorative ? "" : alt,
-      // 0/0 is safe for every Home tile — TileImage renders next/image in fill
-      // mode and reads neither. The footer's logos do not: see getSiteChrome.
+      // 0/0 (unmeasured) is safe wherever TileImage draws it — next/image in
+      // fill mode reads neither. The footer's logos need both: getSiteChrome
+      // drops a logo without them.
       width,
       height,
-      ...(ref.credit?.trim() ? { credit: ref.credit.trim() } : {}),
-      ...(ref.focalPoint ? { focal: { x: ref.focalPoint.x, y: ref.focalPoint.y } } : {}),
+      ...(ref.focal ? { focal: { x: ref.focal.x, y: ref.focal.y } } : {}),
     },
     notes,
   };

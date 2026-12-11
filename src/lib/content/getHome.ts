@@ -4,9 +4,22 @@
 // time, with the reason for every fallback in one log line.
 //
 // LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
-// and film, the news rows, the KMC shelf. The statement stays static until the
-// CMS sends one that fits the tile (60 characters): it is Home's <h1>. The
-// other tiles have no CMS source yet and stay static, marked.
+// and film, the news rows, the KMC shelf, the two portraits, the academic
+// calendar and the Director's quote. The statement stays static until the CMS
+// sends one that fits the tile (60 characters): it is Home's <h1>. The other
+// tiles have no CMS source yet and stay static, marked.
+//
+// The backend's Home recipe (§138): the home document carries only the hero,
+// the Position Statement, the NID Film and SEO; every other tile is its own
+// list call, made in parallel — the news (§88), Notable Alumni, Pride of NID
+// and the academic calendar. Editors choose which records show (taxonomy
+// term, Featured, orderIndex), not which tile sits where. A list that arrived
+// with nothing usable, or a portrait whose photo is refused or does not
+// serve, leaves its tile undrawn, and the tiles after it move up one cell.
+//
+// The Director's quote reads the /about/directors-message page's document
+// through pageDocument(), as the KMC shelf reads /kmc's (below): the same
+// request and cache entry as that page.
 //
 // The KMC shelf reads the /kmc page's own document, through the same
 // pageDocument() call and cache entry as that page (§134): no request or cache
@@ -33,14 +46,19 @@ import { cmsFetch } from "@/lib/api/client";
 import { mediaExists } from "@/lib/api/media";
 import { isContentItems, isPublicContentResponse, type Section } from "@/lib/api/types";
 import {
+  academicFrom,
+  directorFrom,
   filmFrom,
   heroStill,
   kmcBooksFrom,
   newsFromItems,
   normaliseTitle,
+  portraitFrom,
   statementAdapter,
   type Copy,
+  type TileFill,
 } from "@/lib/content/home-adapters";
+import { ACADEMIC_CALENDAR_LIST } from "@/lib/content/academic-calendar";
 import { articleFeed, listedItems } from "@/lib/content/getArticle";
 import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
@@ -96,6 +114,14 @@ const FEATURED_NEWS = "/public/content-items?contentType=news&isFeatured=true";
 /** The KMC tile's document is the /kmc page's (page-config.ts). */
 const KMC_SLUG = PAGE_CONFIG[KMC.landing]!.slug;
 
+/** The portrait tiles' lists (§138): the first person, by orderIndex, under
+ *  each taxonomy term. */
+const ALUMNI_LIST = "/public/content-items?contentType=person&taxonomyTermSlug=notable-alumni&sort=orderIndex:asc&limit=1";
+const PRIDE_LIST = "/public/content-items?contentType=person&taxonomyTermSlug=pride-of-nid&sort=orderIndex:asc&limit=1";
+
+/** The Director's tile's document is /about/directors-message's (§138). */
+const DIRECTOR_SLUG = PAGE_CONFIG["/about/directors-message"]!.slug;
+
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
 export const getHome = cache(async (locale: string): Promise<HomeContent> => {
@@ -106,12 +132,13 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // publishedIndex(): no tile links a CMS-owned page that is not published
   // (published.ts, §127).
   // The KMC document is the /kmc page's request in the same language, so no
-  // request of its own (§134).
-  const [api, , , kmcDoc] = await Promise.all([
+  // request of its own (§134). The Director's document likewise (§138).
+  const [api, , , kmcDoc, directorDoc] = await Promise.all([
     cmsFetch("/public/content/home", isPublicContentResponse, locale),
     articleFeed(),
     publishedIndex(),
     pageDocument(KMC_SLUG, locale),
+    pageDocument(DIRECTOR_SLUG, locale),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -124,10 +151,16 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
 
   // The news tile reads the content-items lists (§88): the featured news (one
   // request of its own), and the news list the archive already fetches
-  // (listedItems, memoised, no request of its own).
-  const [featured, listed] = await Promise.all([
+  // (listedItems, memoised, no request of its own). The portraits and the
+  // calendar read one list each (§138); /study makes the calendar's request
+  // too, and shares its cache entry. cmsFetch tags each with the content-items
+  // list tag and its type's (cms-tags.ts), so the webhook refreshes Home.
+  const [featured, listed, alumniList, prideList, calendarList] = await Promise.all([
     cmsFetch(FEATURED_NEWS, isContentItems, locale),
     listedItems(),
+    cmsFetch(ALUMNI_LIST, isContentItems, locale),
+    cmsFetch(PRIDE_LIST, isContentItems, locale),
+    cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems, locale),
   ]);
 
   const bySource = new Map<string, Section>();
@@ -164,12 +197,66 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     news.tile = { ...news.tile, rows };
   }
 
+  // The tiles one CMS source fills whole (§138), by tile id. `keep`: the
+  // source did not arrive (a LIVE build has already failed), so the static
+  // tile stays.
+  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | { keep: string };
+  const lists: Record<string, typeof alumniList> = { alumni: alumniList, pride: prideList };
+  const fills = new Map<string, Fill>(
+    await Promise.all(
+      HOME_TILES.map(async (tile): Promise<[string, Fill] | null> => {
+        if (tile.kind === "portrait" && tile.id in lists) {
+          const list = lists[tile.id];
+          if (!list) return [tile.id, { keep: "list unavailable" }];
+          const fill = portraitFrom(list.items, tile);
+          // A photo that does not serve is a refused photo: the portrait has no
+          // designed state without one.
+          if ("tile" in fill && !(await mediaExists(fill.tile.photo))) {
+            return [tile.id, { omit: `${fill.notes[0]} photo does not serve` }];
+          }
+          return [tile.id, fill];
+        }
+        if (tile.kind === "calendar") {
+          return [tile.id, calendarList ? academicFrom(calendarList.items, tile) : { keep: "list unavailable" }];
+        }
+        if (tile.kind === "quote" && tile.id === "director") {
+          if ("unpublished" in directorDoc) return [tile.id, { omit: `not published: ${directorDoc.unpublished}` }];
+          if (!directorDoc.api) return [tile.id, { keep: "document unavailable" }];
+          const fill = directorFrom(directorDoc.api, tile);
+          if ("tile" in fill && fill.tile.avatar && !(await mediaExists(fill.tile.avatar))) {
+            const quote = { ...fill.tile };
+            delete quote.avatar;
+            return [tile.id, { ...fill, tile: quote, notes: [...fill.notes, "avatar does not serve"] }];
+          }
+          return [tile.id, fill];
+        }
+        return null;
+      }),
+    ).then((entries) => entries.filter((e): e is [string, Fill] => e !== null)),
+  );
+
   const fromApi: string[] = [];
   const fromStatic: string[] = [];
   let copy: Copy = {};
 
-  const merged = HOME_TILES.map((tile): HomeTile => {
+  // null: a tile the CMS left with nothing to show, not drawn.
+  const merged = HOME_TILES.map((tile): HomeTile | null => {
     if (tile.kind === "pattern") return tile;
+
+    const fill = fills.get(tile.id);
+    if (fill) {
+      if ("keep" in fill) {
+        fromStatic.push(`${tile.id}(${fill.keep})`);
+        return tile;
+      }
+      if ("omit" in fill) {
+        fromApi.push(`${tile.id}(${fill.omit}, not drawn)`);
+        return null;
+      }
+      copy = { ...copy, ...fill.copy };
+      fromApi.push(fill.notes.length ? `${tile.id}(${fill.notes.join("; ")})` : tile.id);
+      return fill.tile;
+    }
     const section = bySource.get(tile.id);
 
     if (tile.kind === "hero") {
@@ -262,12 +349,12 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   if (title || description) fromApi.push("seo");
   else fromStatic.push("seo(no metaTitle or metaDescription)");
 
-  const gated = gateHome(merged);
+  const gated = gateHome(merged.filter((tile): tile is HomeTile => tile !== null));
   const audit = gated.audit;
   const tiles = gated.tiles.filter((tile) => tile.kind !== "hero" || tile.media || tile.video);
   // markStatic: a tile kept as it was is static; the hero's still is its own unit (§119).
   const staticSlots: StaticSlots = {};
-  for (const [i, tile] of merged.entries()) if (tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" && tile.media ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
+  for (const [i, tile] of merged.entries()) if (tile && tile.kind !== "pattern" && (tile === HOME_TILES[i] || (tile.kind === "hero" && tile.media && tile.media === (HOME_TILES[i] as typeof tile).media))) markStatic(staticSlots, tile.id, tile.kind === "hero" && tile.media ? `public:${tile.media.file}` : `static:home-content.ts#${tile.id}`);
   logDetail(
     `[cms] home: api=${fromApi.join(",") || "none"} · static=${fromStatic.join(",") || "none"}` +
       ` · order=static` +

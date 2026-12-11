@@ -12,6 +12,7 @@ import {
   personDetail,
   type CardRef,
   type MediaRef,
+  type NavItem,
   type PublicContentResponse,
   type Section as ApiSection,
   type SectionBlock,
@@ -215,12 +216,26 @@ export interface PageMergeConfig {
    *  whose rail has a Faculty row the CMS does not send (§104). Off by default:
    *  `personName` is dropped (§81). */
   namedContacts?: "keyInfo" | "nameRow";
-  /** A template's typed `detail` record ("Campus Detail"), turned into key-info
-   *  values and ordinary sections HERE, so nothing past the adapter knows it
-   *  exists. */
+  /** A template's typed `detail` record ("Campus Detail"), turned into
+   *  ordinary sections HERE, so nothing past the adapter knows it exists. Key
+   *  info is the document's `facts`, never a detail field (§137). */
   detail?: DetailRules;
-  /** structuredContentType.key of the section listing the page's children. */
+  /** structuredContentType.key of a section listing the page's children: the
+   *  rail before the backend's rule below, adopted only when it reaches every
+   *  page the fixture's rail does. Not with subPagesFrom. */
   subPagesKey?: string;
+  /** `menu`: the sub-page rail is the page's children in the header menu
+   *  (`navigation.header`, which every document carries), whole, in menu
+   *  order, under the menu's labels — the backend's rule for a main page's
+   *  rail (confirmed 11 Dec 2026). CMS-owned (§127): no fixture link survives
+   *  and none is required; a page missing from the menu, or with no children
+   *  there, has an empty rail, logged (STAGE-0-NOTES §139). */
+  subPagesFrom?: "menu";
+  /** `menu`: the sibling band is the page's parent's children in the header
+   *  menu, minus the page — the list the parent's rail reads with
+   *  `subPagesFrom: "menu"`, from this page's own document, so the two cannot
+   *  drift (§139). */
+  siblingBandFrom?: "menu";
   /** Keyed by the FIXTURE section's id. */
   sections: Record<string, SectionMergeRule | TextMergeRule | ReferenceMergeRule>;
   /** API sections that become NEW cards sections, in this order. Opt-in on
@@ -251,12 +266,8 @@ export interface AppendRule extends SectionMergeRule {
 }
 
 type DetailList = "disciplines" | "serviceCentres" | "labAndFacilities";
-type DetailField = "establishedYear" | "address" | "campusSize" | "hostelCapacity";
 
 export interface DetailRules {
-  /** Key-info rows, by the FIXTURE row's label, whose value a detail field
-   *  feeds. The label stays the board's ("Inaugurated", not "established"). */
-  keyInfo?: Record<string, DetailField>;
   /** The fixture section each list feeds. A `cards` section takes every entry
    *  as a card — unlinked until the record has a route; a `links` section, or a
    *  `text` section's column-4 links, takes only the routable entries, because
@@ -298,6 +309,35 @@ function structured(
   }
   if (consumed.has(found)) return `api section ${label} already used`;
   return found;
+}
+
+/** The header-menu node for `slug` and its parent, depth-first in menu order.
+ *  The menu can list a slug twice (Shifting Paradigms is under Events and
+ *  Industry Connect); the first wins and `count` says how many there were. */
+function menuNode(api: PublicContentResponse, slug: string) {
+  const hits: Array<{ node: NavItem; parent: NavItem | null }> = [];
+  const walk = (items: readonly NavItem[], parent: NavItem | null) => {
+    for (const node of items) {
+      if (node.slug === slug) hits.push({ node, parent });
+      walk(node.children ?? [], node);
+    }
+  };
+  walk(api.navigation?.header ?? [], null);
+  const [first] = hits;
+  return first ? { ...first, count: hits.length } : null;
+}
+
+/** A menu node's children as links, by orderIndex (the API sends them in
+ *  order; sorted anyway, stably). A child with no route is dropped, one note
+ *  each, never rendered with a guessed href. */
+function menuLinks(node: NavItem, unit: string, notes: string[]) {
+  const links: Array<{ slug: string; label: string; href: string }> = [];
+  for (const child of [...(node.children ?? [])].sort((a, b) => a.orderIndex - b.orderIndex)) {
+    const href = pathOfCmsSlug(child.slug);
+    if (href) links.push({ slug: child.slug, label: child.label, href });
+    else notes.push(`${unit}: dropped slug ${child.slug} (no path)`);
+  }
+  return links;
 }
 
 /** The item's route, or undefined — an item with no route is dropped, never
@@ -427,21 +467,32 @@ export function toPageResponse(
   const detail = config.detail ? campusDetail(api) : null;
   if (config.detail && !detail) log.static.push("detail(api has none, or it is malformed)");
 
-  if (detail && config.detail?.keyInfo) {
-    const fields = config.detail.keyInfo;
-    page.keyInfo = page.keyInfo.map((row) => {
-      const field = fields[row.label];
-      if (!field) return row;
-      const value = detail[field];
-      if (value === null || String(value).trim() === "") {
-        log.static.push(`keyInfo:${row.label}(detail.${field} empty)`);
-        return row;
-      }
-      // Rendered as the API sends it, disputed values included (a campus's
-      // establishedYear) — a wrong fact is corrected in the CMS, never here.
-      log.api.push(`keyInfo:${row.label}←${field}`);
-      return { ...row, value: String(value) };
-    });
+  // Key info's fact rows are the document's `facts`, whole and in CMS order: no
+  // fixture fact row survives beside or instead of them, and `[]` means none
+  // (§127, §137). Labels and values as sent, placeholders included (§130); a
+  // wrong fact is corrected in the CMS, never here. The contact rows follow
+  // them: the fixture's stay below only for the contacts to replace, or for
+  // cms-only.ts to remove — exactly as before §137.
+  const isContactRow = (row: LabelValue) => {
+    const href = contactCta(row)?.href ?? "";
+    return href.startsWith("mailto:") || href.startsWith("tel:");
+  };
+  const facts: LabelValue[] = (api.facts ?? []).map(({ label, value }) => ({ label, value }));
+  const fixtureContacts = page.keyInfo.filter(isContactRow);
+  const fixtureFacts = page.keyInfo.filter((row) => !isContactRow(row));
+  page.keyInfo = [...facts, ...fixtureContacts];
+  if (api.facts) log.api.push(`keyInfo←facts(${facts.length})`);
+  else log.static.push("keyInfo(api has no facts)");
+  // Printed on every build, so a board row the CMS does not send is reviewed,
+  // not lost quietly. Not where the CMS's named contacts are the rail (RTI's
+  // officers, the labs' name row, §89, §104): the fixture's rows there name
+  // people, and the contacts below replaced them before §137 too.
+  const namedRail =
+    config.namedContacts === "nameRow" || (config.namedContacts === "keyInfo" && (api.contacts ?? []).length > 0);
+  if (fixtureFacts.length && !namedRail) {
+    (log.lines ??= []).push(
+      `key info: fixture fact row${fixtureFacts.length === 1 ? "" : "s"} not shown (§137) — ${fixtureFacts.map((r) => `"${r.label}" ${r.value}`).join(" · ")}`,
+    );
   }
 
   const sent = api.contacts ?? [];
@@ -456,8 +507,8 @@ export function toPageResponse(
       rows.push({ label: c.label, value: c.value });
       people.set(key, rows);
     }
-    // The CMS's contacts are the rail, whole: none named, no rail rows.
-    page.keyInfo = [...people.values()].flat();
+    // The CMS's contacts are the rail's contact rows, whole: none named, none.
+    page.keyInfo = [...facts, ...[...people.values()].flat()];
     log.api.push(`keyInfo(${people.size} named, ${sent.filter(isNamed).length} contacts)`);
   }
   const contacts = sent.filter((c) => !isNamed(c));
@@ -472,7 +523,7 @@ export function toPageResponse(
       const name = c.personName?.trim();
       if (name) names.set(`${c.label}\u0000${name}`, { label: c.label, value: name });
     }
-    page.keyInfo = [...names.values()];
+    page.keyInfo = [...facts, ...names.values()];
     page.contacts = sent.map(({ label, value }) => ({ label, value }));
     log.api.push(`contacts(${sent.length} contacts, ${names.size} named)`);
   } else if (contactsTo === "sections") {
@@ -490,19 +541,9 @@ export function toPageResponse(
       // their phones twice in LIVE.
       page.contacts = sentRows;
     } else {
-      // Key info also holds facts (a founding year, an address): the CMS's
-      // contacts replace only the rows that render as mailto:/tel: links, in
-      // their place, and every other row stays. A plain-text phone in a
-      // fixture's key info would survive beside the CMS's (§94).
-      const isContact = (row: LabelValue) => {
-        const href = contactCta(row)?.href ?? "";
-        return href.startsWith("mailto:") || href.startsWith("tel:");
-      };
-      const rows = page.keyInfo;
-      const firstContact = rows.findIndex(isContact);
-      const before = firstContact < 0 ? rows : rows.slice(0, firstContact).filter((r) => !isContact(r));
-      const after = firstContact < 0 ? [] : rows.slice(firstContact).filter((r) => !isContact(r));
-      page.keyInfo = [...before, ...sentRows, ...after];
+      // The CMS's contacts replace the fixture's contact rows and follow the
+      // facts (§137).
+      page.keyInfo = [...page.keyInfo.filter((row) => !fixtureContacts.includes(row)), ...sentRows];
     }
     log.api.push(`${contactsTo}(${contacts.length} contacts)`);
     // LabelValue has no slot for a named person; dropped, not folded into the
@@ -523,6 +564,29 @@ export function toPageResponse(
   if (api.publishedAt) {
     page.publishedAt = api.publishedAt;
     log.api.push("publishedAt");
+  }
+
+  // The rail and band from the header menu (§139): the menu's list, whole. A
+  // new array, so keptByReference does not mark it.
+  if (config.subPagesFrom === "menu" || config.siblingBandFrom === "menu") {
+    const found = menuNode(api, config.slug);
+    if (found && found.count > 1) log.notes.push(`menu lists ${config.slug} ${found.count} times, the first used`);
+    if (config.subPagesFrom === "menu") {
+      const links = found ? menuLinks(found.node, "subPages", log.notes) : [];
+      derived = { ...derived, subPageLinks: links.map(({ label, href }) => ({ label, href })) };
+      log.api.push(`subPages←menu(${links.length})`);
+      if (!found) log.notes.push(`subPages: ${config.slug} is not in the menu, rail empty`);
+      else if (!links.length) log.notes.push(`subPages: no menu children with a path, rail empty`);
+    }
+    if (config.siblingBandFrom === "menu") {
+      const links = found?.parent ? menuLinks(found.parent, "siblingBand", log.notes).filter((l) => l.slug !== config.slug) : [];
+      derived = {
+        ...derived,
+        siblingBand: links.map(({ label, href }) => ({ id: pageIdOf(href) ?? href, title: label, href })),
+      };
+      log.api.push(`siblingBand←menu(${links.length})`);
+      if (!found?.parent) log.notes.push(`siblingBand: ${config.slug} has no parent in the menu, band empty`);
+    }
   }
 
   // The rail is an editorial list — order and labels are decisions — so the two
@@ -965,7 +1029,7 @@ export function toPageResponse(
       log.api.push(`${name}(${links.length} of ${entries.length} from detail.${list})`);
     }
     const unusedFields = (["address", "mapEmbedUrl", "hostelCapacity", "campusSize", "establishedYear"] as const)
-      .filter((f) => detail[f] !== null && !Object.values(config.detail?.keyInfo ?? {}).includes(f as DetailField));
+      .filter((f) => detail[f] !== null);
     if (unusedFields.length) log.notes.push(`detail unused: ${unusedFields.join(", ")}`);
   }
 
@@ -1077,10 +1141,11 @@ export function toPageResponse(
     } else log.static.push(contacts.length ? "contacts(none claimed by a section)" : "contacts(api empty)");
   }
 
-  // The document carries no parent or sibling relationship, so a secondary
-  // page's back-nav and sibling band are always the fixture's.
+  // The back link names its destination from the route table (BackNav), never
+  // the document. The sibling band is the fixture's unless siblingBandFrom
+  // read the menu (§139).
   if (derived.backNav) log.static.push("backNav");
-  if (derived.siblingBand.length) log.static.push("siblingBand");
+  if (derived.siblingBand.length && derived.siblingBand === fixture.derived.siblingBand) log.static.push("siblingBand");
 
   // Page order is the fixture's; the API's orderIndex never reorders a slot.
   // A tie is logged because it makes the API's own order ambiguous.

@@ -41,14 +41,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   // The three campus pages read a "Campus Detail" document: one SPECIFIC
   // "About the Campus" section (titled "About" until 7 Dec 2026) plus a typed
-  // `detail` record, which the adapter turns into key-info values and ordinary
-  // sections (STAGE-0-NOTES §57). A detail list with no board slot is logged,
-  // never given a section of its own. Where the CMS sends a section for the slot
+  // `detail` record, which the adapter turns into ordinary sections (STAGE-0-
+  // NOTES §57); their key info is the document's `facts`, as every page's
+  // (§137). A detail list with no board slot is logged, never given a section
+  // of its own. Where the CMS sends a section for the slot
   // a detail list feeds (Workshops, Labs & Facilities), the two share it: the
   // CMS's prose is the body, the routable records the column-4 links (§130).
-  // TODO(review): "Programmes" key-info rows stay static on all three, waiting
-  // for a CMS source (§127) — the API has no programmes summary, and composing
-  // one from counted disciplines would invent a figure.
   "/about/campuses/ahmedabad": {
     slug: "ahmedabad-campus",
     intro: "heroText",
@@ -59,7 +57,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-ahmedabad-workshops": { textTitle: "Workshops, Labs & Facilities" },
     },
     detail: {
-      keyInfo: { Established: "establishedYear" },
       lists: {
         // The CMS's list, as sent (§127). It was held on the board's five until
         // 7 Dec 2026; the CMS's four (Printing & Reprographics, Design Clinic,
@@ -84,7 +81,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-gandhinagar-workshops": { textTitle: "Workshops, Labs & Facilities" },
     },
     detail: {
-      keyInfo: { Address: "address" },
       lists: {
         labAndFacilities: "section-gandhinagar-workshops",
         disciplines: "section-gandhinagar-disciplines",
@@ -103,7 +99,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-bengaluru-research": { textTitle: "Research Labs" },
     },
     detail: {
-      keyInfo: { Inaugurated: "establishedYear" },
       lists: { disciplines: "section-bengaluru-disciplines" },
     },
   },
@@ -300,7 +295,9 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // night film shoot (Programmes' photograph). An editor's fix in the CMS.
   "/study": {
     slug: "study-at-nid",
-    subPagesKey: "static",
+    // The rail is the menu's children under Study at NID (§139). The document
+    // sends no list of them.
+    subPagesFrom: "menu",
     sections: {},
   },
   // Study at NID's first child (STAGE-0-NOTES §74). Since December 2026 the CMS
@@ -314,6 +311,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // or admissions-status field.
   "/study/admission": {
     slug: "admission-process",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {
@@ -330,6 +328,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(review): backend — the hero has no alt text.
   "/study/pm-vidyalaxmi": {
     slug: "pm-vidyalaxmi-scheme",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-pmv-about": { textTitle: "About", linkBlocks: true } },
   },
@@ -340,6 +339,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // unmatched, its first paragraph was the standfirst; §132).
   "/study/life-at-nid": {
     slug: "life-at-nid",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {
@@ -357,6 +357,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // "Notifications".
   "/study/notifications": {
     slug: "academic-notifications",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-notifications-downloads": { textTitle: "Notifications", linkBlocks: true } },
   },
@@ -366,6 +367,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // the 684:330 row crops (§76). The editors replace them; no refusal by id.
   "/study/young-designers": {
     slug: "young-designers",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sectionImages: true,
     sections: {

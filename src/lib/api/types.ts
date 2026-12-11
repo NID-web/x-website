@@ -26,12 +26,12 @@ export interface MediaRef {
   title: string | null;
   caption: string | null;
   mimeType: string;
-  // Not served by the deployed API. Kept optional because toMediaAsset reads
-  // them, so real dimensions start flowing the day the DTO exposes them.
-  credit?: string | null;
-  widthPx?: number | null;
-  heightPx?: number | null;
-  focalPoint?: FocalPoint | null;
+  /** Pixels; null for a video, a PDF or a file the backend has not measured
+   *  (NID-backend `MediaRefDto`, frontend-api-guide §3 "IMAGE / VIDEO"). */
+  width?: number | null;
+  height?: number | null;
+  /** 0–1 from the top left; null means centre. */
+  focal?: FocalPoint | null;
 }
 
 export interface CardRef {
@@ -120,6 +120,11 @@ export interface CampusDetail {
   labAndFacilities: CardRef[];
 }
 
+export interface Fact {
+  label: string;
+  value: string;
+}
+
 export interface PublicContentResponse {
   id: number;
   slug: string;
@@ -137,6 +142,9 @@ export interface PublicContentResponse {
   publishedAt: string | null;
   seo: Seo | null;
   contacts?: ContactRef[];
+  /** The key-info rail's facts, in display order, both plain editable text; `[]`
+   *  when none (backend frontend-api-guide §3, STAGE-0-NOTES §137). */
+  facts?: Fact[];
   sections: Section[];
   /** A template's typed record — `CampusDetail` on "Campus Detail", null on a
    *  generic page. Unvalidated here on purpose: a malformed detail must cost
@@ -210,6 +218,10 @@ function isBlock(v: unknown): v is SectionBlock {
 }
 
 function isContactRef(v: unknown): v is ContactRef {
+  return isObj(v) && isStr(v.label) && isStr(v.value);
+}
+
+function isFact(v: unknown): v is Fact {
   return isObj(v) && isStr(v.label) && isStr(v.value);
 }
 
@@ -360,6 +372,7 @@ export function isPublicContentResponse(v: unknown): v is PublicContentResponse 
     (v.contacts === undefined || (Array.isArray(v.contacts) && v.contacts.every(isContactRef))) &&
     (v.language === undefined || v.language === "en" || v.language === "hi") &&
     (v.hasTranslation === undefined || typeof v.hasTranslation === "boolean") &&
+    (v.facts === undefined || (Array.isArray(v.facts) && v.facts.every(isFact))) &&
     Array.isArray(v.sections) &&
     v.sections.every(isSection)
   );
