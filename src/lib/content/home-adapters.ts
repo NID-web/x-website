@@ -1,16 +1,17 @@
-// What the CMS's generic content document can feed on Home, one pure function
-// per unit: an API section (the document's hero, or a content-items list, §88)
-// in, the tile's content and
-// copy out — or the reason to keep the static tile. There is one adapter per
-// thing the deployed document actually carries and nothing for what it does
-// not; a tile the CMS learns to serve is a new function here plus a row in
-// getHome's SECTION_SOURCES.
+// What the CMS can feed on Home, one pure function per unit: an API section
+// (the home document's hero and film), a content-items list (the news rows,
+// §88; the portraits and the academic calendar, §138), or another page's
+// document (the KMC shelf, §134; the Director's quote, §138) in, the tile's
+// content and copy out — or the reason the tile is not drawn, or the reason
+// to keep the static one. A tile the CMS learns to serve is a new function
+// here and its request in getHome.
 //
 // API strings reach tiles through synthetic `api.*` copy keys, which HomeGrid's
 // translator resolves before next-intl ever sees them — the tiles keep taking
 // keys, exactly as they do for messages/en.json. That indirection is why the
 // tile components have not changed across three shapes of this API.
 import { MAX_SPINES, type CopyKey, type HomeTile, type HomeVideo, type NewsRow, type SpineBook } from "@/lib/home-content";
+import { ACADEMIC_CALENDAR_ANCHOR, calendarFromItems } from "@/lib/content/academic-calendar";
 import type { MediaAsset } from "@/lib/content-model";
 import type { CardRef, PublicContentResponse, Section } from "@/lib/api/types";
 import { mediaHosts, toMediaAsset } from "@/lib/api/media";
@@ -24,6 +25,13 @@ export type AdapterResult =
   | { keep: string };
 
 type Tile<K extends HomeTile["kind"]> = Extract<HomeTile, { kind: K }>;
+
+/** A tile one CMS source fills (§138). `omit`: the source arrived with nothing
+ *  to show, and the tile is not drawn — never the static tile beside CMS
+ *  state (§127), as the hero with neither still nor film. */
+export type TileFill<K extends HomeTile["kind"]> =
+  | { tile: Tile<K>; copy: Copy; notes: string[] }
+  | { omit: string };
 
 // The tile is display type, squared at laptop and up, and holds six lines.
 // Measured at 1024/1100/1280/1440: a 60-character sentence fills six exactly;
@@ -213,4 +221,68 @@ export function kmcBooksFrom(sections: Section[]): { books: SpineBook[]; count: 
   if (source && !books.length) notes.push("no books, empty shelf");
   else if (source && !count) notes.push("count 0, empty shelf");
   return { books, count, notes: [`set ${books.length}, count ${count}`, ...notes] };
+}
+
+/** A portrait tile (Notable Alumni, Pride of NID) from the first record of
+ *  its person list (§138): name the card's `title`, bio its `heroText`, photo
+ *  its `thumbnail`, all as sent — no honorific added, nothing truncated. The
+ *  photo needs its own alt text, as the hero's still does: a person's name is
+ *  not a description of the photograph. With no record, or a photo media.ts
+ *  refuses, the tile is not drawn. The overline, link and bed are the static
+ *  tile's (front-end structure). Whether the photo serves is getHome's check. */
+export function portraitFrom(items: readonly CardRef[], tile: Tile<"portrait">): TileFill<"portrait"> {
+  const item = items[0];
+  if (!item) return { omit: "empty list" };
+  if (!item.title.trim()) return { omit: `${item.slug}: no title` };
+  const photo = toMediaAsset(item.thumbnail);
+  if ("rejected" in photo) return { omit: `${item.slug} photo: ${photo.rejected}` };
+  const { copy, put } = bag(tile.id);
+  const bio = item.heroText?.trim() ? item.heroText : undefined;
+  // The static bio never stands under the CMS's name.
+  const next: Tile<"portrait"> = { ...tile, photo: photo.asset, nameKey: put("name", item.title) };
+  if (bio) next.bioKey = put("bio", bio);
+  else delete next.bioKey;
+  return {
+    tile: next,
+    copy,
+    notes: [item.slug, ...(bio ? [] : ["no heroText, no bio"]), ...photo.notes],
+  };
+}
+
+/** The academic calendar tile's rows from the featured academic-calendar list
+ *  (§138, academic-calendar.ts), in the API's order. Every row lands on
+ *  /study's list, as the static rows do; the overline and CTA are the static
+ *  tile's. No rows, no tile. */
+export function academicFrom(items: readonly CardRef[], tile: Tile<"calendar">): TileFill<"calendar"> {
+  const { entries, notes } = calendarFromItems(items);
+  if (!entries.length) return { omit: notes.length ? `no usable rows (${notes.join("; ")})` : "empty list" };
+  return {
+    tile: {
+      ...tile,
+      rows: entries.map(({ title, date }) => ({ label: title, date, href: `/study#${ACADEMIC_CALENDAR_ANCHOR}` })),
+    },
+    copy: {},
+    notes: [`${entries.length} rows`, ...notes],
+  };
+}
+
+/** The Director's quote from the /about/directors-message document (§138):
+ *  the quote its `heroText` as sent (the tile draws no quote glyphs of its
+ *  own, so the marks are the editor's), the avatar its `thumbnail`. No
+ *  heroText, no tile. A refused avatar leaves the quote without one — the
+ *  avatar is optional in the tile, and never the static photo. The
+ *  attribution and its link are the static tile's. */
+export function directorFrom(api: PublicContentResponse, tile: Tile<"quote">): TileFill<"quote"> {
+  const quote = api.heroText?.trim() ? api.heroText : "";
+  if (!quote) return { omit: "no heroText" };
+  const { copy, put } = bag("director");
+  const avatar = toMediaAsset(api.thumbnail);
+  const next: Tile<"quote"> = { ...tile, quoteKey: put("quote", quote) };
+  if ("asset" in avatar) next.avatar = avatar.asset;
+  else delete next.avatar;
+  return {
+    tile: next,
+    copy,
+    notes: "rejected" in avatar ? [`avatar: ${avatar.rejected}`] : avatar.notes,
+  };
 }

@@ -13,7 +13,8 @@ import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-mode
 import { fileServes } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
-import { isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
+import { isContentItems, isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
+import { ACADEMIC_CALENDAR_LIST, calendarFromItems } from "@/lib/content/academic-calendar";
 import { campusName } from "@/lib/content/campus-names";
 import type { RailLink } from "@/lib/content/editorial";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
@@ -24,7 +25,7 @@ import { articleFeed } from "@/lib/content/getArticle";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import { labConfig, labIndex, resourcesFixture, withLabParts } from "@/lib/content/getResources";
 import { SITEMAP_PATH, withSitemapSections } from "@/lib/content/getSitemap";
-import { detailSections, referencedSlugs, toPageResponse } from "@/lib/content/page-adapter";
+import { detailSections, referencedSlugs, toPageResponse, type SourceLog } from "@/lib/content/page-adapter";
 import { SIBLING_BAND, SUB_PAGE_RAIL, auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { ABOUT } from "@/lib/content/fixtures/about";
 import { CAMPUSES } from "@/lib/content/fixtures/campuses";
@@ -301,7 +302,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
       ? await withArchiveYears(built, staticSlots)
       : path === "/about"
         ? await withAwardRecords(built, staticSlots)
-        : built;
+        : path === "/study" && merged
+          ? await withAcademicCalendar(built, staticSlots, merged.sources)
+          : built;
   const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
   const parts = await withLabParts(path, served, staticSlots);
   // The Sitemap's sections, generated from the site's navigation; a landing's
@@ -362,6 +365,37 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
   };
 });
+
+const STUDY_CALENDAR_SECTION = "section-study-notifications";
+
+/** /study's Academic Notifications rows in LIVE are Home's calendar tile's:
+ *  the same content-items request, so one cache entry feeds both pages and
+ *  they cannot drift (§138). The study document sends no such section. With
+ *  no usable rows the fixture section stays untouched, and cms-only removes it
+ *  like any section the CMS does not feed. The title and the "All
+ *  notifications" link are the board's (front-end structure). */
+async function withAcademicCalendar(response: PageResponse, staticSlots: StaticSlots, log: SourceLog): Promise<PageResponse> {
+  const list = await cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems);
+  const { entries, notes } = list ? calendarFromItems(list.items) : { entries: [], notes: ["list unavailable"] };
+  log.notes.push(...notes.map((note) => `academic calendar: ${note}`));
+  if (!entries.length) return response;
+  log.static = log.static.filter((unit) => unit !== "section:notifications");
+  log.api.push(`section:notifications←academic-calendar(${entries.length})`);
+  const sections = response.page.sections.map((s): Section =>
+    s.id === STUDY_CALENDAR_SECTION && s.type === "cards"
+      ? {
+          ...s,
+          items: entries.map(({ id, title, date }) => ({ id, title, date, notice: true as const })) as unknown as typeof s.items,
+        }
+      : s,
+  );
+  markStatic(
+    staticSlots,
+    Object.keys(staticSlots).filter((slot) => slot === `section:${STUDY_CALENDAR_SECTION}` || slot.startsWith(`item:${STUDY_CALENDAR_SECTION}:`)),
+    null,
+  );
+  return { ...response, page: { ...response.page, sections } };
+}
 
 /** A programme page's parts from outside its document: the discipline records
  *  as grouped cards, and, with no document, the board's key-info rows. */
