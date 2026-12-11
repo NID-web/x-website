@@ -10,8 +10,11 @@
 //
 // The KMC shelf reads the /kmc page's own document, through the same
 // pageDocument() call and cache entry as that page (§134): no request or cache
-// key of its own, at build or on a refresh. Home then carries that document's
-// tag, so an edit to KMC's books refreshes Home too.
+// key of its own, at build or on a refresh. Home carries that document's tag,
+// so an edit to the KMC page refreshes Home at once (the webhook's `update`).
+// An edit to a book does not: its webhook names the book's own slug and the
+// `book` type, and the KMC document's entry carries neither tag, so the change
+// reaches Home (and /kmc) on the entry's next timed refresh (§134, follow-up).
 //
 // Static owns the order because the document describes 2 sections where Home
 // has 16 content tiles (since 7 Oct 2026 it carries only its own static content;

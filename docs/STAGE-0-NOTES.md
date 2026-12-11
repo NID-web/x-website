@@ -9699,8 +9699,13 @@ browser, no new server request, and ISR and the rate limit stay as they were.
 
 - **One document, one cache entry.** `getHome` reads KMC through `pageDocument()`, the call `/kmc`
   makes, so it shares that page's `cmsFetchPage` entry and its build memo: no request or cache key of
-  its own. Home now carries `cms:doc:knowledge-management-centre`, so an edit to the books refreshes
-  Home. The fetch has no language parameter: the `/kmc` page's request has none, and adding one here
+  its own. Home now carries `cms:doc:knowledge-management-centre`, so an edit to the KMC page
+  refreshes Home at once. **An edit to a book does not:** the webhook's `update` for it names the
+  book's slug and `contentType: "book"`, which revalidate `cms:doc:<book>` and `cms:type:book`, and the
+  KMC document's entry carries neither (`tagsFor` gives a document only `cms` and its own `cms:doc:`
+  tag). The book shows on Home and `/kmc` when that entry's timed refresh comes round
+  (`CMS_REVALIDATE_SECONDS`, 300s). A `status` event regenerates every page but does not revalidate
+  the entry, so a published or unpublished book waits for the same refresh. The fetch has no language parameter: the `/kmc` page's request has none, and adding one here
   would be a second request and entry. Pages and Home move to a language together.
 - **`kmcBooksFrom`** (`home-adapters.ts`): the set from Books List, titles trimmed, blank titles and
   repeated slugs dropped, slug and title only (about 8 KB of JSON for 100 books, 2 KB gzipped); the
@@ -9729,6 +9734,9 @@ browser, no new server request, and ISR and the rate limit stay as they were.
 | does not arrive (FIXTURE, `next dev` with the CMS down) | the static eleven, marked static | `static=kmc(document unavailable)` |
 
 The CMS-fed tile is no longer marked static: Home's waiting list in §127 drops from 13 tiles to 12.
+
+**Follow-up:** add `typeTag("book")` to the KMC document's tags (`tagsFor`, `cms-tags.ts`), so a
+book's webhook refreshes the KMC entry, and with it Home and `/kmc`, at once.
 `/kmc` is unchanged: `appendText` skips STRUCTURED sections, and its log still lists both book
 sections as unused.
 
