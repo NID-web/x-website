@@ -190,5 +190,8 @@
   },
   "LanguageSwitch": {
     "name": "Read this page in Hindi"
+  },
+  "MainMenu": {
+    "apply": "Apply"
   }
 }

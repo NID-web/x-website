@@ -12,10 +12,12 @@ import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
+import { PILL_LINK } from "@/components/header/pill";
 
 /**
  * Site header component.
- * Sticky header with bilingual/compact wordmark, theme switcher, apply button, and drawer navigation.
+ * Sticky header with bilingual/compact wordmark, theme switcher, apply button
+ * (the language switch in its place when the build has Hindi), and drawer navigation.
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -85,31 +87,25 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          {/* PROVISIONAL spot, left of Apply (STAGE-0-NOTES §136). Phones get
-              it in the drawer instead: at 390 the row has no room for it. The
-              wrapper carries the visibility, as the wordmark's do.
-              It shares Apply's slot in one fragment, not a sibling slot of its
-              own: a new slot here moves every control after it to a new index,
-              so the Accessibility panel's useId changed, and with the flag off
+          {/* With Hindi the language switch takes Apply's place, at every
+              width, and Apply moves to the top of the menu drawer (decided
+              11 Dec 2026, STAGE-0-NOTES §136). Without it, Apply as before.
+              Both stay in this one fragment, Apply as its second child: a slot
+              of their own moves every control after them to a new index, so
+              the Accessibility panel's useId changed, and with the flag off
               every page's HTML with it. */}
           <>
-            {HINDI && (
-              <span className="hidden tablet:inline-flex">
-                <LanguageSwitch variant="header" />
-              </span>
+            {HINDI && <LanguageSwitch />}
+            {!HINDI && (
+              <Link
+                href={APPLY_HREF}
+                // Admissions has no page yet; the menu's rule applies.
+                prefetch={false}
+                className={PILL_LINK}
+              >
+                Apply
+              </Link>
             )}
-            <Link
-              href={APPLY_HREF}
-              // Admissions has no page yet; the menu's rule applies.
-              prefetch={false}
-              className={clsx(
-                "inline-flex h-7 items-center rounded-pill bg-surface-page px-3",
-                "font-primary text-h6 text-text-secondary no-underline",
-                "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
-              )}
-            >
-              Apply
-            </Link>
           </>
           <AccessibilityButton />
           <IconButton

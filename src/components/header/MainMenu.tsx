@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import clsx from "clsx";
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "@/components/spine/Icon";
 import { IconButton } from "@/components/spine/IconButton";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { MAIN_ID } from "@/components/spine/Main";
 import { SiteLink } from "@/components/spine/SiteLink";
-import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import { HINDI } from "@/i18n/routing";
-import type { NavSection } from "@/lib/nav-content";
+import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
+import { PILL_LINK } from "@/components/header/pill";
 import type { StaticMark } from "@/lib/static-markers";
 
 /**
@@ -118,6 +119,26 @@ function Section({
   );
 }
 
+/** Rendered only when the build has Hindi: its namespace reaches the client
+ *  only then ([locale]/layout.tsx), and the label must follow the page's
+ *  language, which the header's flag-off Apply never had to. */
+function ApplyLink({ onNavigate }: { onNavigate: () => void }) {
+  const t = useTranslations("MainMenu");
+  return (
+    <Link
+      href={APPLY_HREF}
+      // Admissions has no page yet; the menu's rule applies.
+      prefetch={false}
+      onClick={onNavigate}
+      // -ml-3 puts the label on the section titles' edge; the pill's hover
+      // fill reaches into the drawer's padding.
+      className={clsx(PILL_LINK, "-ml-3 self-start")}
+    >
+      {t("apply")}
+    </Link>
+  );
+}
+
 export function MainMenu({
   id,
   open,
@@ -203,14 +224,6 @@ export function MainMenu({
     onClose();
   };
 
-  // The language switch keeps the pathname (next-intl's has no locale), so the
-  // effect above would wait for a change that never comes and fire on the next
-  // unrelated one. The switch sends focus to the new <main> itself.
-  const leave = () => {
-    restoreFocus.current = false;
-    onClose();
-  };
-
   return (
     <div
       ref={rootRef}
@@ -257,6 +270,11 @@ export function MainMenu({
             <BrandStrip flush className="h-12 min-w-0 flex-1" />
           </div>
 
+          {/* With Hindi the language switch has Apply's header slot, so Apply
+              comes here (STAGE-0-NOTES §136). Nothing in the drawer takes a
+              useId, so this slot shifts nothing after it. */}
+          {HINDI && <ApplyLink onNavigate={navigate} />}
+
           {sections.map((section) => (
             <Section
               key={section.id}
@@ -273,13 +291,6 @@ export function MainMenu({
             />
           ))}
         </nav>
-
-        {/* Phones only: from tablet up the header row carries it. */}
-        {HINDI && (
-          <div className="px-6 pb-8 tablet:hidden">
-            <LanguageSwitch variant="drawer" onClick={leave} />
-          </div>
-        )}
       </div>
     </div>
   );

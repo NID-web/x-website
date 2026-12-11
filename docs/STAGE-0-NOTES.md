@@ -9932,27 +9932,21 @@ would need a Suspense boundary on every static page.
   accessible name is the endonym followed by a visually hidden sentence in the page's language
   (`LanguageSwitch.name`: "Read this page in Hindi" / "यह पृष्ठ अंग्रेज़ी में पढ़ें"), so the visible
   label starts the name (WCAG 2.5.3) and each part keeps its own `lang`. An `aria-label` could carry
-  only one. The `hi.json` value is the one Hindi string in that file so far.
-- **Where.** From `tablet` (668) up, in the header's right frame, left of Apply. **PROVISIONAL:**
-  Aditya has not decided the spot; moving it is one call site. Below `tablet` it moves into the menu
-  drawer, after the nav (the 390 row has no room: wordmark, theme trigger, Apply and three icon
-  buttons already fill it). Header variant: `text-h6`, 28 high, `px-2`; drawer variant: the menu's
-  link style, `text-label`. Both `text-text-secondary`, hover `text-text-primary`, `150ms ease`,
-  no underline, no transform.
+  only one. With `MainMenu.apply` (below), the two Hindi strings in that file so far.
+- **Where.** In Apply's place in the header, at every width (below, "The switch replaces Apply").
+  Until then it sat left of Apply from `tablet` up and in the drawer below it; that first spot was
+  provisional.
 - **Focus.** The switch is a soft navigation, but it remounts the whole tree under
   `[locale]/layout.tsx` (the header element is a new node afterwards), so nothing held in a component
   reaches the new page. The page being left writes the target locale to `sessionStorage`
   (`nid:language-switch`); the new page's switch reads it once and focuses `<main>`, as a menu link
-  does. In the drawer the switch closes the menu without MainMenu's `focusNextMain`: that waits for a
-  pathname change, which a language switch never makes, and would have fired on the next unrelated
-  navigation.
+  does.
 - **Byte-identical with the flag off, two traps.** (1) The messages are serialized into every page,
   so `[locale]/layout.tsx` leaves the `LanguageSwitch` namespace out of the client provider unless
   `HINDI`. (2) The header slot shares Apply's child position in one fragment. As a sibling slot of
   its own, even rendering `false`, it moved the Accessibility button to a new index and changed its
   `useId` (`_R_beaivb_` became `_R_feaivb_`, the panel's `id`/`aria-controls`) on every page: the
-  first flag-off build differed in all 96 `.html` files for that reason alone. The drawer slot comes
-  last in its parent, so nothing after it shifts.
+  first flag-off build differed in all 96 `.html` files for that reason alone.
 - **The locale cookie.** next-intl writes `NEXT_LOCALE` from the browser when a locale-changing
   link is clicked. It decides nothing (`localeDetection: false`, above). Left on: `localeCookie: false`
   in `routing.ts` would change every page, since the cookie config is serialized into the props of
@@ -9977,3 +9971,54 @@ would need a Suspense boundary on every static page.
   console errors on `/en/about`, `/hi/about`, `/en`, `/hi/programmes/bdes`.
 - **Not done**: a LIVE build, and `verify:a11y` (the switch adds no heading, landmark or clamp).
   Devanagari renders in the system fallback until the font stacks get one (above).
+
+### The switch replaces Apply
+
+**Decided 11 Dec 2026 (Sohrab).** With Hindi on, the language switch takes the Apply button's place
+in the header, at every width, phones included, and Apply moves into the menu drawer. Why: the
+first spot split the switch in two, in the header from `tablet` up and at the bottom of the drawer on
+phones, where a reader who cannot read the page has to find the menu first. The 390 row has room for
+one pill beside the theme trigger and the three icon buttons, not two (measured below). Of the two
+controls, the language is the one a reader needs before anything else on the page; Apply is one
+destination among the menu's. With the flag off nothing changes: Apply in the header, no switch.
+
+- **Header.** The switch in Apply's pill: `h-7`, `rounded-pill`, `bg-surface-page`, `px-3`,
+  `text-h6`, `text-text-secondary`, hover `bg-surface-raised`, `150ms ease`, colour only. The class
+  is one constant, `PILL_LINK` (`src/components/header/pill.ts`), used by the header's Apply, the
+  switch and the drawer's Apply; with the flag off it is exactly the string Apply rendered before.
+  The switch and Apply stay in the one fragment, Apply its second child, `HINDI &&` and `!HINDI &&`,
+  so no control after them changes index (the `useId` trap above).
+- **Drawer.** The drawer's copy of the switch is gone. Apply is the first item after the close row,
+  above the menu sections: the same `APPLY_HREF`, `prefetch={false}`, `PILL_LINK` with `-ml-3` so the
+  label lines up with the section titles. A link in the drawer, so it closes the menu and sends focus
+  to the new page's `<main>` like every menu link. Its label is a message, `MainMenu.apply`
+  ("Apply" / "आवेदन करें"), so it reads in the page's language; the header's flag-off Apply keeps its
+  literal, which is what keeps the flag-off pages unchanged. The `MainMenu` namespace is left out of
+  the client messages with the flag off, as `LanguageSwitch` is. Nothing in the drawer takes a
+  `useId`, so the new slot before the sections shifts nothing.
+
+### Verified, the switch in Apply's place (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `209b040`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), every `[locale]` route `●` or `○`, `/api/revalidate` the one
+  `ƒ`.
+- **Browser** (Playwright, `next start`, a fresh page per check): the switch is in the header at 1440,
+  1024, 768 and 390, and in the drawer nowhere. Apply is not in the header. 28 high, radius 24, hover
+  fill `surface/page` to `surface/raised`, transform `none` before and after, transition 150ms. At
+  390 the row fits with the 12px gap intact: `हिंदी` is 51 wide, `English` 76. At 320 the Hindi page's
+  compact mark (16–50) still clears the theme trigger (62). **The trigger is off centre below
+  `tablet`, as it already was:** at 390 Apply put its centre 26px left of the header's (169 against
+  195, `209b040`); the switch puts it 9px left on English pages (186) and 34px on Hindi ones (161,
+  since `English` is the wider label). From 768 up it is on 384 exactly in every case: the side
+  frames are equal only while the right one's content is narrower than half the row.
+- **Keyboard**: header Tab order at 1440 and 390, both languages: skip link, wordmark, theme trigger,
+  switch, Accessibility, Search, Main menu. Enter on the switch: `/en/about` to `/hi/about` and back,
+  `<html lang>` follows, focus on `#main-content`, the next Tab lands on the page's first link. The
+  drawer at 390: Close menu, Apply ("Apply" / "आवेदन करें", `/en|hi/study/admission`), then the
+  sections; Enter on Apply navigates, the drawer ends closed and inert, body scroll unlocked, focus on
+  the new page's `#main-content`. No console errors.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).

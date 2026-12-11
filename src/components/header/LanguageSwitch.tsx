@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import clsx from "clsx";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { MAIN_ID } from "@/components/spine/Main";
 import { normalise } from "@/lib/nav-trail";
+import { PILL_LINK } from "@/components/header/pill";
 
 /** Each language named in itself. The same word on every page, so not a message. */
 const ENDONYM: Record<string, string> = { en: "English", hi: "हिंदी" };
@@ -14,26 +14,15 @@ const ENDONYM: Record<string, string> = { en: "English", hi: "हिंदी" }
 /** The language a switch is on its way to, so the new page can take focus. */
 const ARRIVAL_KEY = "nid:language-switch";
 
-const VARIANT = {
-  header: "inline-flex h-7 items-center px-2 text-h6",
-  drawer: "block py-2 text-label",
-} as const;
-
 /**
  * The same page in the other language (STAGE-0-NOTES §136). A link, since it
  * navigates. Render it only when the build has Hindi (`HINDI`): with one locale
  * there is nothing to switch to and it renders nothing.
  *
- * One component in both places it appears, so moving it is one edit: its spot
- * in the header is PROVISIONAL.
+ * It sits in Apply's place in the header, at every width, in Apply's pill
+ * (decided 11 Dec 2026).
  */
-export function LanguageSwitch({
-  variant,
-  onClick,
-}: {
-  variant: keyof typeof VARIANT;
-  onClick?: () => void;
-}) {
+export function LanguageSwitch() {
   const locale = useLocale();
   const t = useTranslations("LanguageSwitch");
   // next-intl's pathname has no locale segment: "/about" on /en/about and on
@@ -71,12 +60,8 @@ export function LanguageSwitch({
         } catch {
           // As above.
         }
-        onClick?.();
       }}
-      className={clsx(
-        VARIANT[variant],
-        "font-primary text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary",
-      )}
+      className={PILL_LINK}
     >
       {/* The endonym first, in its own language, so the visible label starts
           the accessible name (WCAG 2.5.3) and a screen reader speaks it in

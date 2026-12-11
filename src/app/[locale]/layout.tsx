@@ -34,10 +34,11 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // The switch's namespace reaches the client only when the build has Hindi:
-  // the messages are serialized into every page, so with the flag off its
-  // strings would change all of them for a control that is not there.
-  const { LanguageSwitch, ...messages } = await getMessages();
+  // The switch's and the drawer's Apply namespaces reach the client only when
+  // the build has Hindi: the messages are serialized into every page, so with
+  // the flag off their strings would change all of them for controls that are
+  // not there (STAGE-0-NOTES §136).
+  const { LanguageSwitch, MainMenu, ...messages } = await getMessages();
   const t = await getTranslations("Accessibility");
   // A fetch in a layout is fine — every route stays static. cookies()/headers()
   // would not be (CLAUDE.md, Rendering).
@@ -53,7 +54,7 @@ export default async function LocaleLayout({
         {/* First in the document, so it is the first tab stop on every page.
             Its target is the page's <Main> (src/components/spine/Main.tsx). */}
         <SkipLink label={t("skip")} />
-        <NextIntlClientProvider messages={HINDI ? { ...messages, LanguageSwitch } : messages}>
+        <NextIntlClientProvider messages={HINDI ? { ...messages, LanguageSwitch, MainMenu } : messages}>
           <ThemeProvider>
             {/* Records the route on EVERY page so the next page's BackNav can
                 name this one — including pages that show no back link
