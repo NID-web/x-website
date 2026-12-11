@@ -148,7 +148,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   ] as const;
 
   const [home, config, contacts, collaborations, notPublished] = await Promise.all([
-    cmsFetch(`${api[0]}?locale=${encodeURIComponent(locale)}`, isPublicContentResponse),
+    cmsFetch(`${api[0]}?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
     cmsFetch(api[1], isSiteConfig),
     cmsFetch(api[2], isContactDetails),
     cmsFetch(

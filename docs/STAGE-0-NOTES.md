@@ -9674,3 +9674,24 @@ without a shared `cacheHandler`, which does not exist yet.
   page` per failed document. With the CMS up, an `all` regenerated the pages, and a few of the ~60
   index documents met `HTTP 429` and kept their stale entries (the rate-limit risk above).
 
+
+## 135. The CMS's language parameter is `lang`; an unknown query parameter fails the build
+
+**Found 11 Dec 2026.** Every LIVE build stopped on its first Home render with `[cms] FETCH FAILED —
+/public/content/home?locale=en: HTTP 400`. The backend's Hindi release (NID-backend `9196e7a`) named
+its language parameter `lang` (`en` or `hi`, default `en`; frontend-api-guide §2.10), and its
+validation (`forbidNonWhitelisted`) answers any parameter it does not list with a 400: `property
+locale should not exist`. Until then it ignored `?locale=`, which Home and the chrome had sent since
+Stage 1 "for the day it is honoured".
+
+- `getHome.ts` and `getSiteChrome.ts` ask for `/public/content/home?lang=<locale>`. The locales are
+  `["en"]`, so the response is the same English document. The two calls still share one URL, so one
+  request and one cache entry.
+- **An unknown query parameter is now a build failure, not a no-op.** A 400 is not "not published"
+  (§127): it fails a LIVE build and, at runtime, keeps the last good page (§133). The parameters the
+  API lists: `/public/content/{slug}` takes only `lang`; `/public/content-items` takes `contentType`,
+  `isFeatured`, `taxonomyTermSlug`, `sort`, `limit` (at most 50), `page` and `lang` (§3, §4). Checked
+  on 11 Dec: every other CMS URL in `src/` and `scripts/` uses only those, with `contentType` values
+  that `/public/content-types` lists.
+- No other page sends `lang` yet. For Hindi, every call adds it in the same language (the guide's
+  rule), which changes every URL and so every cache key.

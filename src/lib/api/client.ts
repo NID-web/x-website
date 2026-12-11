@@ -289,10 +289,11 @@ export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<
 // one per caller — the API allows 100 requests a minute per IP. React's cache()
 // lasts ONE render, though, so on its own every page re-fetched the chrome:
 // measured 24 requests each for site-config, contact-details, collaborations
-// and home?locale=en, 125 in one build, and the requests past the limit timed
-// out. During a build the result is also kept per worker process for the whole
-// build (a build is a fresh process). On a server the cache above is the
-// memory; `next dev` keeps only the per-render cache, so edits still show.
+// and home?locale=en (now ?lang=en, §135), 125 in one build, and the requests
+// past the limit timed out. During a build the result is also kept per worker
+// process for the whole build (a build is a fresh process). On a server the
+// cache above is the memory; `next dev` keeps only the per-render cache, so
+// edits still show.
 const buildMemo = new Map<string, Promise<unknown>>();
 
 function memoised<R>(key: string, load: () => Promise<R>): Promise<R> {
