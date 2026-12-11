@@ -10,7 +10,7 @@
 // discipline list and records are the programme pages' own, and each person and
 // work record is one request per build however many pages show it.
 import { logDetail } from "@/lib/api/build-mode";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, PageResponse, Person, Section, UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
 import { hasTranslationOf } from "@/lib/api/lang";
@@ -24,6 +24,8 @@ import {
 } from "@/lib/api/types";
 import { campusName } from "@/lib/content/campus-names";
 import type { EditorialSection, StudentWorkCard } from "@/lib/content/editorial";
+import { formatNumber } from "@/i18n/format";
+import { HINDI, routing } from "@/i18n/routing";
 import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { facultyIndex } from "@/lib/content/getFaculty";
@@ -228,11 +230,13 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   if (!source) return null;
 
   const [tKey, tSection] = await Promise.all([getTranslations("KeyInfo"), getTranslations("Discipline")]);
+  // No await for the locale in an English-only build (src/i18n/format.ts).
+  const locale = HINDI ? await getLocale() : routing.defaultLocale;
   const programmePath = pathOf(PROGRAMME_PAGE[level])!;
   const keyInfo: LabelValue[] = [
     ...(source.faculty ? [{ label: tKey("faculty"), value: source.faculty }] : []),
     { label: tKey("programme"), value: tSection(`programme.${level}`) },
-    ...(source.seats ? [{ label: tKey("seats"), value: String(source.seats) }] : []),
+    ...(source.seats ? [{ label: tKey("seats"), value: formatNumber(source.seats, locale) }] : []),
     ...(source.campuses.length
       ? [{ label: tKey("campus"), value: source.campuses.flatMap((id) => campusName(id) ?? []).join(", ") }]
       : []),

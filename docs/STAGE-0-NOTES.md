@@ -9867,7 +9867,8 @@ would. Home, the faculty directory, the awards gallery and the archive do not ca
 
 ### Messages, metadata, sitemaps
 
-- `messages/hi.json` is a copy of `en.json` (English text, same keys). `scripts/lint-messages.mjs`,
+- `messages/hi.json` has `en.json`'s keys, translated (below, "Hindi messages, dates and digits";
+  until then a copy of `en.json`). `scripts/lint-messages.mjs`,
   part of `npm run lint`, fails when a locale file's keys differ from `en.json`'s (missing, extra, or
   a string in one and a group in the other). Tested with a key removed and one added: both named, exit 1.
 - With two locales, every indexable page's metadata has `alternates.languages`: `en`, `hi`, and
@@ -9933,7 +9934,7 @@ would need a Suspense boundary on every static page.
   accessible name is the endonym followed by a visually hidden sentence in the page's language
   (`LanguageSwitch.name`: "Read this page in Hindi" / "यह पृष्ठ अंग्रेज़ी में पढ़ें"), so the visible
   label starts the name (WCAG 2.5.3) and each part keeps its own `lang`. An `aria-label` could carry
-  only one. With `MainMenu.apply` (below), the two Hindi strings in that file so far.
+  only one. Every value in that file is Hindi now (below, "Hindi messages, dates and digits").
 - **Where.** In Apply's place in the header, at every width (below, "The switch replaces Apply").
   Until then it sat left of Apply from `tablet` up and in the drawer below it; that first spot was
   provisional.
@@ -10079,3 +10080,81 @@ on the diagonal, the common language glyph. It replaces the text pill (`हि�
   checks ran on Playwright's chromium 1255. 1.62.1 asks for 1234, and something outside this work
   had removed that from the shared browser cache, so `npm run verify:a11y` will want
   `npx playwright install chromium-headless-shell` first.
+
+### Hindi messages, dates and digits
+
+**11 Dec 2026 (Sohrab).** Every value in `messages/hi.json` is Hindi. Keys, ICU placeholders and
+plurals are as in `en.json` (checked: 133 keys, the same placeholders in each). The register is
+formal, government style, as nid.edu and GIGW sites write. **These are drafts, not approved.**
+`Claude outputs/hi-strings-review.csv` (key, English, Hindi draft, note; UTF-8 with a BOM so Excel
+shows the Devanagari) goes to Ravi/NID. 70 of its 133 rows carry a note on something to confirm.
+
+- **Names as NID's own Hindi writes them**, read from the Hindi pages of the last LIVE build
+  (history, KMC, admission, the programme pages): एनआईडी; राष्ट्रीय डिज़ाइन संस्थान; बैचलर ऑफ डिज़ाइन
+  (बी.डेस.), मास्टर ऑफ डिज़ाइन (एम.डेस.), पीएच.डी., with the full stops; डिज़ाइन with the nukta; परिसर,
+  संकाय, पूर्व छात्र, ज्ञान प्रबंधन केंद्र, एकीकृत डिज़ाइन सेवाएँ, शैक्षणिक कैलेंडर, संगोष्ठी, सुगम्यता;
+  the chandrabindu plural (सेवाएँ, not सेवाएं). Event is आयोजन, so कार्यक्रम stays for academic
+  programmes, as the CMS has it.
+- **What the messages do not reach.** The menu's section titles are the CMS's (the FIXTURE menu is
+  English). Hard-coded English names stay English on Hindi pages: the header's "Search", "Main menu",
+  "Close menu", "Menu", "Theme" and "Choose a theme", the wordmark's "National Institute of Design —
+  home", and the theme names. The campus names (`campus-names.ts`) are English constants. Each needs a
+  message key before Hindi ships. In the FIXTURE build all page text, fixture dates included, is English.
+- **Overlines and Devanagari.** The footer's "संपर्क" and "सहयोग" take the overline style's
+  letter-spacing, which pulls Devanagari letters apart and breaks the headline stroke (शिरोरेखा). It
+  shows in the screenshots below and is not changed here. Tracking under `:lang(hi)` is a type
+  decision, for the same pass as the Devanagari fallback face.
+
+**Dates** go through next-intl's `createFormatter` (`formatterFor` in `src/i18n/format.ts`), pinned
+to `Asia/Kolkata` as before. Each part (day, month, year) is formatted on its own and assembled in
+`src/lib/content/format.ts`, because the boards set an order no locale's default gives. The Hindi
+month names come from the locale (जुलाई, फ़रवरी, अक्टूबर).
+
+- The card date is day first in Hindi, "23 जुलाई 2026", as NID's Hindi writes dates ("7 अप्रैल
+  1958" on the history page). English keeps "July 23 2026".
+- The archive's two-digit day comes from `day: "2-digit"`, not from padding, so it would follow
+  Devanagari digits too.
+- The formatter is not the request config's: a `timeZone` or `formats` set there is serialized into
+  every page's client provider, which would change the English pages.
+
+**Digits are Latin for now**, pending NID's answer. `NUMBERING_SYSTEM = "latn"` in
+`src/i18n/format.ts` is the one switch: `"deva"` turns every formatted date and number Devanagari.
+It covers the dates above and the numbers that go through `formatNumber`: the seat counts (a
+discipline's key info, and "{count} सीटें" on the B.Des/M.Des cards) and the Accessibility panel's
+spoken text size. It does not cover:
+
+- digits typed into messages or CMS text ("4 वर्ष", "2.5 वर्ष", the CMS's "1958");
+- the news archive's year headings. `yearInIndia` is Latin on purpose, because it is the grouping key
+  and is built without a locale. Devanagari digits there would need the headings formatted where the
+  locale is known.
+
+**The extra-await trap, again.** The first flag-off build differed in 6 of 574 files: the B.Des page
+and its discipline page, with the same text but the RSC rows in a different order. The cause was an
+`await getLocale()` added to `GroupedCards` and `getDiscipline` to format the seat count. Even inside
+an existing `Promise.all` it moved when React flushed those rows. Both now read
+`HINDI ? await getLocale() : routing.defaultLocale`. With one locale the locale can only be the
+default, so the English-only build takes no extra await. The next flag-off build was 574 of 574.
+
+### Verified, Hindi messages (11 Dec 2026)
+
+`tsc` and `npm run lint` clean (lint-messages: 133 keys in both files).
+
+The new date code was checked against the old `formatToParts` code in English, once every 37 hours
+from 2024 to 2026 (about 700 instants). `formatDate`, `formatArchiveDate`, `formatEventDate` and
+`yearInIndia` gave identical output.
+
+FIXTURE builds ran in scratch copies, never the repo's `.next/` (which holds the LIVE build):
+
+- **Flag off against `69be01a`**: 94 pages and an identical route table. **574 of 574** prerendered
+  files (96 `.html`, 478 `.rsc`) were identical, with the build id and chunk names normalised. The
+  client chunk holding the Accessibility panel changes, because its announcement now formats the
+  size; the chunk-name normalisation covers that.
+- **Flag on**: 188 pages (en 94, hi 94), with `/api/revalidate` the one `ƒ` route. On `/hi`, the news
+  cards read "23 जुलाई 2026", the archive "19 मई 2026", and a discipline's key info "सीटें 19". The
+  `/en` pages keep "July 23 2026".
+- **Screenshots**: header, menu drawer, footer and Accessibility panel, saved in
+  `Claude outputs/hi-screenshots/` (git-ignored). Taken with Playwright against `next start`, a fresh
+  page per shot, reduced motion, `/hi/about` at 1440 and 390. The text-size step announces "पाठ का
+  आकार 125%". No console errors. Devanagari renders in the system fallback face, as above.
+- **Not done**: a LIVE build with the new messages, and `verify:a11y`. No heading, landmark or clamp
+  changed: some strings are longer, but no clamp holds a message.

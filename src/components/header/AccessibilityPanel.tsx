@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/i18n/format";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { Icon, type IconName } from "@/components/spine/Icon";
 import { IconButton } from "@/components/spine/IconButton";
@@ -96,6 +97,7 @@ function Control({
 
 export function AccessibilityPanel({ titleId, onClose }: { titleId: string; onClose: () => void }) {
   const t = useTranslations("Accessibility");
+  const locale = useLocale();
   const { contrast, setContrast } = useTheme();
   const [toggles, setToggles] = useState<ReadonlySet<A11yToggle>>(() => new Set());
   const [size, setSize] = useState<TextSize>("100");
@@ -154,7 +156,7 @@ export function AccessibilityPanel({ titleId, onClose }: { titleId: string; onCl
     persist("nid-text-size", next === "100" ? null : next);
     setSize(next);
     // The steps have no visible state, so the new size is said out loud.
-    say(t("textSize", { size: next }));
+    say(t("textSize", { size: formatNumber(Number(next), locale) }));
   };
 
   // Every setting back to the page as designed: the toggles, the text size,

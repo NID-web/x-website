@@ -1,55 +1,51 @@
-// "July 23 2026" — the card date as the boards set it: long month, day, year,
-// no comma.
-//
-// Pinned to India's zone: the build runs in UTC on CI, and an article the CMS
-// stamps 00:30 IST (19:00 UTC the day before) would otherwise print the wrong
-// day. The date an NID reader sees is the date in India, wherever it is built.
-export function formatDate(iso: string, locale: string): string {
-  const parts = new Intl.DateTimeFormat(locale, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).formatToParts(new Date(iso));
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("month")} ${get("day")} ${get("year")}`;
+import { NUMBERING_SYSTEM, formatterFor } from "@/i18n/format";
+
+// Every date goes through next-intl's formatter (src/i18n/format.ts): India's
+// zone, the page's language for the month (Hindi: जुलाई), the site's digits.
+// Each part is formatted on its own and assembled here, because the boards set
+// an order no locale's default gives ("July 23 2026", no comma).
+function dateParts(iso: string, locale: string, day: "numeric" | "2-digit" = "numeric") {
+  const format = formatterFor(locale);
+  const date = new Date(iso);
+  return {
+    day: format.dateTime(date, { day, numberingSystem: NUMBERING_SYSTEM }),
+    month: format.dateTime(date, { month: "long" }),
+    year: format.dateTime(date, { year: "numeric", numberingSystem: NUMBERING_SYSTEM }),
+  };
 }
 
-function dayMonthYear(iso: string, locale: string) {
-  const parts = new Intl.DateTimeFormat(locale, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).formatToParts(new Date(iso));
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return { day: get("day"), month: get("month"), year: get("year") };
+/** The card date. English as the boards set it, month first: "July 23 2026".
+ *  Hindi day first, as NID's own Hindi writes dates ("7 अप्रैल 1958", the
+ *  history page): "23 जुलाई 2026". */
+export function formatDate(iso: string, locale: string): string {
+  const { day, month, year } = dateParts(iso, locale);
+  return locale === "en" ? `${month} ${day} ${year}` : `${day} ${month} ${year}`;
 }
 
 /** "04 February 2026" — an archive row's date as its board sets it: the article
- *  rail's order with a two-digit day. Same India pinning as formatDate. */
+ *  rail's order with a two-digit day. */
 export function formatArchiveDate(iso: string, locale: string): string {
-  const { day, month, year } = dayMonthYear(iso, locale);
-  return `${day.padStart(2, "0")} ${month} ${year}`;
+  const { day, month, year } = dateParts(iso, locale, "2-digit");
+  return `${day} ${month} ${year}`;
 }
 
 /** The year an NID reader sees for this instant — the year formatArchiveDate
- *  prints, so a row never sits under a year its own date contradicts. */
+ *  prints, so a row never sits under a year its own date contradicts. Latin
+ *  digits whatever NUMBERING_SYSTEM says: it is the archive's grouping key,
+ *  built without a locale, and also its heading. Devanagari digits would need
+ *  the heading formatted where the locale is known. */
 export function yearInIndia(iso: string): string {
-  return dayMonthYear(iso, "en").year;
+  return formatterFor("en").dateTime(new Date(iso), { year: "numeric", numberingSystem: "latn" });
 }
 
 /** "22 January 2026", or a range — "30–31 October 2026", "30 October – 2
  *  November 2026" — the article rail's Date row as both boards set it: day
- *  first, which is not the cards' "July 23 2026". Same India pinning as
- *  formatDate. */
+ *  first, which is not the cards' "July 23 2026". Hindi the same order. */
 export function formatEventDate(start: string, locale: string, end?: string | null): string {
-  const a = dayMonthYear(start, locale);
+  const a = dateParts(start, locale);
   const one = `${a.day} ${a.month} ${a.year}`;
   if (!end) return one;
-  const b = dayMonthYear(end, locale);
+  const b = dateParts(end, locale);
   if (a.year !== b.year) return `${one} – ${b.day} ${b.month} ${b.year}`;
   if (a.month !== b.month) return `${a.day} ${a.month} – ${b.day} ${b.month} ${b.year}`;
   return a.day === b.day ? one : `${a.day}–${b.day} ${b.month} ${b.year}`;
