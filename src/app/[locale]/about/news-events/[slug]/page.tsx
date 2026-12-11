@@ -5,6 +5,8 @@ import { ArticleTemplate } from "@/components/sections/ArticleTemplate";
 import { permanentRedirect } from "@/i18n/navigation";
 import { PAGE_ID, pathOf } from "@/lib/content/pages";
 import { articleRedirect, articlePath, articleSlugs, getArticle, isEventArticle } from "@/lib/content/getArticle";
+import { withCmsLang } from "@/lib/api/lang";
+import { localeAlternates } from "@/i18n/alternates";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -15,17 +17,20 @@ type Params = { params: Promise<{ slug: string }> };
 // only (links.ts).
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  return (await articleSlugs()).map((slug) => ({ slug }));
+// Outside a page render, so the list's language is given (lang.ts, §136).
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return withCmsLang(params.locale, async () => (await articleSlugs()).map((slug) => ({ slug })));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const response = await getArticle(articlePath((await params).slug));
+  const path = articlePath((await params).slug);
+  const response = await getArticle(path);
   if (!response) return {};
   const { page } = response;
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? page.intro?.slice(0, 160),
+    ...localeAlternates(path),
   };
 }
 

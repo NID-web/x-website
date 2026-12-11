@@ -226,6 +226,7 @@ CMS_API_URL=https://<cms host>      # the CMS origin, no trailing slash, no /api
 CMS_REQUIRED=true                   # refuse a FIXTURE build (off Vercel, nothing else implies it)
 CMS_REVALIDATE_SECONDS=300          # optional: unset is 300; "off" is the emergency switch
 # NEXT_PUBLIC_STATIC_MARKERS=on     # optional, temporary: red dots on static content (§119)
+# NEXT_PUBLIC_HINDI=on              # optional: build the Hindi pages under /hi as well (§136)
 
 # Runtime (next start). Read when the process starts.
 CMS_REVALIDATE_SECRET=<openssl rand -hex 32>   # the webhook's secret, shared with the backend
@@ -942,11 +943,15 @@ The second mode did not work until Sep 2026 — the semantic layer is keyed by a
 
 ## R9 — Add a language
 
-1. Add the code to `locales` in `src/i18n/routing.ts`.
-2. Create `messages/<code>.json` with the same key structure as `en.json`.
-3. For Hindi: also add a Devanagari fallback to the font stacks — neither Futura PT nor Tonos covers the script.
+Hindi is already wired, behind a build flag (STAGE-0-NOTES §136): `NEXT_PUBLIC_HINDI=on` builds every page again under `/hi/...`, each asking the CMS for `lang=hi`. Off or unset is the English-only site. Locally: `NEXT_PUBLIC_HINDI=on` in `.env.local`, then restart `next dev` or rebuild. Vercel: Project Settings → Environment Variables → `NEXT_PUBLIC_HINDI` = `on` for **Preview** only, then redeploy.
 
-That's it. The `[locale]` segment, the middleware, and every `<Link>` already handle the rest.
+A further language:
+
+1. Add the code to `locales` in `src/i18n/routing.ts`, and to `LOCALES` in `scripts/build-summary.mjs`. The CMS must accept it as `lang` (it answers any other value with a 400, which fails a LIVE build, §135).
+2. Create `messages/<code>.json` with exactly `en.json`'s keys: `npm run lint` fails on a missing or extra one (`scripts/lint-messages.mjs`).
+3. A script the fonts do not cover needs a fallback in the font stacks. Neither Futura PT nor Tonos covers Devanagari: Hindi still needs one before it ships.
+
+Never add `?lang=` to a CMS path yourself: `client.ts` adds it to every request from the render's locale (`src/lib/api/lang.ts`), and a path that already has one throws. Code that runs outside a page render and reaches the CMS (`generateStaticParams`) wraps itself in `withCmsLang(locale, …)`; code inside a `cmsCached` load passes `lang` to `cmsFetch` itself.
 
 ---
 # CHEAT SHEETS

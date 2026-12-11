@@ -15,6 +15,7 @@ import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, Person, Section, UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
+import { hasTranslationOf } from "@/lib/api/lang";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
 import { richParagraphs } from "@/lib/content/format";
@@ -358,8 +359,10 @@ export const getFacultyMember = cache(
     let bio: string | undefined;
     let email: string | undefined;
     let responsibilities: string[] = [];
+    let translated: { hasTranslation?: boolean } = {};
     if (dir.live) {
       const record = await cmsFetch(`/public/content/${slug}`, isPublicContentResponse);
+      translated = hasTranslationOf(record);
       const detail = record ? personDetail(record) : null;
       if (!record || !detail) notes.push(record ? "no person detail" : "record unavailable");
       bio = detail?.bio?.trim() || undefined;
@@ -468,6 +471,6 @@ export const getFacultyMember = cache(
         ` · ${auditSummary(audit)}`,
     );
     logMissingRoutes(path, audit);
-    return { ...response, ...(person.photo ? { portrait: person.photo } : {}), staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
+    return { ...response, ...(person.photo ? { portrait: person.photo } : {}), ...translated, staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
   },
 );

@@ -9792,3 +9792,125 @@ Stage 1 "for the day it is honoured".
   that `/public/content-types` lists.
 - No other page sends `lang` yet. For Hindi, every call adds it in the same language (the guide's
   rule), which changes every URL and so every cache key.
+
+## 136. Hindi groundwork: every page under /hi behind a build flag, every CMS request in the page's language
+
+**Decided 11 Dec 2026 (Sohrab).** The site can render every page in Hindi at `/hi/...`. No visible
+design work yet: no language switch, no "not yet in Hindi" notice, no Devanagari font. The backend
+contract (frontend-api-guide §2.10, cms-guide §11.2): every public API takes `?lang=en|hi` (anything
+else is a 400, §135); text with no Hindi comes back in English; slugs, links, images, dates and the
+response shape are the same in both languages; a page response adds `language` and `hasTranslation`,
+site-config adds `languages`.
+
+### The flag
+
+`NEXT_PUBLIC_HINDI=on` adds `"hi"` to `routing.locales` (`src/i18n/routing.ts`). It is inlined at
+build: changing it takes a rebuild. Off, unset or anything else builds the English-only site. On
+Vercel it is set for **Preview** only; Production stays off until Hindi ships.
+
+`localeDetection: false`: the URL decides the language. An unprefixed path goes to `/en` whatever
+Accept-Language or the `NEXT_LOCALE` cookie says (checked with `next start`: `/` and `/about` with
+`Accept-Language: hi-IN` and `NEXT_LOCALE=hi` both 307 to `/en…`). `alternateLinks: false`:
+next-intl's own `Link` header would point x-default at the unprefixed path; hreflang comes from page
+metadata instead (below). Neither option changes the English-only build: with one locale, detection
+always resolved to `en` and next-intl sent no `Link` header.
+
+### `lang` on every CMS request, added in one place
+
+`client.ts`'s `cmsFetch` and `cmsFetchPage` add `lang=<locale>` to every path before the cache, so
+the language is in the URL, the `unstable_cache` key, the per-worker memo and the §71 build cache's
+key. Callers never write `?lang=`: a path that already has one throws. The language
+(`src/lib/api/lang.ts`) is, in order:
+
+1. an explicit `lang` argument;
+2. a `withCmsLang(locale, …)` scope (`AsyncLocalStorage`), for code outside a page render that
+   reaches the CMS through loaders: the five `generateStaticParams` that read a list (articles,
+   faculty members, labs, B.Des and M.Des disciplines), each given its parent's `locale`;
+3. the render's `[locale]` root param (`next/root-params`).
+
+`next/root-params` throws inside `unstable_cache`, so the lookup sits in `cmsFetch`, outside the
+cache, and nothing inside a `cmsCached` load relies on it. The one nested load, the published index,
+passes its language explicitly. React `cache()` is keyed by the path with its language, because one
+Hindi render asks for some documents in both (its own document in Hindi, the index in English).
+
+Explicit languages: `getSiteChrome(locale)` and `getHome(locale)` pass theirs to every request (the
+locale is their `cache()` key, so `getSiteChrome("en")` cannot return Hindi); the Sitemap reads the
+chrome in the render's locale (it read `routing.defaultLocale`, which would have put English footer
+labels on `/hi/sitemap`). In English the URLs gain `?lang=en` where they had none. Home and the chrome
+already sent it (§135); the KMC document, which sent none, now sends it with them.
+
+`renderMemo` under `next dev` was one value per process; it is now one per language, or the first
+language visited would serve both. Per render in a build and on a server, unchanged.
+
+**Tags stay language-free.** `tagsFor` reads the pathname and `contentType`, never `lang`. Checked
+for the home document, a page document, two lists, site-config and contact-details: the tags with
+`?lang=en`, `?lang=hi` and no `lang` are identical. One webhook call refreshes both languages.
+
+### Publication is per page
+
+`publishedIndex()` reads English only. A page is published or not in both languages at once, and a
+Hindi document with no Hindi text comes back in English, title included, so it 404s or lacks a title
+exactly when the English one does. The route gate reads the index, so it is English too. Documents and
+lists are fetched in the page's language: a Hindi page's own document and every list it reads ask
+for `lang=hi`. The cost in a LIVE build with the flag on: every document and list twice, plus the
+English index the Hindi pages share. Media HEADs are per file, so once.
+
+### `hasTranslation`
+
+`language` and `hasTranslation` are on `PublicContentResponse` (optional, checked by the guard when
+present), `languages` on `SiteConfig`. `hasTranslation` rides beside the page in `PageData`
+(`getPage`, `getDiscipline`, `getFacultyMember`) and `ArticleResponse`, never in the content model
+(`design/tokens/content-model.ts` is the backend contract, unchanged). It is set only when a document
+arrived, so FIXTURE results are unchanged. Nothing reads it yet. A "not yet available in Hindi" notice
+would. Home, the faculty directory, the awards gallery and the archive do not carry it.
+
+### Messages, metadata, sitemaps
+
+- `messages/hi.json` is a copy of `en.json` (English text, same keys). `scripts/lint-messages.mjs`,
+  part of `npm run lint`, fails when a locale file's keys differ from `en.json`'s (missing, extra, or
+  a string in one and a group in the other). Tested with a key removed and one added: both named, exit 1.
+- With two locales, every indexable page's metadata has `alternates.languages`: `en`, `hi`, and
+  `x-default` on the `/en` page (`src/i18n/alternates.ts`, `localeAlternates`). Applied in
+  `secondaryMetadata`, `facultyMetadata` and every page's own `generateMetadata`. Not on `/swatch`
+  (noindex). With one locale it returns nothing, so the English-only `<head>` is unchanged. **The URLs
+  are relative**: there is no `metadataBase`, and Next leaves relative alternates as paths. Search
+  engines want absolute URLs: set `metadataBase` to the launch domain before Hindi ships.
+- There is no machine sitemap (§106: no `app/sitemap.ts`, still on the "Before launch" list). The
+  HTML Sitemap exists in both languages, `/en/sitemap` and `/hi/sitemap`, each linking its own
+  language's pages through next-intl's `Link`.
+- FIXTURE builds with the flag on render the fixture's English under `/hi`.
+
+### The build summary
+
+`PAGES` and the `[slug]` route lines count per language when there are two; `DOCUMENTS` counts per
+`lang`; a new `REQUESTS` line counts every request that reached the CMS by `lang`, media HEADs
+separately. The one `GET` with no `lang` is `next.config.ts`'s media-host probe of the home document,
+which is not a page's request. `verify-redirects.mjs` reads every locale named on routing.ts's
+`locales:` line, now that the line is a conditional.
+
+The summary's other lines (`GATE`, `STATIC`, `REMOVED`, `UNPUBLISHED`) are keyed by route without
+the locale: with the flag on, a Hindi page's report replaces its English page's, and they count one
+language.
+
+### Verified (11 Dec 2026)
+
+`tsc` and `npm run lint` clean. FIXTURE builds in scratch copies, never the repo's `.next/`:
+
+- **Flag off against `main` (`194111e`)**: exit 0, 94 pages each. The route table, the prerender
+  manifest's 99 routes and the app-path manifest identical. Under the R normalisation (§127),
+  **95 of 96** prerendered `.html` files identical. The 96th, `/en/programmes/bdes/animation-film-design`,
+  differs in one place: its `<link rel="preconnect" href="https://use.typekit.net">` sits after the
+  metadata instead of before `<title>`. The same tags, in a different order. Deterministic: main
+  against a second main build, and this branch against a second build of itself, are 96 of 96 each.
+  The preconnect's place already varies by page (before `<title>` on 15 of 93 pages in main, 14
+  here): it depends on whether a page's metadata resolves before React flushes the shell. The likely
+  cause is the extra async step `cmsFetch` takes to read the language, on the one page whose FIXTURE
+  metadata goes through a `cmsFetch`. **Accepted (Sohrab, 11 Dec 2026).** The alternative,
+  skipping the language lookup in FIXTURE, would stop FIXTURE builds catching a CMS call made with
+  no language, which the flag-on build is what proved.
+- **Flag on**: exit 0, 188 pages (en 94, hi 94), every `/en` route has its `/hi` twin; every
+  `[locale]` route `●` or `○`, `/api/revalidate` the one `ƒ`. `/hi/*` pages carry `<html lang="hi">`,
+  their links point at `/hi/...`, and every page but `/swatch` has the three alternates.
+- **LIVE with the flag on**: not run here (the CMS is not reachable from the sandbox). Sohrab's run
+  to follow: `REQUESTS` should show en and hi close to equal, and `UNPUBLISHED` the same as an
+  English-only build.

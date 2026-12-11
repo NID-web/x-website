@@ -30,6 +30,7 @@ import {
 } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
 import { CMS_TAG, tagsFor } from "@/lib/api/cms-tags";
+import { cmsLang, withLang } from "@/lib/api/lang";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
  *  p99 1.9s alone, 8.6s at worst with 24 requests in flight (STAGE-0-NOTES
@@ -306,7 +307,18 @@ function memoised<R>(key: string, load: () => Promise<R>): Promise<R> {
   return pending;
 }
 
-export const cmsFetch = cache(async function cmsFetch<T>(
+/** GET a CMS path in the render's language (lang.ts). `lang` names it
+ *  explicitly, for a request whose language is not the page's, or one made
+ *  outside a render. The language is added here, so it is in the URL, the
+ *  cache key and the build cache's key; tagsFor() ignores it, so one webhook
+ *  refreshes both languages (§136). */
+export async function cmsFetch<T>(path: `/${string}`, guard: (v: unknown) => v is T, lang?: string): Promise<T | null> {
+  return fetchCached(withLang(path, await cmsLang(lang)), guard);
+}
+
+// cache() keyed by the path WITH its language: one render can ask for the same
+// document in two (a Hindi page's own document, and the English published index).
+const fetchCached = cache(async function fetchCached<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
 ): Promise<T | null> {
@@ -324,7 +336,15 @@ export const NOT_PUBLISHED = "not-published" as const;
  *  NOT_PUBLISHED instead of failing the build. Everything else fails exactly as
  *  cmsFetch does. List endpoints, the chrome and the records a list names stay
  *  on cmsFetch: a 404 there means the CMS contradicts itself. */
-export const cmsFetchPage = cache(async function cmsFetchPage<T>(
+export async function cmsFetchPage<T>(
+  path: `/${string}`,
+  guard: (v: unknown) => v is T,
+  lang?: string,
+): Promise<T | typeof NOT_PUBLISHED | null> {
+  return fetchPageCached(withLang(path, await cmsLang(lang)), guard);
+}
+
+const fetchPageCached = cache(async function fetchPageCached<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
 ): Promise<T | typeof NOT_PUBLISHED | null> {

@@ -99,21 +99,19 @@ const KMC_SLUG = PAGE_CONFIG[KMC.landing]!.slug;
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
 export const getHome = cache(async (locale: string): Promise<HomeContent> => {
-  // `lang` is the backend's language parameter (en or hi, default en). It
-  // rejects any parameter it does not list with a 400, which fails a LIVE
-  // build: `?locale=` did, after the backend's Hindi release (§135).
+  // The home document in `locale` (client.ts adds `lang`, §135, §136); it is
+  // getSiteChrome's request too, so one request and one cache entry.
   // articleFeed(): the news rows link /about/news-events/[slug], and the gate
   // links only the slugs that route builds (getArticle.ts).
   // publishedIndex(): no tile links a CMS-owned page that is not published
   // (published.ts, §127).
-  // The KMC document carries no language parameter: it is the /kmc page's
-  // request, which sends none, and a query of its own would be a second request
-  // and cache entry (§134). For Hindi, pages and Home add `lang` together.
+  // The KMC document is the /kmc page's request in the same language, so no
+  // request of its own (§134).
   const [api, , , kmcDoc] = await Promise.all([
-    cmsFetch(`/public/content/home?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
+    cmsFetch("/public/content/home", isPublicContentResponse, locale),
     articleFeed(),
     publishedIndex(),
-    pageDocument(KMC_SLUG),
+    pageDocument(KMC_SLUG, locale),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -128,7 +126,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // request of its own), and the news list the archive already fetches
   // (listedItems, memoised, no request of its own).
   const [featured, listed] = await Promise.all([
-    cmsFetch(FEATURED_NEWS, isContentItems),
+    cmsFetch(FEATURED_NEWS, isContentItems, locale),
     listedItems(),
   ]);
 

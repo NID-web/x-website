@@ -13,6 +13,8 @@ import { Title } from "@/components/spine/Title";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { AWARDS_SECTION, getAwards } from "@/lib/content/getAwards";
 import { staticMark } from "@/lib/static-markers";
+import { localeAlternates } from "@/i18n/alternates";
+import { STUDENT_AWARDS_PATH } from "@/lib/content/published";
 
 export async function generateMetadata(): Promise<Metadata> {
   const awards = await getAwards();
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription,
+    ...localeAlternates(STUDENT_AWARDS_PATH),
   };
 }
 

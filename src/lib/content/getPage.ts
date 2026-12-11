@@ -78,6 +78,7 @@ import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { logDetail, report } from "@/lib/api/build-mode";
+import { hasTranslationOf } from "@/lib/api/lang";
 import { cmsOnly, hasContent } from "@/lib/content/cms-only";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
@@ -223,7 +224,10 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
 
 /** What a page render gets: the model's response, plus the rail's filled
  *  buttons, which the model has no page-level slot for (editorial.ts). */
-export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots };
+/** `hasTranslation` is the CMS document's (§136): present only when one
+ *  arrived, false when a Hindi page is English throughout. Beside the content
+ *  model, not in it: content-model.ts is the backend contract. */
+export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots; hasTranslation?: boolean };
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -358,6 +362,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...response,
     ...(page.groupedItems ? { groupedItems: page.groupedItems } : {}),
     ...(applyUrl ? { railLinks: [{ key: "apply" as const, url: applyUrl }] } : {}),
+    ...hasTranslationOf(api),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
   };
 });

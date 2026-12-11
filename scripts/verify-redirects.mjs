@@ -29,8 +29,10 @@ const built = new Set(Object.keys(JSON.parse(readFileSync(path.join(NEXT, "prere
 
 // The locales the build made: those src/i18n/routing.ts names whose home page
 // the build has. (A route's first segment is not one: /_not-found is a route.)
+// Every quoted name on the `locales:` line, since "hi" sits behind a build flag
+// there (`HINDI ? ["en", "hi"] : ["en"]`, STAGE-0-NOTES §136).
 const routing = readFileSync(path.join(ROOT, "src", "i18n", "routing.ts"), "utf8");
-const configured = [...(/locales:\s*\[([^\]]*)\]/.exec(routing)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const configured = [...new Set([...(/locales:([^\n]*)/.exec(routing)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]))];
 const locales = configured.filter((l) => built.has(`/${l}`));
 if (!locales.length) {
   console.error(`verify-redirects: no built locale found (routing.ts names ${configured.join(", ") || "none"})`);

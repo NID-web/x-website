@@ -139,6 +139,8 @@ function telHref(value: string): string | null {
   return /^\+?[0-9]{6,15}$/.test(digits) ? `tel:${digits}` : null;
 }
 
+// `locale` is passed to every request rather than read from the render: it is
+// this cache()'s key, and getSiteChrome("en") must not return another language.
 export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> => {
   const api = [
     "/public/content/home",
@@ -148,12 +150,13 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   ] as const;
 
   const [home, config, contacts, collaborations, notPublished] = await Promise.all([
-    cmsFetch(`${api[0]}?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
-    cmsFetch(api[1], isSiteConfig),
-    cmsFetch(api[2], isContactDetails),
+    cmsFetch(api[0], isPublicContentResponse, locale),
+    cmsFetch(api[1], isSiteConfig, locale),
+    cmsFetch(api[2], isContactDetails, locale),
     cmsFetch(
       `${api[3]}?contentType=collaboration&isFeatured=true&sort=orderIndex:asc`,
       isContentItems,
+      locale,
     ),
     publishedIndex(),
   ]);

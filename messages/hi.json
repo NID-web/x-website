@@ -1,0 +1,191 @@
+{
+  "NotFound": {
+    "message": "That page doesn't exist.",
+    "home": "National Institute of Design"
+  },
+  "Home": {
+    "statement": "Curiosity. Craft. Purpose. Design that shapes tomorrow.",
+    "video": {
+      "play": "Play video: {title}",
+      "pause": "Pause video: {title}"
+    },
+    "cta": {
+      "allNews": "All news",
+      "academicNotifications": "Academic notifications",
+      "readAct": "Read the Act",
+      "learnMore": "Learn more",
+      "directorsNote": "Director’s Note",
+      "eventLink": "Event link",
+      "showDetails": "Show details",
+      "showCover": "Show cover"
+    },
+    "study": {
+      "heading": "Study at NID",
+      "bdes": "B.DES",
+      "bdesMeta": "4 years at Ahmedabad",
+      "mdes": "M.DES",
+      "mdesMeta": "2.5 years at Ahmedabad, Gandhinagar & Bengaluru",
+      "phd": "PH.D",
+      "phdMeta": "Ahmedabad",
+      "fdp": "FDP",
+      "fdpMeta": "2 years at Ahmedabad"
+    },
+    "academic": {
+      "overline": "Academic Calendar"
+    },
+    "news": {
+      "overline": "News & Events",
+      "r1": "North-East Artisans Honoured by Hon'ble President of India",
+      "r2": "Inauguration of the Incubation and Innovation Centre at NID",
+      "r3": "NID opens its KMC to the public for membership."
+    },
+    "nationalImportance": {
+      "serif": "Institute of National Importance",
+      "sub": "Passed unanimously by Parliament, a first for Indian design"
+    },
+    "alumni": {
+      "overline": "Notable Alumni",
+      "name": "Sujata Keshavan",
+      "bio": "GD Class of 1984. Pioneered brand design in India, co-founding Ray+Keshavan and shaping identities."
+    },
+    "drawing": {
+      "overline": "Workshop",
+      "title": "Drawing Dialogues",
+      "body": "Drawing is a dialogue between the inner and outer worlds, where the humble act of mark-making becomes a witness to moments of perception and reception in both. The Indian philosophical concepts of drishti (seeing) and anubhava (experience) can be appreciated and evaluated in the context of creative design practices…"
+    },
+    "pride": {
+      "overline": "Pride of NID",
+      "name": "Ms. Lakshmi Murthy",
+      "bio": "Designing Communication for Social Change"
+    },
+    "campuses": {
+      "title": "Campuses"
+    },
+    "callForPapers": {
+      "overline": "Call for Papers",
+      "title": "Shifting Paradigms",
+      "body": "The Design Education: Tradition and Modernity (DETM 2005) conference at NID marked a decisive moment in the evolution of design education in India and the region. Bringing together over 400 participants from 27 countries and more than 50 institutions, it established a global dialogue on the future of design pedagogy and practice…"
+    },
+    "director": {
+      "quote": "\"The World of Indian Design is now in a leadership position to contribute to the Design of the World…\""
+    },
+    "faculty": {
+      "heading": "Faculty Stalwarts",
+      "body": "Built by Sarabhais and shaped by Pupul Jayakar, Adit & M P Ranjan, H. Kumar Vyas, Dashrath Patel and Gajanan Upadhyaya, NID has a long legacy…"
+    },
+    "research": {
+      "title": "Research & Publications"
+    },
+    "youngDesigners": {
+      "overline": "Young Designers",
+      "title": "Hybrid Board Game for Business Thinking",
+      "byline": "Manish Yadav"
+    },
+    "kmc": {
+      "heading": "Knowledge Management Centre"
+    }
+  },
+  "Swatch": {
+    "title": "Design system swatch",
+    "subtitle": "Stage 0 acceptance surface — every token, every theme, every breakpoint.",
+    "controls": "Theme & appearance",
+    "environment": "Environment",
+    "gridProof": "Grid proof",
+    "states": "Theme × appearance states",
+    "typeSpecimen": "Type specimen",
+    "spacingRadius": "Spacing & radius"
+  },
+  "Footer": {
+    "careers": "Careers",
+    "ids": "Integrated Design Services",
+    "placements": "Placements",
+    "youngDesigners": "Young Designers",
+    "alumniReg": "NID Alumni Data Registration",
+    "tenders": "Tenders",
+    "pmVidyalaxmi": "PM Vidyalaxmi Scheme",
+    "rti": "Right to Information",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "sitemap": "Sitemap",
+    "contact": "Contact",
+    "collaborations": "Collaborations",
+    "primaryNav": "Services and opportunities",
+    "secondaryNav": "Policies and site information"
+  },
+  "Page": {
+    "subPages": "In this section",
+    "seeMore": "See more",
+    "seeLess": "See less",
+    "moreIn": "More in {section}",
+    "otherCampuses": "Other campuses",
+    "seats": "{count} seats",
+    "browseFacultyBy": "Browse faculty by"
+  },
+  "KeyInfo": {
+    "duration": "Duration",
+    "campus": "Campus",
+    "faculty": "Faculty",
+    "programme": "Programme",
+    "seats": "Seats",
+    "designation": "Designation",
+    "contact": "Contact",
+    "bio": "Bio",
+    "responsibilities": "Responsibilities"
+  },
+  "Discipline": {
+    "overview": "Overview",
+    "faculty": "Faculty",
+    "resources": "Resources",
+    "studentWork": "Student Work",
+    "programme": {
+      "bdes": "Bachelor's (B.Des)",
+      "mdes": "Master's (M.Des)"
+    }
+  },
+  "Article": {
+    "date": "Date",
+    "venue": "Venue",
+    "moreNews": "More news",
+    "allNews": "All News & Events",
+    "liveStream": "Watch the live stream",
+    "register": "Register",
+    "apply": "Apply",
+    "callForProposals": "Call for proposals open",
+    "abstractSubmission": "Abstract submission",
+    "selectionAnnouncement": "Selection announcements",
+    "symposium": "Symposium"
+  },
+  "Cards": {
+    "latest": "Latest"
+  },
+  "Faculty": {
+    "views": {
+      "discipline": "Discipline",
+      "name": "A–Z",
+      "campus": "Campus",
+      "faculty": "Design Faculty"
+    },
+    "switcher": "View faculty by",
+    "allPeople": "All people",
+    "otherFaculty": "Other faculty"
+  },
+  "Accessibility": {
+    "open": "Accessibility",
+    "title": "Accessibility",
+    "close": "Close accessibility settings",
+    "contrast": "Dark contrast",
+    "invert": "Invert",
+    "saturation": "Saturation",
+    "textLarger": "Text size increase",
+    "textSmaller": "Text size decrease",
+    "links": "Highlight links",
+    "images": "Hide images",
+    "cursor": "Large cursor",
+    "textSize": "Text size {size}%",
+    "textLargest": "Largest text size",
+    "textSmallest": "Smallest text size",
+    "reset": "Reset",
+    "resetDone": "Accessibility settings reset",
+    "skip": "Skip to main content"
+  }
+}

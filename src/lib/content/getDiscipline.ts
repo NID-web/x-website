@@ -13,6 +13,7 @@ import { logDetail } from "@/lib/api/build-mode";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, PageResponse, Person, Section, UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
+import { hasTranslationOf } from "@/lib/api/lang";
 import { toMediaAsset } from "@/lib/api/media";
 import {
   disciplineDetail,
@@ -69,6 +70,7 @@ export interface DisciplineSource {
   studentWork: { prose?: string; works: StudentWorkCard[] };
   seoTitle?: string;
   seoDescription?: string;
+  hasTranslation?: boolean;
 }
 
 type Card = { slug: string; name: string };
@@ -198,6 +200,7 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     studentWork: { works: shown },
     ...(record.seo?.metaTitle ? { seoTitle: record.seo.metaTitle } : {}),
     ...(record.seo?.metaDescription ? { seoDescription: record.seo.metaDescription } : {}),
+    ...hasTranslationOf(record),
   };
 }
 
@@ -321,5 +324,5 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   );
   logMissingRoutes(path, audit);
   // staticSlots: LIVE, the record plus the demo's Resources section; FIXTURE, the demo whole.
-  return { ...gated, staticSlots: staticSlotsOf(path, live ? (isDemo ? { "section:section-discipline-resources": "fixture" } : {}) : { "*": "fixture" }, gated) };
+  return { ...gated, ...hasTranslationOf(source), staticSlots: staticSlotsOf(path, live ? (isDemo ? { "section:section-discipline-resources": "fixture" } : {}) : { "*": "fixture" }, gated) };
 }

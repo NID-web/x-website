@@ -25,6 +25,7 @@
 // requests; at build they are the same requests the pages make, shared through
 // the build memo and the build cache. A backend endpoint listing the published
 // slugs would make it one request (DEVELOPER-MANUAL, backend asks).
+import { routing } from "@/i18n/routing";
 import { logDetail, report } from "@/lib/api/build-mode";
 import { PUBLISHED_TAG } from "@/lib/api/cms-tags";
 import { NOT_PUBLISHED, cmsCached, cmsFetchPage } from "@/lib/api/client";
@@ -51,19 +52,26 @@ export type PageDocument =
    *  already failed): the caller keeps its fixture. */
   | { api: null };
 
-/** One CMS-owned document, as a page reads it. */
-export async function pageDocument(slug: string): Promise<PageDocument> {
-  const doc = await cmsFetchPage(`/public/content/${slug}`, isPublicContentResponse);
+/** One CMS-owned document, as a page reads it: in the render's language unless
+ *  `lang` names one. */
+export async function pageDocument(slug: string, lang?: string): Promise<PageDocument> {
+  const doc = await cmsFetchPage(`/public/content/${slug}`, isPublicContentResponse, lang);
   if (doc === NOT_PUBLISHED) return { unpublished: "404" };
   if (doc && !doc.title?.trim()) return { unpublished: "no title" };
   return { api: doc };
 }
 
 /** [route, why it is not published] for every CMS-owned page that is not.
- *  An array, not a Map: it is stored in the cache as JSON. */
+ *  An array, not a Map: it is stored in the cache as JSON.
+ *
+ *  English only, whatever the page's language (§136): publication is per page,
+ *  not per language, and a Hindi document with no Hindi text comes back in
+ *  English, title included, so it 404s or lacks a title exactly when the English
+ *  one does. The language is explicit because this runs inside a cmsCached load,
+ *  where the render's root param cannot be read (lang.ts). */
 async function loadIndex(): Promise<Array<[string, string]>> {
   const entries = Object.entries(CMS_PAGES);
-  const docs = await Promise.all(entries.map(([, slug]) => pageDocument(slug)));
+  const docs = await Promise.all(entries.map(([, slug]) => pageDocument(slug, routing.defaultLocale)));
   const unpublished: Array<[string, string]> = [];
   entries.forEach(([path, slug], i) => {
     const doc = docs[i]!;
