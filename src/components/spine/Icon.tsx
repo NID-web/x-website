@@ -10,6 +10,7 @@ export type IconName =
   | "caret-down"
   | "document"
   | "search"
+  | "language"
   | "menu"
   | "sun"
   | "moon"
@@ -96,6 +97,25 @@ const ICONS: Record<IconName, IconDef> = {
         <circle cx="11" cy="11" r="7" />
         <line x1="21" y1="21" x2="16.65" y2="16.65" />
       </g>
+    ),
+  },
+  // The language switch (STAGE-0-NOTES §136): Devanagari अ top left, Latin A
+  // bottom right, their boxes overlapping on the diagonal. Letter outlines, not
+  // <text>: a <text> glyph renders only if the visitor has a Devanagari font.
+  // A FILLED glyph, `currentColor` as always (CLAUDE.md § Icons).
+  // Sources, both SIL Open Font License 1.1, outlines read with fonttools:
+  // अ U+0905 from Noto Sans Devanagari Medium (500), @fontsource/noto-sans-devanagari
+  // 5.3.2, 13 units high from (1, 2); A from Jost SemiBold (600), @fontsource/jost
+  // 5.3.1, 10.5 high to (23, 22), Jost standing in for Futura PT, which is not
+  // OFL. The weights put every stem near 2 units, the stroke of `search`, so the
+  // icon matches it and `person-arms-spread` at size="small".
+  language: {
+    viewBox: "0 0 24 24",
+    content: (
+      <>
+        <path fill="currentColor" d="M14.91 3.91V15H12.89V3.91H11.45V2.21H16.98V3.91ZM6.78 2Q7.99 2 8.75 2.41Q9.52 2.82 9.86 3.51Q10.19 4.2 10.19 5.04Q10.19 6.53 9.07 7.45Q7.95 8.38 5.46 8.58L5.13 6.92Q6.35 6.77 7.02 6.54Q7.69 6.3 7.95 5.94Q8.22 5.58 8.22 5.06Q8.22 4.43 7.82 4.08Q7.42 3.73 6.64 3.73Q5.96 3.73 5.3 3.92Q4.64 4.12 4 4.51L3.41 2.84Q4.13 2.43 4.97 2.22Q5.81 2 6.78 2ZM10.52 10.54Q10.52 12.08 9.52 12.94Q8.51 13.81 6.88 13.81Q5.61 13.81 4.6 13.26Q3.59 12.72 2.72 11.44Q1.84 10.17 1 7.97L2.69 7.22Q3.55 9.63 4.48 10.84Q5.4 12.06 6.68 12.06Q7.54 12.06 8.06 11.61Q8.57 11.15 8.57 10.31Q8.57 9.47 7.96 8.83Q7.36 8.19 6.55 7.74L7.58 7.37L8.61 7.25Q8.9 7.47 9.24 7.79Q9.58 8.11 9.78 8.44L9.99 8.81Q10.26 9.2 10.39 9.63Q10.52 10.06 10.52 10.54ZM10.85 7.76Q11.59 7.76 12.38 7.61Q13.16 7.45 13.98 7.08L14.02 8.89Q13.34 9.18 12.65 9.3Q11.96 9.43 11.26 9.43Q10.69 9.43 10.07 9.32Q9.45 9.22 8.88 9.08L8.51 7.78L8.65 7.47Q9.17 7.62 9.73 7.69Q10.3 7.76 10.85 7.76Z" />
+        <path fill="currentColor" d="M15.38 19.75H20.62L20.38 18.15H15.62ZM17.97 15.3 19.46 18.74 19.43 19.25 20.7 22H23L17.97 11.5L12.94 22H15.22L16.52 19.17L16.48 18.71Z" />
+      </>
     ),
   },
   menu: {

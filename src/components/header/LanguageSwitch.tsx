@@ -6,7 +6,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { MAIN_ID } from "@/components/spine/Main";
 import { normalise } from "@/lib/nav-trail";
-import { PILL_LINK } from "@/components/header/pill";
+import { Icon } from "@/components/spine/Icon";
+import { ICON_SIZE, iconButtonClass } from "@/components/spine/IconButton";
 
 /** Each language named in itself. The same word on every page, so not a message. */
 const ENDONYM: Record<string, string> = { en: "English", hi: "हिंदी" };
@@ -19,8 +20,9 @@ const ARRIVAL_KEY = "nid:language-switch";
  * navigates. Render it only when the build has Hindi (`HINDI`): with one locale
  * there is nothing to switch to and it renders nothing.
  *
- * It sits in Apply's place in the header, at every width, in Apply's pill
- * (decided 11 Dec 2026).
+ * It sits in Apply's place in the header, at every width (decided 11 Dec
+ * 2026): the अ/A icon, the same in both languages, drawn as an icon button
+ * size="small" beside Accessibility and Search.
  */
 export function LanguageSwitch() {
   const locale = useLocale();
@@ -61,14 +63,16 @@ export function LanguageSwitch() {
           // As above.
         }
       }}
-      className={PILL_LINK}
+      title={ENDONYM[other]}
+      className={iconButtonClass("small")}
     >
-      {/* The endonym first, in its own language, so the visible label starts
-          the accessible name (WCAG 2.5.3) and a screen reader speaks it in
-          the right voice. An aria-label would replace both and could carry
-          only one lang. */}
-      <span lang={other}>{ENDONYM[other]}</span>
-      <span className="sr-only">, {t("name")}</span>
+      <Icon name="language" className={ICON_SIZE.small} />
+      {/* Visually hidden text, not an aria-label: the endonym first, in its
+          own language so a screen reader speaks it in the right voice, then
+          the sentence in the page's. An aria-label could carry only one lang. */}
+      <span className="sr-only">
+        <span lang={other}>{ENDONYM[other]}</span>, {t("name")}
+      </span>
     </Link>
   );
 }

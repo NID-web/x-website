@@ -9926,7 +9926,8 @@ next-intl's pathname has no locale segment, so `/en/about` links to `/hi/about` 
 string (the faculty directory's views are paths, §82, so they carry over), and `useSearchParams`
 would need a Suspense boundary on every static page.
 
-- **Label.** The other language's endonym, in its own language: `<span lang="hi">हिंदी</span>` on
+- **Label.** *Since replaced by the अ/A icon, the endonym now visually hidden (below, "The switch
+  as an icon").* The other language's endonym, in its own language: `<span lang="hi">हिंदी</span>` on
   English pages, `<span lang="en">English</span>` on Hindi ones, `hrefLang` on the link. The
   endonyms are constants in the component, not messages: the same word on every page. The
   accessible name is the endonym followed by a visually hidden sentence in the page's language
@@ -9982,7 +9983,8 @@ one pill beside the theme trigger and the three icon buttons, not two (measured 
 controls, the language is the one a reader needs before anything else on the page; Apply is one
 destination among the menu's. With the flag off nothing changes: Apply in the header, no switch.
 
-- **Header.** The switch in Apply's pill: `h-7`, `rounded-pill`, `bg-surface-page`, `px-3`,
+- **Header.** *The switch has since left the pill for an icon (below, "The switch as an icon").*
+  The switch in Apply's pill: `h-7`, `rounded-pill`, `bg-surface-page`, `px-3`,
   `text-h6`, `text-text-secondary`, hover `bg-surface-raised`, `150ms ease`, colour only. The class
   is one constant, `PILL_LINK` (`src/components/header/pill.ts`), used by the header's Apply, the
   switch and the drawer's Apply; with the flag off it is exactly the string Apply rendered before.
@@ -10022,3 +10024,58 @@ destination among the menu's. With the flag off nothing changes: Apply in the he
   sections; Enter on Apply navigates, the drawer ends closed and inert, body scroll unlocked, focus on
   the new page's `#main-content`. No console errors.
 - **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).
+
+### The switch as an icon
+
+**Decided 11 Dec 2026 (Sohrab).** The header's switch is now an icon, the same in both languages:
+a Devanagari अ at the top left and a Latin A, smaller, at the bottom right, their boxes overlapping
+on the diagonal, the common language glyph. It replaces the text pill (`हिंदी` / `English`).
+
+- **The glyph.** `language` in `Icon.tsx`, a FILLED glyph in a 24×24 viewBox, `currentColor`,
+  like `arrow-arc-left` and `document`. The letters are path outlines, not `<text>`: a `<text>`
+  अ renders only if the visitor has a Devanagari font, which the site does not load yet. Outlines
+  read with fonttools from two OFL 1.1 fonts, taken from npm into a scratch folder and not added as
+  dependencies: अ from Noto Sans Devanagari Medium (500, `@fontsource/noto-sans-devanagari`
+  5.3.2), 13 units high from (1, 2); A from Jost SemiBold (600, `@fontsource/jost` 5.3.1), 10.5
+  high to (23, 22). Jost stands in for Futura PT, which is not OFL. The weights were picked from six
+  rendered candidates at 16px beside `search` and `person-arms-spread`: at these sizes every stem
+  comes out near 2 units (अ's stem 2.0, its headline 1.7; A's legs 2.1, crossbar 1.6), the stroke
+  of `search`. The ink does not touch: A's apex sits right of अ's stem.
+- **The control.** Still a link (it navigates), drawn as an icon button `size="small"`:
+  `IconButton.tsx` now exports `iconButtonClass(size, tone)` and `ICON_SIZE`, which `IconButton`
+  itself uses, so the switch cannot drift from Accessibility and Search. 24×24, `p-1`, a 16px
+  icon, `text-icon-quaternary`, hover `bg-accent-quaternary`, `150ms`, the focus ring.
+  `IconButton`'s class string is unchanged byte for byte.
+- **The name.** No visible text, so the name is visually hidden text, not an `aria-label` (which
+  could carry only one `lang`): the endonym in its own language first (`<span lang="hi">हिंदी</span>`
+  on English pages, `<span lang="en">English</span>` on Hindi ones), then `LanguageSwitch.name` in
+  the page's. `hrefLang` stays. `title` is the target language's endonym, a hover hint. Being
+  shorter than the name, it may also be read out as the link's description.
+- **Where.** The same fragment slot as before, Apply its second child (the `useId` trap above).
+  `PILL_LINK` stays: the header's flag-off Apply and the drawer's Apply still use it.
+- **The theme trigger is centred at 390 now**, in both languages: the right frame holds four 24px
+  buttons whatever the language, and they fit inside half the row. The trigger's centre is 195
+  against a header centre of 195. With the pill it was 9px left (English) and 34px left (Hindi).
+
+### Verified, the switch as an icon (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `3d94eff`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), `/api/revalidate` the one `ƒ` route.
+- **Browser** (Playwright, `next start`, a fresh page per check, `/en/about` and `/hi/about`, 1440
+  and 390): the switch is 24×24 with a 16×16 icon, on the same row and pitch as Accessibility and
+  Search (32px apart), and its class equals Search's. Hover fills `accent/quaternary`, the colour
+  stays, transform `none`, transition 150ms. The name is "हिंदी, Read this page in Hindi" on English
+  pages and "English, यह पृष्ठ अंग्रेज़ी में पढ़ें" on Hindi ones; `title` `हिंदी` / `English`;
+  `hreflang` `hi` / `en`. The icon takes the theme's icon colour in terracotta light and indigo dark.
+- **Keyboard**: the header Tab order at 1440 (English) and 390 (Hindi): skip link, wordmark, theme
+  trigger, switch, Accessibility, Search, Main menu. The focus ring is 2px solid `border/strong`,
+  offset 2. Enter switches, `<html lang>` follows, focus lands on `#main-content`. No console
+  errors.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed). The browser
+  checks ran on Playwright's chromium 1255. 1.62.1 asks for 1234, and something outside this work
+  had removed that from the shared browser cache, so `npm run verify:a11y` will want
+  `npx playwright install chromium-headless-shell` first.

@@ -17,7 +17,8 @@ import { PILL_LINK } from "@/components/header/pill";
 /**
  * Site header component.
  * Sticky header with bilingual/compact wordmark, theme switcher, apply button
- * (the language switch in its place when the build has Hindi), and drawer navigation.
+ * (the language switch, an icon, in its place when the build has Hindi), and
+ * drawer navigation.
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
