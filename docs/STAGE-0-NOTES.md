@@ -10012,3 +10012,48 @@ empty),section:life,section:vidyalaxmi`. The same build with `NEXT_PUBLIC_STATIC
 `data-static` anywhere on the page; /en/study/admission's band lists Life at NID, Academic
 Notifications, PM Vidyalaxmi Scheme and Young Designers, each linked, and its one `data-static` is
 the back link.
+
+## 140. Media width, height and focal from the API
+
+The backend's media object (NID-backend `src/content/dto/common.dto.ts` `MediaRefDto`;
+`docs/frontend-api-guide.md` §3 "IMAGE / VIDEO") sends `width` and `height` in pixels (null for a
+video, a PDF or an unmeasured file) and `focal` as `{ x, y }` from 0 to 1 (null means centre). The
+front end's `MediaRef` declared `widthPx`, `heightPx` and `focalPoint`, which the API never sends, so
+`toMediaAsset` set every image to 0 × 0, noted "no dimensions" wherever a caller logs its notes (the
+three Home portraits, §138), and dropped every focal point. The footer's six partner logos were sized
+from `LOGO_INTRINSIC`, a hand-written stand-in, logged as `collaborations sized from static`.
+
+### What the front end does
+
+- **`types.ts`**: `MediaRef.width`, `height`, `focal`, each optional and nullable, as before.
+  `isMediaRef` is unchanged (it checks only `id`, `url`, `altText`). `credit` is gone: the DTO does
+  not send it and nothing rendered it. `MediaAsset.credit` stays in the content model, which is the
+  backend contract.
+- **`media.ts`**: `toMediaAsset` reads `width`/`height`/`focal`. "no dimensions" is still noted when
+  either is null or 0.
+- **`getSiteChrome.ts`**: `LOGO_INTRINSIC` is deleted. On 11 Dec the collaboration list sends all six
+  logos with dimensions identical to the stand-in's (Skill India 43 × 36, india.gov.in 51 × 32, Make
+  in India 600 × 274, Startup India 1080 × 1080, Ministry of Women and Child Development 1200 × 800,
+  Khelo India 571 × 350). A logo with no dimensions is now dropped, `collaboration <slug>: no
+  dimensions`, rather than drawn at a guessed aspect.
+- **`getHome.ts`**: a filled tile with no notes is logged as `director`, not `director()`.
+
+### What reads them
+
+- **`TileImage`** (every CMS image the site draws: heroes, section images, cards, Home tiles) is
+  next/image in fill mode. It reads neither width nor height, and sets `focal` as its
+  `object-position`. Focal points start applying wherever an editor sets one. On 11 Dec none is set:
+  all 772 `object-position` values in the LIVE build's HTML are `50% 50%`.
+- **`Footer`**'s partner logos pass `width`/`height` to next/image: the same numbers as before.
+- Nothing else reads a CMS asset's `width`, `height` or `focal`.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0; `REMOVED 31 on 16 pages`, `GATE 97`, `STATIC 71 content boxes on 26 pages`, `NAV 241`, all as
+on `main` the same hour. "no dimensions" in the build log: **3 → 0**; the `[cms] chrome:` line no
+longer says `collaborations sized from static`. `main` (a scratch copy) and this change, both LIVE,
+under `next start` (Playwright, 1440 and 390): /en/about/campuses/ahmedabad and /en/about/news-events
+are pixel-identical; every `<img>` on those and on /en has the same `width`, `height`, style and box,
+the footer logos included. /en differs only in the KMC tile's spines, a new random set on every load
+(§134).
