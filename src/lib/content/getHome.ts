@@ -4,9 +4,14 @@
 // time, with the reason for every fallback in one log line.
 //
 // LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
-// and film. The statement stays static until the CMS sends one that fits the
-// tile (60 characters): it is Home's <h1>. The other tiles have no CMS source
-// yet and stay static, marked.
+// and film, the news rows, the KMC shelf. The statement stays static until the
+// CMS sends one that fits the tile (60 characters): it is Home's <h1>. The
+// other tiles have no CMS source yet and stay static, marked.
+//
+// The KMC shelf reads the /kmc page's own document, through the same
+// pageDocument() call and cache entry as that page (§134): no request or cache
+// key of its own, at build or on a refresh. Home then carries that document's
+// tag, so an edit to KMC's books refreshes Home too.
 //
 // Static owns the order because the document describes 2 sections where Home
 // has 16 content tiles (since 7 Oct 2026 it carries only its own static content;
@@ -27,7 +32,9 @@ import { isContentItems, isPublicContentResponse, type Section } from "@/lib/api
 import {
   filmFrom,
   heroStill,
+  kmcBooksFrom,
   newsFromItems,
+  normaliseTitle,
   statementAdapter,
   type Copy,
 } from "@/lib/content/home-adapters";
@@ -35,7 +42,9 @@ import { articleFeed, listedItems } from "@/lib/content/getArticle";
 import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
-import { publishedIndex } from "@/lib/content/published";
+import { pageDocument, publishedIndex } from "@/lib/content/published";
+import { PAGE_CONFIG } from "@/lib/content/page-config";
+import { KMC } from "@/lib/kmc";
 
 export interface HomeContent {
   tiles: HomeTile[];
@@ -64,14 +73,6 @@ const SECTION_SOURCES: { staticId: string; structuredKey?: string; titles?: stri
   { staticId: "hero", titles: ["NID Film"] },
 ];
 
-/** Lowercased, punctuation and whitespace collapsed: "NID  Film", "NID-Film"
- *  and "nid film" are one title; a reworded one is not, and says so in the log. */
-const normalise = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-
 function findSection(sections: Section[], source: (typeof SECTION_SOURCES)[number]) {
   if (source.structuredKey) {
     return sections.find(
@@ -79,15 +80,18 @@ function findSection(sections: Section[], source: (typeof SECTION_SOURCES)[numbe
         s.type === "STRUCTURED" && s.structuredContentType?.key === source.structuredKey,
     );
   }
-  const titles = (source.titles ?? []).map(normalise);
+  const titles = (source.titles ?? []).map(normaliseTitle);
   return sections.find(
-    (s) => s.type === "SPECIFIC" && titles.includes(normalise(s.title ?? "")),
+    (s) => s.type === "SPECIFIC" && titles.includes(normaliseTitle(s.title ?? "")),
   );
 }
 
 /** The backend's recipe for Home's news (7 Oct 2026): the featured news, newest
  *  first. Topped up from the news list (home-adapters.ts, newsFromItems). */
 const FEATURED_NEWS = "/public/content-items?contentType=news&isFeatured=true";
+
+/** The KMC tile's document is the /kmc page's (page-config.ts). */
+const KMC_SLUG = PAGE_CONFIG[KMC.landing]!.slug;
 
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
@@ -99,10 +103,14 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // links only the slugs that route builds (getArticle.ts).
   // publishedIndex(): no tile links a CMS-owned page that is not published
   // (published.ts, §127).
-  const [api] = await Promise.all([
+  // The KMC document carries no language parameter: it is the /kmc page's
+  // request, which sends none, and a query of its own would be a second request
+  // and cache entry (§134). For Hindi, pages and Home add `lang` together.
+  const [api, , , kmcDoc] = await Promise.all([
     cmsFetch(`/public/content/home?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
     articleFeed(),
     publishedIndex(),
+    pageDocument(KMC_SLUG),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -201,6 +209,24 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
       copy = { ...copy, ...news.copy };
       fromApi.push(`news(${news.notes.join("; ")})`);
       return news.tile;
+    }
+
+    if (tile.kind === "spine") {
+      // A document that did not arrive keeps the static shelf, as the news
+      // tile's lists do (a LIVE build has already failed). One that arrived is
+      // the shelf, however short. Unpublished, the CMS has withdrawn /kmc: the
+      // gate unlinks the heading, and the shelf is empty rather than static.
+      if ("unpublished" in kmcDoc) {
+        fromApi.push(`kmc(not published: ${kmcDoc.unpublished}, empty shelf)`);
+        return { ...tile, books: [], count: 0 };
+      }
+      if (!kmcDoc.api) {
+        fromStatic.push("kmc(document unavailable)");
+        return tile;
+      }
+      const shelf = kmcBooksFrom(kmcDoc.api.sections);
+      fromApi.push(`kmc(${shelf.notes.join("; ")})`);
+      return { ...tile, books: shelf.books, count: shelf.count };
     }
 
     if (!section) {

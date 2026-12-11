@@ -3,11 +3,13 @@ import { Icon } from "@/components/spine/Icon";
 import { SiteLink } from "@/components/spine/SiteLink";
 import type { HomeTile, Translate } from "@/lib/home-content";
 import { TileHeading, type HeadingLevel } from "@/components/home/parts";
+import { SpineShelf } from "@/components/home/tiles/SpineShelf";
 
 type SpineTileData = Extract<HomeTile, { kind: "spine" }>;
 
 /**
  * "Knowledge Management Centre" — a shelf of vertical book spines above a heading.
+ * In LIVE the books are KMC's, a new random set on every load (SpineShelf, §134).
  */
 export function SpineTile({
   tile,
@@ -22,24 +24,9 @@ export function SpineTile({
 
   return (
     <Tile as="section" surface="page" padding={false}>
-      {/* No gap between spines: each carries its own left hairline, so a gap
-          would double the gutter the rules are meant to be. */}
-      <div className="flex flex-1 items-stretch overflow-hidden">
-        {tile.spines.map((spine) => (
-          // Each spine lights on its OWN hover — surface/raised behind it and the
-          // title stepping quaternary -> secondary (Figma 271:6157, Book Default
-          // vs Variant2). Per-spine, not per-tile, so `group/spine` rather than
-          // the tile's `group/tile`.
-          <span
-            key={spine}
-            className="group/spine flex w-[calc(28px*var(--nid-tile-scale))] shrink-0 flex-col items-center border-l border-border-subtle pt-1 transition-colors duration-150 ease-in-out hover:bg-surface-raised"
-          >
-            <span className="min-h-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-primary text-micro text-text-quaternary transition-colors duration-150 ease-in-out group-hover/spine:text-text-secondary [writing-mode:vertical-rl]">
-              {spine}
-            </span>
-          </span>
-        ))}
-      </div>
+      {/* The shelf picks its books in the browser (§134); the heading, arrow
+          and rule stay server-rendered. */}
+      <SpineShelf books={tile.books} count={tile.count} />
 
       <TileHeading level={headingLevel} className="mt-4 font-primary text-h3 text-text-primary">
         {/* Deliberately NOT the `after:inset-0` whole-tile target the other

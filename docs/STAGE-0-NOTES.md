@@ -9128,7 +9128,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
-| 13 Home tiles with no CMS section; Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
+| 12 Home tiles with no CMS section (13 until KMC's shelf, §134); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
 | Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
@@ -9178,9 +9178,10 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
   until §130).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
-- Home: the 13 tiles with no CMS section (study, academic, national-importance, alumni,
+- Home: the 12 tiles with no CMS section (study, academic, national-importance, alumni,
   drawing-dialogues, pride, campuses, shifting-paradigms, director, faculty, research,
-  young-designers, kmc), and the statement until the CMS sends one of 60 characters or fewer.
+  young-designers; kmc was here until §134), and the statement until the CMS sends one of 60
+  characters or fewer.
 - Key-info fact rows: the three campuses' Programmes, the 14 labs' Faculty, B.Des `KEY_INFO`,
   Natural Fiber and Railway, the five Study children, History's India Report row.
 - Director's Message pull quotes (two). The AFD demo Resources section.
@@ -9674,6 +9675,94 @@ without a shared `cacheHandler`, which does not exist yet.
   page` per failed document. With the CMS up, an `all` regenerated the pages, and a few of the ~60
   index documents met `HTTP 429` and kept their stale entries (the rate-limit risk above).
 
+## 134. The KMC tile's books come from the CMS, a new random set on every load
+
+**Decided 11 Dec 2026 (Sohrab).** The Home KMC tile (`spine`) no longer shows the board's eleven
+titles in LIVE. The backend (NID-backend `docs/frontend-api-guide.md`, "KMC books", commit `d4748fb`)
+adds two STRUCTURED `book` sections to `knowledge-management-centre`, found by title as Home's
+other sections are:
+
+- **"Books List"**, every book in KMC order (100 now, up to 200): **the set**.
+- **"Recommended Books"**, DYNAMIC with `sort=random` and a result limit the editors set (10 now):
+  **only its size is read, as the count**. Its items are not shown.
+
+### Why the pick is in the browser
+
+`sort=random` picks on every request, but a page is prerendered and refreshed by ISR (§133): the
+response sits in a cache entry, so Recommended Books' items would be one frozen set for every
+visitor until the next refresh. The same goes for any random pick made on the server. A per-request
+server fetch would make Home `ƒ`, which the build refuses, and spend the 100-a-minute limit on
+visits. So the whole set goes into the prerendered page and the browser picks: no request from the
+browser, no new server request, and ISR and the rate limit stay as they were.
+
+### How it works
+
+- **One document, one cache entry.** `getHome` reads KMC through `pageDocument()`, the call `/kmc`
+  makes, so it shares that page's `cmsFetchPage` entry and its build memo: no request or cache key of
+  its own. Home now carries `cms:doc:knowledge-management-centre`, so an edit to the books refreshes
+  Home. The fetch has no language parameter: the `/kmc` page's request has none, and adding one here
+  would be a second request and entry. Pages and Home move to a language together.
+- **`kmcBooksFrom`** (`home-adapters.ts`): the set from Books List, titles trimmed, blank titles and
+  repeated slugs dropped, slug and title only (about 8 KB of JSON for 100 books, 2 KB gzipped); the
+  count from Recommended Books, capped at `MAX_SPINES` (11, what the shelf holds at its 28px pitch,
+  §21) and logged when capped.
+- **`SpineShelf`** (client): the server HTML holds the first `count` books, so the shelf works without
+  JavaScript and hydration matches. After mount, `pickRandom` (`src/lib/random-pick.ts`, a partial
+  Fisher–Yates) draws `count` from the set; spines are keyed by slug. With no more books than `count`
+  nothing is picked and the order stands: the static shelf never shuffles.
+- **No visible swap.** Until the pick, the titles are `opacity: 0` under `scripting:`, so a browser
+  with scripting off shows the first set at once. The picked titles fade in (`nid-spine-in`, 300ms), and
+  appear at once under reduced motion. It is an animation, not a transition, because most picked
+  spines are new elements, which a transition would not fade. If the script never runs,
+  `nid-spine-failsafe` shows the titles after 3s, as the fabric's pending rule does (§117). Only the
+  titles go transparent: the spines, their hairlines and the tile's size never change.
+
+### What each state shows
+
+| The KMC document… | The shelf | Log, `[cms] home:` |
+|---|---|---|
+| arrives with both sections | `count` random books from Books List | `kmc(set 100, count 10)` |
+| has no "Recommended Books" | random books, `count` = 11 | `…; no "Recommended Books", count 11` |
+| has no "Books List" | Recommended's items are the set, its size the count (they change only when the cache refreshes) | `…; no "Books List", set from "Recommended Books"` |
+| has neither, or no books | empty, heading and link stay | `…; … empty shelf` |
+| is not published (404, no title) | empty; the route gate unlinks the heading | `kmc(not published: …)` |
+| does not arrive (FIXTURE, `next dev` with the CMS down) | the static eleven, marked static | `static=kmc(document unavailable)` |
+
+The CMS-fed tile is no longer marked static: Home's waiting list in §127 drops from 13 tiles to 12.
+`/kmc` is unchanged: `appendText` skips STRUCTURED sections, and its log still lists both book
+sections as unused.
+
+### Verified (11 Dec 2026)
+
+`tsc` and `npm run lint` clean. `pickRandom` checked from a scratch script (the repo has no test
+runner): no repeats over 20,000 draws of 10 from 100, every book drawn (1,905–2,085 times each),
+`min(count, set)` items, empty input and a zero count give `[]`, and the input is never changed.
+Builds in scratch copies:
+
+- **FIXTURE** (no `.env.local`): exit 0; Home's shelf is the eleven static titles in board order,
+  with no reveal classes. `npm run verify:tokens`: PASS 667.
+- **LIVE** (`nidapi.smartdiner.co`): exit 0, 187 pages, 253 documents, 0 failed; `kmc(set 100, count
+  10)`; `STATIC` 88 → 87 content boxes; `knowledge-management-centre` is one URL in the build cache.
+  Home's HTML has the first ten Books List titles and all 100 slugs; `/kmc` has its seven sections.
+  Built before §135 was merged, with its `?lang=` change applied to a scratch copy (the backend
+  had started answering `?locale=` with a 400); rebuilt on top of §135 after the rebase.
+- **`next start`** on that build, Playwright at 1440: five reloads, five different sets of ten; no
+  frame showed the first ten before the pick; the shelf stayed 330 × 196 throughout; no console
+  errors or warnings (no hydration mismatch). The page's CLS of about 0.005 comes from other tiles
+  (Study, Academic, the alumni portrait), not the shelf. With JavaScript off: the first ten, at
+  opacity 1. Under reduced motion: no animation.
+- **`kmcBooksFrom` against fake responses** (scratch script): no "Books List" (Recommended's ten are
+  the set), no "Recommended Books" (count 11), neither (empty), a count of 14 (capped, logged), an
+  empty Recommended (count 0), an empty Books List, blank titles and repeated slugs (dropped,
+  counted), "BOOKS-LIST" (matched), a section of another type key (ignored). All as the table says.
+- **WebKit 26.5** (Playwright) at 375, 768 and 1024, three loads each and one with JavaScript off:
+  a new set every load, no first-ten flash, the titles at opacity 1 without JavaScript, no console
+  errors, no horizontal scroll, the tile square throughout. Two things seen, neither from this
+  change: at 375 the shelf grows 28px about 600ms in, while its titles are still transparent,
+  because the heading wraps to two lines in the fallback face and to one in Futura (the shelf
+  takes the height the heading frees); and the CMS's titles are longer than the board's, so 2–4 of
+  ten end in an ellipsis at 768 and 1024 (0–1 at 375), the clipping §21 designs for. With ten
+  spines the shelf leaves about 60px empty at the right at 375 and 768; the board drew eleven.
 
 ## 135. The CMS's language parameter is `lang`; an unknown query parameter fails the build
 
