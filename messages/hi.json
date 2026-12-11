@@ -187,5 +187,8 @@
     "reset": "Reset",
     "resetDone": "Accessibility settings reset",
     "skip": "Skip to main content"
+  },
+  "LanguageSwitch": {
+    "name": "यह पृष्ठ अंग्रेज़ी में पढ़ें"
   }
 }

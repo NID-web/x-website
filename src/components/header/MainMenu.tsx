@@ -8,6 +8,8 @@ import { IconButton } from "@/components/spine/IconButton";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { MAIN_ID } from "@/components/spine/Main";
 import { SiteLink } from "@/components/spine/SiteLink";
+import { LanguageSwitch } from "@/components/header/LanguageSwitch";
+import { HINDI } from "@/i18n/routing";
 import type { NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
 
@@ -201,6 +203,14 @@ export function MainMenu({
     onClose();
   };
 
+  // The language switch keeps the pathname (next-intl's has no locale), so the
+  // effect above would wait for a change that never comes and fire on the next
+  // unrelated one. The switch sends focus to the new <main> itself.
+  const leave = () => {
+    restoreFocus.current = false;
+    onClose();
+  };
+
   return (
     <div
       ref={rootRef}
@@ -263,6 +273,13 @@ export function MainMenu({
             />
           ))}
         </nav>
+
+        {/* Phones only: from tablet up the header row carries it. */}
+        {HINDI && (
+          <div className="px-6 pb-8 tablet:hidden">
+            <LanguageSwitch variant="drawer" onClick={leave} />
+          </div>
+        )}
       </div>
     </div>
   );

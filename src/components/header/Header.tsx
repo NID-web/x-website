@@ -8,6 +8,8 @@ import { IconButton } from "@/components/spine/IconButton";
 import { ThemeSwitcher } from "@/components/header/ThemeSwitcher";
 import { AccessibilityButton } from "@/components/header/AccessibilityButton";
 import { MainMenu } from "@/components/header/MainMenu";
+import { LanguageSwitch } from "@/components/header/LanguageSwitch";
+import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
 
@@ -83,18 +85,32 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Link
-            href={APPLY_HREF}
-            // Admissions has no page yet; the menu's rule applies.
-            prefetch={false}
-            className={clsx(
-              "inline-flex h-7 items-center rounded-pill bg-surface-page px-3",
-              "font-primary text-h6 text-text-secondary no-underline",
-              "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+          {/* PROVISIONAL spot, left of Apply (STAGE-0-NOTES §136). Phones get
+              it in the drawer instead: at 390 the row has no room for it. The
+              wrapper carries the visibility, as the wordmark's do.
+              It shares Apply's slot in one fragment, not a sibling slot of its
+              own: a new slot here moves every control after it to a new index,
+              so the Accessibility panel's useId changed, and with the flag off
+              every page's HTML with it. */}
+          <>
+            {HINDI && (
+              <span className="hidden tablet:inline-flex">
+                <LanguageSwitch variant="header" />
+              </span>
             )}
-          >
-            Apply
-          </Link>
+            <Link
+              href={APPLY_HREF}
+              // Admissions has no page yet; the menu's rule applies.
+              prefetch={false}
+              className={clsx(
+                "inline-flex h-7 items-center rounded-pill bg-surface-page px-3",
+                "font-primary text-h6 text-text-secondary no-underline",
+                "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+              )}
+            >
+              Apply
+            </Link>
+          </>
           <AccessibilityButton />
           <IconButton
             icon="search"

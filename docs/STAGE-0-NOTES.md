@@ -9796,7 +9796,8 @@ Stage 1 "for the day it is honoured".
 ## 136. Hindi groundwork: every page under /hi behind a build flag, every CMS request in the page's language
 
 **Decided 11 Dec 2026 (Sohrab).** The site can render every page in Hindi at `/hi/...`. No visible
-design work yet: no language switch, no "not yet in Hindi" notice, no Devanagari font. The backend
+design work yet beyond a language switch (below, added the same day): no "not yet in Hindi"
+notice, no Devanagari font. The backend
 contract (frontend-api-guide §2.10, cms-guide §11.2): every public API takes `?lang=en|hi` (anything
 else is a 400, §135); text with no Hindi comes back in English; slugs, links, images, dates and the
 response shape are the same in both languages; a page response adds `language` and `hasTranslation`,
@@ -9914,3 +9915,65 @@ language.
 - **LIVE with the flag on**: not run here (the CMS is not reachable from the sandbox). Sohrab's run
   to follow: `REQUESTS` should show en and hi close to equal, and `UNPUBLISHED` the same as an
   English-only build.
+
+### The language switch
+
+`src/components/header/LanguageSwitch.tsx`, rendered only when the build has Hindi (`HINDI &&` at
+both call sites, so with the flag off the element is not in the tree at all). A next-intl `Link`
+with `locale` set to the other language and `href` the current pathname through `normalise()`:
+next-intl's pathname has no locale segment, so `/en/about` links to `/hi/about` and back, `/en` to
+`/hi`. A link, not a button: it navigates. Query string and hash are not carried. No page reads a query
+string (the faculty directory's views are paths, §82, so they carry over), and `useSearchParams`
+would need a Suspense boundary on every static page.
+
+- **Label.** The other language's endonym, in its own language: `<span lang="hi">हिंदी</span>` on
+  English pages, `<span lang="en">English</span>` on Hindi ones, `hrefLang` on the link. The
+  endonyms are constants in the component, not messages: the same word on every page. The
+  accessible name is the endonym followed by a visually hidden sentence in the page's language
+  (`LanguageSwitch.name`: "Read this page in Hindi" / "यह पृष्ठ अंग्रेज़ी में पढ़ें"), so the visible
+  label starts the name (WCAG 2.5.3) and each part keeps its own `lang`. An `aria-label` could carry
+  only one. The `hi.json` value is the one Hindi string in that file so far.
+- **Where.** From `tablet` (668) up, in the header's right frame, left of Apply. **PROVISIONAL:**
+  Aditya has not decided the spot; moving it is one call site. Below `tablet` it moves into the menu
+  drawer, after the nav (the 390 row has no room: wordmark, theme trigger, Apply and three icon
+  buttons already fill it). Header variant: `text-h6`, 28 high, `px-2`; drawer variant: the menu's
+  link style, `text-label`. Both `text-text-secondary`, hover `text-text-primary`, `150ms ease`,
+  no underline, no transform.
+- **Focus.** The switch is a soft navigation, but it remounts the whole tree under
+  `[locale]/layout.tsx` (the header element is a new node afterwards), so nothing held in a component
+  reaches the new page. The page being left writes the target locale to `sessionStorage`
+  (`nid:language-switch`); the new page's switch reads it once and focuses `<main>`, as a menu link
+  does. In the drawer the switch closes the menu without MainMenu's `focusNextMain`: that waits for a
+  pathname change, which a language switch never makes, and would have fired on the next unrelated
+  navigation.
+- **Byte-identical with the flag off, two traps.** (1) The messages are serialized into every page,
+  so `[locale]/layout.tsx` leaves the `LanguageSwitch` namespace out of the client provider unless
+  `HINDI`. (2) The header slot shares Apply's child position in one fragment. As a sibling slot of
+  its own, even rendering `false`, it moved the Accessibility button to a new index and changed its
+  `useId` (`_R_beaivb_` became `_R_feaivb_`, the panel's `id`/`aria-controls`) on every page: the
+  first flag-off build differed in all 96 `.html` files for that reason alone. The drawer slot comes
+  last in its parent, so nothing after it shifts.
+- **The locale cookie.** next-intl writes `NEXT_LOCALE` from the browser when a locale-changing
+  link is clicked. It decides nothing (`localeDetection: false`, above). Left on: `localeCookie: false`
+  in `routing.ts` would change every page, since the cookie config is serialized into the props of
+  every next-intl `Link` in the payload.
+
+### Verified, the switch (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `779f681`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), every `[locale]` route `●` or `○`, `/api/revalidate` the one
+  `ƒ`. No `cookies()`/`headers()` added.
+- **Browser** (Playwright, `next start`): the header switch is visible at 1440, 1024 and 768 and
+  hidden at 390, where the drawer has it; `href` `/hi/about` on `/en/about` and `/en/about` on
+  `/hi/about`, `/hi` on `/en`; `hreflang` and the label's `lang` as above; hover changes the colour,
+  transition 150ms. Keyboard: Tab reaches it in 4 presses at 1440 and 768 (skip link, wordmark,
+  theme trigger, switch), 17 through the drawer at 390; Enter switches (soft navigation), the new
+  page's `<html lang>` follows, focus is on `#main-content` and the next Tab lands on the page's
+  first link inside `<main>`; from the drawer the menu ends closed and body scroll unlocked. No
+  console errors on `/en/about`, `/hi/about`, `/en`, `/hi/programmes/bdes`.
+- **Not done**: a LIVE build, and `verify:a11y` (the switch adds no heading, landmark or clamp).
+  Devanagari renders in the system fallback until the font stacks get one (above).
