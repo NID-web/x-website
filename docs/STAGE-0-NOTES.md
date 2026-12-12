@@ -9128,7 +9128,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
-| 8 Home tiles with no CMS section (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
+| 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
 | Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
@@ -9178,10 +9178,11 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
   until §130).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
-- Home: the 8 tiles with no CMS source (study, national-importance, drawing-dialogues, campuses,
-  shifting-paradigms, faculty, research, young-designers; kmc was here until §134, and alumni,
-  pride, academic and director until §138), and the statement until the CMS sends one of 60
-  characters or fewer.
+- Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
+  national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
+  alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
+  shifting-paradigms until §141), and the statement until the CMS sends one of 60 characters or
+  fewer.
 - Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
@@ -10296,6 +10297,42 @@ builds checking for a CMS call with no language, for no visible change.
 - **Not done here**: a LIVE build, which needs the CMS. Sohrab's run is to follow, with the flag on
   and off. Expect `REQUESTS` en and hi close to equal, and `UNPUBLISHED` the same in both.
 
+### Merged with `main` again (12 Dec 2026)
+
+`origin/main` at `cf5ef37` (§141) merged into the branch. One file conflicted, `getHome.ts`, at
+both of its `Promise.all`s:
+
+- main's two page documents (Research & Publications, Campuses) are `pageDocument(slug, locale)`
+  beside KMC's and the Director's, and its workshop list (`WORKSHOP_LIST`) is
+  `cmsFetch(…, isContentItems, locale)` beside the alumni, pride and calendar lists, the way
+  those three went in last time. No path builds its own `lang`; main's
+  `/public/content/home?lang=…` is the branch's `cmsFetch("/public/content/home", …, locale)`.
+- §141's "No `lang`" line now says client.ts adds it.
+
+§141's other half, Programmes' rail (`subPagesFrom: "menu"`) and its children's band
+(`siblingBandFrom: "menu"`), reads `navigation.header` from each page's own document, which is
+already fetched in the page's language (as §139's did). Nothing else on main calls the CMS, and
+the merge touches no component, heading, landmark or clamp, so `verify:a11y` was not re-run.
+
+### Verified, the second merge (12 Dec 2026)
+
+`tsc` and `npm run lint` clean. Every build FIXTURE, in a scratch copy, never the repo's `.next/`:
+
+- **Flag off against `main`** (`cf5ef37`), by the comparison above: 94 pages, the route table,
+  the prerender manifest's 99 routes, the app-path manifest and the routes manifest identical.
+  Visible HTML identical on **95 of 96** pages; the 96th is again
+  `/en/programmes/bdes/animation-film-design`, its Typekit preconnect after the metadata (the
+  accepted exception). Payloads identical on **478 of 478** `.rsc` files with row order, row ids
+  and the `localeCookie` dedup normalised (`/en/programmes/bdes` moves which link carries the
+  inline `localeCookie`). Byte for byte, 394 of 574, as at the first merge.
+- **Flag on**: 188 pages (en 94, hi 94), every `/en` page with its `/hi` twin and none unpaired,
+  in the files and the prerender manifest; every `[locale]` route `●`, `/api/revalidate` the one
+  `ƒ`. `/hi` carries `<html lang="hi">`. No Hindi page links an `/en` page except through its
+  `hreflang` alternate and the language switch.
+- **Not done here**: a LIVE build. The new requests to look for in its summary: two more
+  documents (`research-publications`, `campuses`) and one more list (`contentType=workshop`)
+  per language, each under `REQUESTS` en and hi.
+
 ## 137. Key info from the CMS `facts`
 
 **Confirmed 11 Dec 2026 (Sharmila):** the key-info rail beside the hero comes from the document's
@@ -10493,7 +10530,8 @@ slugs are CMS-owned pages.
   `studyBand()` stays as the FIXTURE build's band.
 - **/study** uses `subPagesFrom: "menu"`; its `subPagesKey` is gone. **Nothing else changed**:
   Programmes' menu children (eight, Integrated Masters and Industry & Online among them) differ from
-  its board's rail, and that is waiting on the backend. Adopting the menu there is one config line.
+  its board's rail, and that was waiting on the backend. Sharmila's rule settled it: since §141
+  /programmes and its CMS-owned children read the menu too.
 
 ### Static markers
 
@@ -10559,3 +10597,116 @@ under `next start` (Playwright, 1440 and 390): /en/about/campuses/ahmedabad and 
 are pixel-identical; every `<img>` on those and on /en has the same `width`, `height`, style and box,
 the footer logos included. /en differs only in the KMC tile's spines, a new random set on every load
 (§134).
+
+## 141. More Home tiles and Programmes' rail from the CMS
+
+**The backend's rule** (Sharmila, 11 Dec 2026): Home's tiles are plug and play, so the front end
+picks which CMS source feeds each tile, as §138 did for four of them. Four more had a CMS source and
+still showed static copy (red dots): Research & Publications, Campuses and the two workshop cards.
+A fifth, National Importance, has one that does not fit the tile, and stays static. The same day's
+rule for rails (§139) now covers Programmes.
+
+### The tiles
+
+| Tile | Source | Fills |
+|---|---|---|
+| `research` (overlay media card) | the `research-publications` document, through `pageDocument()`: /research's own request and cache entry | title = `title`, photo = `thumbnail` |
+| `campuses` (overlay media card, arch) | the `campuses` document, the same way (/about/campuses') | the same |
+| `drawing-dialogues`, `shifting-paradigms` (flip cards) | `/public/content-items?contentType=workshop&isFeatured=true&limit=2` (`WORKSHOP_LIST`) | the first card the list's first record, the second its second, in the API's order: title = `title`, flip body = `heroText`, photo = `thumbnail`, overline = `contentType.displayName`, href (and the flip's CTA) = `itemPath(slug)` |
+
+- **Adapters** (`home-adapters.ts`): `pageCardFrom` and `workshopCardFrom`, pure, as §138's. The
+  page cards keep the static tile's href, placement and arch; their titles are the board's words
+  ("Research & Publications", "Campuses"). The workshop cards are the first tiles whose href and
+  overline are the record's: the card is whichever workshop is featured, so its link and its type
+  have to follow it. `WORKSHOP_CARDS` is the flip cards in page order, read from `HOME_TILES`.
+- **No date** on the workshop cards: a workshop record sends no `eventDates` (`null`, asked of the
+  backend), and the board's date ("Oct 30 & 31 2026") never stands under a CMS title. The dates are
+  in the flip body's own words for now.
+- **A photo is required** on all four: an overlay card has no designed state without one, and the
+  flip card's front is its photo. Refused by `toMediaAsset` (no alt fallback: a page's or event's
+  title does not describe the picture), or not served (`mediaExists`), and the tile is not drawn.
+  An unpublished page document, an empty list, or a list shorter than the cards, likewise:
+  `<tile>(<reason>, not drawn)`, and the tiles after it move up a cell (§138). A workshop record
+  with no `heroText` keeps its card and does not turn over, rather than show the static body.
+- **Requests**: the two documents in getHome's first `Promise.all` beside KMC's and the Director's,
+  the list in the second beside the portraits'. The documents carry `cms:doc:research-publications`
+  and `cms:doc:campuses`; the list `cms:list:content-items` and `cms:type:workshop`. Each in
+  the page's language: getHome passes its `locale` and client.ts adds `lang` (§136).
+
+### National Importance stays static
+
+Its source would be the `nid-act` document: serif = `title` ("NID Act, Rules, Ordinances And
+Statutes", six words to the board's four), sub = `heroText` (129 characters to the board's 59).
+`SerifLockup` sets one word per line. Measured with those strings in the tile's own markup
+(Playwright against `main`'s LIVE build):
+
+| Width | Board's strings | The CMS's strings |
+|---|---|---|
+| 390 | fits | six serif lines; the sub's last line touches the disc's edge |
+| 1024 | fits, 309 × 309 | **the tile grows to 309 × 324**: the disc turns oval and drags row 2 with it |
+| 1280 | fits | the sub's third line runs past the disc's edge at both ends |
+| 1440 | fits | the same |
+
+So the tile stays as it is, marked, with no request and no adapter. It needs a title of four or
+five short words and a one-line summary, which is the editors' to write, or a designer's call on a
+different lockup.
+
+### What each tile says (11 Dec)
+
+| Tile | Title | Fits |
+|---|---|---|
+| `research` | "Research & Publications" (the board's), photo "research-landing-hero-1.jpg" | yes: two lines at 1024–1440, one at 390; square |
+| `campuses` | "Campuses" (the board's), photo "campuses-hero-1.jpg", arch kept | yes |
+| `drawing-dialogues` | "Drawing Dialogues: Calibration and Celebration of Drawing in Design" (67 characters; board "Drawing Dialogues", 17), overline "Workshop" (the board's), body the record's 139-character heroText | yes: three lines at 1024, two at 390, 1280 and 1440; the tile stays square, and the flipped face's body is not clipped at any width |
+| `shifting-paradigms` | "Shifting Paradigms: Design Education Next" (41; board "Shifting Paradigms", 18), overline "Workshop" (the board's was "Call for Papers"), body the record's 127-character heroText | yes: one line at 390, two elsewhere; the same |
+
+Both workshop thumbnails are wide banners (1112 × 401 and 1111 × 400) with their text baked in,
+so the square crop cuts the lettering at the edges ("ctober 30-31, 2026", "…to 31 August 2"). They
+show as sent, as other CMS images do (§131); an editor's fix (a square image, or a focal point,
+§140).
+
+### Programmes' rail and its children's band
+
+- **/programmes**: `subPagesFrom: "menu"` replaces `subPagesKey: "static"`. The `static` list still
+  feeds the Programmes cards (`section-programmes-list`), exactly as before: the rail never consumed
+  it, because it turned it down.
+- **`siblingBandFrom: "menu"`** on the six CMS-owned children whose band was `programmesBand()`:
+  B.Des, M.Des, Ph.D, FDP, International & Collaborative and Curriculum Objectives.
+  `programmesBand()` stays as the FIXTURE build's band and the band of the three fixture-only
+  children (CTL, Resources, Industry & Online), which have no document to read a menu from.
+- **The menu on 11 Dec is not the one this change was written against.** Its Programmes children:
+  Curriculum Objectives, Integrated Masters Programmes, M.Des, Ph.D, FDP, Industry & Online
+  Programmes, International & Collaborative (orderIndex 1, 2, 3, 5, 6, 7, 8). **B.Des is not in it**
+  (orderIndex 4 is missing, in the home document's menu and in every page's). Integrated Masters
+  (`integrated-masters-programmes`) and Industry & Online (`industry-and-online-programmes`, no
+  longer `yet-to-confirm-…`) have no route here, and drop with `dropped slug … (no path)`.
+
+| | /programmes rail | "More in Programmes" (e.g. M.Des) |
+|---|---|---|
+| Before (`main`) | the fixture's six, static, red dot: B.Des, M.Des, Ph.D, FDP, Industry & Online, International (`subPages(api lacks /programmes/industry-online)`) | the fixture's (`programmesBand`), static |
+| After | the menu's five, under the menu's labels: Curriculum Objectives, Master of Design (M.Des.), Doctor of Philosophy (PhD) in Design, Faculty Development Programme, International & Collaborative Programmes (`subPages←menu(5)`) | the menu's, minus the page: four on M.Des, Ph.D, FDP, International and Curriculum Objectives (`siblingBand←menu(4)`); **none on B.Des** (`siblingBand: bachelor-of-design has no parent in the menu, band empty`) |
+
+**B.Des's absence is the CMS's to fix** (the header menu has the same gap): adding it to the menu
+under Programmes restores it to the rail, to every sibling band, and B.Des's own band. No fixture
+link fills in (§127, §139). Integrated Masters and Industry & Online join once they have a route.
+
+### Verification (11 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour:
+exit 0, 189 pages, every `[locale]` route `●`/`○`, 255 documents fetched, 0 failed. **STATIC 71
+content boxes on 26 pages → 67 on 26** (the four tiles); **NAV 233 on 178 pages → 226 on 178**
+(/programmes' rail and six bands); `REMOVED 31 on 16 pages` and `GATE 97` unchanged (`main` built
+in the same worktree the same hour). The `[cms] home:` line: `api=hero(no still (no altText); film
+from api),academic(4 rows),news(featured 1 + latest 2),alumni(sujata-keshavan),drawing-dialogues(
+drawing-dialogues-calibration-and-celebration-of-drawing-in-design),pride(lakshmi-murthy),campuses,
+shifting-paradigms(shifting-paradigms-design-education-next),director,research,kmc(set 100, count
+10),seo · static=statement(text is 288 chars, max 60),study(no api section),national-importance(no
+api section),faculty(no api section),young-designers(no api section)`. /programmes:
+`api=…,subPages←menu(5),section:curriculum,section:list(5) · static=contacts(api empty)`. The same
+build with `NEXT_PUBLIC_STATIC_MARKERS=on` under `next start` (Playwright, 390, 1024, 1280 and
+1440): the four tiles show the CMS's content with no `data-static`, each stays square with no text
+outside it and no clipped box, the grid keeps its columns, and the only tall row is row 2, at
+§138's heights (356 / 313 / 336, the calendar). National Importance, Statement, Study, Faculty and
+Young Designers carry their markers. /en/programmes' rail lists the five with no marker on the
+page but the curriculum column's structure mark, and the Programmes cards are the five they were;
+/en/programmes/mdes' band lists four, linked, and its one `data-static` is the back link.
