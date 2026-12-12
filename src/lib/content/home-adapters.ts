@@ -1,7 +1,8 @@
 // What the CMS can feed on Home, one pure function per unit: an API section
 // (the home document's hero and film), a content-items list (the news rows,
-// §88; the portraits and the academic calendar, §138), or another page's
-// document (the KMC shelf, §134; the Director's quote, §138) in, the tile's
+// §88; the portraits and the academic calendar, §138; the two workshop cards,
+// §141), or another page's document (the KMC shelf, §134; the Director's
+// quote, §138; Research & Publications and Campuses, §141) in, the tile's
 // content and copy out — or the reason the tile is not drawn, or the reason
 // to keep the static one. A tile the CMS learns to serve is a new function
 // here and its request in getHome.
@@ -285,4 +286,44 @@ export function directorFrom(api: PublicContentResponse, tile: Tile<"quote">): T
     copy,
     notes: "rejected" in avatar ? [`avatar: ${avatar.rejected}`] : avatar.notes,
   };
+}
+
+/** A media card that is a page's own card (§141): Research & Publications and
+ *  Campuses read the document of the page they link to. Title its `title`,
+ *  photo its `thumbnail`, as sent. The photo is the card — an overlay card has
+ *  no designed state without one — so a refused photo means no tile. The href,
+ *  placement and arch are the static tile's. Whether the photo serves is
+ *  getHome's check. */
+export function pageCardFrom(api: PublicContentResponse, tile: Tile<"mediaCard">): TileFill<"mediaCard"> {
+  const title = api.title?.trim() ? api.title : "";
+  if (!title) return { omit: "no title" };
+  const photo = toMediaAsset(api.thumbnail);
+  if ("rejected" in photo) return { omit: `photo: ${photo.rejected}` };
+  const { copy, put } = bag(tile.id);
+  return { tile: { ...tile, media: photo.asset, titleKey: put("title", title) }, copy, notes: photo.notes };
+}
+
+/** A workshop card (the two flip cards) from its place in the featured
+ *  workshop list (§141): the first card is the first record, in the API's
+ *  order. Title `title`, flip body `heroText`, photo `thumbnail`, overline the
+ *  type's `displayName`, all as sent; the card and its flip CTA both link the
+ *  record's article. No date: a workshop record has no `eventDates` (asked of
+ *  the backend), and the board's date never stands under a CMS title. No
+ *  record, or a refused photo, means no tile. With no heroText the card does
+ *  not turn over, rather than show the static body under the CMS's title. */
+export function workshopCardFrom(item: CardRef | undefined, tile: Tile<"mediaCard">): TileFill<"mediaCard"> {
+  if (!item) return { omit: "no record at its place in the list" };
+  if (!item.title.trim()) return { omit: `${item.slug}: no title` };
+  const photo = toMediaAsset(item.thumbnail);
+  if ("rejected" in photo) return { omit: `${item.slug} photo: ${photo.rejected}` };
+  const { copy, put } = bag(tile.id);
+  const href = itemPath(item.slug);
+  const next: Tile<"mediaCard"> = { ...tile, media: photo.asset, titleKey: put("title", item.title), href };
+  delete next.date;
+  if (item.contentType.displayName.trim()) next.overlineKey = put("overline", item.contentType.displayName);
+  else delete next.overlineKey;
+  const body = item.heroText?.trim() ? item.heroText : undefined;
+  if (body) next.flip = { bodyKey: put("body", body), ...(tile.flip?.cta ? { cta: { ...tile.flip.cta, href } } : {}) };
+  else delete next.flip;
+  return { tile: next, copy, notes: [item.slug, ...(body ? [] : ["no heroText, no flip"]), ...photo.notes] };
 }

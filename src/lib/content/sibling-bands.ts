@@ -31,7 +31,9 @@ export const ABOUT_BAND_PARENT = NEWS_EVENTS.derived.backNav?.label ?? "About NI
 /** "More in Programmes": the /programmes rail — the six programme pages, in its
  *  order — minus `path`. Curriculum Objectives is not in the rail, so its band
  *  is all six. An unbuilt one (Industry & Online) is withheld by the gate, and
- *  appears when its page ships. */
+ *  appears when its page ships. The FIXTURE build's band, and the fixture-only
+ *  children's (CTL, Resources, Industry & Online) in LIVE: the CMS-owned ones
+ *  read it from the header menu (`siblingBandFrom`, §141). */
 export function programmesBand(path: string): DerivedPageContext["siblingBand"] {
   return PROGRAMMES.derived.subPageLinks
     .filter((link) => link.href !== path)
