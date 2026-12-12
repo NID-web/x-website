@@ -10142,6 +10142,8 @@ show as sent, as other CMS images do (§131); an editor's fix (a square image, o
   (orderIndex 4 is missing, in the home document's menu and in every page's). Integrated Masters
   (`integrated-masters-programmes`) and Industry & Online (`industry-and-online-programmes`, no
   longer `yet-to-confirm-…`) have no route here, and drop with `dropped slug … (no path)`.
+  (**Since §142** Integrated Masters has one, `/programmes/integrated-masters`, and is in the rail,
+  every band and the cards; only Industry & Online still drops.)
 
 | | /programmes rail | "More in Programmes" (e.g. M.Des) |
 |---|---|---|
@@ -10150,7 +10152,8 @@ show as sent, as other CMS images do (§131); an editor's fix (a square image, o
 
 **B.Des's absence is the CMS's to fix** (the header menu has the same gap): adding it to the menu
 under Programmes restores it to the rail, to every sibling band, and B.Des's own band. No fixture
-link fills in (§127, §139). Integrated Masters and Industry & Online join once they have a route.
+link fills in (§127, §139). Integrated Masters and Industry & Online join once they have a route
+(Integrated Masters did, §142).
 
 ### Verification (11 Dec 2026)
 
@@ -10172,3 +10175,79 @@ outside it and no clipped box, the grid keeps its columns, and the only tall row
 Young Designers carry their markers. /en/programmes' rail lists the five with no marker on the
 page but the curriculum column's structure mark, and the Programmes cards are the five they were;
 /en/programmes/mdes' band lists four, linked, and its one `data-static` is the back link.
+
+## 142. Integrated Masters page
+
+**NID's decision** (12 Dec 2026): the Integrated Masters programme (IMPD) replaces B.Des. The B.Des
+page stays until the current B.Des students graduate. The backend reflects it (NID-backend
+`4b9ac42`, 11 Dec): `integrated-masters-programmes` is a published `programme` record, in the header
+menu under Programmes where B.Des was (orderIndex 2) and in the Programmes page's `static` list.
+B.Des is out of the menu, but its page and disciplines stay, and Integrated Masters' "About" links to
+it. The front end builds only routes it knows, so until now the slug dropped everywhere with
+`dropped slug … (no path)` (§141).
+
+### What the front end does
+
+- **Route** `/programmes/integrated-masters`, a hand-made page with B.Des's `SecondaryTemplate`
+  setup: `backFallback="/programmes"`, `heroPlaceholder={false}`, the Apply section's LINK as the
+  filled button. Registered as every Programmes child is: `PAGE_ID`/`PATH` and
+  `PATH_BY_CMS_SLUG` (`pages.ts`), `BUILT_ROUTES`, `FIXTURES`, the static markers' file name, and
+  a FIXTURE menu row after Curriculum Objectives (`nav-content.ts`, which also gives the back link
+  its name). `sitemap.json` is the Figma architecture and is not edited (as CTL and Resources, §103,
+  §104).
+- **`PAGE_CONFIG`**: `slug: "integrated-masters-programmes"`, `siblingBandFrom: "menu"` (§141),
+  `appendText` (§130). "About" block 1 is the standfirst, as on B.Des; the rest of About (its
+  one-line text and the LINK block whose `referencedItem` is `bachelor-of-design`, a page link to
+  `/programmes/bdes`) opens the page under About's title; the four "Integrated Masters in …"
+  sections follow in CMS order, each under its own title. Three end with the CMS's placeholder
+  "Content need to be provided or added by NID", shown as sent.
+- **Apply**: the fixture's `section-integrated-masters-apply` is an empty slot with B.Des's rule
+  (`textTitle: "Apply", linkBlocks: true`). Empty, it renders in neither build. The rail's Apply
+  button (`APPLY`, `getPage.ts`) takes `{ linkIn: "Apply" }` with **no** `href`: the CMS's own LINK,
+  or no button. `href` became optional for this; B.Des, M.Des and Ph.D keep theirs, unchanged.
+- **The fixture** (`programme-integrated-masters.ts`) is the skeleton only: the CMS title, About
+  block 1 as the FIXTURE build's standfirst, no hero, no key info, the empty Apply slot. Nothing in
+  it is B.Des's, so no B.Des text, image, fact row or discipline card can reach this page in either
+  build. The CMS's sections are not copied into it: with no rule of their own they would be removed
+  in LIVE and counted under REMOVED, for content the page shows.
+- **What the document does not send** (12 Dec): `hero` `[]`, `thumbnail` null, `facts` `[]`,
+  `heroText` empty, `detail.faculties` `[]`. The page renders without each: no hero, no key info,
+  no "Faculties & Disciplines". `DISCIPLINES` and `KEY_INFO` (`getPage.ts`) are not extended; the
+  B.Des/M.Des discipline mechanism is untouched.
+- **B.Des** is unchanged: its `<main>` is byte-identical to `main`'s (LIVE), still with no band
+  (`bachelor-of-design has no parent in the menu`), and it is added back nowhere.
+
+### Where it appears
+
+All four follow from the route, with no other change:
+
+| Where | After (LIVE, 12 Dec) |
+|---|---|
+| Header menu, Programmes | Curriculum Objectives, **Integrated Masters Programmes**, Master of Design (M.Des.), Doctor of Philosophy (PhD) in Design, Faculty Development Programme, International & Collaborative Programmes |
+| /programmes rail | the same six (`subPages←menu(6)`) |
+| /programmes cards | Bachelor of Design (B.Des.), Master of Design (M.Des.), **Integrated Masters Programmes**, Doctor of Philosophy (PhD) in Design, Faculty Development Programme, International & Collaborative Programmes (`section:list(6)`). The new card has no photo and no summary: the record sends no thumbnail (`1 thumbnail rejected (no media)`) and no heroText, an editor's fix |
+| "More in Programmes" | five on M.Des, Ph.D, FDP, International, Curriculum Objectives and Integrated Masters (`siblingBand←menu(5)`); none on B.Des |
+
+Only Industry & Online (`industry-and-online-programmes`) still drops, here and in the chrome's
+`menu dropped` list. One new CMS request: `/public/content/integrated-masters-programmes` (DOCUMENTS
+255 → 256).
+
+### Verification (12 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build on this Mac against the CMS of the hour,
+`main` built the same hour: exit 0, 185 → 186 pages, `/en/programmes/integrated-masters` `●`;
+**STATIC 67 content boxes on 26 pages**, **REMOVED 31 on 16 pages** and **GATE 97 links** unchanged
+(GATE's page count 181 → 182); **NAV 226 on 178 pages → 227 on 179** (the new page's back link; menu
+bands are not marked, §139). The page's line: `api=title,intro,keyInfo←facts(0),seo,publishedAt,
+siblingBand←menu(5),appended:"About"(after the standfirst) + 1 link block,appended:"Integrated
+Masters in Design for Digital Futures (DDF)",appended:"Integrated Masters in Textile, Apparel,
+Lifestyle and Accessory Design",appended:"Integrated Masters in Industrial Design",appended:
+"Integrated Masters in Spatial Experience Design" · static=hero(api empty),contacts(api empty),
+section:masters-apply(no api section titled "Apply"),backNav · siblingBand: dropped slug
+industry-and-online-programmes (no path) · unused api sections: none`. `<main>` against `main`'s
+build: B.Des byte-identical; M.Des, Ph.D and FDP differ only by the Integrated Masters row in their
+band; /programmes by the rail row and the card. The same build with `NEXT_PUBLIC_STATIC_MARKERS=on`
+under `next start` (Playwright, 1440 and 390): the page lays out as B.Des does (title in columns
+1–2, back link in column 4, standfirst in columns 2–3, section titles in column 1, the B.Des link in
+column 4 of About, the standfirst clamped behind "See more" at 390 as B.Des's is), one `<h1>`, one
+contentinfo, and its one `data-static` is the back link.

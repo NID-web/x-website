@@ -57,6 +57,7 @@ export const BUILT_ROUTES = [
   "/programmes/curriculum-objectives",
   "/programmes/fdp",
   "/programmes/industry-online",
+  "/programmes/integrated-masters",
   "/programmes/international",
   "/programmes/mdes",
   "/programmes/mdes/[discipline]",

@@ -49,6 +49,10 @@ export const MENU_SECTIONS: NavSection[] = [
     title: "Programmes",
     links: [
       { label: "Curriculum Objectives", href: "/programmes/curriculum-objectives" },
+      // B.Des's successor, in the CMS menu's place for it; not in the Figma
+      // architecture (STAGE-0-NOTES §142). The B.Des row stays for the FIXTURE
+      // build: the LIVE menu is the CMS's, which no longer lists B.Des.
+      { label: "Integrated Masters Programmes", href: "/programmes/integrated-masters" },
       { label: "Bachelor of Design", href: "/programmes/bdes" },
       { label: "Master of Design", href: "/programmes/mdes" },
       { label: "Ph.D", href: "/programmes/phd" },
