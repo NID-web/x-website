@@ -18,6 +18,7 @@ import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/history";
 
@@ -62,6 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? page.intro?.slice(0, 160),
+    ...localeAlternates(PATH),
   };
 }
 

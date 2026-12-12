@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { SecondaryTemplate } from "@/components/sections/SecondaryTemplate";
 import { facultyMemberPath } from "@/lib/content/faculty-views";
 import { facultyIndex, getFacultyMember } from "@/lib/content/getFaculty";
+import { withCmsLang } from "@/lib/api/lang";
+import { localeAlternates } from "@/i18n/alternates";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -13,15 +15,21 @@ type Params = { params: Promise<{ slug: string }> };
 // directory's views (§82).
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  return (await facultyIndex()).map((slug) => ({ slug }));
+// Outside a page render, so the list's language is given (lang.ts, §136).
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return withCmsLang(params.locale, async () => (await facultyIndex()).map((slug) => ({ slug })));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const response = await getFacultyMember((await params).slug);
+  const { slug } = await params;
+  const response = await getFacultyMember(slug);
   if (!response) return {};
   const { page } = response;
-  return { title: page.seoTitle ?? page.title, ...(page.seoDescription ? { description: page.seoDescription } : {}) };
+  return {
+    title: page.seoTitle ?? page.title,
+    ...(page.seoDescription ? { description: page.seoDescription } : {}),
+    ...localeAlternates(facultyMemberPath(slug)),
+  };
 }
 
 /** A faculty member on the secondary template: their portrait and key info in

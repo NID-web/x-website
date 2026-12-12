@@ -8,15 +8,22 @@ import { IconButton } from "@/components/spine/IconButton";
 import { ThemeSwitcher } from "@/components/header/ThemeSwitcher";
 import { AccessibilityButton } from "@/components/header/AccessibilityButton";
 import { MainMenu } from "@/components/header/MainMenu";
+import { LanguageSwitch } from "@/components/header/LanguageSwitch";
+import { useHeaderLabel } from "@/components/header/labels";
+import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
+import { PILL_LINK } from "@/components/header/pill";
 
 /**
  * Site header component.
- * Sticky header with bilingual/compact wordmark, theme switcher, apply button, and drawer navigation.
+ * Sticky header with bilingual/compact wordmark, theme switcher, apply button
+ * (the language switch, an icon, in its place when the build has Hindi), and
+ * drawer navigation.
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const label = useHeaderLabel();
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +69,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         <div className="flex flex-1 items-center">
           <Link
             href="/"
-            aria-label="National Institute of Design — home"
+            aria-label={label("home")}
             className="inline-flex items-center no-underline"
           >
             <span className="hidden tablet:inline-flex">
@@ -83,22 +90,30 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Link
-            href={APPLY_HREF}
-            // Admissions has no page yet; the menu's rule applies.
-            prefetch={false}
-            className={clsx(
-              "inline-flex h-7 items-center rounded-pill bg-surface-page px-3",
-              "font-primary text-h6 text-text-secondary no-underline",
-              "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+          {/* With Hindi the language switch takes Apply's place, at every
+              width, and Apply moves to the top of the menu drawer (decided
+              11 Dec 2026, STAGE-0-NOTES §136). Without it, Apply as before.
+              Both stay in this one fragment, Apply as its second child: a slot
+              of their own moves every control after them to a new index, so
+              the Accessibility panel's useId changed, and with the flag off
+              every page's HTML with it. */}
+          <>
+            {HINDI && <LanguageSwitch />}
+            {!HINDI && (
+              <Link
+                href={APPLY_HREF}
+                // Admissions has no page yet; the menu's rule applies.
+                prefetch={false}
+                className={PILL_LINK}
+              >
+                Apply
+              </Link>
             )}
-          >
-            Apply
-          </Link>
+          </>
           <AccessibilityButton />
           <IconButton
             icon="search"
-            label="Search"
+            label={label("search")}
             size="small"
             // Search index is Stage 5 — the control is present but inert.
             onClick={() => {}}
@@ -106,7 +121,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
           <IconButton
             ref={menuToggleRef}
             icon={menuOpen ? "close" : "menu"}
-            label={menuOpen ? "Close menu" : "Main menu"}
+            label={label(menuOpen ? "closeMenu" : "mainMenu")}
             size="small"
             expanded={menuOpen}
             controls={menuId}

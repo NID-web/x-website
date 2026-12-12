@@ -16,6 +16,7 @@ import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/
 import { ARROW_CHARS } from "@/lib/content-model";
 import { liveRuntime, logDetail, report, runtimeFailure, strictBuild } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
+import { hasTranslationOf } from "@/lib/api/lang";
 import { toMediaAsset } from "@/lib/api/media";
 import {
   isContentItems,
@@ -437,7 +438,7 @@ type ArticleKey =
 
 /** An article or event page: the PageResponse, plus the detail links the rail
  *  draws as buttons (the model has no slot for a page-level link, §33). */
-export type ArticleResponse = PageResponse & { railLinks: RailLink[]; staticSlots?: StaticSlots };
+export type ArticleResponse = PageResponse & { railLinks: RailLink[]; staticSlots?: StaticSlots; hasTranslation?: boolean };
 
 function toArticle(
   api: PublicContentResponse,
@@ -696,5 +697,5 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
   const staticSlots: StaticSlots = {};
   // markStatic: a fixture article is its fixture, whole; an event's back link is BackNav's (§85).
   markStatic(staticSlots, [...(api || !fixture ? [] : ["*"]), ...(events ? ["backNav"] : [])], "fixture");
-  return { ...gated.response, railLinks: response.railLinks, staticSlots: staticSlotsOf(path, staticSlots, { ...gated.response, railLinks: response.railLinks }) };
+  return { ...gated.response, railLinks: response.railLinks, ...hasTranslationOf(api), staticSlots: staticSlotsOf(path, staticSlots, { ...gated.response, railLinks: response.railLinks }) };
 });

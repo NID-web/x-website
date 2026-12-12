@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { routing } from "@/i18n/routing";
+import { HINDI, routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Header } from "@/components/header/Header";
 import { PatternShimmer } from "@/components/home/PatternShimmer";
@@ -13,6 +13,9 @@ import { getSiteChrome } from "@/lib/content/getSiteChrome";
 import { HeadShell } from "../head-shell";
 import "../globals.css";
 import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
+
+const HINDI_ONLY = new Set(["LanguageSwitch", "MainMenu", "Header"]);
+const SERVER_ONLY = new Set(["Campus"]);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -34,7 +37,18 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const messages = await getMessages();
+  // The messages are serialized into every page, so a namespace a client
+  // component does not read must not reach the client (STAGE-0-NOTES §136).
+  // HINDI_ONLY: the switch, the drawer's Apply and the header's labels, read
+  // only when the build has Hindi (with the flag off the header renders its
+  // English literals, src/components/header/labels.ts). SERVER_ONLY: read by
+  // server code alone. Filtered, not respread, so every other namespace keeps
+  // its order and the English-only payload its bytes.
+  const messages = Object.fromEntries(
+    Object.entries(await getMessages()).filter(
+      ([ns]) => !SERVER_ONLY.has(ns) && (HINDI || !HINDI_ONLY.has(ns)),
+    ),
+  );
   const t = await getTranslations("Accessibility");
   // A fetch in a layout is fine — every route stays static. cookies()/headers()
   // would not be (CLAUDE.md, Rendering).

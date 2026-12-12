@@ -15,7 +15,8 @@ import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems, isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
 import { ACADEMIC_CALENDAR_LIST, calendarFromItems } from "@/lib/content/academic-calendar";
-import { campusName } from "@/lib/content/campus-names";
+import { campusName, campusNames } from "@/lib/content/campus-names";
+import { HINDI } from "@/i18n/routing";
 import type { RailLink } from "@/lib/content/editorial";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { disciplineIndex } from "@/lib/content/getDiscipline";
@@ -79,6 +80,7 @@ import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { logDetail, report } from "@/lib/api/build-mode";
+import { hasTranslationOf } from "@/lib/api/lang";
 import { cmsOnly, hasContent } from "@/lib/content/cms-only";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
@@ -196,7 +198,8 @@ const DISCIPLINES: Record<string, { level: ProgrammeLevel; section: string }> = 
 // The rail's Apply button (a filled Cta, the events rail's `apply` link). Only
 // a real URL renders it: the CMS's own LINK block in its "Apply" section (B.Des
 // §130, M.Des and Ph.D §132), else the fixture's.
-// The header's Apply points at /study/admission (APPLY_HREF, nav-content.ts),
+// The site's Apply (the header's, or the drawer's with Hindi, §136) points at
+// /study/admission (APPLY_HREF, nav-content.ts),
 // the page that explains admissions; these buttons go straight to the portal.
 const APPLY: Record<string, { href: string; linkIn?: string }> = {
   "/programmes/bdes": { href: ADMISSIONS_URL, linkIn: "Apply" },
@@ -225,7 +228,10 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
 
 /** What a page render gets: the model's response, plus the rail's filled
  *  buttons, which the model has no page-level slot for (editorial.ts). */
-export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots };
+/** `hasTranslation` is the CMS document's (§136): present only when one
+ *  arrived, false when a Hindi page is English throughout. Beside the content
+ *  model, not in it: content-model.ts is the backend contract. */
+export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots; hasTranslation?: boolean };
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -362,6 +368,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...response,
     ...(page.groupedItems ? { groupedItems: page.groupedItems } : {}),
     ...(applyUrl ? { railLinks: [{ key: "apply" as const, url: applyUrl }] } : {}),
+    ...hasTranslationOf(api),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
   };
 });
@@ -409,8 +416,10 @@ async function withProgrammeParts(
   const rows = KEY_INFO[path];
   if (rows && (api || out.page.keyInfo.length === 0)) {
     const t = await getTranslations("KeyInfo");
+    // No await for the campus names in an English-only build (campus-names.ts).
+    const nameOf = HINDI ? await campusNames() : campusName;
     const keyInfo: LabelValue[] = rows.flatMap((row) => {
-      const value = row.key === "campus" ? campusName(row.campus) : row.value;
+      const value = row.key === "campus" ? nameOf(row.campus) : row.value;
       return value ? [{ label: t(row.key), value }] : [];
     });
     if (api) {

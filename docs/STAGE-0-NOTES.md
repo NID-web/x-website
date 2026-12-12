@@ -9795,6 +9795,544 @@ Stage 1 "for the day it is honoured".
 - No other page sends `lang` yet. For Hindi, every call adds it in the same language (the guide's
   rule), which changes every URL and so every cache key.
 
+## 136. Hindi groundwork: every page under /hi behind a build flag, every CMS request in the page's language
+
+**Decided 11 Dec 2026 (Sohrab).** The site can render every page in Hindi at `/hi/...`. No visible
+design work yet beyond a language switch (below, added the same day): no "not yet in Hindi"
+notice, no Devanagari font. The backend
+contract (frontend-api-guide §2.10, cms-guide §11.2): every public API takes `?lang=en|hi` (anything
+else is a 400, §135); text with no Hindi comes back in English; slugs, links, images, dates and the
+response shape are the same in both languages; a page response adds `language` and `hasTranslation`,
+site-config adds `languages`.
+
+### The flag
+
+`NEXT_PUBLIC_HINDI=on` adds `"hi"` to `routing.locales` (`src/i18n/routing.ts`). It is inlined at
+build: changing it takes a rebuild. Off, unset or anything else builds the English-only site. On
+Vercel it is set for **Preview** only; Production stays off until Hindi ships.
+
+`localeDetection: false`: the URL decides the language. An unprefixed path goes to `/en` whatever
+Accept-Language or the `NEXT_LOCALE` cookie says (checked with `next start`: `/` and `/about` with
+`Accept-Language: hi-IN` and `NEXT_LOCALE=hi` both 307 to `/en…`). `alternateLinks: false`:
+next-intl's own `Link` header would point x-default at the unprefixed path; hreflang comes from page
+metadata instead (below). Neither option changes the English-only build: with one locale, detection
+always resolved to `en` and next-intl sent no `Link` header.
+
+### `lang` on every CMS request, added in one place
+
+`client.ts`'s `cmsFetch` and `cmsFetchPage` add `lang=<locale>` to every path before the cache, so
+the language is in the URL, the `unstable_cache` key, the per-worker memo and the §71 build cache's
+key. Callers never write `?lang=`: a path that already has one throws. The language
+(`src/lib/api/lang.ts`) is, in order:
+
+1. an explicit `lang` argument;
+2. a `withCmsLang(locale, …)` scope (`AsyncLocalStorage`), for code outside a page render that
+   reaches the CMS through loaders: the five `generateStaticParams` that read a list (articles,
+   faculty members, labs, B.Des and M.Des disciplines), each given its parent's `locale`;
+3. the render's `[locale]` root param (`next/root-params`).
+
+`next/root-params` throws inside `unstable_cache`, so the lookup sits in `cmsFetch`, outside the
+cache, and nothing inside a `cmsCached` load relies on it. The one nested load, the published index,
+passes its language explicitly. React `cache()` is keyed by the path with its language, because one
+Hindi render asks for some documents in both (its own document in Hindi, the index in English).
+
+Explicit languages: `getSiteChrome(locale)` and `getHome(locale)` pass theirs to every request (the
+locale is their `cache()` key, so `getSiteChrome("en")` cannot return Hindi); the Sitemap reads the
+chrome in the render's locale (it read `routing.defaultLocale`, which would have put English footer
+labels on `/hi/sitemap`). In English the URLs gain `?lang=en` where they had none. Home and the chrome
+already sent it (§135); the KMC document, which sent none, now sends it with them.
+
+`renderMemo` under `next dev` was one value per process; it is now one per language, or the first
+language visited would serve both. Per render in a build and on a server, unchanged.
+
+**Tags stay language-free.** `tagsFor` reads the pathname and `contentType`, never `lang`. Checked
+for the home document, a page document, two lists, site-config and contact-details: the tags with
+`?lang=en`, `?lang=hi` and no `lang` are identical. One webhook call refreshes both languages.
+
+### Publication is per page
+
+`publishedIndex()` reads English only. A page is published or not in both languages at once, and a
+Hindi document with no Hindi text comes back in English, title included, so it 404s or lacks a title
+exactly when the English one does. The route gate reads the index, so it is English too. Documents and
+lists are fetched in the page's language: a Hindi page's own document and every list it reads ask
+for `lang=hi`. The cost in a LIVE build with the flag on: every document and list twice, plus the
+English index the Hindi pages share. Media HEADs are per file, so once.
+
+### `hasTranslation`
+
+`language` and `hasTranslation` are on `PublicContentResponse` (optional, checked by the guard when
+present), `languages` on `SiteConfig`. `hasTranslation` rides beside the page in `PageData`
+(`getPage`, `getDiscipline`, `getFacultyMember`) and `ArticleResponse`, never in the content model
+(`design/tokens/content-model.ts` is the backend contract, unchanged). It is set only when a document
+arrived, so FIXTURE results are unchanged. Nothing reads it yet. A "not yet available in Hindi" notice
+would. Home, the faculty directory, the awards gallery and the archive do not carry it.
+
+### Messages, metadata, sitemaps
+
+- `messages/hi.json` has `en.json`'s keys, translated (below, "Hindi messages, dates and digits";
+  until then a copy of `en.json`). `scripts/lint-messages.mjs`,
+  part of `npm run lint`, fails when a locale file's keys differ from `en.json`'s (missing, extra, or
+  a string in one and a group in the other). Tested with a key removed and one added: both named, exit 1.
+- With two locales, every indexable page's metadata has `alternates.languages`: `en`, `hi`, and
+  `x-default` on the `/en` page (`src/i18n/alternates.ts`, `localeAlternates`). Applied in
+  `secondaryMetadata`, `facultyMetadata` and every page's own `generateMetadata`. Not on `/swatch`
+  (noindex). With one locale it returns nothing, so the English-only `<head>` is unchanged. **The URLs
+  are relative**: there is no `metadataBase`, and Next leaves relative alternates as paths. Search
+  engines want absolute URLs: set `metadataBase` to the launch domain before Hindi ships.
+- There is no machine sitemap (§106: no `app/sitemap.ts`, still on the "Before launch" list). The
+  HTML Sitemap exists in both languages, `/en/sitemap` and `/hi/sitemap`, each linking its own
+  language's pages through next-intl's `Link`.
+- FIXTURE builds with the flag on render the fixture's English under `/hi`.
+
+### The build summary
+
+`PAGES` and the `[slug]` route lines count per language when there are two; `DOCUMENTS` counts per
+`lang`; a new `REQUESTS` line counts every request that reached the CMS by `lang`, media HEADs
+separately. The one `GET` with no `lang` is `next.config.ts`'s media-host probe of the home document,
+which is not a page's request. `verify-redirects.mjs` reads every locale named on routing.ts's
+`locales:` line, now that the line is a conditional.
+
+The summary's other lines (`GATE`, `STATIC`, `REMOVED`, `UNPUBLISHED`) are keyed by route without
+the locale: with the flag on, a Hindi page's report replaces its English page's, and they count one
+language.
+
+### Verified (11 Dec 2026)
+
+`tsc` and `npm run lint` clean. FIXTURE builds in scratch copies, never the repo's `.next/`:
+
+- **Flag off against `main` (`194111e`)**: exit 0, 94 pages each. The route table, the prerender
+  manifest's 99 routes and the app-path manifest identical. Under the R normalisation (§127),
+  **95 of 96** prerendered `.html` files identical. The 96th, `/en/programmes/bdes/animation-film-design`,
+  differs in one place: its `<link rel="preconnect" href="https://use.typekit.net">` sits after the
+  metadata instead of before `<title>`. The same tags, in a different order. Deterministic: main
+  against a second main build, and this branch against a second build of itself, are 96 of 96 each.
+  The preconnect's place already varies by page (before `<title>` on 15 of 93 pages in main, 14
+  here): it depends on whether a page's metadata resolves before React flushes the shell. The likely
+  cause is the extra async step `cmsFetch` takes to read the language, on the one page whose FIXTURE
+  metadata goes through a `cmsFetch`. **Accepted (Sohrab, 11 Dec 2026).** The alternative,
+  skipping the language lookup in FIXTURE, would stop FIXTURE builds catching a CMS call made with
+  no language, which the flag-on build is what proved.
+- **Flag on**: exit 0, 188 pages (en 94, hi 94), every `/en` route has its `/hi` twin; every
+  `[locale]` route `●` or `○`, `/api/revalidate` the one `ƒ`. `/hi/*` pages carry `<html lang="hi">`,
+  their links point at `/hi/...`, and every page but `/swatch` has the three alternates.
+- **LIVE with the flag on**: not run here (the CMS is not reachable from the sandbox). Sohrab's run
+  to follow: `REQUESTS` should show en and hi close to equal, and `UNPUBLISHED` the same as an
+  English-only build.
+
+### The language switch
+
+`src/components/header/LanguageSwitch.tsx`, rendered only when the build has Hindi (`HINDI &&` at
+both call sites, so with the flag off the element is not in the tree at all). A next-intl `Link`
+with `locale` set to the other language and `href` the current pathname through `normalise()`:
+next-intl's pathname has no locale segment, so `/en/about` links to `/hi/about` and back, `/en` to
+`/hi`. A link, not a button: it navigates. Query string and hash are not carried. No page reads a query
+string (the faculty directory's views are paths, §82, so they carry over), and `useSearchParams`
+would need a Suspense boundary on every static page.
+
+- **Label.** *Since replaced by the अ/A icon, the endonym now visually hidden (below, "The switch
+  as an icon").* The other language's endonym, in its own language: `<span lang="hi">हिंदी</span>` on
+  English pages, `<span lang="en">English</span>` on Hindi ones, `hrefLang` on the link. The
+  endonyms are constants in the component, not messages: the same word on every page. The
+  accessible name is the endonym followed by a visually hidden sentence in the page's language
+  (`LanguageSwitch.name`: "Read this page in Hindi" / "यह पृष्ठ अंग्रेज़ी में पढ़ें"), so the visible
+  label starts the name (WCAG 2.5.3) and each part keeps its own `lang`. An `aria-label` could carry
+  only one. Every value in that file is Hindi now (below, "Hindi messages, dates and digits").
+- **Where.** In Apply's place in the header, at every width (below, "The switch replaces Apply").
+  Until then it sat left of Apply from `tablet` up and in the drawer below it; that first spot was
+  provisional.
+- **Focus.** The switch is a soft navigation, but it remounts the whole tree under
+  `[locale]/layout.tsx` (the header element is a new node afterwards), so nothing held in a component
+  reaches the new page. The page being left writes the target locale to `sessionStorage`
+  (`nid:language-switch`); the new page's switch reads it once and focuses `<main>`, as a menu link
+  does.
+- **Byte-identical with the flag off, two traps.** (1) The messages are serialized into every page,
+  so `[locale]/layout.tsx` leaves the `LanguageSwitch` namespace out of the client provider unless
+  `HINDI`. (2) The header slot shares Apply's child position in one fragment. As a sibling slot of
+  its own, even rendering `false`, it moved the Accessibility button to a new index and changed its
+  `useId` (`_R_beaivb_` became `_R_feaivb_`, the panel's `id`/`aria-controls`) on every page: the
+  first flag-off build differed in all 96 `.html` files for that reason alone.
+- **The locale cookie.** next-intl writes `NEXT_LOCALE` from the browser when a locale-changing
+  link is clicked. It decides nothing (`localeDetection: false`, above). Left on: `localeCookie: false`
+  in `routing.ts` would change every page, since the cookie config is serialized into the props of
+  every next-intl `Link` in the payload.
+
+### Verified, the switch (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `779f681`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), every `[locale]` route `●` or `○`, `/api/revalidate` the one
+  `ƒ`. No `cookies()`/`headers()` added.
+- **Browser** (Playwright, `next start`): the header switch is visible at 1440, 1024 and 768 and
+  hidden at 390, where the drawer has it; `href` `/hi/about` on `/en/about` and `/en/about` on
+  `/hi/about`, `/hi` on `/en`; `hreflang` and the label's `lang` as above; hover changes the colour,
+  transition 150ms. Keyboard: Tab reaches it in 4 presses at 1440 and 768 (skip link, wordmark,
+  theme trigger, switch), 17 through the drawer at 390; Enter switches (soft navigation), the new
+  page's `<html lang>` follows, focus is on `#main-content` and the next Tab lands on the page's
+  first link inside `<main>`; from the drawer the menu ends closed and body scroll unlocked. No
+  console errors on `/en/about`, `/hi/about`, `/en`, `/hi/programmes/bdes`.
+- **Not done**: a LIVE build, and `verify:a11y` (the switch adds no heading, landmark or clamp).
+  Devanagari renders in the system fallback until the font stacks get one (above).
+
+### The switch replaces Apply
+
+**Decided 11 Dec 2026 (Sohrab).** With Hindi on, the language switch takes the Apply button's place
+in the header, at every width, phones included, and Apply moves into the menu drawer. Why: the
+first spot split the switch in two, in the header from `tablet` up and at the bottom of the drawer on
+phones, where a reader who cannot read the page has to find the menu first. The 390 row has room for
+one pill beside the theme trigger and the three icon buttons, not two (measured below). Of the two
+controls, the language is the one a reader needs before anything else on the page; Apply is one
+destination among the menu's. With the flag off nothing changes: Apply in the header, no switch.
+
+- **Header.** *The switch has since left the pill for an icon (below, "The switch as an icon").*
+  The switch in Apply's pill: `h-7`, `rounded-pill`, `bg-surface-page`, `px-3`,
+  `text-h6`, `text-text-secondary`, hover `bg-surface-raised`, `150ms ease`, colour only. The class
+  is one constant, `PILL_LINK` (`src/components/header/pill.ts`), used by the header's Apply, the
+  switch and the drawer's Apply; with the flag off it is exactly the string Apply rendered before.
+  The switch and Apply stay in the one fragment, Apply its second child, `HINDI &&` and `!HINDI &&`,
+  so no control after them changes index (the `useId` trap above).
+- **Drawer.** The drawer's copy of the switch is gone. Apply is the first item after the close row,
+  above the menu sections: the same `APPLY_HREF`, `prefetch={false}`, `PILL_LINK` with `-ml-3` so the
+  label lines up with the section titles. A link in the drawer, so it closes the menu and sends focus
+  to the new page's `<main>` like every menu link. Its label is a message, `MainMenu.apply`
+  ("Apply" / "आवेदन करें"), so it reads in the page's language; the header's flag-off Apply keeps its
+  literal, which is what keeps the flag-off pages unchanged. The `MainMenu` namespace is left out of
+  the client messages with the flag off, as `LanguageSwitch` is. Nothing in the drawer takes a
+  `useId`, so the new slot before the sections shifts nothing.
+
+### Verified, the switch in Apply's place (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `209b040`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), every `[locale]` route `●` or `○`, `/api/revalidate` the one
+  `ƒ`.
+- **Browser** (Playwright, `next start`, a fresh page per check): the switch is in the header at 1440,
+  1024, 768 and 390, and in the drawer nowhere. Apply is not in the header. 28 high, radius 24, hover
+  fill `surface/page` to `surface/raised`, transform `none` before and after, transition 150ms. At
+  390 the row fits with the 12px gap intact: `हिंदी` is 51 wide, `English` 76. At 320 the Hindi page's
+  compact mark (16–50) still clears the theme trigger (62). **The trigger is off centre below
+  `tablet`, as it already was:** at 390 Apply put its centre 26px left of the header's (169 against
+  195, `209b040`); the switch puts it 9px left on English pages (186) and 34px on Hindi ones (161,
+  since `English` is the wider label). From 768 up it is on 384 exactly in every case: the side
+  frames are equal only while the right one's content is narrower than half the row.
+- **Keyboard**: header Tab order at 1440 and 390, both languages: skip link, wordmark, theme trigger,
+  switch, Accessibility, Search, Main menu. Enter on the switch: `/en/about` to `/hi/about` and back,
+  `<html lang>` follows, focus on `#main-content`, the next Tab lands on the page's first link. The
+  drawer at 390: Close menu, Apply ("Apply" / "आवेदन करें", `/en|hi/study/admission`), then the
+  sections; Enter on Apply navigates, the drawer ends closed and inert, body scroll unlocked, focus on
+  the new page's `#main-content`. No console errors.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).
+
+### The switch as an icon
+
+**Decided 11 Dec 2026 (Sohrab).** The header's switch is now an icon, the same in both languages:
+a Devanagari अ at the top left and a Latin A, smaller, at the bottom right, their boxes overlapping
+on the diagonal, the common language glyph. It replaces the text pill (`हिंदी` / `English`).
+
+- **The glyph.** `language` in `Icon.tsx`, a FILLED glyph in a 24×24 viewBox, `currentColor`,
+  like `arrow-arc-left` and `document`. The letters are path outlines, not `<text>`: a `<text>`
+  अ renders only if the visitor has a Devanagari font, which the site does not load yet. Outlines
+  read with fonttools from two OFL 1.1 fonts, taken from npm into a scratch folder and not added as
+  dependencies: अ from Noto Sans Devanagari Medium (500, `@fontsource/noto-sans-devanagari`
+  5.3.2), 13 units high from (1, 2); A from Jost SemiBold (600, `@fontsource/jost` 5.3.1), 10.5
+  high to (23, 22). Jost stands in for Futura PT, which is not OFL. The weights were picked from six
+  rendered candidates at 16px beside `search` and `person-arms-spread`: at these sizes every stem
+  comes out near 2 units (अ's stem 2.0, its headline 1.7; A's legs 2.1, crossbar 1.6), the stroke
+  of `search`. The ink does not touch: A's apex sits right of अ's stem.
+- **The control.** Still a link (it navigates), drawn as an icon button `size="small"`:
+  `IconButton.tsx` now exports `iconButtonClass(size, tone)` and `ICON_SIZE`, which `IconButton`
+  itself uses, so the switch cannot drift from Accessibility and Search. 24×24, `p-1`, a 16px
+  icon, `text-icon-quaternary`, hover `bg-accent-quaternary`, `150ms`, the focus ring.
+  `IconButton`'s class string is unchanged byte for byte.
+- **The name.** No visible text, so the name is visually hidden text, not an `aria-label` (which
+  could carry only one `lang`): the endonym in its own language first (`<span lang="hi">हिंदी</span>`
+  on English pages, `<span lang="en">English</span>` on Hindi ones), then `LanguageSwitch.name` in
+  the page's. `hrefLang` stays. `title` is the target language's endonym, a hover hint. Being
+  shorter than the name, it may also be read out as the link's description.
+- **Where.** The same fragment slot as before, Apply its second child (the `useId` trap above).
+  `PILL_LINK` stays: the header's flag-off Apply and the drawer's Apply still use it.
+- **The theme trigger is centred at 390 now**, in both languages: the right frame holds four 24px
+  buttons whatever the language, and they fit inside half the row. The trigger's centre is 195
+  against a header centre of 195. With the pill it was 9px left (English) and 34px left (Hindi).
+
+### Verified, the switch as an icon (11 Dec 2026)
+
+`tsc`, `npm run lint` clean. FIXTURE builds in scratch copies against `3d94eff`:
+
+- **Flag off**: 94 pages, the route table identical, and **574 of 574** prerendered files (96
+  `.html`, 478 `.rsc`) identical with the build id and chunk names normalised. Nothing else
+  normalised.
+- **Flag on**: 188 pages (en 94, hi 94), `/api/revalidate` the one `ƒ` route.
+- **Browser** (Playwright, `next start`, a fresh page per check, `/en/about` and `/hi/about`, 1440
+  and 390): the switch is 24×24 with a 16×16 icon, on the same row and pitch as Accessibility and
+  Search (32px apart), and its class equals Search's. Hover fills `accent/quaternary`, the colour
+  stays, transform `none`, transition 150ms. The name is "हिंदी, Read this page in Hindi" on English
+  pages and "English, यह पृष्ठ अंग्रेज़ी में पढ़ें" on Hindi ones; `title` `हिंदी` / `English`;
+  `hreflang` `hi` / `en`. The icon takes the theme's icon colour in terracotta light and indigo dark.
+- **Keyboard**: the header Tab order at 1440 (English) and 390 (Hindi): skip link, wordmark, theme
+  trigger, switch, Accessibility, Search, Main menu. The focus ring is 2px solid `border/strong`,
+  offset 2. Enter switches, `<html lang>` follows, focus lands on `#main-content`. No console
+  errors.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed). The browser
+  checks ran on Playwright's chromium 1255. 1.62.1 asks for 1234, and something outside this work
+  had removed that from the shared browser cache, so `npm run verify:a11y` will want
+  `npx playwright install chromium-headless-shell` first.
+
+### Hindi messages, dates and digits
+
+**11 Dec 2026 (Sohrab).** Every value in `messages/hi.json` is Hindi. Keys, ICU placeholders and
+plurals are as in `en.json` (checked: 133 keys, the same placeholders in each). The register is
+formal, government style, as nid.edu and GIGW sites write. **These are drafts, not approved.**
+`Claude outputs/hi-strings-review.csv` (key, English, Hindi draft, note; UTF-8 with a BOM so Excel
+shows the Devanagari) goes to Ravi/NID. 70 of its 133 rows carry a note on something to confirm.
+
+- **Names as NID's own Hindi writes them**, read from the Hindi pages of the last LIVE build
+  (history, KMC, admission, the programme pages): एनआईडी; राष्ट्रीय डिज़ाइन संस्थान; बैचलर ऑफ डिज़ाइन
+  (बी.डेस.), मास्टर ऑफ डिज़ाइन (एम.डेस.), पीएच.डी., with the full stops; डिज़ाइन with the nukta; परिसर,
+  संकाय, पूर्व छात्र, ज्ञान प्रबंधन केंद्र, एकीकृत डिज़ाइन सेवाएँ, शैक्षणिक कैलेंडर, संगोष्ठी, सुगम्यता;
+  the chandrabindu plural (सेवाएँ, not सेवाएं). Event is आयोजन, so कार्यक्रम stays for academic
+  programmes, as the CMS has it.
+- **What the messages do not reach.** The menu's section titles are the CMS's (the FIXTURE menu is
+  English). The theme names (Kiln, Lantern, Loom, Circuit, Threshold, Confluence) stay English in
+  both languages: the backend treats them as the same in both, and the review sheet asks NID to
+  decide. The FIXTURE build's page text, fixture dates included, is English. The header's labels and
+  the campus names were hard-coded English until the change below ("The header's labels and the
+  campus names").
+- **Overlines and Devanagari.** Tracking and uppercase are off on Hindi pages (below, ":lang(hi)").
+
+**Dates** go through next-intl's `createFormatter` (`formatterFor` in `src/i18n/format.ts`), pinned
+to `Asia/Kolkata` as before. Each part (day, month, year) is formatted on its own and assembled in
+`src/lib/content/format.ts`, because the boards set an order no locale's default gives. The Hindi
+month names come from the locale (जुलाई, फ़रवरी, अक्टूबर).
+
+- The card date is day first in Hindi, "23 जुलाई 2026", as NID's Hindi writes dates ("7 अप्रैल
+  1958" on the history page). English keeps "July 23 2026".
+- The archive's two-digit day comes from `day: "2-digit"`, not from padding, so it would follow
+  Devanagari digits too.
+- The formatter is not the request config's: a `timeZone` or `formats` set there is serialized into
+  every page's client provider, which would change the English pages.
+
+**Digits are Latin for now**, pending NID's answer. `NUMBERING_SYSTEM = "latn"` in
+`src/i18n/format.ts` is the one switch: `"deva"` turns every formatted date and number Devanagari.
+It covers the dates above and the numbers that go through `formatNumber`: the seat counts (a
+discipline's key info, and "{count} सीटें" on the B.Des/M.Des cards) and the Accessibility panel's
+spoken text size. It does not cover:
+
+- digits typed into messages or CMS text ("4 वर्ष", "2.5 वर्ष", the CMS's "1958");
+- the news archive's year headings. `yearInIndia` is Latin on purpose, because it is the grouping key
+  and is built without a locale. Devanagari digits there would need the headings formatted where the
+  locale is known.
+
+**The extra-await trap, again.** The first flag-off build differed in 6 of 574 files: the B.Des page
+and its discipline page, with the same text but the RSC rows in a different order. The cause was an
+`await getLocale()` added to `GroupedCards` and `getDiscipline` to format the seat count. Even inside
+an existing `Promise.all` it moved when React flushed those rows. Both now read
+`HINDI ? await getLocale() : routing.defaultLocale`. With one locale the locale can only be the
+default, so the English-only build takes no extra await. The next flag-off build was 574 of 574.
+
+### Verified, Hindi messages (11 Dec 2026)
+
+`tsc` and `npm run lint` clean (lint-messages: 133 keys in both files).
+
+The new date code was checked against the old `formatToParts` code in English, once every 37 hours
+from 2024 to 2026 (about 700 instants). `formatDate`, `formatArchiveDate`, `formatEventDate` and
+`yearInIndia` gave identical output.
+
+FIXTURE builds ran in scratch copies, never the repo's `.next/` (which holds the LIVE build):
+
+- **Flag off against `69be01a`**: 94 pages and an identical route table. **574 of 574** prerendered
+  files (96 `.html`, 478 `.rsc`) were identical, with the build id and chunk names normalised. The
+  client chunk holding the Accessibility panel changes, because its announcement now formats the
+  size; the chunk-name normalisation covers that.
+- **Flag on**: 188 pages (en 94, hi 94), with `/api/revalidate` the one `ƒ` route. On `/hi`, the news
+  cards read "23 जुलाई 2026", the archive "19 मई 2026", and a discipline's key info "सीटें 19". The
+  `/en` pages keep "July 23 2026".
+- **Screenshots**: header, menu drawer, footer and Accessibility panel, saved in
+  `Claude outputs/hi-screenshots/` (git-ignored). Taken with Playwright against `next start`, a fresh
+  page per shot, reduced motion, `/hi/about` at 1440 and 390. The text-size step announces "पाठ का
+  आकार 125%". No console errors. Devanagari renders in the system fallback face, as above.
+- **Not done**: a LIVE build with the new messages, and `verify:a11y`. No heading, landmark or clamp
+  changed: some strings are longer, but no clamp holds a message.
+
+### The header's labels and the campus names
+
+**11 Dec 2026 (Sohrab).** Two new namespaces in both message files, at the end of each:
+
+- `Header`: the wordmark link's name ("National Institute of Design — home"), the theme picker
+  ("Theme", "Choose a theme", "Light", "Dark", "Learn more about the themes"), "Search", "Main
+  menu", "Close menu" and the drawer's "Menu". Read by four client components (`Header`,
+  `ThemeSwitcher`, `ThemeMenu`, `MainMenu`) through one hook, `useHeaderLabel`
+  (`src/components/header/labels.ts`).
+- `Campus`: Ahmedabad, Gandhinagar, Bengaluru (अहमदाबाद, गांधीनगर, बेंगलुरु). Read on the server
+  only, by `campusNames()` (`campus-names.ts`), wherever a campus is named: the B.Des/M.Des cards'
+  meta line, a discipline's and a programme's key info, a faculty member's key info, and the faculty
+  directory's campus groups.
+
+**How the English-only build stays identical.** Every namespace in `en.json` is serialized into
+every page through the client provider. `[locale]/layout.tsx` now filters the client messages. The
+`HINDI_ONLY` namespaces (`LanguageSwitch`, `MainMenu`, `Header`) go to the client only when the
+build has Hindi. The `SERVER_ONLY` one (`Campus`) never goes. The layout filters rather than
+respreads, so every other namespace keeps its order. With the flag off the header renders
+`labels.ts`'s English literals, which must say what `en.json`'s `Header` group says: the flag-on
+English pages read the messages. Their keys are tied by type to `en.json`'s, their values by that
+comment. The campus names follow the locale's pattern (`src/i18n/format.ts`):
+`HINDI ? await campusNames() : campusName`, so the English-only build takes no extra await.
+
+The wordmark's own `aria-label` ("National Institute of Design", `Wordmark.tsx`) is still English.
+The link's name overrides it, so a screen reader does not announce it in the header.
+
+### `:lang(hi)`: no tracking, no uppercase
+
+**11 Dec 2026 (Sohrab).** These rules are independent of the Devanagari face. Devanagari joins its
+letters along the headline (शिरोरेखा), and letter-spacing opens gaps in it: the footer's "संपर्क"
+and "सहयोग" read as separate letters (seen in the screenshots above). In `globals.css`, unlayered:
+
+- `html:lang(hi)` sets all 23 `--nid-type-*-tracking` tokens to `normal`. Every text style reads
+  its tracking through `var()` from these tokens, so this covers them all in one place, the 0 ones
+  too, in case a style gains tracking later. The selector is 0,1,1, above the tokens' `:root` 0,1,0.
+  The tokens are never redeclared in a media query. The wordmark's `tracking-tight` is a Tailwind
+  value, not a token, so it stays: the mark is the same in both languages.
+- `:lang(hi)` on `.uppercase`, `.nid-label-overline` and `.nid-label-button` sets
+  `text-transform: none`. Uppercase does nothing to Devanagari, but on a Hindi page it would still
+  capitalise the Latin in it. Unlayered, so it beats `uppercase` in `@layer utilities`.
+
+Neither rule matches anything on an English page: the `/en` footer overline still computes `1.92px`
+and `uppercase`.
+
+### Verified, labels and `:lang(hi)` (11 Dec 2026)
+
+`tsc` and `npm run lint` clean (lint-messages: 146 keys in both files). `npm run verify:tokens`:
+PASS 667. It builds into the repo's `.next/`, which replaced the LIVE build held there: rebuild LIVE
+to read the CMS's Hindi pages again. FIXTURE builds in scratch copies:
+
+- **Flag off against `a177eda`**: 94 pages, the route table identical, **574 of 574** prerendered
+  files identical with the build id and chunk names normalised. The first comparison was 573:
+  `/en/programmes/resources.html` had its Typekit preconnect at a different place. HEAD's own two
+  builds disagreed on that page in the same way, and against HEAD's second build all 574 matched.
+  The preconnect race above is not deterministic on every page, so a single differing preconnect
+  needs a second baseline build before it counts.
+- **Flag on**: 188 pages (en 94, hi 94), `/api/revalidate` the one `ƒ` route.
+- **Browser** (Playwright, `next start`, a fresh page per check, `/hi/about` at 1440 and 390):
+  - The header reads "राष्ट्रीय डिज़ाइन संस्थान — मुखपृष्ठ", "थीम", "खोजें", "मुख्य मेनू".
+  - The drawer is "मेनू", its nav "मुख्य मेनू", and both close controls "मेनू बंद करें".
+  - The theme list is "थीम चुनें", with six "हल्का" buttons, and its link reads "थीमों के बारे में
+    अधिक जानें".
+  - The footer overline computes `letter-spacing: normal`, `text-transform: none`.
+  - The Hindi discipline page's campus row reads अहमदाबाद.
+  - No console errors. Screenshots of the header, menu, footer, Accessibility panel and theme menu
+    are in `Claude outputs/hi-screenshots/`.
+- **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).
+
+### Merged with `main` (11 Dec 2026)
+
+`origin/main` at `383ecbd` (§137–§140) merged into the branch. Four files conflicted, both sides
+kept in each:
+
+- `types.ts`: the page guard checks `language`/`hasTranslation` and `facts`.
+- `getHome.ts`: main's four new requests (§138: the alumni and pride lists, the academic calendar
+  list, the Director's document) are in getHome's `Promise.all`s with getHome's explicit `locale`,
+  like its other requests. `lang` comes from client.ts; no path builds its own. `/study`'s calendar
+  request (getPage) reads the render's root param, and both resolve to the same URL, so they still
+  share one cache entry.
+- `getPage.ts`: both sides' imports.
+- These notes: §136, then §137–§140. §138's "No `lang`" line and the same comment in
+  `academic-calendar.ts` now say client.ts adds it.
+
+Nothing else on main called the CMS. §139's rail and band read `navigation.header` from the page's
+own document, which is already fetched in the page's language.
+
+### Equal to `main`: the §69/§127 comparison, not byte-for-byte
+
+**Decided 11 Dec 2026 (Sohrab).** With the flag off, "the build equals main" means the comparison
+of §69 and §127: the route table and manifests identical, the visible HTML identical (the scripts
+removed), and the flight payload identical once row order and row ids are ignored (the
+`localeCookie` dedup and `T` rows read by length included). A byte-for-byte comparison of the
+`.rsc` files no longer holds, and it is not to be chased.
+
+Why: `cmsFetch` and `cmsFetchPage` await `cmsLang()`, which awaits the `[locale]` root param. That
+is one more async step on every CMS call, FIXTURE included. It changes when React flushes some
+rows, for example the viewport `<meta>` row, which arrives before the body's rows instead of after.
+The rows are the same; their order and ids are not. This was already the case at the branch's first
+commit. The earlier "574 of 574" results above compared each step with the previous step, and the
+first comparison against main used the §69 method. Byte for byte, the last pre-merge commit
+(`32038da`) against its base (`194111e`) differs in the same 180 files as the merge does against
+main. An experiment in a scratch copy skipped the lookup in `cmsFetch` with the flag off. That gave
+511 of 574, so other awaits on the branch add to it as well. Removing them all would stop flag-off
+builds checking for a CMS call with no language, for no visible change.
+
+### Verified, the merge (11 Dec 2026)
+
+`tsc` and `npm run lint` clean. Every build was FIXTURE, in scratch copies, never the repo's
+`.next/`:
+
+- **Two `main` baselines** (`383ecbd`): **574 of 574** byte-identical to each other (build id and
+  chunk names normalised).
+- **Flag off against both baselines**: 94 pages, the route table, the prerender manifest's 99
+  routes and the app-path manifest identical. The visible HTML is identical on **95 of 96** pages.
+  The 96th, `/en/programmes/bdes/animation-film-design`, has its Typekit preconnect after the
+  metadata, which is the accepted exception above. The payloads are identical once row order and ids
+  are ignored. Byte for byte, 394 of 574 files are identical: 60 pages, each `.html`, `.rsc` and
+  `_full.segment.rsc`, differ in row order or ids only (above).
+- **Flag on**: 188 pages (en 94, hi 94); every `/en` route has its `/hi` twin and none is unpaired;
+  every `[locale]` route `●` or `○`, `/api/revalidate` the one `ƒ`. `/hi` and `/hi/study` carry
+  `<html lang="hi">`. Home's new calendar row links `/hi/study#academic-calendar`. The only `/en`
+  links on a Hindi page are its `hreflang` alternate and the language switch.
+- **`verify:a11y`, flag off**: 27 passed, 0 failed. One `<h1>` on 95 pages, contentinfo on 93,
+  the four clamp runs on 82 each, and the Accessibility panel.
+- **`verify:a11y`, flag on (12 Dec 2026)**: 27 passed, 0 failed. One `<h1>` on 189 pages,
+  contentinfo on 186 (en 93, hi 93), the four clamp runs on 164 each (en 82, hi 82), and the
+  Accessibility panel. The first run with the fix below failed only because `/en/research/bamboo`
+  did not load within 45s, twice. That is the font kit's occasional stall (`open()` in the
+  script): served on its own, the page loaded in about 1s in both languages. The re-run passed.
+- **`verify-a11y.mjs` finds footer pages by the footer label in every `messages/*.json`.** It used
+  en.json's alone ("Services and opportunities"). A Hindi page's footer navigation is named
+  "सेवाएँ एवं अवसर", so the first flag-on run checked contentinfo on 93 pages, the English ones
+  only, and still passed. The `<h1>` and clamp checks did not depend on the label and covered
+  `/hi` (189 and 164 pages).
+- **Not done here**: a LIVE build, which needs the CMS. Sohrab's run is to follow, with the flag on
+  and off. Expect `REQUESTS` en and hi close to equal, and `UNPUBLISHED` the same in both.
+
+### Merged with `main` again (12 Dec 2026)
+
+`origin/main` at `cf5ef37` (§141) merged into the branch. One file conflicted, `getHome.ts`, at
+both of its `Promise.all`s:
+
+- main's two page documents (Research & Publications, Campuses) are `pageDocument(slug, locale)`
+  beside KMC's and the Director's, and its workshop list (`WORKSHOP_LIST`) is
+  `cmsFetch(…, isContentItems, locale)` beside the alumni, pride and calendar lists, the way
+  those three went in last time. No path builds its own `lang`; main's
+  `/public/content/home?lang=…` is the branch's `cmsFetch("/public/content/home", …, locale)`.
+- §141's "No `lang`" line now says client.ts adds it.
+
+§141's other half, Programmes' rail (`subPagesFrom: "menu"`) and its children's band
+(`siblingBandFrom: "menu"`), reads `navigation.header` from each page's own document, which is
+already fetched in the page's language (as §139's did). Nothing else on main calls the CMS, and
+the merge touches no component, heading, landmark or clamp, so `verify:a11y` was not re-run.
+
+### Verified, the second merge (12 Dec 2026)
+
+`tsc` and `npm run lint` clean. Every build FIXTURE, in a scratch copy, never the repo's `.next/`:
+
+- **Flag off against `main`** (`cf5ef37`), by the comparison above: 94 pages, the route table,
+  the prerender manifest's 99 routes, the app-path manifest and the routes manifest identical.
+  Visible HTML identical on **95 of 96** pages; the 96th is again
+  `/en/programmes/bdes/animation-film-design`, its Typekit preconnect after the metadata (the
+  accepted exception). Payloads identical on **478 of 478** `.rsc` files with row order, row ids
+  and the `localeCookie` dedup normalised (`/en/programmes/bdes` moves which link carries the
+  inline `localeCookie`). Byte for byte, 394 of 574, as at the first merge.
+- **Flag on**: 188 pages (en 94, hi 94), every `/en` page with its `/hi` twin and none unpaired,
+  in the files and the prerender manifest; every `[locale]` route `●`, `/api/revalidate` the one
+  `ƒ`. `/hi` carries `<html lang="hi">`. No Hindi page links an `/en` page except through its
+  `hreflang` alternate and the language switch.
+- **Not done here**: a LIVE build. The new requests to look for in its summary: two more
+  documents (`research-publications`, `campuses`) and one more list (`contentType=workshop`)
+  per language, each under `REQUESTS` en and hi.
+
 ## 137. Key info from the CMS `facts`
 
 **Confirmed 11 Dec 2026 (Sharmila):** the key-info rail beside the hero comes from the document's
@@ -9904,8 +10442,8 @@ records show (taxonomy term, Featured, orderIndex), not which tile sits where.
   beside `FEATURED_NEWS`) and `pageDocument` (the director, beside KMC), in every render. `tagsFor`
   tags each list `cms:list:content-items` plus `cms:type:person` or `cms:type:event`, so the
   webhook's `update` for a person or event record refreshes Home; the director's entry carries
-  `cms:doc:directors-message`. No `lang`, as `FEATURED_NEWS` (the Hindi branch adds it to every
-  request).
+  `cms:doc:directors-message`. `lang` is client.ts's, from getHome's `locale`, as for every
+  request (§136).
 - **Images** go through `toMediaAsset` with no alt fallback (a person's name does not describe the
   photograph, as the hero's still), then `mediaExists`, as the news thumbnails do.
 
@@ -10092,8 +10630,8 @@ rule for rails (§139) now covers Programmes.
   with no `heroText` keeps its card and does not turn over, rather than show the static body.
 - **Requests**: the two documents in getHome's first `Promise.all` beside KMC's and the Director's,
   the list in the second beside the portraits'. The documents carry `cms:doc:research-publications`
-  and `cms:doc:campuses`; the list `cms:list:content-items` and `cms:type:workshop`. No `lang`
-  (the Hindi branch adds it to every request).
+  and `cms:doc:campuses`; the list `cms:list:content-items` and `cms:type:workshop`. Each in
+  the page's language: getHome passes its `locale` and client.ts adds `lang` (§136).
 
 ### National Importance stays static
 

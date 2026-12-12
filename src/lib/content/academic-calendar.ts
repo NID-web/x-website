@@ -21,7 +21,8 @@ import type { CardRef } from "@/lib/api/types";
 
 /** The rows' request (§138). One path, so Home and /study share one cmsFetch
  *  memo and cache entry; it carries the `event` type and content-items list
- *  tags (cms-tags.ts). No `lang`: FEATURED_NEWS sends none either. */
+ *  tags (cms-tags.ts). No `lang`: client.ts adds it, in the page's language
+ *  (§136). */
 export const ACADEMIC_CALENDAR_LIST =
   "/public/content-items?contentType=event&taxonomyTermSlug=academic-calendar&isFeatured=true&sort=orderIndex:asc&limit=4";
 

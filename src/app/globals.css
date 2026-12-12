@@ -1009,3 +1009,46 @@ html[data-static-markers] [data-static]:hover::after {
   line-height: var(--text-caption--line-height);
   overflow-wrap: anywhere;
 }
+
+/* ---- Hindi: no tracking, no case transform (STAGE-0-NOTES §136). -----------
+   Devanagari joins its letters along the headline (शिरोरेखा): letter-spacing
+   opens gaps in it, so "संपर्क" reads as separate letters. Every text style's
+   tracking is a token, read through var() where the style is used, so zeroing
+   the tokens on the root covers every style at once, whatever the face. All
+   of them, the 0 ones too, so a style that gains tracking later is covered.
+   html:lang(hi) is 0,1,1, above the tokens' :root 0,1,0; the tokens are never
+   redeclared in a media query. The wordmark's tracking-tight is not a token
+   and stays: "NID" is Latin, and the mark is the same in both languages.
+
+   text-transform has no effect on Devanagari, but on a Hindi page it would
+   still capitalise the Latin in it (an English fallback, "NID") where the
+   Hindi beside it cannot follow. Unlayered, so it beats `uppercase` in
+   @layer utilities. Neither rule matches anything on an English page. */
+html:lang(hi) {
+  --nid-type-display-serif-card-tracking: normal;
+  --nid-type-display-serif-tracking: normal;
+  --nid-type-display-quote-tracking: normal;
+  --nid-type-home-statement-tracking: normal;
+  --nid-type-heading-1-tracking: normal;
+  --nid-type-heading-2-tracking: normal;
+  --nid-type-heading-3-tracking: normal;
+  --nid-type-heading-4-tracking: normal;
+  --nid-type-heading-5-tracking: normal;
+  --nid-type-heading-6-tracking: normal;
+  --nid-type-label-overline-tracking: normal;
+  --nid-type-label-meta-tracking: normal;
+  --nid-type-label-small-tracking: normal;
+  --nid-type-label-button-tracking: normal;
+  --nid-type-label-micro-tracking: normal;
+  --nid-type-body-large-regular-tracking: normal;
+  --nid-type-body-large-bold-tracking: normal;
+  --nid-type-body-base-regular-tracking: normal;
+  --nid-type-body-base-bold-tracking: normal;
+  --nid-type-body-base-italic-tracking: normal;
+  --nid-type-body-caption-regular-tracking: normal;
+  --nid-type-body-caption-bold-tracking: normal;
+  --nid-type-body-caption-italic-tracking: normal;
+}
+:lang(hi):is(.uppercase, .nid-label-overline, .nid-label-button) {
+  text-transform: none;
+}

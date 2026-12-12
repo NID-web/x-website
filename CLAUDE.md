@@ -153,9 +153,16 @@ collections with continuous editorial churn.
 
 ## Locales
 
-`next-intl` with a `[locale]` segment. Currently `["en"]` only. Adding Hindi is one entry
-in `src/i18n/routing.ts` plus `messages/hi.json` — plus a Devanagari fallback in the font
-stacks, since neither Futura PT nor the current body face covers the script.
+`next-intl` with a `[locale]` segment. `["en"]`, plus `"hi"` when the build sets
+`NEXT_PUBLIC_HINDI=on` (STAGE-0-NOTES §136; off or unset is the English-only site). The URL
+decides the language (`localeDetection: false`). Every CMS request carries `lang=<locale>`,
+added once in `client.ts` from the render's `[locale]` root param (`src/lib/api/lang.ts`):
+never hand-build `?lang=`, and code outside a render (`generateStaticParams`, a `cmsCached`
+load) names the language explicitly — the root param throws inside `unstable_cache`. The
+published index reads English only: publication is per page, not per language.
+`messages/hi.json` must have exactly `en.json`'s keys (`npm run lint`). Before Hindi ships:
+a Devanagari fallback in the font stacks (neither Futura PT nor the body face covers the
+script) and a `metadataBase`, so the hreflang alternates are absolute.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

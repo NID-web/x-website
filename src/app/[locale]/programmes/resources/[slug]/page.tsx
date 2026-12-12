@@ -4,6 +4,7 @@ import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/Seco
 import { getPage } from "@/lib/content/getPage";
 import { labIndex } from "@/lib/content/getResources";
 import { RESOURCES_PATH, labGroupOf, labPath } from "@/lib/content/resources";
+import { withCmsLang } from "@/lib/api/lang";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -13,8 +14,9 @@ type Params = { params: Promise<{ slug: string }> };
 // cached list, before any document is asked for.
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  return (await labIndex()).map(({ slug }) => ({ slug }));
+// Outside a page render, so the list's language is given (lang.ts, §136).
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return withCmsLang(params.locale, async () => (await labIndex()).map(({ slug }) => ({ slug })));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

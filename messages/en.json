@@ -187,5 +187,28 @@
     "reset": "Reset",
     "resetDone": "Accessibility settings reset",
     "skip": "Skip to main content"
+  },
+  "LanguageSwitch": {
+    "name": "Read this page in Hindi"
+  },
+  "MainMenu": {
+    "apply": "Apply"
+  },
+  "Header": {
+    "home": "National Institute of Design — home",
+    "theme": "Theme",
+    "chooseTheme": "Choose a theme",
+    "light": "Light",
+    "dark": "Dark",
+    "learnThemes": "Learn more about the themes",
+    "search": "Search",
+    "mainMenu": "Main menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu"
+  },
+  "Campus": {
+    "ahmedabad": "Ahmedabad",
+    "gandhinagar": "Gandhinagar",
+    "bengaluru": "Bengaluru"
   }
 }

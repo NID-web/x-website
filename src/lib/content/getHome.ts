@@ -142,25 +142,23 @@ const WORKSHOP_CARDS = HOME_TILES.filter((t) => t.kind === "mediaCard" && t.flip
 // cache(): generateMetadata and HomeGrid both call this; the merge, and its
 // log line, run once per render.
 export const getHome = cache(async (locale: string): Promise<HomeContent> => {
-  // `lang` is the backend's language parameter (en or hi, default en). It
-  // rejects any parameter it does not list with a 400, which fails a LIVE
-  // build: `?locale=` did, after the backend's Hindi release (§135).
+  // The home document in `locale` (client.ts adds `lang`, §135, §136); it is
+  // getSiteChrome's request too, so one request and one cache entry.
   // articleFeed(): the news rows link /about/news-events/[slug], and the gate
   // links only the slugs that route builds (getArticle.ts).
   // publishedIndex(): no tile links a CMS-owned page that is not published
   // (published.ts, §127).
-  // The KMC document carries no language parameter: it is the /kmc page's
-  // request, which sends none, and a query of its own would be a second request
-  // and cache entry (§134). For Hindi, pages and Home add `lang` together.
-  // The Director's document likewise (§138), and the page cards' (§141).
+  // The KMC document is the /kmc page's request in the same language, so no
+  // request of its own (§134). The Director's document likewise (§138), and
+  // the page cards' (§141).
   const [api, , , kmcDoc, directorDoc, researchDoc, campusesDoc] = await Promise.all([
-    cmsFetch(`/public/content/home?lang=${encodeURIComponent(locale)}`, isPublicContentResponse),
+    cmsFetch("/public/content/home", isPublicContentResponse, locale),
     articleFeed(),
     publishedIndex(),
-    pageDocument(KMC_SLUG),
-    pageDocument(DIRECTOR_SLUG),
-    pageDocument(PAGE_CARDS.research!),
-    pageDocument(PAGE_CARDS.campuses!),
+    pageDocument(KMC_SLUG, locale),
+    pageDocument(DIRECTOR_SLUG, locale),
+    pageDocument(PAGE_CARDS.research!, locale),
+    pageDocument(PAGE_CARDS.campuses!, locale),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -179,12 +177,12 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // cmsFetch tags each with the content-items list tag and its type's
   // (cms-tags.ts), so the webhook refreshes Home.
   const [featured, listed, alumniList, prideList, calendarList, workshopList] = await Promise.all([
-    cmsFetch(FEATURED_NEWS, isContentItems),
+    cmsFetch(FEATURED_NEWS, isContentItems, locale),
     listedItems(),
-    cmsFetch(ALUMNI_LIST, isContentItems),
-    cmsFetch(PRIDE_LIST, isContentItems),
-    cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems),
-    cmsFetch(WORKSHOP_LIST, isContentItems),
+    cmsFetch(ALUMNI_LIST, isContentItems, locale),
+    cmsFetch(PRIDE_LIST, isContentItems, locale),
+    cmsFetch(ACADEMIC_CALENDAR_LIST, isContentItems, locale),
+    cmsFetch(WORKSHOP_LIST, isContentItems, locale),
   ]);
 
   const bySource = new Map<string, Section>();

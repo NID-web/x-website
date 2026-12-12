@@ -14,12 +14,14 @@ import { Title } from "@/components/spine/Title";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { ARCHIVE_SECTION, getArchive } from "@/lib/content/getArchive";
 import { staticMark } from "@/lib/static-markers";
+import { localeAlternates } from "@/i18n/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await getArchive();
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription,
+    ...localeAlternates("/about/news-events/archive"),
   };
 }
 

@@ -7,6 +7,7 @@ import type { Theme, Appearance } from "@/lib/theme-constants";
 import { ThemeMotif } from "@/components/header/ThemeMotif";
 import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
+import { useHeaderLabel } from "@/components/header/labels";
 
 /**
  * Theme switcher dropdown: the themes a visitor can choose, one per faculty stream, each in light or dark.
@@ -21,12 +22,13 @@ function ModeButton({
   active: boolean;
   onSelect: () => void;
 }) {
+  const label = useHeaderLabel();
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={mode === "light" ? "Light" : "Dark"}
+      aria-label={label(mode)}
       className={clsx(
         "inline-flex size-6 items-center justify-center rounded-full p-1",
         "transition-colors duration-150 ease-in-out",
@@ -43,6 +45,7 @@ function ModeButton({
 
 export function ThemeMenu({ id }: { id: string }) {
   const { theme, appearance, setTheme, setAppearance } = useTheme();
+  const label = useHeaderLabel();
 
   const pick = (next: Theme, mode?: Appearance) => {
     setTheme(next);
@@ -53,7 +56,7 @@ export function ThemeMenu({ id }: { id: string }) {
     <div
       id={id}
       role="group"
-      aria-label="Choose a theme"
+      aria-label={label("chooseTheme")}
       className="flex w-71 max-h-[568px] flex-col gap-0.5 overflow-y-auto rounded-pill bg-surface-page p-2 shadow-lg ring-1 ring-border-subtle"
     >
       {VISIBLE_THEMES.map((t) => {
@@ -108,7 +111,7 @@ export function ThemeMenu({ id }: { id: string }) {
         href="/about/our-themes"
         className="mt-1 flex items-center gap-1.5 border-t border-border-faint px-3 pt-3 pb-1 font-primary text-label text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
       >
-        Learn more about the themes
+        {label("learnThemes")}
         <Icon name="arrow-up-right" className="size-4 shrink-0" />
       </Link>
     </div>

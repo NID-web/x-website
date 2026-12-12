@@ -12,6 +12,7 @@ import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
 import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/our-themes";
 
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? page.intro?.slice(0, 160),
+    ...localeAlternates(PATH),
   };
 }
 

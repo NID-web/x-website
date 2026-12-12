@@ -29,6 +29,7 @@ import { SectionRenderer, hasContent } from "@/components/sections/SectionRender
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage, type PageData } from "@/lib/content/getPage";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { localeAlternates } from "@/i18n/alternates";
 
 /** Per-page presentation the model has no field for, named by section id (the
  *  §40 / §52 precedent). */
@@ -92,6 +93,7 @@ export async function secondaryMetadata(path: string): Promise<Metadata> {
   return {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? page.intro?.slice(0, 160),
+    ...localeAlternates(path),
   };
 }
 

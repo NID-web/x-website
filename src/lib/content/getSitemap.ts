@@ -17,9 +17,8 @@
 // Only built routes (builtHref) and external links; never this page itself.
 // Dynamic children other than the labs (disciplines, faculty members,
 // articles, the campus pages) are reached through their index pages.
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
-import { routing } from "@/i18n/routing";
 import { labsInGroupOrder } from "@/lib/content/getResources";
 import { getSiteChrome } from "@/lib/content/getSiteChrome";
 import { builtHref } from "@/lib/content/links";
@@ -86,7 +85,7 @@ export async function withSitemapSections(
 
   const quick: Row[] = [];
   for (const page of UNLISTED_PAGES) if (!usedLandings.has(page.href)) keep(quick, page);
-  const [{ footer, copy }, t] = await Promise.all([getSiteChrome(routing.defaultLocale), getTranslations("Footer")]);
+  const [{ footer, copy }, t] = await Promise.all([getSiteChrome(await getLocale()), getTranslations("Footer")]);
   for (const link of [...footer.primaryLinks, ...footer.secondaryLinks]) {
     keep(quick, { label: copy[link.labelKey] ?? t(link.labelKey), href: link.href });
   }

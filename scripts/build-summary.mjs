@@ -30,11 +30,29 @@ const paging = byKey("paging", "type");
 const gates = byKey("gate", "page");
 const routes = byKey("routes", "route");
 
+// The site's languages (src/i18n/routing.ts: "hi" only with NEXT_PUBLIC_HINDI=on,
+// STAGE-0-NOTES §136). A page's is its first segment; a CMS request's is its
+// `lang` parameter, which client.ts adds to every one. A media HEAD has none.
+const LOCALES = ["en", "hi"];
+const localeOf = (route) => LOCALES.find((l) => route === `/${l}` || route.startsWith(`/${l}/`));
+const langOf = (url) => /[?&]lang=([a-z]+)/.exec(url)?.[1] ?? null;
+/** "en 94 · hi 94" for the languages present, in LOCALES order, then the rest. */
+function perLanguage(items, keyOf, rest = "other") {
+  const counts = new Map();
+  for (const item of items) {
+    const key = keyOf(item) ?? rest;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const order = [...LOCALES, ...[...counts.keys()].filter((k) => !LOCALES.includes(k)).sort()];
+  return order.filter((k) => counts.has(k)).map((k) => `${k} ${counts.get(k)}`).join(" · ");
+}
+
 // Prerendered routes, grouped by the dynamic route they came from.
-const pages = Object.entries(manifest.routes).filter(([p]) => p.startsWith("/en"));
+const pages = Object.entries(manifest.routes).filter(([p]) => localeOf(p));
+const languages = new Set(pages.map(([p]) => localeOf(p)));
 const bySrc = new Map();
-for (const [, r] of pages) {
-  if (r.srcRoute && r.srcRoute.includes("[slug]")) bySrc.set(r.srcRoute, (bySrc.get(r.srcRoute) ?? 0) + 1);
+for (const [p, r] of pages) {
+  if (r.srcRoute && r.srcRoute.includes("[slug]")) bySrc.set(r.srcRoute, [...(bySrc.get(r.srcRoute) ?? []), p]);
 }
 
 // Redirects prerendered as 308s (a fixture slug the CMS serves under its own).
@@ -79,11 +97,12 @@ if (mode === "fixture") {
 } else {
   line(`MODE       ${bad ? "LIVE — BUT FAILED (see below)" : "LIVE"} — CMS_API_URL set${required ? ", CMS required" : ""}`);
 }
-line(`PAGES      ${pages.length} prerendered`);
-for (const [src, n] of bySrc) {
+line(`PAGES      ${pages.length} prerendered${languages.size > 1 ? ` (${perLanguage(pages, ([p]) => localeOf(p))})` : ""}`);
+for (const [src, routed] of bySrc) {
   const r = routes.get(src.replace(/^\/\[locale\]/, ""));
   line(
-    `           ${src.replace(/^\/\[locale\]/, "")}: ${n} routes` +
+    `           ${src.replace(/^\/\[locale\]/, "")}: ${routed.length} routes` +
+      (languages.size > 1 ? ` (${perLanguage(routed, localeOf)})` : "") +
       (r ? ` (${r.fromFeed} from the CMS feed, ${r.fromLists ?? 0} from the list endpoints only, ${r.fixtureOnly} fixture-only)` : ""),
   );
 }
@@ -98,7 +117,7 @@ line(
 for (const p of neverRefreshed) line(`   ✗ ${p} never refreshes: it read the CMS outside cmsCached (client.ts)`);
 for (const r of renderedPerRequest) line(`   ✗ ${r} renders on every request (ƒ): a [locale] route must be prerendered`);
 if (mode === "live") {
-  line(`DOCUMENTS  ${docs.size} fetched, ${failedDocs.length} failed`);
+  line(`DOCUMENTS  ${docs.size} fetched, ${failedDocs.length} failed (${perLanguage(docs.keys(), langOf, "no lang")})`);
   // build-cache.ts: one fetch per URL across every process of the build. The
   // wrapper (with-cms-cache.mjs) appends its ledger here; without it (a bare
   // `next build`) the cache is off and duplicates are possible.
@@ -109,6 +128,11 @@ if (mode === "live") {
       ? `CACHE      fetched ${fetched.length}, distinct ${new Set(fetched.map((e) => e.key)).size}, served from cache ${cached.length}`
       : "CACHE      off (next build ran without scripts/with-cms-cache.mjs)",
   );
+  // Every request that reached the CMS, by language: Hindi doubles the
+  // documents and lists, not the media HEADs (§136).
+  if (fetched.length) {
+    line(`REQUESTS   ${perLanguage(fetched, (e) => (e.key.startsWith("HEAD ") ? "media" : langOf(e.key)), "no lang")}`);
+  }
   // client.ts waits out a 429 during a build; every worker reports its own.
   const retries = events.filter((e) => e.t === "retry");
   const waited = retries.reduce((n, e) => n + e.waitedMs, 0) / 1000;

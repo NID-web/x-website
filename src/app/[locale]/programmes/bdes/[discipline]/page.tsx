@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SecondaryTemplate } from "@/components/sections/SecondaryTemplate";
 import { disciplineSlugs, getDiscipline } from "@/lib/content/getDiscipline";
+import { withCmsLang } from "@/lib/api/lang";
+import { localeAlternates } from "@/i18n/alternates";
 
 type Params = { params: Promise<{ discipline: string }> };
 
@@ -14,15 +16,21 @@ const LEVEL = "bdes";
 // is asked for.
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  return (await disciplineSlugs(LEVEL)).map((discipline) => ({ discipline }));
+// Outside a page render, so the list's language is given (lang.ts, §136).
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return withCmsLang(params.locale, async () => (await disciplineSlugs(LEVEL)).map((discipline) => ({ discipline })));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const response = await getDiscipline(LEVEL, (await params).discipline);
+  const { discipline } = await params;
+  const response = await getDiscipline(LEVEL, discipline);
   if (!response) return {};
   const { page } = response;
-  return { title: page.seoTitle ?? page.title, description: page.seoDescription ?? page.intro?.slice(0, 160) };
+  return {
+    title: page.seoTitle ?? page.title,
+    description: page.seoDescription ?? page.intro?.slice(0, 160),
+    ...localeAlternates(`/programmes/${LEVEL}/${discipline}`),
+  };
 }
 
 /** A discipline page on the secondary template (the Animation Film Design board). */

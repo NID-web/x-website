@@ -1,10 +1,12 @@
 import { Fragment } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { GridItem } from "@/components/layout/GridItem";
 import { ThumbCardView } from "@/components/cards/ThumbCard";
 import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
-import { campusName } from "@/lib/content/campus-names";
+import { formatNumber } from "@/i18n/format";
+import { HINDI, routing } from "@/i18n/routing";
+import { campusName, campusNames } from "@/lib/content/campus-names";
 import type { DisciplineCard } from "@/lib/content/editorial";
 import { disciplinePath } from "@/lib/content/getDiscipline";
 import { builtHref } from "@/lib/content/links";
@@ -25,11 +27,16 @@ export async function GroupedCards({
   groups: Array<{ label: string; items: DisciplineCard[] }>;
 }) {
   const t = await getTranslations("Page");
+  // No await for the locale or the campus names in an English-only build
+  // (src/i18n/format.ts).
+  const [locale, nameOf] = HINDI
+    ? await Promise.all([getLocale(), campusNames()])
+    : [routing.defaultLocale, campusName];
   // "{campus} / {n} seats", or the campus alone; the campus names are the
   // campus pages' own (campus-names.ts). Never the board's filler seats.
   const meta = (item: DisciplineCard) => {
-    const campuses = item.campuses.flatMap((id) => campusName(id) ?? []).join(", ");
-    return item.seats ? `${campuses} / ${t("seats", { count: item.seats })}` : campuses;
+    const campuses = item.campuses.flatMap((id) => nameOf(id) ?? []).join(", ");
+    return item.seats ? `${campuses} / ${t("seats", { count: formatNumber(item.seats, locale) })}` : campuses;
   };
   return (
     <GridItem as="section" span={4} subgrid>

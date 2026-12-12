@@ -128,6 +128,13 @@ export interface Fact {
 export interface PublicContentResponse {
   id: number;
   slug: string;
+  /** The language asked for (`?lang=`, frontend-api-guide §2.10). Text with no
+   *  Hindi comes back in English, so this says what was asked, not what came. */
+  language?: "en" | "hi";
+  /** Whether the page has any Hindi text. With `lang=hi` and false, the whole
+   *  page is English (§136). Optional, like every field the guard does not
+   *  need: a document without it still renders. */
+  hasTranslation?: boolean;
   title: string | null;
   heroText: string | null;
   thumbnail: MediaRef | null;
@@ -157,6 +164,9 @@ export interface SiteSetting {
 }
 export interface SiteConfig {
   settings: SiteSetting[];
+  /** The languages the CMS serves (`["en", "hi"]`), for a language switch. The
+   *  routes come from the build flag (src/i18n/routing.ts), not from this. */
+  languages?: string[];
 }
 
 /** GET /public/contact-details. */
@@ -360,6 +370,8 @@ export function isPublicContentResponse(v: unknown): v is PublicContentResponse 
     v.hero.every(isMediaRef) &&
     (v.seo === null || v.seo === undefined || isSeo(v.seo)) &&
     (v.contacts === undefined || (Array.isArray(v.contacts) && v.contacts.every(isContactRef))) &&
+    (v.language === undefined || v.language === "en" || v.language === "hi") &&
+    (v.hasTranslation === undefined || typeof v.hasTranslation === "boolean") &&
     (v.facts === undefined || (Array.isArray(v.facts) && v.facts.every(isFact))) &&
     Array.isArray(v.sections) &&
     v.sections.every(isSection)

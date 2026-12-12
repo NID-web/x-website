@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { ThemeMotif } from "@/components/header/ThemeMotif";
 import { ThemeMenu } from "@/components/header/ThemeMenu";
+import { useHeaderLabel } from "@/components/header/labels";
 import { Icon } from "@/components/spine/Icon";
 
 /**
@@ -16,6 +17,7 @@ import { Icon } from "@/components/spine/Icon";
  */
 export function ThemeSwitcher() {
   const { theme } = useTheme();
+  const label = useHeaderLabel();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function ThemeSwitcher() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label="Theme"
+        aria-label={label("theme")}
         className={clsx(
           "inline-flex h-8 items-center gap-0.5 rounded-pill px-1",
           "text-icon-primary transition-colors duration-150 ease-in-out hover:bg-surface-raised",
