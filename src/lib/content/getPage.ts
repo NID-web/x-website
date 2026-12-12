@@ -40,6 +40,7 @@ import { NEWS_EVENTS } from "@/lib/content/fixtures/news-events";
 import { OUR_THEMES } from "@/lib/content/fixtures/our-themes";
 import { PROGRAMMES } from "@/lib/content/fixtures/programmes";
 import { BDES_KEY_INFO, PROGRAMME_BDES } from "@/lib/content/fixtures/programme-bdes";
+import { PROGRAMME_INTEGRATED_MASTERS } from "@/lib/content/fixtures/programme-integrated-masters";
 import { PROGRAMME_MDES } from "@/lib/content/fixtures/programme-mdes";
 import { PROGRAMME_PHD } from "@/lib/content/fixtures/programme-phd";
 import { PROGRAMME_FDP } from "@/lib/content/fixtures/programme-fdp";
@@ -98,6 +99,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/about/our-themes": OUR_THEMES,
   "/programmes": PROGRAMMES,
   "/programmes/bdes": PROGRAMME_BDES,
+  "/programmes/integrated-masters": PROGRAMME_INTEGRATED_MASTERS,
   "/programmes/mdes": PROGRAMME_MDES,
   "/programmes/phd": PROGRAMME_PHD,
   "/programmes/fdp": PROGRAMME_FDP,
@@ -201,8 +203,12 @@ const DISCIPLINES: Record<string, { level: ProgrammeLevel; section: string }> = 
 // The site's Apply (the header's, or the drawer's with Hindi, §136) points at
 // /study/admission (APPLY_HREF, nav-content.ts),
 // the page that explains admissions; these buttons go straight to the portal.
-const APPLY: Record<string, { href: string; linkIn?: string }> = {
+// No `href`: the CMS's link or no button. Integrated Masters' document sends no
+// "Apply" yet, and a static portal link there would be content the CMS does not
+// send (§127, §142).
+const APPLY: Record<string, { href?: string; linkIn?: string }> = {
   "/programmes/bdes": { href: ADMISSIONS_URL, linkIn: "Apply" },
+  "/programmes/integrated-masters": { linkIn: "Apply" },
   "/programmes/mdes": { href: ADMISSIONS_URL, linkIn: "Apply" },
   "/programmes/phd": { href: ADMISSIONS_URL, linkIn: "Apply" },
 };
@@ -362,8 +368,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // The gate returns page + derived only; the grouped cards and the rail's
   // buttons ride beside them.
   const apply = APPLY[path];
-  const applyUrl = apply && ((apply.linkIn && api ? linkBlockUrl(api, apply.linkIn) : undefined) ?? apply.href);
-  if (apply && !(apply.linkIn && api && linkBlockUrl(api, apply.linkIn))) markStatic(staticSlots, "railLinks", "static:programme-parts.ts#ADMISSIONS_URL");
+  const cmsApply = apply?.linkIn && api ? linkBlockUrl(api, apply.linkIn) : undefined;
+  const applyUrl = cmsApply ?? apply?.href;
+  if (apply?.href && !cmsApply) markStatic(staticSlots, "railLinks", "static:programme-parts.ts#ADMISSIONS_URL");
   return {
     ...response,
     ...(page.groupedItems ? { groupedItems: page.groupedItems } : {}),

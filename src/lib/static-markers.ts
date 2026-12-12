@@ -190,6 +190,7 @@ const FIXTURE_FILES: Record<string, string> = {
   "/about/news-events/archive": "news-archive.ts",
   "/about/student-awards": "student-awards.ts",
   "/programmes/bdes": "programme-bdes.ts",
+  "/programmes/integrated-masters": "programme-integrated-masters.ts",
   "/programmes/mdes": "programme-mdes.ts",
   "/programmes/phd": "programme-phd.ts",
   "/programmes/fdp": "programme-fdp.ts",

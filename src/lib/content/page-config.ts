@@ -207,8 +207,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     sections: {
       "section-programmes-curriculum": { textTitle: "Curriculum Objectives" },
       // The CMS types its curated "Programmes" list `static` (its items mix
-      // programme and static records). Five route (§129); a slug with no route
-      // (Integrated Masters, Industry & Online) stays out until it has one (§130).
+      // programme and static records). Six route (§129, §142); a slug with no
+      // route (Industry & Online) stays out until it has one (§130).
       "section-programmes-list": { structuredKey: "static" },
     },
   },
@@ -229,6 +229,20 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       // slot and is logged. The board's Disciplines prose is unused — the cards
       // are the records (DISCIPLINES in getPage.ts).
       "section-bdes-apply": { textTitle: "Apply", linkBlocks: true },
+    },
+  },
+  // B.Des's successor on B.Des's layout (§142). No board and no slot of its own
+  // for the CMS's sections: each renders under its own title in CMS order
+  // (appendText), "About" block 1 the standfirst and the rest of About (its
+  // link to B.Des) first. The document sends no hero, facts or faculties.
+  "/programmes/integrated-masters": {
+    slug: "integrated-masters-programmes",
+    siblingBandFrom: "menu",
+    appendText: true,
+    sections: {
+      // As B.Des: an "Apply" the CMS sends gets its text the body and its
+      // portal LINK the filled button. None is sent on 12 Dec 2026.
+      "section-integrated-masters-apply": { textTitle: "Apply", linkBlocks: true },
     },
   },
   "/programmes/mdes": {
