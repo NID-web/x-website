@@ -112,9 +112,16 @@ async function main() {
   check(`no heading skips a level going down (${files.length} pages)`, skips.length === 0, skips.join("; "));
 
   // Pages with the site footer, found by its first navigation's name — not by
-  // a <footer> tag, whose absence is exactly what would go unnoticed.
-  const footerNav = JSON.parse(readFileSync(path.join(ROOT, "messages", "en.json"), "utf8")).Footer.primaryNav;
-  const footerPages = files.filter((f) => markup(f).includes(`aria-label="${footerNav}"`)).map(routeOf);
+  // a <footer> tag, whose absence is exactly what would go unnoticed. The name
+  // from every locale's messages: with en.json's alone, a Hindi build's /hi
+  // pages were never counted as footer pages, and passed unchecked (§136).
+  const MESSAGES = path.join(ROOT, "messages");
+  const footerNavs = readdirSync(MESSAGES)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => JSON.parse(readFileSync(path.join(MESSAGES, name), "utf8")).Footer.primaryNav);
+  const footerPages = files
+    .filter((f) => footerNavs.some((nav) => markup(f).includes(`aria-label="${nav}"`)))
+    .map(routeOf);
   const clampPages = files.filter((f) => /line-clamp-\[/.test(markup(f))).map(routeOf);
 
   const server = spawn("npx", ["next", "start", "-p", String(PORT)], { cwd: ROOT, stdio: "pipe" });

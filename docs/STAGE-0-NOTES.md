@@ -10227,6 +10227,75 @@ to read the CMS's Hindi pages again. FIXTURE builds in scratch copies:
     are in `Claude outputs/hi-screenshots/`.
 - **Not done**: a LIVE build, and `verify:a11y` (no heading, landmark or clamp changed).
 
+### Merged with `main` (11 Dec 2026)
+
+`origin/main` at `383ecbd` (§137–§140) merged into the branch. Four files conflicted, both sides
+kept in each:
+
+- `types.ts`: the page guard checks `language`/`hasTranslation` and `facts`.
+- `getHome.ts`: main's four new requests (§138: the alumni and pride lists, the academic calendar
+  list, the Director's document) are in getHome's `Promise.all`s with getHome's explicit `locale`,
+  like its other requests. `lang` comes from client.ts; no path builds its own. `/study`'s calendar
+  request (getPage) reads the render's root param, and both resolve to the same URL, so they still
+  share one cache entry.
+- `getPage.ts`: both sides' imports.
+- These notes: §136, then §137–§140. §138's "No `lang`" line and the same comment in
+  `academic-calendar.ts` now say client.ts adds it.
+
+Nothing else on main called the CMS. §139's rail and band read `navigation.header` from the page's
+own document, which is already fetched in the page's language.
+
+### Equal to `main`: the §69/§127 comparison, not byte-for-byte
+
+**Decided 11 Dec 2026 (Sohrab).** With the flag off, "the build equals main" means the comparison
+of §69 and §127: the route table and manifests identical, the visible HTML identical (the scripts
+removed), and the flight payload identical once row order and row ids are ignored (the
+`localeCookie` dedup and `T` rows read by length included). A byte-for-byte comparison of the
+`.rsc` files no longer holds, and it is not to be chased.
+
+Why: `cmsFetch` and `cmsFetchPage` await `cmsLang()`, which awaits the `[locale]` root param. That
+is one more async step on every CMS call, FIXTURE included. It changes when React flushes some
+rows, for example the viewport `<meta>` row, which arrives before the body's rows instead of after.
+The rows are the same; their order and ids are not. This was already the case at the branch's first
+commit. The earlier "574 of 574" results above compared each step with the previous step, and the
+first comparison against main used the §69 method. Byte for byte, the last pre-merge commit
+(`32038da`) against its base (`194111e`) differs in the same 180 files as the merge does against
+main. An experiment in a scratch copy skipped the lookup in `cmsFetch` with the flag off. That gave
+511 of 574, so other awaits on the branch add to it as well. Removing them all would stop flag-off
+builds checking for a CMS call with no language, for no visible change.
+
+### Verified, the merge (11 Dec 2026)
+
+`tsc` and `npm run lint` clean. Every build was FIXTURE, in scratch copies, never the repo's
+`.next/`:
+
+- **Two `main` baselines** (`383ecbd`): **574 of 574** byte-identical to each other (build id and
+  chunk names normalised).
+- **Flag off against both baselines**: 94 pages, the route table, the prerender manifest's 99
+  routes and the app-path manifest identical. The visible HTML is identical on **95 of 96** pages.
+  The 96th, `/en/programmes/bdes/animation-film-design`, has its Typekit preconnect after the
+  metadata, which is the accepted exception above. The payloads are identical once row order and ids
+  are ignored. Byte for byte, 394 of 574 files are identical: 60 pages, each `.html`, `.rsc` and
+  `_full.segment.rsc`, differ in row order or ids only (above).
+- **Flag on**: 188 pages (en 94, hi 94); every `/en` route has its `/hi` twin and none is unpaired;
+  every `[locale]` route `●` or `○`, `/api/revalidate` the one `ƒ`. `/hi` and `/hi/study` carry
+  `<html lang="hi">`. Home's new calendar row links `/hi/study#academic-calendar`. The only `/en`
+  links on a Hindi page are its `hreflang` alternate and the language switch.
+- **`verify:a11y`, flag off**: 27 passed, 0 failed. One `<h1>` on 95 pages, contentinfo on 93,
+  the four clamp runs on 82 each, and the Accessibility panel.
+- **`verify:a11y`, flag on (12 Dec 2026)**: 27 passed, 0 failed. One `<h1>` on 189 pages,
+  contentinfo on 186 (en 93, hi 93), the four clamp runs on 164 each (en 82, hi 82), and the
+  Accessibility panel. The first run with the fix below failed only because `/en/research/bamboo`
+  did not load within 45s, twice. That is the font kit's occasional stall (`open()` in the
+  script): served on its own, the page loaded in about 1s in both languages. The re-run passed.
+- **`verify-a11y.mjs` finds footer pages by the footer label in every `messages/*.json`.** It used
+  en.json's alone ("Services and opportunities"). A Hindi page's footer navigation is named
+  "सेवाएँ एवं अवसर", so the first flag-on run checked contentinfo on 93 pages, the English ones
+  only, and still passed. The `<h1>` and clamp checks did not depend on the label and covered
+  `/hi` (189 and 164 pages).
+- **Not done here**: a LIVE build, which needs the CMS. Sohrab's run is to follow, with the flag on
+  and off. Expect `REQUESTS` en and hi close to equal, and `UNPUBLISHED` the same in both.
+
 ## 137. Key info from the CMS `facts`
 
 **Confirmed 11 Dec 2026 (Sharmila):** the key-info rail beside the hero comes from the document's
