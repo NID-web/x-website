@@ -1,5 +1,4 @@
 import { Main } from "@/components/spine/Main";
-import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { GridItem } from "@/components/layout/GridItem";
 import { PageGrid } from "@/components/layout/PageGrid";
@@ -8,9 +7,9 @@ import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Cta } from "@/components/spine/Cta";
 import { Footer } from "@/components/spine/Footer";
 import { PageHero } from "@/components/spine/PageHero";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
@@ -51,7 +50,8 @@ export async function ArticleTemplate({
   const { page, derived, railLinks } = response;
   const slots = response.staticSlots ?? {};
   const [t, tArticle] = await Promise.all([getTranslations("Page"), getTranslations("Article")]);
-  // Skipped here, not only in SectionRenderer, so the separator goes with it.
+  // Empty sections are dropped here as well as in SectionRenderer: the
+  // standfirst below shows when no section is left.
   const sections = page.sections.filter(hasContent);
   const intro = page.intro && (standfirst === "always" || sections.length === 0) ? page.intro : undefined;
   // The rail's rows, then its buttons, then its contacts (the event board). A
@@ -84,6 +84,8 @@ export async function ArticleTemplate({
             </GridItem>
           )}
 
+          <Spacer />
+
           {(page.keyInfo.length > 0 || railExtras) && (
             <GridItem span="full-then-1" start={1} className={railExtras ? "flex flex-col gap-6" : undefined}>
               {page.keyInfo.length > 0 && <ContactList contacts={page.keyInfo} staticMark={staticMark(slots.keyInfo)} staticSlots={slots} />}
@@ -103,34 +105,22 @@ export async function ArticleTemplate({
           )}
 
           {sections.map((section) => (
-            <Fragment key={section.id}>
-              {/* TODO(review): designer — the event board draws no separators;
-                  every other page, articles included, has them, and it is the
-                  same template. One line to drop them for events. */}
-              <Separator />
-              <SectionRenderer
-                section={section}
-                clamp={{ seeMore: t("seeMore"), seeLess: t("seeLess") }}
-                pattern={false}
-                staticSlots={slots}
-              />
-            </Fragment>
+            <SectionRenderer
+              key={section.id}
+              section={section}
+              clamp={{ seeMore: t("seeMore"), seeLess: t("seeLess") }}
+              pattern={false}
+              staticSlots={slots}
+            />
           ))}
 
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-                title={siblingTitle ?? tArticle("moreNews")}
-                pattern={false}
-                staticMark={staticMark(slots["derived.siblingBand"])}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+            title={siblingTitle ?? tArticle("moreNews")}
+            pattern={false}
+            staticMark={staticMark(slots["derived.siblingBand"])}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

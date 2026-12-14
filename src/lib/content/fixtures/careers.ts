@@ -65,7 +65,7 @@ export const CAREERS: PageResponse = {
         // The CMS's openings, one LINK block each (§76's list of documents),
         // when it sends a section titled "Current Openings" (backend ask CR4).
         // Empty here on purpose: with no openings the route gate removes the
-        // section, and its separator with it.
+        // section.
         id: "section-careers-openings",
         page: PAGE_ID.careers,
         order: 3,

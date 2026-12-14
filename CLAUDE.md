@@ -48,7 +48,7 @@ These fail without an error. Most have already gone wrong once.
 - Never `grid-column: span min(2, var(--nid-grid-columns))` — `span` needs an integer literal, `min()` there is dropped and every span becomes 1. `GridItem` handles this.
 - Columns drop right-to-left; nothing is ever reordered. Four breakpoints only: `tablet` **668** · `laptop` 1024 · `desktop` 1280 — no `sm`/`md`/`lg`.
 - A range's **start** is not its **artboard width**. `tablet` starts at 668 but is drawn at 768; `desktop` starts at 1280 but is drawn at 1440. `GRID["minViewport"]` is the former, `GRID["referenceWidth"]` the latter — don't collapse them (STAGE-0-NOTES §21). The 1-column layout is for phones only; it used to claim everything below 768.
-- Section separators are omitted on phones (1 column) only — the 768 boards draw them. A utility slot (the page's, or a section's links) sits in the last column of the title row at 3–4 columns and leaves the row below that.
+- The space between blocks is `Spacer`, an empty full-width row, so blocks stand two row gaps apart (48px on a desktop; STAGE-0-NOTES §163, §167). It follows the title row (placed after its utility slot), comes before every section and the sibling band (`SectionRenderer` and `SiblingBand` draw it), and before the footer (`Footer` draws it). A spacer right after another is hidden, so they never stack. The 24px `Separator` that made sections 72px apart is gone. Each section starts a new row because `SectionRenderer` wraps it in a full-width subgrid; a section drawn by hand must start its own row the same way, or its cells flow into the section above. A utility slot (the page's, or a section's links) sits in the last column of the title row at 3–4 columns and leaves the row below that.
 - A page's main content is `<Main>` (`src/components/spine/Main.tsx`), never a bare `<main>`. `<Main>` carries the id the skip link jumps to; a bare one leaves the skip link landing nowhere on that page (STAGE-0-NOTES §98).
 - **The footer is the contentinfo, outside `<Main>`.** A page with the site footer renders `<GridItem as={Main} span={4} subgrid>` and `<Footer />` as siblings inside the one `PageGrid`, with the page's surface on a plain wrapper around them. A `<footer>` nested in `<main>` is not a contentinfo landmark, and nothing visible says so (STAGE-0-NOTES §107).
 - `--nid-grid-shell-width` is `1440px` — the shell's **cap**, not its width. Below 1440 the shell is fluid (viewport minus the page margin), so the token over-reports it; measure a real `[data-nid-shell]` element's rect instead (STAGE-0-NOTES §5, §19). It is declared once in `:root` and never in a media query.
@@ -121,11 +121,12 @@ Run `verify:a11y` (15–20 min: ~400 page loads, one by one) only when a change 
 
 ## Fonts
 
-Primary (`futura-pt`, 300–800), secondary (`bodoni-pt-variable`, 400–800 variable, roman +
-italic), and body (`tonos`, **300/400/600/700 with italics — the kit now serves the full
-range**) are all Adobe Typekit kit `svx1oks`, loaded via one `<link>` in `HeadShell` — not
-`next/font`. **Tonos is the body face, final, not provisional** (design/NID-CONTEXT.md
-§6.4, dated note). It's still a single-place swap if that ever changes: `BODY_FACE` at the
+Primary (`futura-pt`, 300–800) and secondary (`bodoni-pt-variable`, 400–800 variable, roman +
+italic) are Adobe Typekit kit `svx1oks`, loaded via one `<link>` in `HeadShell` — not
+`next/font`. **The body face is Futura PT too, since 14 Dec 2026** (`futura-pt` at
+300/400/600/700, STAGE-0-NOTES §161; Tonos before it, design/NID-CONTEXT.md §6.4). The kit
+serves **no Futura PT italics**, so an `<em>` in body copy is a synthesised oblique until the
+kit adds them. It's a single-place swap: `BODY_FACE` at the
 top of `design/generate.py` drives `themes.css`, `tokens.json`, and the generated
 `design/tokens/font-manifest.json`, which `HeadShell` and `scripts/verify-fonts.mjs` both
 read at runtime — no family name, stylesheet URL, or preconnect hardcoded in either. See

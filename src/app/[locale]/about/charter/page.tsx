@@ -1,6 +1,5 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
@@ -9,9 +8,9 @@ import { BackNav } from "@/components/spine/BackNav";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Footer } from "@/components/spine/Footer";
 import { PageHero } from "@/components/spine/PageHero";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
@@ -68,6 +67,8 @@ export default async function CharterPage() {
 
           <BackNav {...staticMarkProp(slots.backNav)} />
 
+          <Spacer />
+
           {/* NID-CONTEXT §5.2's row 1: the rail in column 1, the hero across the
               rest. `start={1}` is load-bearing — without it the rail auto-places
               into the free cell of ROW 1, beside the page title. */}
@@ -86,34 +87,23 @@ export default async function CharterPage() {
           )}
 
           {page.sections.map((section) => (
-            <Fragment key={section.id}>
-              <Separator />
-              <SectionRenderer
-                section={section}
-                staticSlots={slots}
-                clamp={section.id === CLAMPED_SECTION ? clamp : undefined}
-                // Both boards draw a section image (4140:246793, 4140:246794) and
-                // neither asset exists yet; same TODO as the hero.
-                imagePlaceholder
-                patternSeed={SECTION_PATTERN[section.id]}
-              />
-            </Fragment>
+            <SectionRenderer
+              key={section.id}
+              section={section}
+              staticSlots={slots}
+              clamp={section.id === CLAMPED_SECTION ? clamp : undefined}
+              // Both boards draw a section image (4140:246793, 4140:246794) and
+              // neither asset exists yet; same TODO as the hero.
+              imagePlaceholder
+              patternSeed={SECTION_PATTERN[section.id]}
+            />
           ))}
 
-          {/* The separator belongs to the band: with no siblings neither renders,
-              and the page does not close on two rules in a row (§40). */}
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                staticMark={staticMark(slots["derived.siblingBand"])}
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            staticMark={staticMark(slots["derived.siblingBand"])}
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

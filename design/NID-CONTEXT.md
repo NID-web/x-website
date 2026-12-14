@@ -381,6 +381,8 @@ Column 1 is the **label rail** throughout; columns 2–4 are the content field.
 
 Two rules that are easy to miss: at one column the separators between sections are **omitted entirely**, and the utility slot **leaves row 1**.
 
+**Update, 2026-12-14: the build draws no separators.** On the design owner's call the 24px separator row is gone at every width. In its place is an empty spacer row (`Spacer`), with no height of its own: blocks stand two row gaps apart (48px on a desktop, 40 at 768, 32 on a phone, where the separator was omitted). It follows the title row and comes before every section, the sibling band and the footer. The diagram above and the table are the boards' record, not the build's. `docs/STAGE-0-NOTES.md` §163 says how to bring the separator back.
+
 ### 5.4 Implementing the grid
 
 The whole page is one grid. Do not nest per-section flex containers — you lose the rail alignment that the entire design depends on.
@@ -493,14 +495,21 @@ Tracking is in percent, so it scales with the size on its own and needs no varia
 | Label/Small | Futura · Medium | 4% | 14 / 20 | — | — | — | Filters, meta rows, menu links |
 | Label/Button | Futura · Bold | 10% ᴜᴘᴘᴇʀ | 14 / 16 | — | — | — | Buttons and CTAs |
 | Label/Micro | Futura · Medium | 4% | 12 / 15.5 | — | — | — | Captions inside components |
-| Body/Large/Regular | Merriweather Sans · Light | −1% | 20 / 30 | 18 / 27 | 18 / 27 | 16 / 24 | Section introduction text |
-| Body/Large/Bold | Merriweather Sans · SemiBold | 2% | 20 / 30 | 18 / 27 | 18 / 27 | 16 / 24 | Emphasis within an introduction |
-| Body/Base/Regular | Merriweather Sans · Regular | 1% | 16 / 28 | 16 / 28 | 16 / 26 | 16 / 26 | Default running copy |
-| Body/Base/Bold | Merriweather Sans · Bold | 1% | 16 / 26 | — | — | — | Emphasis within running copy |
-| Body/Base/Italic | Merriweather Sans · Regular Italic | 1% | 16 / 26 | — | — | — | Titles of works, foreign terms |
-| Body/Caption/Regular | Merriweather Sans · Regular | 2% | 12 / 18 | — | — | — | Image captions |
-| Body/Caption/Bold | Merriweather Sans · Bold | 1% | 12 / 18 | — | — | — | Caption lead-ins |
-| Body/Caption/Italic | Merriweather Sans · Regular Italic | 1% | 12 / 18 | — | — | — | Credits |
+| Body/Lead/Regular ✱ | Futura · Book | 1% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | The standfirst under a page title |
+| Body/Lead/Bold ✱ | Futura · Demi | 3% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | The standfirst on phones |
+| Body/Large/Regular ✱ | Futura · Book | 1% | 21 / 32 | 19 / 29 | 19 / 29 | 17 / 26 | Section text, article prose |
+| Body/Large/Bold ✱ | Futura · Demi | 3% | 21 / 32 | 19 / 29 | 19 / 29 | 17 / 26 | Emphasis within section text |
+| Body/Base/Regular ✱ | Futura · Book | 2% | 17 / 30 | 17 / 30 | 17 / 28 | 17 / 28 | Default running copy |
+| Body/Base/Bold ✱ | Futura · Heavy | 2% | 17 / 28 | — | — | — | Emphasis within running copy |
+| Body/Base/Italic ✱ | Futura · Book, oblique | 2% | 17 / 28 | — | — | — | Titles of works, foreign terms |
+| Body/Caption/Regular | Futura · Book | 2% | 12 / 18 | — | — | — | Image captions |
+| Body/Caption/Bold | Futura · Heavy | 1% | 12 / 18 | — | — | — | Caption lead-ins |
+| Body/Caption/Italic | Futura · Book, oblique | 1% | 12 / 18 | — | — | — | Credits |
+
+✱ Changed from the Figma file on 14 Dec 2026, with the body face's move to Futura PT
+(`docs/STAGE-0-NOTES.md` §161, §162). Body/Lead is not in the Figma file at all; Body/Large and
+Body/Base are a step larger and a little more open than the file draws them. The body weights
+are 300/400/600/700, so "Demi" and "Heavy" here are Futura PT's 600 and 700 cuts.
 
 *(— means the value is identical at every breakpoint.)*
 
@@ -515,6 +524,12 @@ The Figma file's typography *reference page* and its actual *variable values* di
 3. The reference page names Heading/1 "Futura PT Demi" and Heading/2 "Futura PT Medium"; both styles actually carry **Heavy**.
 
 ### 6.4 The Tonos problem — read before you start
+
+**Update, 2026-12-14: the body face is Futura PT, not Tonos.** On the design owner's call,
+every `Body/*` style now sets in `futura-pt` (Light 300, Book 400, Demi 600, Heavy 700), the
+primary face, from the same kit. Sizes, line heights and tracking are unchanged. The kit
+serves no Futura PT italics, so body-copy italics are synthesised until it does. See
+`docs/STAGE-0-NOTES.md` §161. The Tonos notes below are the record of what came before.
 
 **Update, 2026-08-22: Tonos is back in scope — final decision, not provisional.** It was
 briefly retired in favour of a provisional Merriweather Sans stand-in; that's reversed.

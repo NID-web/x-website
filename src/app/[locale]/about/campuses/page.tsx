@@ -1,6 +1,5 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
@@ -10,9 +9,9 @@ import { BrandStrip } from "@/components/spine/BrandStrip";
 import type { Clamp } from "@/components/spine/ClampedProse";
 import { Footer } from "@/components/spine/Footer";
 import { PageHero } from "@/components/spine/PageHero";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { LinkStack } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
@@ -74,6 +73,8 @@ export default async function CampusesPage() {
 
           <BackNav {...staticMarkProp(slots.backNav)} />
 
+          <Spacer />
+
           {/* 4140:246912: the children in column 1 of row 2, About's rail shape.
               `start={1}` keeps it out of row 1 beside the title. Empty — and so
               absent — while the route gate withholds all three unbuilt pages. */}
@@ -94,36 +95,26 @@ export default async function CampusesPage() {
           {sections.map((section) => {
             const clamp = CLAMP[section.id];
             return (
-              <Fragment key={section.id}>
-                <Separator />
-                <SectionRenderer
-                  section={section}
-                  staticSlots={slots}
-                  clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
-                  // Every section draws a campus photograph (4140:246909–11);
-                  // none has an asset yet.
-                  imagePlaceholder
-                  // No craft tile beside them on this board; History's TODO.
-                  pattern={false}
-                />
-              </Fragment>
+              <SectionRenderer
+                key={section.id}
+                section={section}
+                staticSlots={slots}
+                clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
+                // Every section draws a campus photograph (4140:246909–11);
+                // none has an asset yet.
+                imagePlaceholder
+                // No craft tile beside them on this board; History's TODO.
+                pattern={false}
+              />
             );
           })}
 
-          {/* The separator belongs to the band (§40). */}
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                staticMark={staticMark(slots["derived.siblingBand"])}
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-                pattern={false}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            staticMark={staticMark(slots["derived.siblingBand"])}
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+            pattern={false}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

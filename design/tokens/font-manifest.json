@@ -1,7 +1,7 @@
 {
   "body": {
-    "family": "tonos",
-    "cssFamily": "\"tonos\", \"Merriweather Sans\", system-ui, sans-serif",
+    "family": "futura-pt",
+    "cssFamily": "\"futura-pt\", Futura, \"Century Gothic\", sans-serif",
     "stylesheetUrl": null,
     "preconnect": [],
     "weights": {
