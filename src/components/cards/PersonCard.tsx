@@ -4,7 +4,6 @@
 // accent gradient rule (§60). `profile` stays unrendered.
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
 import { TileImage } from "@/components/home/TileImage";
-import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
 import type { MediaAsset, Person } from "@/lib/content-model";
 import { facultyMemberPath } from "@/lib/content/faculty-views";
@@ -61,19 +60,14 @@ export function PersonCard({
       <TileHeading key={key} level={headingLevel} className="font-primary text-h6 text-text-secondary">
         {/* The NAME is the link, stretched over the card (MediaCardTile's
             reasoning): the accessible name is the person, the target the
-            whole card. Colour-only hover. */}
+            whole card. The hover is colour only, the name lightening; no
+            arrow opens under it (STAGE-0-NOTES §159). */}
         <Link
           href={href}
           className="no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary"
         >
           {person.name}
         </Link>
-        {/* The linked-tile arrow: a slot that opens by height on hover or
-            focus, instantly under reduced motion (CLAUDE.md's one sanctioned
-            exception; MediaCardTile is the reference). */}
-        <span className="block h-0 overflow-hidden motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/person:h-7 group-focus-within/person:h-7">
-          <Icon name="arrow-up-right" className="mt-1 size-6 text-icon-quaternary" />
-        </span>
       </TileHeading>
     ) : (
       <TileHeading key={key} level={headingLevel} className="font-primary text-h6 text-text-secondary">

@@ -7,7 +7,7 @@
 // (§74). JavaScript only adds what <details> lacks: Escape closes it and
 // returns focus to the summary, a click outside or on a view closes it, the
 // other views are prefetched on intent, and a pending view shows in the summary
-// (§159).
+// (§168).
 import clsx from "clsx";
 import { useLinkStatus } from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";

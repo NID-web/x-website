@@ -1,6 +1,5 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
@@ -10,9 +9,9 @@ import { BrandStrip } from "@/components/spine/BrandStrip";
 import type { Clamp } from "@/components/spine/ClampedProse";
 import { Footer } from "@/components/spine/Footer";
 import { PageHero } from "@/components/spine/PageHero";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
@@ -86,6 +85,8 @@ export default async function HistoryPage() {
 
           <BackNav {...staticMarkProp(slots.backNav)} />
 
+          <Spacer />
+
           {/* 4683:398284: the key-info rail, column 1 beside the hero; a band
               after the title below 3 columns. `start={1}` keeps it out of the
               free cell of row 1, beside the page title. */}
@@ -106,40 +107,30 @@ export default async function HistoryPage() {
           {page.sections.map((section) => {
             const clamp = CLAMP[section.id];
             return (
-              <Fragment key={section.id}>
-                <Separator />
-                <SectionRenderer
-                  section={section}
-                  staticSlots={slots}
-                  clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
-                  imagePlaceholder={IMAGED.has(section.id)}
-                  thumbs={section.id === CONVOCATION ? "three-up" : undefined}
-                  thumbMeta={section.id === CONVOCATION ? false : undefined}
-                  // TODO(review): designer — Charter pairs each section image with
-                  // a craft tile in the rail; History's 1440 board instances none.
-                  // Meant, or not yet drawn? (STAGE-0-NOTES §50 has the rail cell
-                  // existing at 3 columns too.)
-                  pattern={false}
-                />
-              </Fragment>
+              <SectionRenderer
+                key={section.id}
+                section={section}
+                staticSlots={slots}
+                clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
+                imagePlaceholder={IMAGED.has(section.id)}
+                thumbs={section.id === CONVOCATION ? "three-up" : undefined}
+                thumbMeta={section.id === CONVOCATION ? false : undefined}
+                // TODO(review): designer — Charter pairs each section image with
+                // a craft tile in the rail; History's 1440 board instances none.
+                // Meant, or not yet drawn? (STAGE-0-NOTES §50 has the rail cell
+                // existing at 3 columns too.)
+                pattern={false}
+              />
             );
           })}
 
-          {/* The separator belongs to the band (§40). */}
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                staticMark={staticMark(slots["derived.siblingBand"])}
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-                // No craft tile here either (4315:276234); same TODO as above.
-                pattern={false}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            staticMark={staticMark(slots["derived.siblingBand"])}
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+            // No craft tile here either (4315:276234); same TODO as above.
+            pattern={false}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

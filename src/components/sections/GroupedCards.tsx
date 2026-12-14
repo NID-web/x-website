@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { GridItem } from "@/components/layout/GridItem";
 import { ThumbCardView } from "@/components/cards/ThumbCard";
-import { Separator } from "@/components/spine/Separator";
+import { Spacer } from "@/components/spine/Spacer";
 import { Title } from "@/components/spine/Title";
 import { formatNumber } from "@/i18n/format";
 import { HINDI, routing } from "@/i18n/routing";
@@ -15,7 +15,7 @@ import { builtHref } from "@/lib/content/links";
  * A cards section that arrives grouped (`PageResponse.groupedItems`, built in
  * getPage — never bucketed here): a programme's disciplines by faculty. The
  * section title holds column 1; each group's title column 2 and its cards two
- * across in columns 3–4, a separator between groups (the B.Des board). At three
+ * across in columns 3–4 (the B.Des board). At three
  * columns the cards reflow two across into columns 2–3 below their title; at
  * two and one they flow full width. Nothing is reordered.
  */
@@ -43,7 +43,7 @@ export async function GroupedCards({
       <Title variant="section">{title}</Title>
       {groups.map((group, g) => (
         <Fragment key={group.label}>
-          {g > 0 && <Separator />}
+          {g > 0 && <Spacer />}
           <GridItem span="full-then-1" start={2}>
             <h3 className="font-primary text-h5 text-text-tertiary">{group.label}</h3>
           </GridItem>

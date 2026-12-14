@@ -81,11 +81,14 @@ export function Cta({
   );
 
   const classes = clsx(
-    // A full-width row's glyphs sit on the label's FIRST line, not its middle:
-    // a label that wraps (KMC's "Membership Form (Retired employee)") otherwise
-    // floats its icons between two lines, out of line with the one-line rows
-    // beside it. Each glyph box is one line tall (1lh), so a one-line row is
-    // unchanged — Heading/5 is 24/24, the glyph box's own size.
+    // A full-width row's glyphs sit on a line of the label, never its middle,
+    // where a label that wraps (KMC's "Membership Form (Retired employee)")
+    // would float them between two lines. A leading glyph takes the FIRST line,
+    // where the label starts; the trailing arrow takes the LAST, where it ends,
+    // which is also where a one-line row beside it sits now that two-up rows
+    // are bottom-aligned (STAGE-0-NOTES §164, §165). Each glyph box is one line
+    // tall (1lh), so a one-line row is unchanged — Heading/5 is 24/24, the
+    // glyph box's own size.
     "group inline-flex font-primary",
     primary || filled ? "items-start" : "items-center",
     !filled && "text-text-secondary",
@@ -116,7 +119,7 @@ export function Cta({
           item and `break-word` cannot lower its minimum width. */}
       <span className={clsx((primary || filled) && "flex-1 wrap-anywhere")}>{label}</span>
       {primary || filled ? (
-        arrow && <span className="flex h-[1lh] w-6 shrink-0 items-center justify-center">{arrow}</span>
+        arrow && <span className="flex h-[1lh] w-6 shrink-0 items-center justify-center self-end">{arrow}</span>
       ) : (
         arrow
       )}

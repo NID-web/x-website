@@ -105,8 +105,8 @@ export function gatePage(
     const contacts = section.contacts.filter(keepContact(audit));
     if (section.type === "links") {
       const items = section.items.filter(keep);
-      // An emptied list goes whole, here rather than in the renderer, so the
-      // page does not draw a separator for a section that is not there.
+      // An emptied list goes whole, here rather than in the renderer, so no
+      // template lays out a section that is not there.
       return items.length ? [{ ...section, items, links, contacts }] : [];
     }
     if (section.type === "cards") {
