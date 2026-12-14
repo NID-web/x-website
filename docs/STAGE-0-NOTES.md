@@ -11230,3 +11230,22 @@ so on a phone the title and arrow are centred together exactly as §153 measured
 - **375, mobile preset (`hover: none`):** slot 40 at rest, the arrow 8px under the text, the group
   centred (Alumni 17.3/17.3, Pride 26.9/26.9, Young Designers 18.4/18.4), tiles 343x343, and each
   arrow the topmost element at its centre, so a tap lands on it.
+
+## 158. No arrow on a faculty member's card
+
+**Decided 14 Dec 2026**, on the design owner's call. `PersonCard`, the round portrait with a name
+(a discipline page's Faculty rail, History's Faculty Stalwarts band, Director's Message), no longer
+opens an arrow under the name on hover or keyboard focus. Its hover is colour only: the name goes
+from `text/secondary` to `text/primary`, as it already did. This matches the portrait tiles on Home
+(§156).
+
+The arrow was the card's own (a 28px slot inside the heading, opening by height), not
+`TileArrowRow`, and unlike the tiles it never showed at rest on a phone, so phones lose nothing.
+The name stays the card's one link, stretched over it; the email stays its own target above it.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE, `/programmes/bdes/animation-film-design` at 1319:
+the three faculty cards carry no `svg`; under a real hover (`:hover` true) the name goes from
+`rgb(166, 234, 242)` to `rgb(250, 255, 255)` and the card stays 251.5px tall, as it does with the
+name link focused.
