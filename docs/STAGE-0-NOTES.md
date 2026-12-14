@@ -11165,3 +11165,12 @@ the label (measured: 0px off). The one difference is the hover: Director's Note 
 `hoverLabel`, so its label goes to `text/primary` and the arrow to `icon/secondary` together;
 Learn more moves only its rule (`hoverLabel={false}`, the roster board). The withheld state (no
 `href`, the attribution as a caption) still has no arrow, since there is nowhere to go.
+
+## 155. The Young Designers byline photo has no outline
+
+**Decided 14 Dec 2026**, on the design owner's call. The designer's round photo on the Young
+Designers card (`MediaCardTile`'s `bylineAvatar`, 56px) drew a 1px `border/strong` ring, the only
+photo on the home page with one; the Director's Note and the portrait tiles have none. The ring
+is gone. The box stays 56px (border-box), so the photo now fills all of it rather than 54px inside
+the ring. Nothing moves around it. Measured on the dev server: 56x56, border 0, no outline or
+shadow, still clipped round.

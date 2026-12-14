@@ -204,7 +204,7 @@ export function MediaCardTile({
               {tile.bylineAvatar && (
                 <TileImage
                   media={tile.bylineAvatar}
-                  className="relative size-14 shrink-0 rounded-full border border-border-strong"
+                  className="relative size-14 shrink-0 rounded-full"
                   sizes="56px"
                 />
               )}
