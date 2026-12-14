@@ -1,12 +1,12 @@
 // /programmes/industry-online — Industry and Online Programmes (I&OP), a Programmes
 // child (STAGE-0-NOTES §123). No board: the secondary template by its own rules.
 //
-// Fixture-only, as CTL (§103): the CMS has no document for it, so no PAGE_CONFIG,
-// and FIXTURE and LIVE render this file alike. The words are the content team's
-// "Industry and Online Programmes (I&OP)" document (read 4 Dec 2026) as written,
-// built through the adapter's own prose rules (richParagraphs, joinBlocks) so the
-// day a document lands nothing changes. ¶1 is the standfirst, ¶2 About, the
-// objectives a list, ¶5–¶6 How I&OP Works.
+// CMS-owned since §158 (`industry-and-online-programmes`): in LIVE the page is
+// what that document sends (page-config.ts), and this file is the skeleton and
+// the FIXTURE build's content. The words are the content team's "Industry and
+// Online Programmes (I&OP)" document (read 4 Dec 2026) as written, built
+// through the adapter's own prose rules (richParagraphs, joinBlocks). ¶1 is the
+// standfirst, ¶2 About, the objectives a list, ¶5–¶6 How I&OP Works.
 // TODO(review): content — the section titles are ours; the document's only heading
 // is "Contact". Its lead-in "The key objectives include:" is dropped: the section
 // title says it.
