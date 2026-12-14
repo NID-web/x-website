@@ -11238,7 +11238,8 @@ pages that were fixture-only (§108, §123, §124): every box on them was static
 sat on §127's "Waiting for a CMS source" list. Each is now CMS-owned (R1j's "when the document
 lands"): its slug in `PATH_BY_CMS_SLUG`, a `PAGE_CONFIG` entry, and in LIVE it shows only what the
 document sends (§127). The fixtures stay as the skeleton and the FIXTURE build's content; each
-route keeps its `page.tsx` props. The four are off §127's list.
+route keeps its `page.tsx` props, except Industry & Online's hero box (below). The four are off
+§127's list.
 
 | Route | CMS slug | Config |
 |---|---|---|
@@ -11319,8 +11320,11 @@ The same build with `NEXT_PUBLIC_STATIC_MARKERS=on` under `next start` (Playwrig
 the four pages show the CMS's content, one `<h1>`, one contentinfo, no horizontal overflow; no
 `data-static` on any CMS box: each page's only marks are the back link and, on Outreach, Visitor and
 Pride, the Consulting/People fixture band (out of scope). Industry & Online's four contacts appear
-once each. Industry & Online keeps its route's `heroPlaceholder` (on), so with no CMS hero it draws
-the flat placeholder box, unmarked. Visitor's portrait is the CMS placeholder cropped to the 144px
+once each. Industry & Online kept its route's `heroPlaceholder` (on), so with no CMS hero it drew
+the flat placeholder box, unmarked: an empty cyan box under the title. Its route now sets
+`heroPlaceholder={false}`, as Integrated Masters' does (§142), so the page closes up — the
+standfirst follows the title — and the box comes back as the CMS's photograph the day the document
+sends a hero. In a FIXTURE build the fixture's studio photograph still shows. Visitor's portrait is the CMS placeholder cropped to the 144px
 circle. Pride's four cards carry the CMS photos and headlines under the CMS titles. The header menu
 (LIVE, the CMS's): Programmes lists seven, Industry & Online sixth; Consulting & Entrepreneurship
 lists Integrated Design Services and Outreach Programmes; People lists Visitor/President of India
