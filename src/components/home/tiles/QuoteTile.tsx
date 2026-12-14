@@ -1,5 +1,6 @@
 import { Tile } from "@/components/home/Tile";
 import { TileImage } from "@/components/home/TileImage";
+import { TypedQuote } from "@/components/home/TypedQuote";
 import { Cta } from "@/components/spine/Cta";
 import type { HomeTile, Translate } from "@/lib/home-content";
 
@@ -13,9 +14,10 @@ export function QuoteTile({ tile, t }: { tile: QuoteTileData; t: Translate }) {
     <Tile as="figure" surface="page" padding={false}>
       {/* The variants differ in ONE thing: the quote steps from text/quaternary
           to text/secondary on hover (Figma 558:38594, Default vs Variant2).
-          Colour only, 150ms, no transform — CLAUDE.md § Icons and motion. */}
+          Colour only, 150ms, no transform — CLAUDE.md § Icons and motion.
+          The quote types itself out when it first scrolls into view (§151). */}
       <blockquote className="flex flex-1 flex-col justify-end font-secondary text-display-quote italic text-text-quaternary transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary">
-        {t(tile.quoteKey)}
+        <TypedQuote text={t(tile.quoteKey)} />
       </blockquote>
       <div className="mt-4 flex items-center gap-2">
         {tile.avatar && (

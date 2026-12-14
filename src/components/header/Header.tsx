@@ -11,15 +11,14 @@ import { MainMenu } from "@/components/header/MainMenu";
 import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import { useHeaderLabel } from "@/components/header/labels";
 import { HINDI } from "@/i18n/routing";
-import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
+import type { NavSection } from "@/lib/nav-content";
 import type { StaticMark } from "@/lib/static-markers";
-import { PILL_LINK } from "@/components/header/pill";
 
 /**
  * Site header component.
- * Sticky header with bilingual/compact wordmark, theme switcher, apply button
- * (the language switch, an icon, in its place when the build has Hindi), and
- * drawer navigation.
+ * Sticky header with bilingual/compact wordmark, theme switcher, the language
+ * switch when the build has Hindi, and drawer navigation. No Apply button
+ * (STAGE-0-NOTES §143).
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,31 +89,22 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          {/* With Hindi the language switch takes Apply's place, at every
-              width, and Apply moves to the top of the menu drawer (decided
-              11 Dec 2026, STAGE-0-NOTES §136). Without it, Apply as before.
-              Both stay in this one fragment, Apply as its second child: a slot
-              of their own moves every control after them to a new index, so
-              the Accessibility panel's useId changed, and with the flag off
-              every page's HTML with it. */}
+          {/* The language switch, when the build has Hindi (STAGE-0-NOTES
+              §136). The header has no Apply button (§143); with Hindi, Apply
+              is at the top of the menu drawer. Keep this fragment as the
+              frame's first child even when it renders nothing: removing the
+              slot moves every control after it to a new index, so the
+              Accessibility panel's useId changes, and every page's HTML
+              with it. */}
           <>
             {HINDI && <LanguageSwitch />}
-            {!HINDI && (
-              <Link
-                href={APPLY_HREF}
-                // Admissions has no page yet; the menu's rule applies.
-                prefetch={false}
-                className={PILL_LINK}
-              >
-                Apply
-              </Link>
-            )}
           </>
           <AccessibilityButton />
           <IconButton
             icon="search"
             label={label("search")}
-            size="small"
+            size="header"
+            tone="primary"
             // Search index is Stage 5 — the control is present but inert.
             onClick={() => {}}
           />
@@ -122,7 +112,8 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
             ref={menuToggleRef}
             icon={menuOpen ? "close" : "menu"}
             label={label(menuOpen ? "closeMenu" : "mainMenu")}
-            size="small"
+            size="header"
+            tone="primary"
             expanded={menuOpen}
             controls={menuId}
             onClick={() => setMenuOpen((v) => !v)}

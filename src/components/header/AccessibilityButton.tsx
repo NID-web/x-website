@@ -91,7 +91,8 @@ export function AccessibilityButton() {
         ref={triggerRef}
         icon="person-arms-spread"
         label={t("open")}
-        size="small"
+        size="header"
+        tone="primary"
         expanded={open}
         controls={panelId}
         haspopup="dialog"

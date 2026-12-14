@@ -10789,3 +10789,365 @@ under `next start` (Playwright, 1440 and 390): the page lays out as B.Des does (
 1–2, back link in column 4, standfirst in columns 2–3, section titles in column 1, the B.Des link in
 column 4 of About, the standfirst clamped behind "See more" at 390 as B.Des's is), one `<h1>`, one
 contentinfo, and its one `data-static` is the back link.
+
+## 143. No Apply button in the header
+
+**Decided 14 Dec 2026.** The header has no Apply button. `NID-CONTEXT.md` §7.3 draws one at the
+right of the header (`Button · Small`, before Search and the menu), and the English-only site
+rendered it there until now. With Hindi on it was already gone from the header (§136), so this
+change matters only with the flag off.
+
+- **What goes.** The header's flag-off Apply link (`Header.tsx`). The right frame now holds the
+  language switch (Hindi only), Accessibility, Search and the menu.
+- **What stays.** The drawer's Apply, still Hindi-only (§136), and `PILL_LINK`, which it uses and
+  the skip link matches. `/study/admission` is unchanged and still reached from the menu: the CMS
+  sends it as "Admission Process" (`admission-process`) under Study.
+- **The empty slot stays.** The fragment that held Apply and the switch is still the right frame's
+  first child, rendering nothing with the flag off. Removing it moves every control after it to a
+  new index, so the Accessibility panel's `useId` changes on every page (the trap in §136).
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, at 1363, 768 and 390: no Apply anywhere in
+the header, the Accessibility panel's id `_R_msl9etb_` as on `main`, and the theme trigger still on
+the header's centre line (682, 384 and 195). At 390 the compact mark ends at 154 and the trigger
+starts at 166. **Not done**: a production build, and `verify:a11y` (no heading, landmark or clamp
+changed).
+
+## 144. The mobile mark: the logomark, in the full mark's colour
+
+**Decided 14 Dec 2026.** Below `tablet` the header draws the NID logomark, the full mark's first
+three shapes alone (the Foundations file's "NID Logo" component, Variant=Logomark only), as an
+inline SVG. It replaces the "NID" set in Futura that stood in for it while the export had no
+mobile mark. Its paths are Figma's own, in its 46.77 × 36.9445 viewBox, drawn at the 32 wide
+§7.3 gives (25.28 high).
+
+- **Colour: `icon/primary`, not `accent/strong`.** §7.3 and the Figma component both bind the
+  mobile mark to `accent/strong`. The design owner wants the logo one colour at every width, so it
+  takes the full mark's `icon/primary`. `Wordmark` defaults both variants to it; `tone` can still
+  ask for `accent/strong`, and nothing does.
+- **Placement unchanged.** 16 from the left, centred in the 50 high header. At 320 it ends at 48;
+  the theme trigger starts at 131.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content: at 320 and 390 the logomark, 32 × 25.28,
+vertically centred, the link's name unchanged ("National Institute of Design — home"); at 768 the
+full mark. In all twenty theme × appearance states (ten themes, light and dark, set on `<html>`)
+the compact mark's computed colour equals the full mark's.
+
+## 145. The header's controls: a size up, in the logo's colour, inverted on hover
+
+**Decided 14 Dec 2026.** The header's icon controls (Accessibility, Search, the menu toggle, and
+the language switch with Hindi) are 28 × 28 with a 20px icon, up from 24 with 16, and drawn in
+`icon/primary`, the logo's colour (§144), instead of `icon/quaternary`. §7.3 draws 24px buttons;
+the design owner wanted them a little larger and the same colour as the mark in every theme.
+
+- **A size of their own.** `IconButton` gains `size="header"` (`size-7`, icon `size-5`).
+  `"small"` is unchanged at 24/16 because the menu drawer's +/- toggles use it too. The language
+  switch takes the same size through `iconButtonClass("header", "primary")`, so it cannot drift
+  from the other three.
+- **Contrast goes up.** Against `surface/page`, across the twenty theme × appearance states,
+  `icon/quaternary` measured 3.37 to 5.5:1 and `icon/primary` measures at least 13.25:1.
+- **Hover inverts.** The fill takes `icon/primary` and the icon `surface/page`, in place of the
+  shared `accent/quaternary` fill. Under that pale fill an `icon/primary` glyph measured 1.28 to
+  1.37:1 in the ten dark states, and the icon vanished. A `surface/page` icon on the pale fill
+  would have fixed dark (9.66 to 14.53:1) but dropped light to 1.94 to 2.18:1, so the fill changes
+  too: inverted, 13.25 to 19.59:1 in all twenty. Still a colour change at 150ms, no transform.
+  It goes with the colour, not the size: every `tone="primary"` icon button inverts, so the menu
+  drawer's close button and the flip cards' turn button (`FlipMediaCard`) do too, since both lost
+  their icon the same way. The `icon/quaternary` buttons (the menu's +/- toggles, the
+  Accessibility panel's close) keep the pale fill: 1.55 to 2.88:1 on hover, faint as they are at
+  rest, by design.
+- **The theme trigger.** The right frame is 100 wide in English (136 with Hindi's fourth button).
+  The trigger stays on the header's centre line wherever that fits in half the row: in English at
+  320 and up, with Hindi at 390 and up. At 320 with Hindi it sits 33 left of centre (it was
+  already off centre there with the 24px buttons, §136) and still clears the logomark by 50.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, at 1474, 390 and 320: each button 28 × 28,
+its icon 20 × 20, centred on the header's middle (30 of 60, 25 of 50); the header heights
+unchanged. In all twenty theme × appearance states the three buttons' computed colour equals the
+full mark's, and with Search hovered, its fill equals the full mark's colour and its icon
+`surface/page`'s. The menu's close and a flip card's button carry the same two hover classes, and
+`icon/primary` against `surface/page` at their own position is 13.25 to 19.59:1 in all twenty.
+Colours read 250ms after each switch: the buttons' 150ms `transition-colors` also runs on a
+theme change, so a read straight after the switch still shows the old colour. The Hindi numbers
+are from a 28 × 28 stand-in added to the right frame in the browser, not a Hindi build.
+
+## 146. The flip card turns over
+
+**Decided 14 Dec 2026.** Pressing a flip card's turn button (`FlipMediaCard`) now turns the card
+over instead of swapping its faces at once. The design gives the two faces and no motion between
+them, and the swap was kept instant so as not to add a transform; the design owner asked for the
+flip. A pointer resting on the card still changes colour only; the turn answers a press, so the
+no-transform rule for hover states does not apply to it.
+
+- **How it turns.** Two half-turns on the tile itself, with the Web Animations API: edge-on in
+  200ms (ease-in), the faces swap while it is edge-on, then back to face the viewer in 200ms
+  (ease-out), `perspective(1000px) rotateY`. To the back it spins one way, to the front the other.
+  The swap is a `flushSync` inside the first half's `finished`, so the second half always starts
+  on the new face.
+- **Why not a two-faced 3D card.** Keeping both faces in the DOM, back to back, would need the
+  hidden one `inert` and would put two titles, one a heading, in every page's HTML. Turning one
+  face edge-on and swapping it there looks the same and leaves the markup, the heading and the
+  focus hand-off (§98) as they were.
+- **While it turns.** The tile is raised (`z-index: 1`), because the near edge grows past the
+  tile's box and a later tile would paint over it. Presses during a turn are ignored. Afterwards
+  no transform, animation or inline style is left on the tile.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` it is the instant swap, as before.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, 1474 wide, sampled every frame: to the back
+0 → 57° by 143ms, edge-on and swapped at 197ms, square again by 394ms; to the front the same in
+the other direction (swap at 209ms). Focus ends on the new face's turn button in the same card
+both ways. With `matchMedia` answering reduced motion, the swap is immediate and no animation runs.
+Three presses within one turn give one turn. No console errors.
+
+## 147. The calendar and news tiles: equal rows, short dates, CTAs on one line
+
+**Decided 14 Dec 2026**, on the design owner's call. Home's Academic Calendar and News & Events
+tiles (`ListTile`) draw every row at one height, and their dates short: "Fri, 7 Aug 2026", not
+"Friday, 07 August 2026".
+
+- **Why the CTAs were off.** At 1474 the calendar's rows measured 51 / 63 / 63 / 83 (spacing
+  between rows, not around them, and one two-line date), which pushed the tile to 336 in a 330
+  column, so Academic Notifications sat 6px below All News beside it.
+- **Equal rows.** The list takes the room between the overline and the CTA (`flex-1`) and splits
+  it into one share per row (`1fr`), each row's text centred above its rule. The share is counted
+  for the rows a tile is drawn with, 4 calendar (the CMS request's `limit=4`) and 3 news
+  (`NEWS_ROWS`), so a tile the CMS sends fewer rows keeps its row height and leaves the space
+  below. Content is not counted (§126); this only keeps two rows from stretching over four rows'
+  room. The column is `grid-cols-1` (`minmax(0, 1fr)`): the implicit `auto` column grows to a
+  one-line date's full width.
+- **One line each in the calendar.** A row's title and date each fit on one line, cut with an
+  ellipsis when too long. The whole text stays in the DOM and in the `title` tooltip, and the
+  row links to /study's full list. With the short dates, no current row is cut at any width.
+- **Short dates.** `shortDate()` (`format.ts`) cuts English day and month names to three letters,
+  in sentence case ("Mon", "Aug", "Oct"), and drops a day's leading zero ("1 Jun", not "01 Jun";
+  a time's minutes are left alone). It works on the text: the calendar's date is the CMS's
+  `heroText`, a display string never parsed (§138), and the FIXTURE's dates are the board's
+  wording. Only the two tiles use it; /study's list and the news archive keep their full dates.
+  A Hindi date passes through unchanged.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content:
+
+| viewport | tile | calendar rows | news rows | CTAs |
+|---|---|---|---|---|
+| 1474 | 330 | 63.5 ×4 | 84.7 ×3 | both at the same y |
+| 1280 | 290 | 53.9 ×4 | 71.8 ×3 | both at the same y |
+| 1024 | 309.3 | 58.3 ×4 | 77.8 ×3 | both at the same y |
+| 768 | 350 | 68.5 ×4 | 91.3 ×3 | tiles stacked |
+| 668 | 300 | 56.4 ×4 | 75.2 ×3 | tiles stacked |
+| 390 | 358 | 70.5 ×4 | 94 ×3 | tiles stacked |
+| 320 | 288 | 53.4–53.5 ×4 | 71.3 ×3 | tiles stacked |
+
+Every tile square, nothing cut. Dates read "1 Jun to 5 Jun 2026", "9 Jul & 10 Jul 2026",
+"Mon, 13 Jul 2026", "Fri, 7 Aug 2026; Fri, 16 Oct 2026"; news "20 Aug 2026", "1 Jun 2026".
+In the page, a 73-character date was cut at the tile's edge with the rows still 63.5, and a
+calendar with two rows removed kept 63.5 rows and its CTA in place. No console errors.
+
+## 148. The flip card's title sits in the middle of its half
+
+**Decided 14 Dec 2026**, on the design owner's call. On the front of a flip card (`FlipMediaCard`,
+Home's two workshop cards), the title is vertically centred between the overline and the bottom
+rule when the card is at rest.
+
+- **Why it was high.** The lower half spread four parts with `justify-between`: the overline, the
+  title, the arrow row (closed, 0px) and the 8px rule. That is three equal gaps, one above the
+  title and two below it plus the rule: 29.7px above against 67.3px below at 1474.
+- **Now.** The title's row takes all the room between the overline and the arrow row (`flex-1`)
+  and centres the title in it. At rest the arrow row is closed, so the title is centred over the
+  rule. On hover or keyboard focus the row opens to 32px (§48) and the title re-centres above it,
+  moving up 16px with the row's own height transition, so reduced motion moves it at once.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, both cards, space above / below the title:
+1474 44.5 / 44.5 · 1280 30.6 / 30.6 · 1024 24.7 / 24.7 and 36.7 / 36.7 (two- and one-line titles)
+· 768 49.5 / 49.5 · 390 51.5 / 51.5 and 63.5 / 63.5 · 320 30.5 / 30.5. Tiles square at every
+width. With the arrow row opened by keyboard focus at 1474: 28.5 / 28.5 above the row. The card
+still turns both ways. No console errors.
+
+## 149. The flip card's arrow row is open where nothing hovers
+
+**Decided 14 Dec 2026**, on the design owner's call. A flip card's arrow row (the link to the
+workshop's page and the flip control) opens on hover or keyboard focus (§48). On a phone it is now
+open at rest, and so on any device without hover.
+
+- **Why.** On a touch screen nothing hovers, so the row stayed closed: neither the link nor the
+  flip control could be seen, and the card could not be turned by touch.
+- **The rule.** `max-tablet:h-8` (below 668, one column) and `[@media(hover:none)]:h-8` (a phone
+  at any width, and a tablet). A laptop with a mouse keeps the closed row and opens it on hover,
+  as before. With the row open, the title centres above it (§148).
+- **The link was already right.** The arrow opens the workshop's own page: Drawing Dialogues at
+  `/about/news-events/drawing-dialogues` (its CMS record's long slug 308s there, `PATH_BY_CMS_SLUG`),
+  Shifting Paradigms at `/about/news-events/shifting-paradigms`. Checked by clicking it on the
+  hovered card: the page that opens is the workshop's, with its milestones.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, both cards. The row's height at rest: 1474
+0 · 1024 0 · 668 32 (the browser pane emulates a touch device below 768, `hover: none`) · 667 32 ·
+375 mobile 32, with the arrow and the flip control each a 32px target and the title centred above
+(33 / 33 and 44.5 / 44.5 at 375). A tap on the flip control at 375 turned the card and focus
+landed on the back's control; turning back worked. Tiles square at every width. No console errors.
+
+## 150. The photo scrim is neutral, with a progressive blur
+
+**Decided 14 Dec 2026**, on the design owner's call. The scrim under text drawn over a photograph
+(§62) is now a neutral black gradient over a progressive blur, with white text, in every theme and
+appearance. It is `PhotoScrim` in `TileImage.tsx`, used by `MediaCardTile`'s overlay branch (Home:
+Campuses, Research & Publications) and `CampusCard` (About's campus cards).
+
+- **Why.** §62's scrim was `surface/inverse`, so it took the theme's tint and, in dark appearance,
+  turned light with dark text. Over a photograph that read as a coloured wash. The photo is the
+  same in every theme and appearance, so the scrim and its text no longer change with either:
+  `--color-photo-scrim` (black) and `--color-text-on-photo` / `--color-icon-on-photo` (white) are
+  semantic tokens in `globals.css`, one value each. **This departs from §62.**
+- **The shape.** It starts 4rem (64px) above the text block at nothing, reaches 60% black at the
+  block's top and 80% at its bottom. Under it, four backdrop blurs (1, 2, 4, 8px), each masked to
+  reveal a quarter further down than the one before, so the photo softens toward the text and
+  never at an edge.
+- **The contrast is computed.** Under white text the worst photo is pure white, and 54% black is the
+  floor for 4.5:1 there. The text starts 24px into the block, past the 60% point, so the bound is
+  5.7:1 over a white photo. A 404's backer and the "hide images" surface are darker than white, so
+  higher. The blur is not counted.
+- **Stacking.** The blur layers are stacking contexts and paint over in-flow text that comes before
+  them or is not positioned. The block's container is `relative`, the scrim is its first child, and
+  the text sits in a `relative` element after it.
+- **The arch is a clip-path now.** Under `border-radius` with `overflow: hidden`, Chrome 156 draws
+  a masked `backdrop-filter` as if unmasked: on the Home Campuses arch the whole blurred band
+  appeared at once, with a hard top edge 64px above the title. A square tile (Research &
+  Publications) or a `clip-path` keeps the mask, so the arches are `clip-arch-t|l|r` utilities
+  (`clip-path: inset(0 round …)` on `--radius-arch`), replacing `rounded-*-arch` on the two arched
+  components. The shape is the same.
+- **Not changed.** The overlay title's stretched link (`after:inset-0`) covers the text block only,
+  not the whole tile, because the block's container is `relative`. That was so before this change.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean, `npm run verify:tokens` (below). `next dev`, LIVE content. In all twenty
+theme × appearance states the text is `rgb(255, 255, 255)` and the scrim's stops are transparent,
+black 60%, black 80%. The text block's top sits 24px below the 60% point. Least contrast under the
+title, taking the photo as pure white: Research & Publications 6.69:1, Campuses 7.11:1. The four blur
+layers report 1/2/4/8px. Seen at 800 wide in peacock dark and henna light: both tiles fade in with no
+edge, including the arch after the clip-path change.
+
+## 151. The Director's quote types itself out
+
+**Decided 14 Dec 2026**, on the design owner's call. On the home page the Director's quote
+(`QuoteTile`) types itself out, once, the first time it scrolls into view: `TypedQuote.tsx`, 32ms a
+character (3.4s for its 104), starting when 60% of it is on screen.
+
+- **Nothing moves.** The whole quote is always laid out. The part not yet typed is
+  `visibility: hidden`, so the lines wrap where they end up and the tile does not change height.
+- **Screen readers get the whole quote throughout.** While it types, the typed and untyped halves
+  are `aria-hidden` and a visually hidden copy carries the sentence. Once it has typed it is one
+  plain span again.
+- **It does not type when it would only hide text.** Under `prefers-reduced-motion`, or when the
+  quote is already on screen as the tile mounts (a reload part-way down the page), it shows
+  whole. The server HTML is the whole quote, so without JavaScript it shows whole too.
+- **The hover colour still applies.** It is on the `blockquote` (§7.1's colour-only hover), and the
+  spans inherit it.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev` at 1474, sampled every 250ms after scrolling to it: 7, 15,
+23 … 101, then 104 characters at 3.5s; the blockquote's height 266px in every sample. Below the
+fold before scrolling: nothing shown, the sr-only copy holding all 104. With `matchMedia` reporting
+reduced motion and the tile remounted: whole before and after scrolling to it. Reloaded with the
+quote on screen: whole, no typing. The server HTML carries the whole sentence in one span. No
+console errors.
+
+## 152. One arrow row for every linked tile
+
+**Decided 14 Dec 2026**, on the design owner's call: every linked tile's arrow behaves as the
+workshop card's does. They were five hand-drawn copies that had drifted apart. Now they are one
+component, `TileArrowRow` (`src/components/home/TileArrowRow.tsx`), used by `FlipMediaCard`
+(the workshop cards), `PortraitTile` (Pride of NID, Notable Alumni), `MediaCardTile` (Campuses and
+Research & Publications over a photo, Young Designers below one), `SpineTile` (Knowledge
+Management Centre) and About's `CampusCard`.
+
+- **What drifted.** The workshop's arrow was a real link: a 32px round target with its own
+  hover disc (accent/quaternary), open at rest on phones and touch screens (§149). The others drew
+  a bare glyph with no hover of its own, and stayed hidden on a touch screen, where nothing hovers.
+  The portrait tiles' slot was 44px and faded its glyph in, and opened on hover only, not on
+  keyboard focus. The KMC arrow did nothing when clicked: it sat outside the heading's link.
+- **The row.** The slot opens from nothing to 32px on hover or keyboard focus (`motion-safe:`, so
+  reduced motion opens it at once, §48). It is open at rest below 668 and on any device without
+  hover (§149). The arrow is a 32px round link with the workshop's hover disc. A colour change only.
+  The workshop card puts its flip control at the row's far end.
+- **One link per tile for a keyboard and a screen reader.** Where the title is already the
+  tile's link (stretched over the tile, or the KMC heading), the arrow is its redundant twin:
+  `aria-hidden` and out of the tab order. It is still a real link, `relative`, so it sits above
+  the stretched link's `::after` to get its own hover, and a click on it goes where the title
+  goes. On the workshop card the arrow is the front face's only link and keeps its name ("Event
+  link").
+- **Over a photo** the glyph is white at rest (§150). Hovered, it is the same disc and glyph as
+  every other tile's.
+- **The focus ring is drawn inside the button.** The slot is exactly 32px and
+  `overflow: hidden`, which clipped the workshop arrow's outer ring.
+- **On the left arch** (About's campus card, name set right), the arrow sits right, under the name.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content, Home, the eight tiles that link (two
+workshops, Pride, Alumni, Campuses, Research & Publications, Young Designers, KMC). At 1474: every
+slot is 0 at rest and 32 on hover or keyboard focus on the title (the portrait tiles included); the
+arrow is 32 × 32 and the topmost element at its centre in every tile; redundant arrows are
+`aria-hidden` with `tabIndex` −1, the workshop arrows named and in the tab order. Hovering the Pride
+arrow, the workshop arrow and the Research & Publications arrow draws the same disc. At 375
+(mobile): all eight slots open at rest, the tiles still square, every arrow inside its tile.
+Keyboard: one Tab from the Alumni name lands on the workshop arrow (the Alumni arrow is skipped),
+and its ring draws whole, inside the button. About's campus cards, on a FIXTURE production build
+(LIVE does not send that section): all three arches render the row closed at rest; on the left
+arch the arrow sits 24px from the right edge under the right-set name, and shows there on hover.
+
+## 153. A card's title and its buttons are centred as one group
+
+**Decided 14 Dec 2026**, on the design owner's call. On the cards whose title sits in the space
+between an overline and a closing rule (the workshop cards, Pride of NID and Notable Alumni, and the
+Young Designers card), the title is centred at rest. On hover the title and the arrow row below it
+are centred together, 8px apart. Before, the title centred itself above an arrow row pinned to the
+rule (the workshop cards, §148), or rose to 10px under the overline with the arrow left at the
+bottom (the portrait tiles, §48), or sat a third of the way down (Young Designers, `justify-between`).
+
+- **The gap is inside the slot.** `TileArrowRow`'s slot opens to 40px: 8px of gap and the 32px
+  row. A gap between the title and the slot would be there at rest too and push the centred title
+  4px up. With it inside, nothing outside the slot moves when it opens: the group re-centres by
+  half the slot, under the slot's own `motion-safe:` height transition. 8px puts about 23px between
+  the text's ink and the glyph's, the board's hover variant (§48: bio ink to arrow ink, y263 to
+  y286). The photo cards and KMC take the same 40px slot; their titles are not centred, so they
+  rise by it.
+- **A hover never resizes a tile.** The group's containers are `min-h-0` all the way down. A
+  group taller than the room once its row opens spills instead of growing the tile. It spills
+  downwards (`my-auto`, whose margins stop at 0, not `justify-center`), into the rule's empty 6px,
+  where only the button's padding meets the line, and never up against the overline. The one place
+  it happens is Notable Alumni at 1024 with its three-line bio: 5.3px short, the name sits directly
+  under the overline and the button's box ends 0.7px above the line. Before this the tile grew
+  19px on hover instead (309 to 328.7, measured on `main`), pushing its grid row.
+- **The Young Designers rule box is 8px, like every card's.** It was 32px, which spaced the old
+  `justify-between` layout. Under a centred group it was empty room that sat the group 30px nearer
+  the overline than the line.
+- **Reduced motion** opens the row at once and the group re-centres at once.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content. Space above / below the group, at rest and
+with the row open (keyboard focus, which opens it as hover does), and the title-to-button gap:
+
+| width | workshop | Pride | Alumni | Young Designers |
+|---|---|---|---|---|
+| 1474 | 44.5/44.5 → 24.5/24.5 | 42.5/42.5 → 22.5/22.5 | 32.5/32.5 → 12.5/12.5 | 33.5/33.5 → 13.5/13.5 |
+| 1280 | 30.6/30.6 → 10.6/10.6 | 35.9/35.9 → 15.9/15.9 | 27.1/27.1 → 7.1/7.1 | 20.8/20.8 → 0.8/0.8 |
+| 1024 | 24.7/24.7 → 4.7/4.7 | 37.3/37.3 → 17.3/17.3 | 17.3/17.3 → 0/−5.3 | 25.7/25.7 → 5.7/5.7 |
+
+The gap is 8px in every case, every slot 0 at rest and 40 open. At 1024 every linked tile
+(the eight above plus Campuses, Research & Publications, Shifting Paradigms, KMC) keeps 309.3px
+with its row open. At 375 (mobile, row open at rest) every group is centred (17.3/17.3 to
+40.5/40.5) and every tile square. Seen hovered at 1474: the workshop and Pride cards side by side.
