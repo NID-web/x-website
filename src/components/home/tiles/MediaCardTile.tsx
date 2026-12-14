@@ -158,13 +158,14 @@ export function MediaCardTile({
             </Overline>
           </div>
         )}
-        {/* The title and the arrow row are one group, centred between the
-            overline and the rule, as on the workshop card (STAGE-0-NOTES
-            §153). `justify-between` over the four parts put the title a third
-            of the way down, with the closed row's gap and the rule's below it
-            (§148's finding). `min-h-0` all the way down and `my-auto`, as on
-            the workshop card: a group taller than the room spills down into
-            the rule's empty space instead of growing the tile. */}
+        {/* The title, centred between the overline and the rule, as on the
+            workshop card (STAGE-0-NOTES §153). `justify-between` over the
+            parts put it a third of the way down (§148's finding). No arrow
+            row, at rest, on hover or on a phone (§156): the title is the
+            tile's link and its hover is colour only, as on the portrait
+            tiles. `min-h-0` all the way down and `my-auto`: a title taller
+            than the room spills down into the rule's empty space instead of
+            growing the tile. */}
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="my-auto">
             <div className="flex w-full items-start gap-2">
@@ -178,9 +179,7 @@ export function MediaCardTile({
                   )}
                 >
                   {/* Title is the link, `after:inset-0` makes the whole tile
-                      the target, the arrow below is its redundant twin —
-                      PortraitTile's reasoning, and the same shape
-                      FlipMediaCard's front face uses. */}
+                      the target, as on the portrait tiles. */}
                   {tile.href ? (
                     <Link
                       href={tile.href}
@@ -209,10 +208,6 @@ export function MediaCardTile({
                 />
               )}
             </div>
-            {/* The visit arrow: the row FlipMediaCard's front face draws
-            (TileArrowRow, §152), without the flip control, since this card
-            has no back face. */}
-            <TileArrowRow href={tile.href} redundant />
           </div>
         </div>
         {/* 8px over the line, as on every card. The avatar card's was 32px,

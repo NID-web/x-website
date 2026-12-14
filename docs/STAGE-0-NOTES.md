@@ -11174,3 +11174,36 @@ photo on the home page with one; the Director's Note and the portrait tiles have
 is gone. The box stays 56px (border-box), so the photo now fills all of it rather than 54px inside
 the ring. Nothing moves around it. Measured on the dev server: 56x56, border 0, no outline or
 shadow, still clipped round.
+
+## 156. No arrow on the portrait tiles or Young Designers
+
+**Decided 14 Dec 2026**, on the design owner's call. Notable Alumni and Pride of NID
+(`PortraitTile`) and Young Designers (`MediaCardTile`'s "below" layout, the only media card that
+uses it without a flip) no longer show the arrow row: not on hover, not on keyboard focus, not
+at rest on a phone. This narrows §152, which put `TileArrowRow` on every linked tile; it stays
+on the workshop cards, the photo cards (Campuses, Research & Publications, About's campus cards)
+and KMC.
+
+- **Nothing is lost to a keyboard or a screen reader.** On all three the arrow was the redundant
+  twin (`aria-hidden`, out of the tab order); the title is the link, stretched over the tile, and
+  stays.
+- **The hover is colour only**: the overline darkens and the rule lights, and on Young Designers
+  the title goes to `text/secondary`. With no row to open, nothing moves, so §153's re-centring
+  does not arise on these three. The title (with bio or byline) is centred between the overline
+  and the rule at rest and on hover alike, in the same `min-h-0` region with `my-auto`.
+- **Phones lose the arrow too.** It was open at rest there (§149), as hover's stand-in; with no
+  hover arrow there is nothing for it to stand in for.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content. Space above / below the title, at rest and
+with the title link focused (which opens a row where there is one), and arrow links in the tile:
+
+| width | Alumni | Pride | Young Designers |
+|---|---|---|---|
+| 1319 | 28.4/28.4, unchanged on focus, 0 | 37.5/37.5, unchanged, 0 | 24.5/24.5, unchanged, 0 |
+| 375 | 37.3/37.3, 0 | 46.9/46.9, 0 | 38.4/38.4, 0 |
+
+Every tile stays square (300 and 343). The five tiles that keep the arrow still have it: the two
+workshop cards, Campuses, Research & Publications and KMC, each slot 40px open on a phone.
+Hovered at 1319, Young Designers and Pride show no arrow and no movement.

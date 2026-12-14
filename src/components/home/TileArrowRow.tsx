@@ -26,6 +26,8 @@ interface TileArrowRowProps {
 /**
  * The linked tile's arrow row, one component for every home tile and card
  * that has one (STAGE-0-NOTES §152; the workshop card's row is the model).
+ * The portrait tiles and Young Designers have none: their title is the link
+ * and their hover is colour only (§156).
  *
  * The slot opens from nothing on hover or keyboard focus, by height, under
  * `motion-safe:` so reduced motion still gets the arrow, instantly (§48). The
