@@ -3,6 +3,7 @@ import { Tile } from "@/components/home/Tile";
 import { Cta } from "@/components/spine/Cta";
 import type { HomeTile, Translate } from "@/lib/home-content";
 import { TileHeading, type HeadingLevel } from "@/components/home/parts";
+import { Sheen } from "@/components/home/Sheen";
 
 type FeatureTileData = Extract<HomeTile, { kind: "feature" }>;
 
@@ -35,7 +36,8 @@ export function FeatureTile({
 }) {
   return (
     <Tile as="section" surface="page" padding={false}>
-      <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-full bg-feature-disc p-4 text-center">
+      <div className="relative isolate flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-full bg-feature-disc p-4 text-center">
+        <Sheen />
         <SerifLockup text={t(tile.serifKey)} level={headingLevel} />
         {tile.subKey && (
           <p className="text-balance font-primary text-label text-text-tertiary">

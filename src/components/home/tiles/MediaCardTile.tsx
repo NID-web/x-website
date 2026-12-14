@@ -106,7 +106,7 @@ export function MediaCardTile({
             <TileImage
               media={tile.bylineAvatar}
               className="relative size-6 shrink-0 rounded-full"
-              sizes="24px"
+              sizes="48px"
             />
           )}
           <span className={clsx("font-body text-caption", onPhoto ? PHOTO_TEXT : "text-text-secondary")}>
@@ -153,7 +153,7 @@ export function MediaCardTile({
       <div className="flex min-h-0 flex-1 flex-col">
         {tile.overlineKey && (
           <div className="pt-2">
-            <Overline shortRule hoverDark={Boolean(tile.href)}>
+            <Overline hoverDark={Boolean(tile.href)}>
               {t(tile.overlineKey)}
             </Overline>
           </div>
@@ -205,7 +205,7 @@ export function MediaCardTile({
                 <TileImage
                   media={tile.bylineAvatar}
                   className="relative size-14 shrink-0 rounded-full"
-                  sizes="56px"
+                  sizes="112px"
                 />
               )}
             </div>

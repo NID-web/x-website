@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "arrow-up-right"
   | "arrow-left"
+  | "arrow-right"
   | "arrow-arc-left"
   | "caret-down"
   | "document"
@@ -57,6 +58,16 @@ const ICONS: Record<IconName, IconDef> = {
       <g {...stroke}>
         <line x1="19" y1="12" x2="5" y2="12" />
         <polyline points="12 19 5 12 12 5" />
+      </g>
+    ),
+  },
+  // arrow-left mirrored: the Slideshow's Next control (NID-CONTEXT §7).
+  "arrow-right": {
+    viewBox: "0 0 24 24",
+    content: (
+      <g {...stroke}>
+        <line x1="5" y1="12" x2="19" y2="12" />
+        <polyline points="12 5 19 12 12 19" />
       </g>
     ),
   },

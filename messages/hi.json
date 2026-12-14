@@ -210,5 +210,19 @@
     "ahmedabad": "अहमदाबाद",
     "gandhinagar": "गांधीनगर",
     "bengaluru": "बेंगलुरु"
+  },
+  "Slideshow": {
+    "years": "वर्ष",
+    "chooseYear": "{year}, वर्ष चुनें",
+    "previous": "पिछला वर्ष",
+    "next": "अगला वर्ष",
+    "status": "{title}, {total} में से {index}",
+    "batch": "बैच {number}",
+    "enlarge": "{title} पूरी स्क्रीन पर देखें",
+    "close": "पूरी स्क्रीन बंद करें",
+    "works": "विद्यार्थियों का काम",
+    "previousImage": "पिछला चित्र",
+    "nextImage": "अगला चित्र",
+    "imageStatus": "{title}, {total} में से चित्र {index}"
   }
 }

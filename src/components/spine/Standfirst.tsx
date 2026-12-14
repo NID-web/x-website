@@ -12,8 +12,11 @@ export function Standfirst({ text, seeMore }: { text: string; seeMore: string })
       // One-way, as shipped: the 390 board (4361:190044) draws "See more" and
       // no way back, and the control is phone-only anyway.
       reCollapse={false}
-      // Body/Lead, a step above the Body/Large copy below it (§162).
-      className="font-body text-body-lead text-text-secondary max-tablet:text-body-lead-bold max-tablet:text-text-primary"
+      // Body/Lead, a step above the Body/Large copy below it (§162), in the
+      // section titles' tint, text/tertiary: at least 6.12:1 on the page in all
+      // twenty theme × appearance states. One style at every width — the phone
+      // no longer switches to Bold in text/primary (§178).
+      className="font-body text-body-lead text-text-tertiary"
     />
   );
 }

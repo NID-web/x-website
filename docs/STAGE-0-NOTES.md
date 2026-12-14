@@ -884,6 +884,9 @@ the half-empty row back.
 
 ## 24. Tile text is scaled to the column, because the column is fluid and the type isn't
 
+*(Superseded in part by §172 (14 Dec 2026): the scale now divides by the 4-column board's column at every layout, and a tile's type is the 4-column step. The measurements below are how it was.)*
+
+
 §19 made the shell fluid. The type scale did not follow, and the two came apart: **the
 column runs 290 → 635px across the breakpoints (119%), the type steps 27 → 22 (23%), and
 the label styles never move at all** — 16px links and 12px meta at every width, by design
@@ -975,6 +978,9 @@ nine that did not equal the column. It is declared on `[data-nid-grid] > *` inst
   §25**, which gives laptop its own 50 and leaves desktop at 55.
 
 ## 25. The position statement is 55 at desktop and 50 at laptop, because the two squares differ
+
+*(Superseded by §172 (14 Dec 2026): the statement is 55 at every layout, scaled with its tile. 6 × 55 still fills the 330 square; at 1024 the scale 0.9374 makes it fill 309.33 too.)*
+
 
 Raised three times before it was settled — in the first overflow report, again in §20, and
 again in §24 once the type scale spread it across a whole range. Each time it looked like
@@ -1461,7 +1467,8 @@ between sections. The close button is an `icon/primary` instance, not §7.2's de
 `className`: two colour utilities tie on specificity, and stylesheet order decides (and
 `icon-quaternary` is emitted after `icon-primary`, so a `className` override loses).
 
-Below 400 the panel is full-bleed (`w-full max-w-[400px]`). It slides in over a
+Below 400 the panel is full-bleed (`w-full max-w-[400px]`). *(Since §173 (14 Dec 2026) the 400
+is the 1440 board's width, scaled with the page's column: 375 at 1024, 424 at 768.)* It slides in over a
 `bg-surface-inverse/40` scrim, 300ms, gated on `prefers-reduced-motion`; it stays mounted
 so it can animate out as well as in, and is `inert` while closed.
 
@@ -3653,10 +3660,11 @@ the same `DisciplineSource`:
   designation; nothing else is parsed. A `rail` section, three across (`threeUp`), overline on;
   the role wraps (a 45-character role overflowed a phone card by 192px). Email only from the CMS.
 - **Student Work**: `detail.studentWorks`, each with its work record for the student's name; the
-  first (CMS order) is the feature, the rest Thumbs three across. A work whose image has no alt
+  first (CMS order) is the feature, the rest Thumbs three across (a deck since §179). A work whose image has no alt
   text is dropped (Strategic Design Management's only one, Interaction Design's third). The
-  feature's description is `studentWorkDescription` and its arrow a real URL — neither exists
-  today, so neither renders. `StudentWorkSection` is new: NewsCard's feature is news-specific.
+  feature's arrow is a real URL, which does not exist today, so it does not render.
+  `studentWorkDescription` was the feature's description; since §179 it is the section's prose.
+  `StudentWorkSection` is new: NewsCard's feature is news-specific.
 - **Resources**: no record ties a lab to a discipline (twenty lab records exist), so on no page
   but the demo, which carries the board's as a LIVE supplement. TextSection's `split` layout,
   with the section's `subtitle` (editorial.ts, like the pull quote).
@@ -11602,3 +11610,562 @@ inside the intro, photo to standfirst); News & Events seven spacers, the first h
 every gap between blocks 48, the intro's own 24 aside, and 48 to the footer. B.Des's faculty
 groups 48 apart, the first still beside the section title. At 768 the gaps are 40 and at 390 they
 are 32, the back link's own row under the title (20, 16) aside.
+
+## 168. The overline's rule is as tall as its capitals
+
+**Decided 14 Dec 2026**, on the design owner's call. The gradient rule beside a tile's overline
+(ACADEMIC CALENDAR, NEWS & EVENTS, WORKSHOP, a person card's designation) filled the label's whole
+line box: 11.5px at the home tiles' scale, about 2px above the capitals and 2px below the
+baseline, so it read as a block taller than the word beside it. It is now exactly the capitals'
+height and sits on their baseline: 7.7px on the home tiles, 8px on a 12px person-card label.
+
+`Overline`'s row is `items-baseline`, not `items-stretch`, and the rule is `height: 1cap`. An
+empty block has no text, so its baseline is synthesized from its bottom edge; baseline alignment
+puts that edge on the label's baseline, and `1cap` lifts its top to the cap line. The font
+classes moved from the label to the row, so the rule inherits the overline's face and size and
+`1cap` is Futura PT Heavy's cap height there, not the page's. The row's height is unchanged (the
+label's line box is still the tallest thing in it), so no tile moves. `GradientRule` is no
+longer exported: outside `Overline` it has no font to take `1cap` from.
+
+A browser without the `cap` unit (Safari before 17.2) gets `0.67em`, Futura PT's cap height
+(7.6875 / 11.5364), through `supports-[height:1cap]:`; without a height the empty rule would
+collapse to nothing.
+
+`shortRule` is gone. It took 2px off the top of the rule on the photo and portrait tiles, which
+brought its top near the cap line but left it 2px below the baseline; every rule now matches the
+capitals, so it has nothing left to do.
+
+A label that wraps (`wrap`, the people rails) aligns the rule with its first line. Its rule was
+already zero wide there, the label taking the whole column, and still is.
+
+### Verified (14 Dec 2026)
+
+`next dev` at 800, measuring each rule against its label's baseline (a zero-size inline-block
+probe) and the cap height of "H" from `measureText`: the home page's seven rules are 7.69 tall,
+their tops on the cap line and their bottoms on the baseline to 0.01px, every row still 11.54.
+`1cap` computes to 7.6875 there, the same as the H's ink. The Senate page's thirteen rules, three
+of them beside two-line labels: 8 tall, on the cap line and baseline of the first line.
+
+## 169. The calendar and news tiles' overlines darken on hover too
+
+**Decided 14 Dec 2026**, on the design owner's call. A photo or portrait tile's overline (WORKSHOP,
+PRIDE OF NID) turns from `text/quaternary` to `text/primary` while its tile is hovered; the
+Academic Calendar and News & Events overlines stayed quaternary, though their rules lit up with
+the rest. `ListTile` now passes `hoverDark` to its `Overline` as well, so every home tile whose
+rule lights on hover darkens its label with it: the same `group-hover/tile:` the rule answers
+to (§32), 150ms ease.
+
+The photo tiles darken theirs only when the tile is a link (`hoverDark={Boolean(tile.href)}`).
+The list tiles are not links themselves but hold one per row and a CTA, so theirs always does.
+
+### Verified (14 Dec 2026)
+
+`next dev` at 1389, hovering each tile and reading the computed colours: inside Academic Calendar
+its label is `text/primary` and its rule at opacity 1, while News & Events, Notable Alumni and
+Workshop stay quaternary at 0.45; inside News & Events the reverse. Hovering a Workshop tile
+darkens only that Workshop label, as before.
+
+## 170. Two title treatments on the home page
+
+**Decided 14 Dec 2026**, on the design owner's call. The home page's tile titles are of two
+kinds, and each kind is now one treatment.
+
+**Section titles**: Study at NID, Campuses, Research & Publications, Knowledge Management Centre,
+Faculty Stalwarts. All were already `text-h3` (Futura PT Heavy, 700), but Study at NID alone was
+`text/tertiary`, the teal. It is `text/primary` now, as KMC and Faculty Stalwarts are. Campuses and
+Research & Publications stay `text/on-photo`: they sit on a photograph, and that is the same
+treatment carried onto it, not a third one.
+
+**Item titles**: the event on a Workshop card, the project on Young Designers, the person on Pride
+of NID and Notable Alumni. All were already `text-h5 text/primary` at rest, measured the same at
+1200 and 1389. They differed on hover: the workshop and Young Designers titles go to
+`text/secondary` while their tile is hovered (§156), the two portrait tiles' names did not change.
+`PortraitTile`'s name takes the same `group-hover/tile:text-text-secondary`, 150ms ease, and like
+the others only when the tile is a link.
+
+### Verified (14 Dec 2026)
+
+`next dev` at 1370: the five section titles 25.6px 700, Study at NID, Faculty Stalwarts and KMC
+`text/primary`, the two photo titles white; the five item titles 18.9px 700 `text/primary`, each
+carrying the hover. Hovering Pride of NID, a Workshop card and Notable Alumni in turn: only the
+hovered tile's title goes to `text/secondary`, the other two stay `text/primary`.
+
+## 171. A sheen crosses the Institute of National Importance disc
+
+**Decided 14 Dec 2026**, on the design owner's call: a very subtle, soft shine runs once over the
+feature disc on the home page, to draw the eye to it. `Sheen` (`src/components/home/Sheen.tsx`)
+is an empty, `aria-hidden` span inside the disc; `.nid-sheen` in globals.css draws it.
+
+- **When.** The first time 60% of the disc is on screen: as the page is scrolled to it, or at
+  load where it is already there (a desktop's first screen often shows it). An
+  `IntersectionObserver` sets `data-run` and disconnects, so it runs once a page view, not each
+  time the disc comes back. Unlike `TypedQuote` (§151) it does not skip a disc already in view,
+  since it hides nothing anyone may be reading.
+- **What.** One diagonal band (110°, soft from 30% to 70% of the disc's width, at most 70%
+  strong) moves from off the left edge to off the right by `transform`, 2s, an ease-in-out
+  `cubic-bezier(0.45, 0, 0.25, 1)`, after 0.3s. It is parked off the disc before and after,
+  clipped to the circle by `overflow: hidden` and the inherited radius.
+- **Under the text.** The disc is `relative isolate` and the band `z-index: -1`, so it lights the
+  disc's surface and never the heading, subhead or CTA.
+- **Surface/page, screen-blended, not white.** A white band looked right in light mode and was a
+  bright stripe in dark: the light subhead over it was unreadable as it passed. Screen lightens
+  by as much as the colour it screens with is light, and surface/page is near-white in light mode
+  and the theme's darkest step in dark: a clear shine in one, a faint lift tinted with the theme
+  in the other, from one rule and no token of its own.
+- **Reduced motion.** It never runs: `Sheen` does not set `data-run`, and the animation rule is
+  inside `@media (prefers-reduced-motion: no-preference)` as well. This is not a hover state, so
+  the no-transform rule for hover (CLAUDE.md) does not apply.
+
+### Verified (14 Dec 2026)
+
+`next dev`, a 1200×500 viewport so the disc starts below the fold: at load no `data-run`, no
+animation, the band at `translateX(-368px)`. Scrolled to the disc: `data-run` set, one
+`nid-sheen` animation (2000ms, 300ms delay) running; 2.2s later `finished`, the band at
+`+368px`. The stylesheet has the animation only under `prefers-reduced-motion: no-preference`.
+Looked at, paused halfway at 800 wide: a soft lighter band across the disc, the text unchanged.
+A prototype at the same strength in dark mode showed a faint teal lift with the subhead legible;
+the white version it replaced did not.
+
+## 172. A tile is the 4-column composition at every layout
+
+**Decided 14 Dec 2026**, on the design owner's call: at 2 columns the squares grow and some of
+their text did not, and the 4-column layout's text sizing is "just perfect". So every tile, its
+calls to action included, now keeps the 4-column proportions at 1, 2 and 3 columns too.
+
+**Why it drifted.** §24's scale divided the rendered column by *this breakpoint's* board, and
+the type stepped down per breakpoint, so each layout drew its own board exactly. But the boards
+set type smaller for the square as columns drop: as a share of the column, h3 was 8.18% at
+4 columns, 6.86% at 2 and 6.15% at 1 (−16%, −25%); h5 6.06 / 6.47 / 5.43 / 5.03; display-quote
+7.58 / 7.76 / 6.29 / 5.59; the overline 3.64 / 3.88 / 3.43 / 3.35. Labels and buttons, which
+never step, moved by the column alone. Nothing was off-board, and the 768 squares read empty.
+
+**What changed.**
+- `design/generate.py` writes a `[data-nid-tile]` block into `themes.css`: the 4-column step of
+  every style that steps (sizes and line heights), and `--nid-tile-column-ref: 330px`, the
+  4-column board's column. Declared on the tile, it wins over the breakpoint values inherited
+  from `:root`. Running text outside tiles keeps its per-breakpoint steps.
+- `--nid-tile-scale` (globals.css) is the rendered column ÷ 330 at every layout: 1 at 1440, as
+  before, so the 4-column board renders unchanged; 0.9374 at 1024, 1.0606 at 768, 1.0849 at
+  390. It runs from 0.873 (320) to 1.924 (667, the top of the 1-column range); the clamp moved
+  from [0.85, 1.4] to [0.85, 2] so it stays inert. `--nid-grid-track-ref`, the per-board divisor,
+  is gone with nothing left reading it.
+- **Spacing scales with it.** `[data-nid-tile]` re-declares Tailwind's `--spacing` as
+  `4px × scale`, so every `p-*`, `gap-*`, `size-*`, `h-*` and `min-h-*` inside a tile grows with
+  the square: the CTA's arrow and padding, `TileArrowRow`'s 32px button and 40px slot, avatars,
+  insets. A custom property resolves where it is declared, so descendants inherit the tile's
+  value, and outside a tile nothing changes. Border widths and arbitrary `px` values don't
+  follow; the flip card's 66px thumbnail now uses `calc(66px * var(--nid-tile-scale))` as §27's
+  do. `sizes` hints on scaled thumbnails are 2× their base so a 1.92× image is still sharp.
+- **The position statement** is 55 at every layout (`globals.css`), replacing 55 / 50 / 40 / 32.
+  At 1 column it is now six lines filling a square, as at 4; at 2 columns, where its tile spans
+  the row, three lines at 58px. NID-CONTEXT §10.1 draws it at Heading/1 there (40 / 32): this is
+  the deliberate deviation.
+- **A subgrid inside a tile names the gutter.** The feature news card is a subgrid at laptop+
+  with `gap-6`, which equalled the page gutter only while `--spacing` was fixed; a subgrid's own
+  gap shifts its tracks off the page's when the two differ. It is now `laptop:gap-gutter`.
+
+### Verified (14 Dec 2026)
+
+`next dev`, home page, every text node in every tile as a share of its column, at 1440 / 1024 /
+768 / 390: identical at all four — statement 16.67%, display-serif 8.48, h3 8.18,
+display-quote 7.58, h5 6.06, h6 4.85, label and button 4.24, overline and micro 3.64; CTA arrows
+4.85% and 7.27%, tile insets 1.21 / 2.42 / 4.85 / 7.27%. Before, 768 and 390 were the figures
+above. No text box past its tile at 320, 390, 667, 768, 1023, 1024 or 1440 (the statement's
+hidden spans aside, as before). News & Events, About and Alumni cards: none past their tile at
+390, 768 and 1024 other than titles clipped by their own one-line clamp. The feature news card's
+two cells start on the page's column lines at 1024, 1279, 1280 and 1440.
+
+## 173. The menu drawer is scaled as a tile is
+
+**Decided 14 Dec 2026**, on the design owner's call, right after §172: the site menu needed the
+same treatment as the tiles. It kept the 400 × 900 board's pixel size at every layout (§34), with
+per-breakpoint type, so next to the scaled tiles it went small: titles 19px at 2 columns where a
+tile's name is 21–29, and the drawer 96% of a page column at 899 where it is 121% at 1440.
+
+**What changed.**
+- The drawer (`MainMenu`, `data-nid-menu`) takes the same `--nid-tile-scale`, 4-column type (the
+  generated block in `themes.css` now targets `[data-nid-tile], [data-nid-menu]`) and scaled
+  `--spacing` as a tile, and its width is `calc(400px * var(--nid-tile-scale))`. Titles, links,
+  padding, the close and plus/minus buttons, row heights and gaps all scale with it.
+- **Measured off the viewport, not the grid.** The drawer is a fixed sibling of the header, outside
+  `[data-nid-grid]`, so it cannot read the grid's `100cqi`. Its fixed root is `@container`, whose
+  inline size is the viewport less any scrollbar, and globals.css derives the column from it as
+  the grid does: the shell capped at `--nid-grid-shell-width`, less two page margins and the
+  gutters.
+- **Never wider than the screen.** At 1 column the drawer is full-bleed, and the column ratio
+  outgrew it: 1.92 at 667 asked for a 770 drawer on a 667 screen, and "Consulting &
+  Entrepreneurship" wrapped. The scale is `min(column ratio, screen ÷ 400)`, so there the drawer
+  is scaled to the screen instead: 0.975 at 390, 1.6675 at 667, 0.8 at 320 (the floor is 0.75).
+  At 2–4 columns the column ratio is always the smaller and the drawer matches the tiles exactly.
+- **The brand strip stays 48px.** It is the same fixed band as under the header and over the
+  footer, and its pattern is defined by id once, in the drawer, for every strip on the page
+  (§120), so its geometry cannot change in one place. `BrandStrip`'s svg is `h-[48px]` rather than
+  `h-12` for that reason.
+
+### Verified (14 Dec 2026)
+
+`next dev`, drawer open, About NID expanded. As a share of the drawer's own width, at 320, 390,
+430, 667, 668, 768, 1023, 1024, 1279, 1280, 1440 and 1600: titles 5%, links 3.5%, padding 6%, the
+close button 8% — the 1440 drawer's 20 / 14 / 24 / 32 over 400, at every width. The drawer's scale
+equals the home tiles' at every 2–4 column width (0.909 at 668 to 1.447 at 1023; 1 at 1440 and
+1600), and is screen ÷ 400 at 1 column. No title wraps and nothing crosses the drawer's edge at
+any of them. Before, as a share of a page column: drawer 121 / 129 / 114 / 109% and titles 6.06 /
+6.47 / 5.43 / 5.03% at 1440 / 1024 / 768 / 390.
+
+## 174. A page hero names column 2; it no longer waits for a rail to push it there
+
+**Found 14 Dec 2026** by the design owner on Charter: the hero filled columns 1–3 at 1440, where
+NID-CONTEXT §5.3 puts every page hero at columns 2–4 at 4 columns and 2–3 at 3.
+
+**Why.** `PageHero` was a `GridItem span="hero"` with no start: three columns wide, placed by
+flow. It landed on columns 2–4 only when a column-1 rail (contacts, key info, sub-page links,
+`start={1}`) came first in the row and took column 1. Every page that has no such rail, because
+its document sends none, flowed the hero into column 1. `PrimaryTemplate` had the same gap:
+it named column 2 only in the below-intro layout (§81), so a primary page with no sub-pages did
+the same.
+
+**The fix.** Both now pass `start="2-hero"` (§81's start, which survives the span's
+`desktop:col-span-3` shorthand), so the hero names column 2 at 3 columns and up whether or not a
+rail is there. Below 3 columns the start does nothing and the hero stays full width. A rail,
+where there is one, still sits beside it: it comes first in the source and takes column 1.
+
+**Affected, all at columns 1–3 before:** Charter, History, IDS, KMC, Governing Council, Senate,
+Staff, Alumni, Curriculum & Objectives, International, Annual Reports, NID Act, Notifications,
+PM Vidyalaxmi, Young Designers, and ICIC (a research centre whose document sends no rail; others
+do). On none of them did anything sit in column 4 beside the hero, so the move pushes nothing
+into a new row.
+
+### Verified (14 Dec 2026)
+
+`next dev`, every built route with a hero (37, with one or two of each dynamic route) loaded at
+1440: all at columns 2–4 (x 378, 1038 wide). At 1024, the sixteen above plus About, People,
+Study, a campus page and a news story: all at columns 2–3 (x 357, 643 wide). At 768 and 390,
+Charter, About and Senate: full width as before. About, Study, Ahmedabad, a news story and a
+discipline page keep their rail in column 1 beside the hero.
+
+## 175. History's convocation photographs are a year slideshow
+
+**Asked 14 Dec 2026** by the design owner. The 48 convocation records (§130) were Thumb cards
+three across: sixteen rows of 157px photographs. They are now one slideshow, `SlideshowSection`
+around `YearSlideshow`, which History asks for with `slideshow` on its convocation section (the
+model has no field for it, as it has none for `thumbs`). The FIXTURE build is unchanged: there
+the section is the board's prose.
+
+**Placement.** The title in column 1; the slideshow in the hero's columns, `span="hero"
+start="2-hero"` (§174): 2–4 at 4 columns, 2–3 at 3, both at 2, the one at 1.
+
+**Order.** Oldest first, whatever order the CMS sends. A list record has no year field (its full
+record has `detail.convocationDate`, but the list does not carry it), so the year is read from the
+title, "Convocation 1978". Only when every record has a year, and no two share one, are they put
+in year order and labelled by year; otherwise they keep the CMS's order and the picker lists
+titles.
+
+**The year picker.** The year above the photograph is a disclosure, built as the theme switcher's
+is: Escape or a click outside closes it, Escape and a pick return focus to the year. Opening it
+puts focus on the current year, since the panel comes after Prev and Next in the source. The
+panel lies over the stage, exactly its size, in surface/page at 90%, so the photograph shows
+through faintly (the design owner's call); the year rows share the stage's height. Its years are
+in decade rows, ten across (five on a phone, half-decades), the first placed by its last digit,
+so 1978 sits in the 1970s row's ninth cell and a year is found by its decade and its digit. A
+year with no record keeps its cell, empty, or every year after it would shift a column. On a
+phone the stage is 144–179px tall and eleven rows of 40px do not fit, so there the panel keeps
+the stage's width and top and runs down over the page below (`min-h-full`, not `h-full`); the
+next section shows through it at 10%. The library Slideshow's dot indicators (NID-CONTEXT §7)
+are not drawn: 48 dots say nothing the picker does not.
+
+**Prev and Next** are in the year's row, at its right end, not on the stage's edges where the
+library draws them: the design owner moved them. Off the photograph they are the site's
+icon/primary icon buttons, inverting on hover (§145). The run does not wrap: at 1978 Prev, and at
+2025 Next, is `aria-disabled` (not `disabled`, which would drop the focus of someone stepping
+through) and its glyph turns icon/quaternary. Left and Right arrow keys step too while either
+has focus. A step closes the picker. A step is instant, with no slide or fade, and the photographs either side of the
+current one are already loaded (rendered hidden, `loading="eager"`), so it is instant in fact.
+A polite live region says "Convocation 1979, 2 of 48".
+
+**The stage** has one shape whatever the photograph, so the page below never moves: the hero's
+2:1, and 2.2:1 from 1280. The photographs run 1.5:1 (2022) to 4.4:1 (2019), median 2.43; at
+2.2:1 they fill 81% of the stage on average, contained, against 83% at the best single ratio
+(2.4) and 69% at the library stage's 1038×597. Contained, never cropped: a group photograph cut
+to the stage loses the people at its ends. No fill behind it (the design owner's call): the
+photograph hangs from the stage's top left, so its left edge stays on the column line under the
+year, and what it does not fill is page.
+
+**Batch number.** After the year, after a "•": "1978 • Batch 45" (the design owner's). It is the
+CMS's `detail.convocationNumber`, on a convocation's own record; History's list does not carry
+it, so `getConvocationNumbers` (src/lib/content/getConvocations.ts) fetches the 48 records —
+cmsFetch's, once per build and once per refresh — and History passes the numbers to the
+slideshow by slug. A record without one shows its year alone, and is never given one: the year
+cannot give it (the 45th Convocation was in January 2026, so counting the 48 from 1978 makes 2025
+the 48th). Today every record's number is null (checked 14 Dec 2026), so none shows; the dev
+log says `[cms] convocation numbers: 0 of 48 records`. A whole number, or a string of digits, is
+read, since the field's type has not been seen. The year's button says "1978, Batch 45, choose a
+year", the bullet left unspoken; the live region adds the batch the same way.
+
+### Backend ask
+
+`convocationNumber` on the list's card (`CardRef`), as a discipline's `seats` and a book's `book`
+already are. The 48 record fetches then go; until it is, editors fill the number on each record.
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE. At 1440 the stage is x 378, 1038 × 472; at 1024, x 357, 643 × 321; at 768,
+720 × 360 under the title; at 390, 358 × 179; at 320, 288 × 144. Next and the arrow keys step,
+Prev does nothing at 1978, a pick from the picker shows that year and closes it, Escape closes it,
+focus returns to the year each time. The picker is ten across at 768 and up (608 wide; 1978 in
+the ninth cell, 1980 in the first) and five across at 390 and 320 (1978 in the fourth); no label
+clipped, no horizontal scroll at any width. Past Directors' heading stays at y 2286 at 1440
+through 1978, 2022 (photo 708 × 472), 2019 (1038 × 238) and 1997. The neighbours of the current
+year report loaded before a step reaches them.
+
+The picker, open: at 1440, 1024 and 768 its rect is the stage's to the pixel (1038 × 472, ten
+across in six rows of 99 × 73; 643 × 321, 59 × 48; 720 × 360, 67 × 54), its background
+surface/page at alpha 0.9. At 390 and 320 it is the stage's width from the stage's top, 496 tall,
+five across in eleven rows of 40. Opening it moves nothing below (Past Directors' heading by 0
+at every width); focus lands on the current year; Next while it is open steps and closes it.
+
+The batch number, with two numbers put in by hand for the check and taken out after (1978 → 1,
+2025 → 44): "1978 • Batch 1" and "2025 • Batch 44", 1979 "1979" alone; names "1978, Batch 1,
+choose a year" and "Convocation 2025, Batch 44, 48 of 48". At 320, "2025 • Batch 44" ends 32px
+short of Prev, on one line. With the CMS's own (null) numbers the label is the year alone.
+
+## 176. The slideshow's photograph opens it full screen
+
+The design owner's: clicking the photograph opens the slideshow full screen. `SlideViewer`
+(src/components/sections/SlideViewer.tsx): a bar the height of the header with the year (and
+batch, §175) at the left and Prev, Next and Close at the right, the photograph under it as large
+as the screen allows, contained and centred, never cropped, on surface/page. It steps the
+slideshow's own index, so closing it leaves the page on the last year seen, and the photographs
+either side are loaded as on the page. Prev and Next are the page's own (`StepButtons`,
+SlideControls.tsx, shared with the slideshow); the arrow keys step anywhere in it, and once only
+when focus is on an arrow. On a touch screen a sideways swipe of 48px or more steps (a drag more
+down than across does not); `touch-action: pinch-zoom`, so two fingers still zoom the page, to look
+at a face.
+
+**A native `<dialog>`, opened modal.** The top layer puts it over the header with no z-index to
+outrank; the page under it goes inert, so Tab cycles Prev, Next, Close and never leaves; Escape
+closes it. The menu hand-builds its modal (MainMenu.tsx) only because it stays mounted to slide
+in and out; this mounts when opened. The page's scroll is locked while it is open, as the
+menu's is (a modal dialog stops clicks reaching the page, not the wheel). Focus goes to Close on
+opening; on closing it returns to the photograph — another year's, if the viewer stepped —
+explicitly, since Safari focuses nothing on a click and the browser's own return then lands on
+the body. Its name is the section's title, which does not change as it steps; its own live
+region reads "Convocation 1979, 2 of 48", the page's being inert behind it.
+
+**The photograph is the button**, drawn at the photograph's ratio and as large as the stage
+allows: the stage is a size container, and the button is `min(100cqw, ratio × 100cqh)` wide.
+So the zoom-in pointer and the focus ring are the photograph's, not the empty page beside it
+(§175: the photograph hangs from the stage's top left, unfilled). Named "View Convocation 1978
+full screen". A record whose image has no dimensions gets the whole stage instead.
+
+### Content found (CMS, for the editors)
+
+Seen at full size: `convocation-1980.jpg` and `convocation-1990.jpg` are flat grey, 1554 × 800,
+one colour throughout (their EXIF records 2707 × 1394 originals: a broken export, not a
+photograph); `convocation-2015` and `convocation-2016` carry the same file, byte for byte,
+marked "36th Convocation", so at most one of them is right (checked 14 Dec 2026). The front end
+shows what the CMS sends (§127).
+
+### Verified
+
+1440 × 900: 1978's button 933 × 472 in the 1038 × 472 stage (1582 × 800 photograph); the viewer
+1440 × 900, `:modal`, named "Convocation Through Years", focus on Close, the photograph 1392 ×
+820 under the 56px bar, page scroll locked. An arrow key steps (1978 → 1979, live region
+"Convocation 1979, 2 of 48"), an arrow key on Next steps once, Next and Prev step; Escape closes
+it with the page on 1980, focus on "View Convocation 1980 full screen", scroll unchanged (1618),
+the lock released. By keyboard: Enter on the photograph opens it, focus on Close (focus-visible);
+Tab ×5 runs Prev, Next, Close, Prev, Next, never outside. Close returns focus the same way.
+1024: 2022 at 482 × 321 (stops at the stage's height), 2019 at 643 × 147 (stops at its width),
+1978 at 635 × 321, each from the stage's top left. 320 × 640: the button 280 × 144 in 288 × 144;
+the bar's year and three buttons on one line, no horizontal scroll; a touch swipe left steps
+forward, right back, a vertical drag does nothing.
+
+## 177. "See more" fades the text out, with the button over the fade
+
+**Decided 14 Dec 2026**, on the design owner's call: a clamped body no longer ends in line-clamp's
+ellipsis ("…in Ne…") with "See more" below it. The text fades out over its last two lines and
+"See more" lies on the line under them, inside the clamp's height.
+
+**How.** `ClampedProse` clamps one line more than it shows: `always-9` is `line-clamp-[10]`,
+`phone-7` `line-clamp-[8]`, and every `LINES[n]` `line-clamp-[n + 1]`. The names and keys stay
+the lines shown, as the boards count them (§55). The `fade-clamp` utility (globals.css) masks the
+box: opaque to three lines from the bottom, clear from one line from the bottom, so the two lines
+above the last fade and the last is clear, its ellipsis with it. "See more" is absolutely placed
+over that line, bottom-left, its glyph still on the prose's edge (`-ml-3`, §160), 8px under the
+line's foot: the design owner brought it down a little, and at 8px its label is centred on the
+clear line (the button is 46px on a 32px line; 0.8px off at 1440, 1.2px at 390). The wrapper
+takes those 8px as bottom padding (`room`, gated like the clamp), so the button never lies over
+what follows. Open, the mask, clamp and padding go and "See less" follows the text, as before.
+
+**A mask, not an overlay.** A gradient in the page's colour over the text would name a surface
+and be wrong on any other; a mask fades to whatever is behind, in all twenty theme × appearance
+states, and names no colour (`black` there is the mask's opacity). `lh` is the box's line height,
+which the prose inherits, so the fade is two lines at every text size, the panel's included.
+
+**Only when something is cut.** The fade is `!open && clips`, the same measurement that shows the
+button: copy that fits is drawn whole, unfaded, with no button. One consequence: copy exactly one
+line longer than the count used to clip that line behind "See more"; it now fits the extra line
+and shows whole. Like the clamp, the fade is `scripting:`-gated (§74); without JavaScript the
+text is whole. The page is shorter than it was: History's Origins is 344px with the button (a 336px box and 8px
+of room), where it was a 304px box, 16px and a 46px button below.
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE, 1440: fifteen clamps on fifteen pages (About, Campuses, Charter, Director's
+Message, History, Consulting, IDS, Alumni, Governing Council, Senate, CTL, Research, Admission,
+Life at NID, Young Designers). Twelve cut: each has the mask, "See more" absolutely placed with
+its bottom on the box's bottom (0px), and no line hidden without it. Three fit (Research's 9,
+Young Designers' two 7s): no mask, no button. History's Origins: `line-clamp` 10, line height
+32px, mask `black calc(100% - 96px)` → `transparent calc(100% - 32px)`; See more → mask none,
+"See less" static below the text (box 1888px); See less → back, focus on the button throughout.
+390, the same fifteen pages: twenty-nine clamps (the standfirsts clamp on phones only), sixteen
+cut, all as above; thirteen fit, unmasked and with no button. About's standfirst (`phone-7`):
+`line-clamp` 8 at 28px, the button on the last line; See more removes the mask, the clamp and the
+button (one-way, as shipped). `npm run verify:a11y` (FIXTURE build of the fade, before the 8px
+drop and §178): 27 passed, 0 failed, among them "no clamp hides a line without See more" on 83
+pages at 768 and 150%, 390 and 768 with the fonts held back, and 390 after text spacing.
+
+## 178. The standfirst takes the theme's tint, and stays Regular on phones
+
+**Decided 14 Dec 2026**, on the design owner's call. Every page's standfirst (`Standfirst`) sets
+in `text/tertiary`, the tint the section titles use, where it was `text/secondary` from 768 up
+and `text/primary` on phones; and in Body/Lead/Regular at every width, where phones switched to
+Body/Lead/Bold.
+
+**Why the phone was different.** §33 kept About's 390 board as drawn: Body/Large/**Bold** in
+`text/primary`, where the 1440 board sets Regular in `text/secondary`; §162 carried that over to
+Body/Lead. Nothing else in the system asked for the switch, and in one column it read as a
+change of style mid-page. The 390 board is superseded on this point. Body/Lead/Bold stays in the
+type scale and on the swatch; no component uses it now (NID-CONTEXT §6's table says so).
+
+**Contrast.** `text/tertiary` on `surface/page` is at least 6.12:1 in all twenty theme ×
+appearance states (Peacock light the lowest; the highest 9.36:1), computed from `tokens.json`;
+AA for body text at every size the standfirst takes, 19px included. `text/quote`, the other
+tinted text token, was the alternative and was not taken: a second hue (pentenary), and 4.51:1
+at worst (Indigo light), on the line.
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE, History, Indigo. Dark, 1440: the standfirst `rgb(143, 179, 243)`, the same as
+the "History of NID" title, weight 400, 26/38. 390: the same colour, weight 400, 19/28; the body
+under it `text/primary`, 17px. Light, 390: `rgb(58, 94, 156)` on `rgb(250, 253, 255)`, the
+title's colour.
+
+## 179. A discipline's student works are a deck
+
+**Decided 14 Dec 2026**, on the design owner's call. The Student Work section (§72) showed the
+first work as the feature and the rest as Thumbs. It is now a deck (`StudentWorkDeck`). One work
+at a time is on the stage, in the hero's columns. A work has several images, and the stage shows
+them one at a time. Prev and Next step through **that work's images**, not from work to work.
+Column 1 beside the stage shows the image's description, then the work's title and student.
+**Every** work is a tile below the stage, the first included, so a reader can go back to it. A
+tile puts its work on the stage at its first image, and the work on the stage is framed.
+
+(A first build had the arrows step from work to work, one image a work. That misread the brief
+and was replaced the same day.)
+
+**Where a work's images come from.** The work record's **hero**, in order. Any content item can
+carry one: 1–20 images or videos, a slider when there are several (NID-CMS
+`docs/backend/cms-guide.md` §3.6). Each image's **caption** is its description; every media item
+has one, edited in the media library and translated (`captionHi`). Videos in a hero are skipped,
+because the deck shows pictures. The alt-text rule holds per image: one without alt is left out
+and logged, not given the work's title. A work with an empty hero is one slide, its thumbnail,
+with the thumbnail's caption. A work with neither is dropped. The tile always shows the
+thumbnail, or the first image when there is none. `StudentWorkCard` (editorial.ts, front-end only)
+carries `slides: { image, description? }[]`.
+
+**The discipline's description is the section's prose.** `studentWorkDescription` (the
+discipline record's own words on its students' work) was attached to the first work as its
+description. Column 1 now carries each image's own description, so the record's text renders as
+the section's body under the title, as the demo's prose does. It is empty on every discipline
+today.
+
+**Where the arrows sit.** Where the convocation slideshow has them (§175): at the right end of
+the row above the stage, top right of the image. With no section prose that row is the title's
+row, level with "Student Work". With prose (the FIXTURE demo has some), the prose takes columns
+2–3 of the title's row and the arrows drop to their own row under it. Nothing pins a row: the
+arrows' cell comes first in the source and auto-placement does the rest. They use the same
+`StepButtons` as the slideshow, which now takes labels: "Previous image" and "Next image". There
+is no wrap; at either end the button stays, aria-disabled (§175). The arrows' row is drawn
+whenever any work has more than one image. On a work of one image the buttons go but the row
+keeps its 32px, so switching works never moves the stage.
+
+**Order on phones and tablets.** Below three columns the order is: title, arrows, stage,
+description with title and student, then the tiles (`order` 1 and 2; the source order is the
+three-column one). The description runs under the picture it describes, so a long or short one
+never moves the arrows or the picture. Measured at 390: a three-line description against a
+one-line one moved only the tiles, by 36px.
+
+**The frame.** 2px of `accent/primary`, drawn 8px outside the tile by a pseudo-element, so the
+image and text stay on their columns. It uses `accent/primary` because the frame carries the
+state, and that is the one accent that clears 3:1 (NID-CONTEXT §3; WCAG 1.4.11); the decorative
+accents may not. The focus ring is the site's, 4px outside the frame, so a focused, selected tile
+shows both. Hover changes the title's colour, as on a Thumb; the selected tile's title does not
+change.
+
+**Semantics.** The tiles are a list of buttons (`role="list"`, since Safari drops a list's role
+once its markers go). The selected one has `aria-current="true"`, the same pattern as the year
+picker (§175). A tile's image has empty alt, because the title beside it names the button. The
+tiles lost their `h3`s, which no longer fit inside a button; the work on the stage keeps its `h3`
+in the panel, under the section's `h2`. A polite live region announces each change: "Pulse" for
+a work of one image, "Pulse, image 2 of 4" for a step.
+
+**Layout.** The tiles are their own subgrid on the stage's columns (`GridItem as="ul" subgrid`),
+so they run three across at four columns, two at three and at two columns, and one on a phone,
+with no per-tile column starts (the Thumbs needed two). The stage holds the image on show, its
+neighbours either side, and every other work's first image. The rest are hidden with
+`visibility: hidden` rather than `display: none`: lazy images still load once the section nears
+the viewport, so a step or a tile shows a picture already there. One work is the stage alone, with
+no tiles; a single work of one image has no arrows either.
+
+**Bringing the work back into view.** The tiles sit below the stage, so on a phone the tapped one
+can leave the stage scrolled away and the change unseen. The design owner asked for the page to
+scroll to it. When less than half the stage shows below the sticky header, the stage's arrows'
+row scrolls to the top (the stage itself when there are no arrows). It stops clear of the header
+by its scroll margin: 50px plus the row gap on a phone, 60px plus the row gap from tablet. The
+scroll is smooth, or instant under reduced motion. The test is half, not "any part hidden", so a
+desktop reader with most of the image in view is never moved.
+
+### Backend ask
+
+None, as it turns out: a work record can already carry hero images and each image a caption.
+The ask is to editors. Of the 59 student work records (27 disciplines), not one has a hero today.
+57 carry one image, their thumbnail, with no caption, and two carry none. So every deck is one
+slide with no description until editors add each work's images to its hero and write their
+captions.
+
+### Content found
+
+Animation Film Design (M.Des)'s "Pulse" (`animation-mdes-work-2.png`) is a 44 × 33 file, near
+black: it shows as a dark, blurred field on the 1038px stage. An editor should replace it.
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE, Animation Film Design (M.Des), Henna dark. The loader was given temporary
+slides for the check (removed after): four images on the first work, three of them described,
+one long; none on the second; two on the third.
+
+- **1440.** The arrows sit at 1344,82 in the title's row. The stage is at 378,140, 1038 × 597,
+  and the panel at 24,140 in column 1, aligned to the stage's foot. The tiles are three across at
+  761.
+- **Stepping the first work.** Next stepped through its four images. Each time the stage
+  picture, the description (12/18, `text/secondary`, above the title), the live region ("…, image
+  3 of 4") and the buttons' states changed together. The fourth image, with no description,
+  shows the title and student alone. Next is aria-disabled at the end and Previous at the start;
+  one more press stays on 4.
+- **Tiles.** The second tile showed Pulse, one image: no buttons, and the live region read
+  "Pulse". The row stayed 32px, and the stage stayed at 140. The third tile reset to its image 1
+  of 2, and Next reached 2. The first tile came back at its image 1.
+- **Keyboard.** Focus order: Previous, Next, the three tiles. Clicking Next keeps focus on it.
+- **1024.** The arrows are in the title's row, with the stage and panel 24px under it. The
+  tiles are two across and one under.
+- **768.** Title; arrows at 50; stage at 102, 720 × 414; panel at 536; tiles two across.
+- **390.** Title, arrows (104), stage (152), panel (374), then tiles one a row. A long
+  description moved only the tiles. With the stage at −85, a tap on the third tile scrolled the
+  arrows' row to 66 (header 50, row gap 16), with the stage at 114, its description "the poster"
+  and the frame on the tapped tile.
+
+The first build's results stand where the layout did not change: the frame
+(`rgb(118, 157, 225)`, Indigo dark; `rgb(58, 94, 156)`, light; `rgb(242, 113, 71)`, Terracotta
+dark); Universal Design (M.Des), one work, as the stage alone; and `npm run verify:a11y` (FIXTURE
+build): 27 passed, 0 failed, with one `<h1>` a page and no heading skipping a level on 96 pages.
+The headings are the same in this build (the section's `h2`, the work's `h3`).

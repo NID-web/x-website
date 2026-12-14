@@ -161,8 +161,8 @@ export function FlipMediaCard({
             {media && (
               <TileImage
                 media={media}
-                className="relative size-[66px] shrink-0"
-                sizes="66px"
+                className="relative size-[calc(66px*var(--nid-tile-scale))] shrink-0"
+                sizes="132px"
               />
             )}
             <div className="flex min-w-0 flex-1 flex-col justify-center pl-4 pr-4">
@@ -214,7 +214,7 @@ export function FlipMediaCard({
         <div className="flex min-h-0 flex-1 flex-col">
           {overline && (
             <div className="pt-2">
-              <Overline shortRule hoverDark>
+              <Overline hoverDark>
                 {overline}
               </Overline>
             </div>

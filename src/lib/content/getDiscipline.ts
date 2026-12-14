@@ -26,7 +26,7 @@ import { campusName, campusNames } from "@/lib/content/campus-names";
 import type { EditorialSection, StudentWorkCard } from "@/lib/content/editorial";
 import { formatNumber } from "@/i18n/format";
 import { HINDI, routing } from "@/i18n/routing";
-import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
+import { joinBlocks, richParagraphs } from "@/lib/content/format";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import type { PageData } from "@/lib/content/getPage";
@@ -162,22 +162,52 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     ),
     Promise.all(
       detail.studentWorks.map(async (card): Promise<StudentWorkCard | null> => {
-        const image = toMediaAsset(card.thumbnail);
-        // The alt-text rule: a work whose image has none is not shown.
-        if ("rejected" in image) {
-          log.push(`work ${card.slug} dropped (${image.rejected})`);
-          return null;
-        }
         const work = await cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse);
         const student = work ? studentWorkDetail(work)?.studentName?.trim() : undefined;
-        return { id: String(card.id), title: card.title, ...(student ? { student } : {}), image: image.asset, work: true };
+        // A work's images are its record's hero, in order (up to 20, any
+        // content item may carry one: cms-guide.md §3.6), each image's
+        // caption its description (every media item has one, translated).
+        // Videos are skipped: the deck shows pictures. The alt-text rule holds
+        // per image: one without alt is left out, not given the title.
+        const slides = (work?.hero ?? []).flatMap((ref) => {
+          if (!ref.mimeType.startsWith("image/")) {
+            log.push(`work ${card.slug}: hero ${ref.id} skipped (${ref.mimeType})`);
+            return [];
+          }
+          const media = toMediaAsset(ref);
+          if ("rejected" in media) {
+            log.push(`work ${card.slug}: hero ${ref.id} dropped (${media.rejected})`);
+            return [];
+          }
+          const description = ref.caption?.trim();
+          return [{ image: media.asset, ...(description ? { description } : {}) }];
+        });
+        const thumb = toMediaAsset(card.thumbnail);
+        if (!slides.length && "asset" in thumb) {
+          const description = card.thumbnail?.caption?.trim();
+          slides.push({ image: thumb.asset, ...(description ? { description } : {}) });
+        }
+        // A work with no picture at all is not shown.
+        if (!slides.length) {
+          log.push(`work ${card.slug} dropped (${"rejected" in thumb ? thumb.rejected : "no image"})`);
+          return null;
+        }
+        return {
+          id: String(card.id),
+          title: card.title,
+          ...(student ? { student } : {}),
+          image: "asset" in thumb ? thumb.asset : slides[0]!.image,
+          slides,
+          work: true,
+        };
       }),
     ),
   ]);
   const shown = works.filter((w): w is StudentWorkCard => w !== null);
-  // The record's description belongs to the feature: the first work.
+  // The discipline's own words on its students' work: the section's prose,
+  // now that column 1 carries each image's description (§179).
   const description = detail.studentWorkDescription?.trim();
-  if (description && shown[0]) shown[0] = { ...shown[0], description: plainText(description).text };
+  const prose = description ? joinBlocks([richParagraphs(description).text]).body : "";
 
   const hero = record.hero.flatMap((ref) => {
     const media = toMediaAsset(ref);
@@ -199,7 +229,7 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     hero,
     ...(overview ? { overview } : {}),
     people,
-    studentWork: { works: shown },
+    studentWork: { works: shown, ...(prose ? { prose } : {}) },
     ...(record.seo?.metaTitle ? { seoTitle: record.seo.metaTitle } : {}),
     ...(record.seo?.metaDescription ? { seoDescription: record.seo.metaDescription } : {}),
     ...hasTranslationOf(record),

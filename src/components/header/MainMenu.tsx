@@ -229,7 +229,9 @@ export function MainMenu({
   return (
     <div
       ref={rootRef}
-      className={clsx("fixed inset-0 z-50", !open && "pointer-events-none")}
+      // @container: the drawer's scale measures the viewport through this root,
+      // since the drawer sits outside the page grid (STAGE-0-NOTES §173).
+      className={clsx("@container fixed inset-0 z-50", !open && "pointer-events-none")}
       inert={!open}
     >
       {/* Hidden from assistive technology: a pointer target only. The
@@ -253,8 +255,12 @@ export function MainMenu({
         role="dialog"
         aria-modal="true"
         aria-label={label("menu")}
+        // Drawn at 400 on the 1440 board and scaled with the page's column, or
+        // to the screen where that is narrower; its type, padding and buttons
+        // scale with it (globals.css, STAGE-0-NOTES §173).
+        data-nid-menu=""
         className={clsx(
-          "absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col overflow-y-auto bg-surface-page",
+          "absolute inset-y-0 right-0 flex w-full max-w-[calc(400px*var(--nid-tile-scale))] flex-col overflow-y-auto bg-surface-page",
           "transition-transform duration-300 ease-out motion-reduce:transition-none",
           open ? "translate-x-0" : "translate-x-full",
         )}
@@ -269,7 +275,7 @@ export function MainMenu({
               tone="primary"
               onClick={onClose}
             />
-            <BrandStrip flush className="h-12 min-w-0 flex-1" />
+            <BrandStrip flush className="min-w-0 flex-1" />
           </div>
 
           {/* With Hindi, Apply is here (STAGE-0-NOTES §136); the header has

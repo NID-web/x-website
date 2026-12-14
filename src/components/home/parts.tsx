@@ -13,14 +13,17 @@ export function TileHeading({ level, ...props }: { level: HeadingLevel } & React
   return <Tag {...props} />;
 }
 
-export function GradientRule({ className }: { className?: string }) {
+/** The overline's trailing rule, as tall as the label's capitals and sitting on
+ *  its baseline (STAGE-0-NOTES §168). It takes `1cap` from the font it inherits
+ *  from `Overline`; 0.67em is Futura PT's cap height, for a browser without the
+ *  `cap` unit, where the rule would otherwise collapse to nothing. */
+function GradientRule() {
   return (
     <span
       aria-hidden="true"
       className={clsx(
-        "block w-full min-w-0 bg-overline-rule",
+        "block h-[0.67em] min-w-0 flex-1 bg-overline-rule supports-[height:1cap]:h-[1cap]",
         "opacity-45 transition-opacity duration-150 ease-in-out group-hover/tile:opacity-100",
-        className,
       )}
     />
   );
@@ -32,7 +35,6 @@ export function GradientRule({ className }: { className?: string }) {
 export function Overline({
   children,
   withRule = true,
-  shortRule = false,
   dark = false,
   hoverDark = false,
   wrap = false,
@@ -40,7 +42,6 @@ export function Overline({
 }: {
   children: React.ReactNode;
   withRule?: boolean;
-  shortRule?: boolean;
   /** text/tertiary instead of text/quaternary — for an overline that carries
    *  information (an award's name), since quaternary is below AA by design. */
   dark?: boolean;
@@ -55,13 +56,15 @@ export function Overline({
   capTrim?: boolean;
 }) {
   return (
-    <div className="flex items-stretch gap-2">
+    // Baseline, not stretch: the rule's own baseline is its bottom edge, so it
+    // sits on the label's and rises to its cap line, not the full line box.
+    <div className="flex items-baseline gap-2 font-primary text-overline">
       <span
         className={clsx(
           // `anywhere`, not `break-word`: the span is a flex item, and only
           // `anywhere` lets its minimum width fall below its longest word.
           wrap ? "wrap-anywhere" : "whitespace-nowrap",
-          "font-primary text-overline uppercase",
+          "uppercase",
           capTrim && "[text-box:trim-both_cap_alphabetic]",
           dark ? "text-text-tertiary" : "text-text-quaternary",
           hoverDark &&
@@ -70,7 +73,7 @@ export function Overline({
       >
         {children}
       </span>
-      {withRule && <GradientRule className={clsx("flex-1", shortRule && "mt-0.5")} />}
+      {withRule && <GradientRule />}
     </div>
   );
 }

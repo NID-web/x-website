@@ -53,18 +53,26 @@ export function subtitleOf(section: Section): string | undefined {
 }
 
 /**
- * A student work as a cards item on a discipline page: the first is the feature,
- * the rest thumbs. The model's cards union has no work; front-end only, like
- * AwardEntry. `description` and `url` render only with text / a real URL.
+ * A student work as a cards item on a discipline page (STAGE-0-NOTES §179):
+ * a tile, and the images its deck steps through. The model's cards union has
+ * no work; front-end only, like AwardEntry. `url` renders only when real.
  */
 export interface StudentWorkCard {
   id: string;
   title: string;
   student?: string;
-  description?: string;
   url?: string;
+  /** The tile's picture: the record's thumbnail, else its first image. */
   image?: MediaAsset;
+  /** The record's hero images in order, each with its caption as the
+   *  description; the thumbnail alone when the hero is empty. */
+  slides: StudentWorkSlide[];
   work: true;
+}
+
+export interface StudentWorkSlide {
+  image: MediaAsset;
+  description?: string;
 }
 
 export function isStudentWorkCard(item: unknown): item is StudentWorkCard {

@@ -126,12 +126,6 @@ GRID = {
  "minViewport":   [1280, 1024, 668, 0],
  "referenceWidth":[1440, 1024, 768, 390],
 }
-def track_ref(i):
-    """Content width minus the gutters — every column of the artboard added up.
-    An integer at all four breakpoints, which is what makes the type scale in
-    globals.css land on exactly 1.0 at each artboard viewport."""
-    return GRID["contentWidth"][i] - (GRID["columns"][i] - 1) * GRID["columnGap"][i]
-
 SPACING = [0, 2, 4, 8, 12, 16, 24, 32, 48, 56, 64]
 
 # ---- single source of truth for the body face. Everything about it — the
@@ -360,15 +354,6 @@ w("     shell: below 1440 the shell is fluid and its content box is narrower or"
 w("     wider than this. */")
 w("  --nid-grid-content-width: 1392px;")
 w("")
-w("  /* Total COLUMN TRACK this breakpoint's board was drawn at: its content")
-w("     width minus the gutters, i.e. every column added together. globals.css")
-w("     divides the rendered track by it to learn how far the layout has")
-w("     outgrown its artboard (§24). Deliberately the track and not one column:")
-w("     it is a whole integer at all four breakpoints (1320 / 928 / 700 / 358)")
-w("     where a single column is 309.3333…, so the ratio lands on exactly 1 at")
-w("     the artboard instead of 1.000001, and the type there is bit-identical. */")
-w("  --nid-grid-track-ref: %dpx;" % track_ref(0))
-w("")
 w("  /* The ONE cap on the page shell, and the only place it is declared — no")
 w("     media query overrides it. Below 1440 the shell is fluid: 100% of the")
 w("     viewport minus the page margin, with no dead space at either side. At")
@@ -472,7 +457,6 @@ for label, idx, mq in MQ:
     w("    --nid-grid-column-gap: %dpx;" % GRID["columnGap"][idx])
     w("    --nid-grid-row-gap: %dpx;" % GRID["rowGap"][idx])
     w("    --nid-grid-content-width: %dpx;" % GRID["contentWidth"][idx])
-    w("    --nid-grid-track-ref: %dpx;" % track_ref(idx))
     for name, s in TYPE.items():
         if s["size"][idx] != s["size"][idx-1]:
             w("    --nid-type-%s-size: %gpx;" % (slug(name), s["size"][idx]))
@@ -481,6 +465,29 @@ for label, idx, mq in MQ:
     w("  }")
     w("}")
     w("")
+
+# --- tiles: one composition at every layout
+# A home tile (or a card built on Tile) is drawn once, at the 4-column board,
+# and scaled to its square: the design owner's call (STAGE-0-NOTES §172); the
+# menu drawer is drawn once at that board too and scaled the same way (§173). The
+# per-breakpoint steps above are for running text, whose measure changes with
+# the layout; a square does not change shape, so its type keeps the desktop
+# step and globals.css scales it, with the tile's spacing, by the rendered
+# column over this board's. Only the styles that step are re-declared.
+w("/* --- tiles and the menu drawer ---")
+w("   Each keeps the 4-column board's type at every layout; globals.css scales")
+w("   it with the page's column (STAGE-0-NOTES §172, §173). Declared on the")
+w("   element, so it wins over the breakpoint values it would otherwise inherit. */")
+w("[data-nid-tile],")
+w("[data-nid-menu] {")
+w("  --nid-tile-column-ref: %gpx;" % GRID["columnWidthExact"][0])
+for name, s in TYPE.items():
+    if len(set(s["size"])) > 1:
+        w("  --nid-type-%s-size: %gpx;" % (slug(name), s["size"][0]))
+    if len(set(s["lh"])) > 1:
+        w("  --nid-type-%s-lh: %gpx;" % (slug(name), s["lh"][0]))
+w("}")
+w("")
 
 # --- utility classes for each text style
 w("/* ==========================================================================")

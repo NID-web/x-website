@@ -22,12 +22,22 @@ import { mediaAsset } from "@/lib/media";
 
 const DIR = "/programmes/bdes/animation-film-design";
 
-function work(id: string, title: string, student: string, file?: [string, string, number, number]): StudentWorkCard {
+// One image a work: the board draws one. Its description, where the board
+// gives one, is that image's (§179).
+function work(
+  id: string,
+  title: string,
+  student: string,
+  file?: [string, string, number, number],
+  description?: string,
+): StudentWorkCard {
+  const image = file ? mediaAsset(`${DIR}/${file[0]}`, file[1], file[2], file[3]) : undefined;
   return {
     id: `demo-work-${id}`,
     title,
     student,
-    ...(file ? { image: mediaAsset(`${DIR}/${file[0]}`, file[1], file[2], file[3]) } : {}),
+    ...(image ? { image } : {}),
+    slides: image ? [{ image, ...(description ? { description } : {}) }] : [],
     work: true,
   };
 }
@@ -83,16 +93,18 @@ export const DEMO_DISCIPLINE: DisciplineSource = {
     prose:
       "Animation Film Design graduates thrive in production houses, TV channels, independent studios, digital gaming, UI/UX, and e-learning. Many NID Animation alumni run successful studios and contribute significantly to the Indian Animation Industry.",
     works: [
-      {
-        ...work("i-hope-youre-well", "I hope you're well", "Imaan Jahan", [
+      work(
+        "i-hope-youre-well",
+        "I hope you're well",
+        "Imaan Jahan",
+        [
           "work-i-hope-youre-well.png",
           "A still from an animated short: a girl in a pink top drawing at a desk in a vaulted pink room.",
           1280,
           720,
-        ]),
-        description:
-          "An animated short film based on the poem 'I hope you are well' by R. Queen. Done as a part of Design Project-I (Semester-4) at the National Institute of Design, Ahmedabad.  Guided by Dhiman Sengupta and Upamanyu Bhattacharyya. Made on Procreate and Adobe Premiere Pro",
-      },
+        ],
+        "An animated short film based on the poem 'I hope you are well' by R. Queen. Done as a part of Design Project-I (Semester-4) at the National Institute of Design, Ahmedabad.  Guided by Dhiman Sengupta and Upamanyu Bhattacharyya. Made on Procreate and Adobe Premiere Pro",
+      ),
       work("selected", "Selected", "Parth Mahanta", ["work-selected.jpg", "A still from an animated film: two men in a room with a hanging lamp.", 480, 327]),
       work("wade", "Wade", "Upamanyu Bhattacharya", ["work-wade.jpg", "A still from an animated film: people wading through a flooded street.", 400, 299]),
       work("ghalibs-friends", "Ghalib's Friends", "Ankit Sengupta", [

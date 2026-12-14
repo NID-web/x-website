@@ -51,8 +51,11 @@ export async function NewsCard({
       className={clsx(
         "max-tablet:flex-row max-tablet:items-center max-tablet:gap-4 max-tablet:border-b max-tablet:border-border-subtle",
         wide && "tablet:h-grid-column tablet:flex-row tablet:gap-6",
+        // laptop:gap-gutter, not gap-6: a subgrid's own gap shifts its tracks
+        // off the page's unless the two match, and gap-6 scales with the tile
+        // (STAGE-0-NOTES §172) while the page gutter does not.
         feature &&
-          "tablet:flex-row tablet:gap-6 tablet:max-laptop:h-grid-column col-span-full laptop:grid laptop:grid-cols-subgrid",
+          "tablet:flex-row tablet:gap-6 tablet:max-laptop:h-grid-column col-span-full laptop:grid laptop:grid-cols-subgrid laptop:gap-gutter",
         !spread && "tablet:gap-2",
       )}
     >
