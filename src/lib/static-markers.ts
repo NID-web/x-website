@@ -195,6 +195,7 @@ const FIXTURE_FILES: Record<string, string> = {
   "/programmes/phd": "programme-phd.ts",
   "/programmes/fdp": "programme-fdp.ts",
   "/programmes/ctl": "programme-ctl.ts",
+  "/programmes/industry-online": "programme-industry-online.ts",
   "/programmes/international": "programme-international.ts",
   "/programmes/curriculum-objectives": "programme-curriculum-objectives.ts",
 };

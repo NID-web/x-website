@@ -61,7 +61,7 @@ export function PersonCard({
         {/* The NAME is the link, stretched over the card (MediaCardTile's
             reasoning): the accessible name is the person, the target the
             whole card. The hover is colour only, the name lightening; no
-            arrow opens under it (STAGE-0-NOTES §158). */}
+            arrow opens under it (STAGE-0-NOTES §159). */}
         <Link
           href={href}
           className="no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary"

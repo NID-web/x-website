@@ -9174,9 +9174,9 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/programmes/industry-online`, `/consulting/outreach`,
-  `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
-  until §130).
+- Fixture-only pages: `/programmes/ctl`, `/consulting/ndbi`, `/kmc/e-resources` (`/kmc` was here
+  until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
+  `/people/visitor` until §158).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
@@ -10767,7 +10767,7 @@ All four follow from the route, with no other change:
 | "More in Programmes" | five on M.Des, Ph.D, FDP, International, Curriculum Objectives and Integrated Masters (`siblingBand←menu(5)`); none on B.Des |
 
 Only Industry & Online (`industry-and-online-programmes`) still drops, here and in the chrome's
-`menu dropped` list. One new CMS request: `/public/content/integrated-masters-programmes` (DOCUMENTS
+`menu dropped` list (it has its route since §158). One new CMS request: `/public/content/integrated-masters-programmes` (DOCUMENTS
 255 → 256).
 
 ### Verification (12 Dec 2026)
@@ -11231,7 +11231,107 @@ so on a phone the title and arrow are centred together exactly as §153 measured
   centred (Alumni 17.3/17.3, Pride 26.9/26.9, Young Designers 18.4/18.4), tiles 343x343, and each
   arrow the topmost element at its centre, so a tap lands on it.
 
-## 158. No arrow on a faculty member's card
+## 158. Industry & Online, Outreach, Visitor and Pride of NID from the CMS
+
+**The backend** (NID-backend `4736801` and later) publishes a `static` document for each of four
+pages that were fixture-only (§108, §123, §124): every box on them was static and marked, and they
+sat on §127's "Waiting for a CMS source" list. Each is now CMS-owned (R1j's "when the document
+lands"): its slug in `PATH_BY_CMS_SLUG`, a `PAGE_CONFIG` entry, and in LIVE it shows only what the
+document sends (§127). The fixtures stay as the skeleton and the FIXTURE build's content; each
+route keeps its `page.tsx` props, except Industry & Online's hero box (below). The four are off
+§127's list.
+
+| Route | CMS slug | Config |
+|---|---|---|
+| `/programmes/industry-online` | `industry-and-online-programmes` | FDP's shape: no heroText, so About block 1 is the standfirst and blocks 2–6 About's body (`afterIntro`); the four contacts the page's; `siblingBandFrom: "menu"` (§141) |
+| `/consulting/outreach` | `outreach-programmes` | `intro: "static"` (no heroText, no break to take a standfirst from, as the fixture); "About Outreach Programmes" and "Design Intervention Areas" whole, each in its fixture slot |
+| `/people/visitor` | `president-of-india` | heroText the standfirst; the one section, "Smt. Droupadi Murmu", whole in the first slot (History's precedent, §130); the thumbnail the portrait (below) |
+| `/people/pride-of-nid` | `pride-of-nid` | heroText the standfirst; About whole; the two STRUCTURED `person` sections (CURATED) as the fixture's two Pride card sections, `nth: 1` and `nth: 2`, `unlinked` |
+
+All four carry `appendText` (§130), so a titled section the CMS adds later shows in CMS order. It
+already matters in a Hindi build (§136): the Hindi documents translate the section titles, so the
+English `textTitle` rules do not match there, and Outreach's two sections and Visitor's one arrive
+through `appendText` under their Hindi titles instead of being dropped.
+
+- **Pride of NID**: each card is the CMS item, in CMS order (Lakshmi Murthy, Pratap Bose; K. B.
+  Jinan, David Abraham): name = `title`, the line under it = `heroText`, the photo = `thumbnail`
+  through `toMediaAsset` (each has alt text). The section titles are the CMS's ("44th Convocation
+  Winners", "45th Convocation Winners"). Matched by order, not title: whichever person sections the
+  CMS sends fill the two slots, under their own titles. No per-person bio section is added; the
+  fixture's four are not shown in LIVE.
+- **Visitor's portrait**: the document's `thumbnail`, never a hero. The secondary template already
+  has a slot for it, `portrait` (a 144px circle at the top of the key-info column, the faculty
+  pages' and Director's Message's, §83, §60), so `getPage` reads it for the routes in `PORTRAIT`
+  (Visitor only) into `PageData.portrait` (beside the model, as `railLinks`), and the route passes
+  it. No thumbnail, or one `toMediaAsset` refuses, and there is no portrait (`portrait(<reason>)`
+  under `static=`). A FIXTURE build has none. **On 14 Dec the thumbnail is the CMS's placeholder**
+  ("Image needed to be added by NID", 1600 × 900), and it shows as sent (§131): the editors'
+  to replace with a portrait.
+- **Industry & Online** is now in the header menu, the /programmes rail and cards, and every
+  Programmes child's band (no longer `dropped slug industry-and-online-programmes`). Its card has
+  no photo: the record sends no thumbnail. Outreach and Visitor are now in the CMS menu's Consulting
+  and People groups. The Consulting and People rails and the bands of their children are unchanged
+  (fixture rails: neither landing document sends a `static` list).
+
+### What LIVE no longer shows (fixture units, for NID to check)
+
+| Page | From the CMS now | Not shown in LIVE (fixture only) |
+|---|---|---|
+| Industry & Online | title, standfirst (About block 1, the fixture's words), About (blocks 2–6, with the CMS's lead-in "The key objectives include:" and its `<ul>`), the four contacts (cep@, ipp@, two phones, one row each), SEO, band | the hero (the studio photograph); the sections "Key Objectives" and "How I&OP Works" (their words are in About); the fixture's three contact rows (replaced: its phone "+91 79 26629767 / 746" is now two rows) |
+| Outreach | title, both sections under the CMS's titles ("About Outreach Programmes", "Design Intervention Areas"), SEO | the fixture's two sections as it wrote them: titled "About", reading "Integrated Design Services (IDS)" where the CMS says "Design Consultancy Services (DCS)" (the content team ruled IDS, 3 Dec 2026), the area names in title case where the CMS sets them in capitals, and without the lead-in "Design Intervention areas are:" |
+| Visitor | title ("Visitor/President of India"), standfirst (heroText "Smt. Droupadi Murmu, Hon'ble President of India"), the one section "Smt. Droupadi Murmu" (eleven paragraphs: "Hon'ble President of India", the fixture's standfirst paragraph, then every paragraph of both fixture sections), the portrait, SEO | the key-info pair "Hon'ble President of India" / "Smt. Droupadi Murmu" (a fact row; `facts` is `[]`, §137); the section titles "Life and Public Service" and "Association with NID"; the fixture's standfirst as a standfirst (it is the section's second paragraph now); the two convocation quotations as italic paragraphs (the CMS's are plain) |
+| Pride of NID | title ("Pride of NID Ahmedabad Award"), standfirst, About (three paragraphs), the two convocations' cards with the CMS's titles, SEO | the four per-person bio sections ("Lakshmi Murthy", "Pratap Bose", "K. B. Jinan", "David Abraham", each with its role line); the fixture's card section titles "44th Convocation" and "45th Convocation"; the award section's title "Pride of NID Ahmedabad Award" (the CMS's is "About") |
+
+None of the four sends a hero, `facts` or (except Industry & Online) contacts. Nothing is added
+back to keep a unit.
+
+### Verification (14 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds on this Mac against the CMS of the hour,
+`main` (`5a3b1a5`) built in a scratch copy the same hour, Hindi on: both pass, 372 pages, every
+`[locale]` route `●`/`○`. DOCUMENTS 512 → 520 (the four documents, in each language).
+**STATIC 68 content boxes on 27 pages → 45 on 23** (Pride 9, Industry & Online 6, Visitor 5,
+Outreach 3); **REMOVED 39 units on 19 pages → 50 on 23** (the eleven units above); **NAV 227 on
+179 pages → 226 on 179** (Industry & Online's band is the menu's, unmarked, §139); **GATE 97 links
+across 182 pages**, unchanged. The `[cms]` lines (English):
+
+- `/programmes/industry-online: api=title,intro,keyInfo←facts(0),contacts(4 contacts),seo,
+  publishedAt,siblingBand←menu(6),section:about(after the standfirst) · static=hero(api empty),
+  section:objectives,section:how,backNav · unused api sections: none`
+- `/consulting/outreach: api=title,keyInfo←facts(0),seo,publishedAt,section:about,section:areas ·
+  static=hero(api empty),intro(config),contacts(api empty),backNav,siblingBand · section:areas: 5
+  authored paragraph breaks kept · unused api sections: none`
+- `/people/visitor: api=title,intro(heroText),keyInfo←facts(0),seo,publishedAt,section:life,
+  portrait←thumbnail · static=hero(api empty),contacts(api empty),section:nid,backNav,siblingBand ·
+  unused api sections: none`
+- `/people/pride-of-nid: api=title,intro(heroText),keyInfo←facts(0),seo,publishedAt,section:award,
+  section:convocation-44→"44th Convocation Winners"(2),section:convocation-45→"45th Convocation
+  Winners"(2) · static=hero(api empty),contacts(api empty),section:lakshmi-murthy,
+  section:pratap-bose,section:k-b-jinan,section:david-abraham,backNav,siblingBand · unused api
+  sections: none`
+
+/programmes: `subPages←menu(6)` → `(7)` and `section:list(6)` → `(7)`, no `dropped slug`; every
+menu-band Programmes child gains Industry & Online (`siblingBand←menu(5)` → `(6)`). The chrome's
+`menu dropped` list loses `industry-and-online-programmes`, `outreach-programmes` and
+`president-of-india`. `/consulting`, `/people`, their CMS-owned children, Alumni and the campus
+pages: lines unchanged.
+
+The same build with `NEXT_PUBLIC_STATIC_MARKERS=on` under `next start` (Playwright, 1440 and 390):
+the four pages show the CMS's content, one `<h1>`, one contentinfo, no horizontal overflow; no
+`data-static` on any CMS box: each page's only marks are the back link and, on Outreach, Visitor and
+Pride, the Consulting/People fixture band (out of scope). Industry & Online's four contacts appear
+once each. Industry & Online kept its route's `heroPlaceholder` (on), so with no CMS hero it drew
+the flat placeholder box, unmarked: an empty cyan box under the title. Its route now sets
+`heroPlaceholder={false}`, as Integrated Masters' does (§142), so the page closes up — the
+standfirst follows the title — and the box comes back as the CMS's photograph the day the document
+sends a hero. In a FIXTURE build the fixture's studio photograph still shows. Visitor's portrait is the CMS placeholder cropped to the 144px
+circle. Pride's four cards carry the CMS photos and headlines under the CMS titles. The header menu
+(LIVE, the CMS's): Programmes lists seven, Industry & Online sixth; Consulting & Entrepreneurship
+lists Integrated Design Services and Outreach Programmes; People lists Visitor/President of India
+first, then Governing Council, NID Senate, Faculty, Staff, Alumni. The /programmes rail lists the
+seven with no marker.
+
+## 159. No arrow on a faculty member's card
 
 **Decided 14 Dec 2026**, on the design owner's call. `PersonCard`, the round portrait with a name
 (a discipline page's Faculty rail, History's Faculty Stalwarts band, Director's Message), no longer
