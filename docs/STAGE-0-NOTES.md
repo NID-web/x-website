@@ -11151,3 +11151,17 @@ The gap is 8px in every case, every slot 0 at rest and 40 open. At 1024 every li
 (the eight above plus Campuses, Research & Publications, Shifting Paradigms, KMC) keeps 309.3px
 with its row open. At 375 (mobile, row open at rest) every group is centred (17.3/17.3 to
 40.5/40.5) and every tile square. Seen hovered at 1474: the workshop and Pride cards side by side.
+
+## 154. The Director's Note link carries the arrow
+
+**Decided 14 Dec 2026**, on the design owner's call. The quote tile's "Director's Note" link now
+ends in `Cta`'s own trailing `arrow-up-right`, as Faculty Stalwarts' "Learn more" does. The board
+(`Director's Note`, NID-CONTEXT §7) draws it bare, and `QuoteTile` passed `icon="none"` to match.
+The two are the home page's only uppercase tile CTAs, and the bare one read as a caption rather
+than a link next to one that had an arrow.
+
+The glyph is the same as Learn more's: 16px, 6px after the label, `icon/quaternary`, centred on
+the label (measured: 0px off). The one difference is the hover: Director's Note keeps `Cta`'s
+`hoverLabel`, so its label goes to `text/primary` and the arrow to `icon/secondary` together;
+Learn more moves only its rule (`hoverLabel={false}`, the roster board). The withheld state (no
+`href`, the attribution as a caption) still has no arrow, since there is nowhere to go.

@@ -28,11 +28,12 @@ export function QuoteTile({ tile, t }: { tile: QuoteTileData; t: Translate }) {
           />
         )}
         {tile.attribution.href ? (
+          // Cta's own trailing arrow, as Faculty Stalwarts' "Learn more"
+          // carries it (§154); the board drew this one bare.
           <Cta
             label={t(tile.attribution.labelKey)}
             href={tile.attribution.href}
             external={tile.attribution.external}
-            icon="none"
             className="min-h-8 border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
           />
         ) : (
