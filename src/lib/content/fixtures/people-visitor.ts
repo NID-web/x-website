@@ -1,8 +1,9 @@
 // /people/visitor — Visitor / President of India, a People child (STAGE-0-NOTES
 // §124). No board: the secondary template by its own rules.
 //
-// Fixture-only, as CTL (§103): the CMS has no document for it, so no PAGE_CONFIG,
-// and FIXTURE and LIVE render this file alike. The words are the content team's
+// CMS-owned since §143 (`president-of-india`): in LIVE the page is what that
+// document sends (page-config.ts), its thumbnail the portrait, and this file is
+// the skeleton and the FIXTURE build's content. The words are the content team's
 // "President of India" document (read 4 Dec 2026) as written, built through the
 // adapter's own prose rules (richParagraphs, joinBlocks). Its heading and the
 // line under it ("Smt. Droupadi Murmu", "Hon'ble President of India") are the
@@ -13,9 +14,9 @@
 // Blockquote is that page's own), so each is an <em> paragraph with the
 // document's quotation marks. TODO(designer).
 // TODO(review): content — both section titles are ours.
-// TODO(review): content — no portrait: the IMAGES folder's "Portraits for New
-// Website" holds faculty and staff only (4 Dec 2026), and a portrait is never
-// taken from the web. No hero, the closed-up state.
+// No portrait here: the IMAGES folder's "Portraits for New Website" holds
+// faculty and staff only (4 Dec 2026), and a portrait is never taken from the
+// web. No hero, the closed-up state.
 import type { PageResponse } from "@/lib/content-model";
 import { joinBlocks, richParagraphs } from "@/lib/content/format";
 import { PAGE_ID } from "@/lib/content/pages";

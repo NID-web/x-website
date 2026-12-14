@@ -1,6 +1,8 @@
-// /people/pride-of-nid — Pride of NID, a People child (STAGE-0-NOTES §108).
-// Fixture-only, as CTL (§103): the CMS has no document for it. No board: the
-// secondary template by its own rules.
+// /people/pride-of-nid — Pride of NID, a People child (STAGE-0-NOTES §108). No
+// board: the secondary template by its own rules. CMS-owned since §143
+// (`pride-of-nid`): in LIVE the page is what that document sends (page-
+// config.ts) — About and the two convocations' cards, no per-person bios — and
+// this file is the skeleton and the FIXTURE build's content.
 //
 // The words are the content team's "Pride of NID.docx" (27 Nov 2026) as
 // written, through the adapter's own prose rules (richParagraphs, joinBlocks).

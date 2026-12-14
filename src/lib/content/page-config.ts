@@ -194,8 +194,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // intro is the first SPECIFIC section no rule claims by title ("About", block
   // 1; blocks 2–4 have no slot and are logged), and every slot keeps the
   // fixture's order.
-  // TODO(review): backend — Industry & Online's record still has the slug
-  // `yet-to-confirm-industry-online-programmes` and no thumbnail.
   // TODO(review): content — the hero renders hero[0], a workshop photo; the
   // board's hero is hero[1], the night film shoot. An editor swaps the two in
   // the CMS; the front end adds no rule for picking a hero.
@@ -207,8 +205,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     sections: {
       "section-programmes-curriculum": { textTitle: "Curriculum Objectives" },
       // The CMS types its curated "Programmes" list `static` (its items mix
-      // programme and static records). Six route (§129, §142); a slug with no
-      // route (Industry & Online) stays out until it has one (§130).
+      // programme and static records). All seven route (§129, §142, §143); a
+      // slug with no route would stay out until it has one (§130).
       "section-programmes-list": { structuredKey: "static" },
     },
   },
@@ -289,6 +287,18 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-international-models": { textTitle: "How We Collaborate" },
       "section-international-partners": { textTitle: "Partner Institutions" },
     },
+  },
+  // A Programmes child from a `static` document (§143), FDP's shape: no
+  // heroText, so "About" block 1 is the standfirst and blocks 2–6 (the
+  // objectives' lead-in, the CMS's <ul>, How I&OP Works) its body under the
+  // CMS's title. The four contacts are the page's, as sent. No hero, facts or
+  // thumbnail: the fixture's studio photograph and its Key Objectives and How
+  // I&OP Works sections are not shown in LIVE.
+  "/programmes/industry-online": {
+    slug: "industry-and-online-programmes",
+    siblingBandFrom: "menu",
+    appendText: true,
+    sections: { "section-iop-about": { textTitle: "About", afterIntro: true } },
   },
   "/programmes/curriculum-objectives": {
     slug: "curriculum-objectives",
@@ -463,6 +473,21 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     rejectMedia: ["cmuaop6bi0000acpdkjco9gxw"], // service-cep-hero.jpg, captioned
     sections: { "section-cep-about": { textTitle: "About", linkBlocks: true } },
   },
+  // A Consulting child from a `static` document (§143). No heroText and no
+  // break to take a standfirst from (the fixture has none either, §124), so
+  // none: both sections render whole under the CMS's titles. The CMS's words
+  // name "Design Consultancy Services (DCS)", which the content team ruled is
+  // IDS (3 Dec 2026), and set the area headings in capitals: shown as sent.
+  // TODO(review): content — DCS → IDS in the CMS.
+  "/consulting/outreach": {
+    slug: "outreach-programmes",
+    intro: "static",
+    appendText: true,
+    sections: {
+      "section-outreach-about": { textTitle: "About Outreach Programmes" },
+      "section-outreach-areas": { textTitle: "Design Intervention Areas" },
+    },
+  },
   // The sixth primary page (STAGE-0-NOTES §81): no sections on the board. The
   // standfirst is "About", claimed BY TITLE: it and "Overview" tie at orderIndex
   // 1, so "the first section" would be whichever the API sent first. "Explore"
@@ -495,6 +520,35 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     sections: {
       "section-senate-members": { textTitle: "Members" },
       "section-senate-profiles": { structuredKey: "person" },
+    },
+  },
+  // A People child from a `static` document (§143): heroText the standfirst
+  // ("Smt. Droupadi Murmu, Hon'ble President of India"), and the CMS's one
+  // section, "Smt. Droupadi Murmu", whole in the first slot under its own
+  // title (History's precedent, §130). Its thumbnail is the portrait above
+  // the key-info column (PORTRAIT, getPage.ts), the faculty pages' slot (§83).
+  // The fixture's key-info pair and its second section are not shown in LIVE.
+  "/people/visitor": {
+    slug: "president-of-india",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-visitor-life": { textTitle: "Smt. Droupadi Murmu" } },
+  },
+  // A People child from a `static` document (§143): heroText the standfirst,
+  // About whole, and the two STRUCTURED person sections as the fixture's Pride
+  // cards (AlumniCard on the Pride bed, CARD_KIND_BY_PARENT), each under the
+  // CMS's title, items in CMS order, never linked. Matched by order (`nth`), so
+  // whichever person sections the CMS sends fill the two slots under their own
+  // titles. The fixture's four per-person bio sections have no CMS source and
+  // are not shown in LIVE.
+  "/people/pride-of-nid": {
+    slug: "pride-of-nid",
+    intro: "heroText",
+    appendText: true,
+    sections: {
+      "section-pride-award": { textTitle: "About" },
+      "section-pride-convocation-44": { structuredKey: "person", nth: 1, unlinked: true },
+      "section-pride-convocation-45": { structuredKey: "person", nth: 2, unlinked: true },
     },
   },
   // A People child (§99): heroText the standfirst, and its one section, the

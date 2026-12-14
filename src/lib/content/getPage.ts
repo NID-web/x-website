@@ -9,8 +9,8 @@
 // src/lib/content/ may import a fixture (scripts/lint-fixtures.mjs).
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
-import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
-import { fileServes } from "@/lib/api/media";
+import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
+import { fileServes, toMediaAsset } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems, isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
@@ -106,7 +106,6 @@ const FIXTURES: Record<string, PageResponse> = {
   // No PAGE_CONFIG entry: the CMS has no document yet (§103, CTL1). The page is
   // this fixture in both modes, with no request.
   "/programmes/ctl": PROGRAMME_CTL,
-  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§123).
   "/programmes/industry-online": PROGRAMME_INDUSTRY_ONLINE,
   "/programmes/international": PROGRAMME_INTERNATIONAL,
   "/programmes/curriculum-objectives": CURRICULUM_OBJECTIVES,
@@ -120,16 +119,13 @@ const FIXTURES: Record<string, PageResponse> = {
   "/consulting": CONSULTING,
   "/consulting/ids": CONSULTING_IDS,
   "/consulting/continuing-education": CONSULTING_CONTINUING_EDUCATION,
-  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§124).
   "/consulting/outreach": CONSULTING_OUTREACH,
   "/consulting/ndbi": CONSULTING_NDBI,
   "/people": PEOPLE,
   "/people/governing-council": PEOPLE_GOVERNING_COUNCIL,
   "/people/senate": PEOPLE_SENATE,
-  // Fixture-only, as CTL (§103): no CMS document, so no PAGE_CONFIG (§108).
   "/people/pride-of-nid": PEOPLE_PRIDE_OF_NID,
   "/people/staff": PEOPLE_STAFF,
-  // Fixture-only, as CTL: no CMS document, so no PAGE_CONFIG (§124).
   "/people/visitor": PEOPLE_VISITOR,
   "/people/alumni": PEOPLE_ALUMNI,
   "/careers": CAREERS,
@@ -220,6 +216,12 @@ const KEY_INFO: Record<string, typeof BDES_KEY_INFO> = {
   "/programmes/bdes": BDES_KEY_INFO,
 };
 
+// Pages whose document's `thumbnail` is a person's portrait, drawn in the
+// template's existing portrait slot above the key-info column (the faculty
+// pages' and Director's Message's, §83). Never the hero, never a fixture photo:
+// no thumbnail, or one media.ts refuses, and there is no portrait (§127, §143).
+const PORTRAIT = new Set(["/people/visitor"]);
+
 /** The first absolute LINK block in the SPECIFIC section titled `title`. LINK
  *  is served but not in types.ts's block union (§59), so it is read loosely. */
 function linkBlockUrl(api: PublicContentResponse, title: string): string | undefined {
@@ -237,7 +239,7 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
 /** `hasTranslation` is the CMS document's (§136): present only when one
  *  arrived, false when a Hindi page is English throughout. Beside the content
  *  model, not in it: content-model.ts is the backend contract. */
-export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots; hasTranslation?: boolean };
+export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots; hasTranslation?: boolean; portrait?: MediaAsset };
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -304,7 +306,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const records = new Map(slugs.map((slug, i) => [slug, fetched[i] ?? null]));
   const merged = api && config ? toPageResponse(api, fixture, config, records) : null;
   const staticSlots: StaticSlots = merged?.staticSlots ?? {};
-  // markStatic: a page with no document is its fixture, whole (CTL, Pride of NID, §103, §108).
+  // markStatic: a page with no document is its fixture, whole (CTL, §103).
   if (!merged) markStatic(staticSlots, "*", "fixture");
   const built = merged?.response ?? fixture;
   // The listing's Archive row names the archive's own years (getArchive.ts);
@@ -353,6 +355,11 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     // link there stays as an unlinked row (route-gate.ts, STAGE-0-NOTES §58).
     keepUnbuilt,
   });
+  const portrait = PORTRAIT.has(path) && api ? toMediaAsset(api.thumbnail) : undefined;
+  if (merged && portrait) {
+    if ("asset" in portrait) merged.sources.api.push("portrait←thumbnail");
+    else merged.sources.static.push(`portrait(${portrait.rejected})`);
+  }
   if (merged) {
     const { sources } = merged;
     for (const line of sources.lines ?? []) logDetail(`[cms] ${path}: ${line}`);
@@ -376,6 +383,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...(page.groupedItems ? { groupedItems: page.groupedItems } : {}),
     ...(applyUrl ? { railLinks: [{ key: "apply" as const, url: applyUrl }] } : {}),
     ...hasTranslationOf(api),
+    ...(portrait && "asset" in portrait ? { portrait: portrait.asset } : {}),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
   };
 });
