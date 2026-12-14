@@ -11730,3 +11730,77 @@ inside the intro, photo to standfirst); News & Events seven spacers, the first h
 every gap between blocks 48, the intro's own 24 aside, and 48 to the footer. B.Des's faculty
 groups 48 apart, the first still beside the section title. At 768 the gaps are 40 and at 390 they
 are 32, the back link's own row under the title (20, 16) aside.
+
+## 168. The faculty view switcher prefetches on intent and shows a pending view; the directory's cards prefetch on intent only
+
+`ViewSwitcher` (§82) keeps its views, URLs and `<details>`; JavaScript adds two things. The
+directory's person cards stop prefetching on load, so the switcher's requests are not queued
+behind them.
+
+- **Prefetch on intent.** Pointer entering the summary, focus reaching it, or the panel opening
+  calls `router.prefetch` for every view but the current one, through next-intl's `useRouter`, so
+  the href keeps the locale (`/hi/people/faculty/by/name`). A ref holds the hrefs already asked
+  for: once per view per mounted page. `<Link>`'s own viewport prefetch cannot see the views
+  while the `<details>` is closed (no box), and only starts once it opens; intent starts them a
+  hover or a Tab earlier.
+- **Pending feedback.** `useLinkStatus` only answers inside its `<Link>`, so each link carries a
+  `PendingReport` that lifts its state to the switcher. While a view is pending the summary names
+  it, `aria-busy` is on the `<details>`, and an `aria-hidden` 8px `accent/primary` square beside
+  the caret goes from opacity 0 to 1, pulsing (`animate-pulse`, opacity only) under `motion-safe:`
+  alone. It is always in the row, so showing it moves nothing. A click on a view closes the panel
+  and returns focus to the summary, as Escape does. With the view prefetched it rarely shows.
+- **The directory's cards prefetch on intent only.** A grouped rail (only the directory sends
+  one, §82) passes `intentPrefetch` to each `PersonCard`, whose name link is then
+  `IntentPrefetchLink`: `<Link prefetch={false}>` (no viewport prefetch, and none on hover either)
+  plus `router.prefetch` on pointer entering or focus reaching it, once per card. Every other
+  `PersonCard` (a discipline's faculty, Senate, History's band, Director's Message) renders the
+  plain `<Link>` it always did, viewport prefetch included.
+
+**Why the cards.** `router.prefetch` is a no-op under `next dev`
+(`createPrefetchURL` returns null in development), so prefetching can only be seen on `next start`.
+`router.prefetch` queues at Default priority, newest first, at most four requests in flight; only
+a hover on a `<Link>` itself is Intent priority, which the API cannot ask for. On a fresh page
+under Slow 4G the directory's own viewport prefetches (about 24 requests, mostly the cards in the
+first screen) took about 14 s to finish, and a view asked for before then waited for a slot.
+
+**What it cannot fix.** Under Slow 4G a prefetch is two round trips (the route tree, then the page
+segment) at 562.5 ms each, so it needs over 1.1 s however empty the queue. A view picked 1 s after
+load, with the first intent 400 ms before, has nothing ready, with or without the cards (below).
+
+### Verified (14 Dec 2026)
+
+`npx tsc --noEmit`, `npm run lint` clean. FIXTURE build (Hindi on): the route table is identical
+to `main`'s built the same hour. LIVE build: passes, 372 pages, the faculty routes `●`, the one
+`ƒ` route `/api/revalidate`. Playwright against `next start`, 1440 wide, DevTools' Slow 4G values
+(562.5 ms, 180 kB/s down). First, the switcher alone, each run after the page's own prefetches
+finished (`main` here is `97b9112`, before §168):
+
+| Pick | `main` | the switcher |
+|---|---|---|
+| 2 s after opening | views prefetched on open (+82 ms), click to URL 59–64 ms, no request on click | views prefetched on hover (+55 ms), click to URL 64–74 ms, no request on click |
+| 300 ms after opening | click to URL 746–749 ms | click to URL 399–404 ms |
+
+Both languages: the Hindi page prefetches `/hi/…` only. Keyboard: Tab onto the summary prefetches
+the three views at once, Enter opens, Escape closes with focus on the summary, Enter on a view
+closes, focuses the summary and arrives. With `_rsc` held 3 s: the summary names the picked view
+and `aria-busy="true"` within 100 ms, the square at opacity 1, `animation-name: pulse`; under
+`reduce` opacity 1, `animation-name: none`; both cleared on arrival.
+
+Then the cards, from a fresh load (a new browser each run): hover the summary at load + 600 ms,
+open it at + 700, pick a view. "Before" is the switcher alone (`e98b478`), "after" adds the cards;
+six picks per run (three views, English and Hindi), two runs each, time from click to the new
+view's page:
+
+| Pick at | before | after |
+|---|---|---|
+| load + 1 s | median 1090 / 1116 ms (734–1167), a request on click 12/12 | median 1247 / 1113 ms (1044–1518), a request on click 12/12 |
+| load + 3 s | median 156 / 411 ms (72–724), a request on click 12/12 | median 79 / 67 ms (57–218), a request on click 4/12 |
+
+Before the 1 s click: 3–9 member pages and 1–4 views asked for before, 0 member pages and 2–4
+views after. So at 1 s nothing changes (the round trips above); by 3 s the views have the slots
+the cards held. Unthrottled, on the directory: 0 member pages prefetched on load (`/en` 9 and
+`/hi/…/by/name` 5 before); hovering a card prefetches that member once (tree and segment),
+hovering or focusing it again asks for nothing, and the click lands in 49–83 ms. Elsewhere,
+scrolled through: the Animation Film Design page's three linked cards and Senate's one prefetch
+on viewport, before and after alike. FIXTURE route table identical before and after; LIVE passes
+again, 372 pages, the faculty routes `●`.
