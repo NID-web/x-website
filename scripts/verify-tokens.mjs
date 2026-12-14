@@ -20,6 +20,9 @@ const BASE = `http://localhost:${PORT}`;
 const tokens = JSON.parse(
   readFileSync(path.join(ROOT, "design/tokens/tokens.json"), "utf8"),
 );
+// Body/Base holds one size at every breakpoint (design/verify.py checks that),
+// read from the tokens rather than written here: it moved 16 → 17 (§162).
+const BODY_BASE_SIZE = tokens.typography.styles["Body/Base/Regular"].size.desktop;
 
 const OK = [];
 const FAIL = [];
@@ -419,8 +422,8 @@ async function main() {
         String(measured.h1Size),
       );
       check(
-        `${bpName} body size = 16px`,
-        measured.bodySize === 16,
+        `${bpName} body size = ${BODY_BASE_SIZE}px`,
+        measured.bodySize === BODY_BASE_SIZE,
         String(measured.bodySize),
       );
       check(
@@ -448,13 +451,12 @@ async function main() {
           measured.h1FontWeight === "700",
           measured.h1FontWeight ?? "null",
         );
-        // Proves the four-weight body restoration reaches the DOM, not just
-        // the token file: Body/Large/Regular and Body/Large/Bold are the two
-        // styles that actually changed weight when Tonos was retired for a
-        // real 300–800 variable family (see docs/STAGE-0-NOTES.md).
+        // Proves the body weights reach the DOM, not just the token file:
+        // Body/Large/Regular is Book (400) since §166, Light before it, and
+        // Body/Large/Bold SemiBold (600).
         check(
-          "1440px Body/Large/Regular font-weight computes to 300",
-          measured.bodyLgWeight === "300",
+          "1440px Body/Large/Regular font-weight computes to 400",
+          measured.bodyLgWeight === "400",
           measured.bodyLgWeight ?? "null",
         );
         check(

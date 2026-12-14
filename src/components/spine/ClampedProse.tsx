@@ -173,12 +173,19 @@ export function ClampedProse({
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((was) => !was)}
+          // Hover: a pill of surface/raised behind it, the label to
+          // text/primary and the glyph to icon/secondary, all colour (§160).
+          // The pill's 12px of side padding is pulled back by `-ml-3`, so at
+          // rest the glyph still lines up with the prose above.
           className={clsx(
-            "mt-4 hidden items-center gap-2 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:text-text-primary",
+            "group -ml-3 mt-4 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:bg-surface-raised hover:text-text-primary",
             button,
           )}
         >
-          <Icon name={open ? "minus" : "plus"} className="size-4 shrink-0 text-icon-quaternary" />
+          <Icon
+            name={open ? "minus" : "plus"}
+            className="size-4 shrink-0 text-icon-quaternary transition-colors duration-150 ease-in-out group-hover:text-icon-secondary"
+          />
           {open ? seeLess : seeMore}
         </button>
       )}

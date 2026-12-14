@@ -91,7 +91,7 @@ NID-web/
 │   ├── components/
 │   │   ├── layout/       PageGrid, GridItem            ← the grid. Use these always.
 │   │   ├── spine/        Cta, Icon, IconButton, Title, ← site-wide primitives.
-│   │   │                 Separator, Standfirst, Footer,  Reuse before building new.
+│   │   │                 Spacer, Standfirst, Footer,     Reuse before building new.
 │   │   │                 Wordmark, BrandStrip
 │   │   ├── sections/     SectionRenderer + Text/Links/CardsSection, parts (LinkStack, ContactList)
 │   │   ├── cards/        NewsCard, CampusCard, AlumniCard   ← on Tile
@@ -432,14 +432,12 @@ const { page, derived } = response;
 
 <PageGrid>
   <Title variant="page">{page.title}</Title>
+  <BackNav />
+  <Spacer />            {/* after the title row's utility slot, never between */}
   {/* sub-page links in the rail, hero, Standfirst … */}
   {page.sections.map((section) => (
-    <Fragment key={section.id}>
-      <Separator />
-      <SectionRenderer section={section} />
-    </Fragment>
+    <SectionRenderer key={section.id} section={section} />   {/* a Spacer, then rows of its own */}
   ))}
-  <Separator />
   <Footer />
 </PageGrid>
 ```
@@ -456,7 +454,7 @@ Three rules that come with it:
 
 1. **Only `src/lib/content/` may import a fixture.** `getPage` is the seam; `npm run lint` fails on any other import (`scripts/lint-fixtures.mjs`). A page becomes CMS-owned with one `PAGE_CONFIG` entry in `page-config.ts`.
 2. **Page prose lives in the fixture, not `messages/en.json`** — it is CMS content. `en.json` keeps UI strings only (`Page.subPages`, `Page.seeMore`, `Cards.latest`, `Footer.*`).
-3. **`Title`, `Separator` and `Footer` emit their own `GridItem`s** into the page's one grid. Don't wrap them.
+3. **`Title`, `Spacer`, `SectionRenderer`, `SiblingBand` and `Footer` emit their own `GridItem`s** into the page's one grid. Don't wrap them.
 
 Map CMS sections to board slots by what they say, not by their titles: a text rule claims a CMS section by title for whichever fixture section it means (`textTitle`), the standfirst takes the first section no rule claims, and `linkBlocks: true` takes a section's portal links with its text (§74). A CMS-filled section is the CMS's whole — never mix fixture paragraphs into it — and in LIVE it carries the CMS's own section title, not the board's (a slice of one CMS section: the first slice takes the title, the rest none). One page section may merge several CMS sections when the board draws them as one block: a `structuredKey` rule for its cards plus `bodyTitle` for its prose and `keepTitle` for the board's title (Research at NID, §78). `rejectMedia` refuses a CMS image by id (the next upload shows; until then the page has no hero in LIVE). **A fixture slot with no rule, or a rule the document does not satisfy, is not shown in LIVE** (§127): the config decides what CMS content goes where, never what fills in for it. `introTitle` takes the standfirst from the section with that exact title rather than the first unclaimed one — use it whenever two sections tie on orderIndex, or the standfirst flips with the API's order (§81). `contactsTo: "sections"` sends each CMS contact to the section its label names (the label is the section's title, or the title plus " (…)"), and logs every contact no section claims (§80).
 
@@ -476,16 +474,14 @@ Same as R1b plus two things from `derived`, both already built. `src/app/[locale
       <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />
     </GridItem>
   )}
+  <Spacer />
   {/* sections as R1b … */}
   <SiblingBand siblings={derived.siblingBand} parentTitle={…} />   {/* renders nothing when empty */}
-  <Separator />
   <Footer />
 </PageGrid>
 ```
 
-The back-nav label is the **destination** ("About NID"), never "Back"; `arrow-left` puts itself on the left. `SiblingBand` brings its own title and separator and returns `null` when the array is empty — don't wrap it in a condition of your own.
-
-There is no separator between the title row and the first section unless an intro block sits between them (About has one; News doesn't).
+The back-nav label is the **destination** ("About NID"), never "Back"; `arrow-left` puts itself on the left. `SiblingBand` brings its own title, sits on rows of its own, and returns `null` when the array is empty — don't wrap it in a condition of your own.
 
 ### R1d — Add a research centre
 
@@ -517,12 +513,12 @@ The band (`consultingBand`, from the landing's rail) and `KEEP_UNBUILT_BAND` alr
 
 ### R1g — A People child
 
-The People children (`/people/governing-council`, `/people/senate`, `/people/staff` and `/people/alumni` today) are secondary pages read from their own CMS documents (STAGE-0-NOTES §95, §96, §99, §100). Faculty is not one of them: it is built by `getFaculty`, not `getPage`. Each is:
+The People children (`/people/governing-council`, `/people/senate`, `/people/staff`, `/people/alumni`, `/people/visitor` and `/people/pride-of-nid` today) are secondary pages read from their own CMS documents (STAGE-0-NOTES §95, §96, §99, §100). Faculty is not one of them: it is built by `getFaculty`, not `getPage`. Each is:
 
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
 3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
-A child with no CMS document yet (Pride of NID, STAGE-0-NOTES §108) skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists.
+A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists. Pride of NID and Visitor were such children until §158.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
 
@@ -531,13 +527,13 @@ Members as text are a stopgap: when the CMS sends person records, the page takes
 A page sitemap.json files under "12 Miscellaneous" (Careers and Tenders today, STAGE-0-NOTES §101, §102; Sitemap, Privacy Policy and Terms next) has no parent page and no landing:
 
 1. **Route file** `src/app/[locale]/<page>/page.tsx`, a copy of `careers/page.tsx`: `backFallback="/"` (the link reads "Home", `HOME_NAV`), `heroPlaceholder={false}`. Add the path to `BUILT_ROUTES`.
-2. **Fixture** `src/lib/content/fixtures/<page>.ts`: `parent: null`, `backNav` Home, `siblingBand: []`. With no siblings the template draws no band and no separator for it: the page ends last section › one rule › footer.
+2. **Fixture** `src/lib/content/fixtures/<page>.ts`: `parent: null`, `backNav` Home, `siblingBand: []`. With no siblings the template draws no band: the page ends last section › footer.
 3. **`PAGE_CONFIG`**: the CMS slug (most footer slugs are already in `PATH_BY_CMS_SLUG`, so the CMS footer links the route, 404ing, until it is built), `intro: "heroText"`, `textTitle` per section. Text the CMS lacks is not shown in LIVE (§127): a `textTitle` rule of its own shows the CMS's section of that title the day it arrives (Careers' "Important").
 4. **`UNLISTED_PAGES`** (`nav-content.ts`): the page's title, so a page reached from it can name it in its back link.
 
 The footer's row needs no change: footer links are not gated, so the row already points at the route.
 
-A list that expires (openings, tender notices) is never in the fixture: an empty `links` section with `{ textTitle: "<the CMS section>", linkBlocks: true }` and `documentLists`, which the gate removes, separator and all, while the CMS sends none: none is a valid state.
+A list that expires (openings, tender notices) is never in the fixture: an empty `links` section with `{ textTitle: "<the CMS section>", linkBlocks: true }` and `documentLists`, which the gate removes while the CMS sends none: none is a valid state.
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
@@ -1104,7 +1100,7 @@ Section-level pins need `subgrid` on the section (a full-row item whose columns 
 
 **Cards never enter the rail at 3 columns.** Column 1 holds titles and pattern tiles only. A card that wraps at 3 columns gets `start="2-laptop"`; `startOf` / `startBelowLead` in `sections/parts.tsx` compute it for a row of cards.
 
-**Section separators** (`<Separator />`) are a 24px empty row with no hairline — the space between sections is that row plus the grid gap either side. Shown at 2 columns and up, dropped on phones (the 768 board draws them; the 390 board doesn't).
+**Blocks stand a `Spacer` apart** (STAGE-0-NOTES §163, §167): an empty full-width row with no height, so two row gaps (48px on a desktop). `SectionRenderer` draws one before each section and `SiblingBand` before the band, `Footer` before the footer, and a page draws one after its title row. A spacer directly after another is hidden (`[[data-spacer]+&]:hidden`), so a page with no intro does not get two. The 24px `Separator` row that made sections 72px apart is gone. `SectionRenderer` wraps each section in a full-width subgrid, which is what starts it on a new row, and `SiblingBand` does the same. A section rendered by hand outside `SectionRenderer` must start its own row too (a `start={1}` title, as `RowGroup` has, or its own `GridItem span={4} subgrid`) and draw its own `Spacer`, or its cells flow into free cells of the section above.
 
 > Never hand-write `grid-column: span min(2, var(--nid-grid-columns))`. `span` requires an integer literal; the `min()` is dropped by every browser and every span silently becomes 1. `GridItem` exists to solve exactly this.
 
@@ -1174,12 +1170,12 @@ transition-colors duration-150 ease-in-out
 | `BrandStrip` | `@/components/spine/BrandStrip` | the full-bleed craft band |
 | `Header` | `@/components/header/Header` | already in the layout — don't add it per page |
 | `Title` | `@/components/spine/Title` | `variant="page"` = the H1 across columns 1–2 with a gradient wash behind it (desktop only; `wash="polygon"` default, `"corner"` on News). `variant="section"` = the label-rail H2. Emits its own `GridItem`. |
-| `SiblingBand` | `@/components/sections/SiblingBand` | "More in {parent}" + the sibling links two-up in cols 2–3, from `derived.siblingBand`. Returns `null` when empty, separator included. |
+| `SiblingBand` | `@/components/sections/SiblingBand` | "More in {parent}" + the sibling links two-up in cols 2–3, from `derived.siblingBand`, on rows of its own. Returns `null` when empty. |
 | `BackNav` | `@/components/spine/BackNav` | The page utility slot's back link. Takes **no props** — it reads a per-tab trail and names the page the visitor came *from*. Client component: the slot is empty in the HTML and fills on hydration, and renders nothing on a direct load. ⚠️ This replaced `derived.backNav` (the parent in the tree); see the open question in `OUR-THEMES-PROGRESS.md`. |
 | `ThemeCard` | `@/components/themes/ThemeCard` | One theme's row on Our Themes. Sets `data-theme` only (see R8's two modes). Internal layout is flex — **not** a subgrid, because the card's padding puts its parts 24px left of the page columns. |
-| `Separator` | `@/components/spine/Separator` | the 24px empty row between sections. Emits its own `GridItem`. |
+| `Spacer` | `@/components/spine/Spacer` | an empty full-width row, the space between blocks: under the title row (place it after the title and its utility slot); before each section, the sibling band and the footer (`SectionRenderer`, `SiblingBand` and `Footer` draw those). One right after another is hidden. Emits its own `GridItem`. |
 | `Standfirst` | `@/components/spine/Standfirst` | the intro paragraph; clamps to 7 lines behind "See more" on phones. Client component. |
-| `Footer` | `@/components/spine/Footer` | the site footer — four `GridItem`s. Render it inside the page's grid after a `Separator`, never in the layout. |
+| `Footer` | `@/components/spine/Footer` | the site footer — four `GridItem`s, after a `Spacer` row of its own (outside the `<footer>`). Render it inside the page's grid, never in the layout. |
 | `SecondaryTemplate` | `@/components/sections/SecondaryTemplate` | a child page's whole body from a path: title + back link, key-info rail and filled rail buttons, hero, standfirst, sections, sibling band. `SecondaryLayout` props carry the per-page presentation. |
 | `StudentWorkSection` | `@/components/sections/StudentWorkSection` | a discipline's works: prose, the first work as a feature (panel in column 1, image in 2–4), the rest as Thumbs three across (§72). |
 | `NoticesSection` | `@/components/sections/NoticesSection` | a cards section whose items are all `NoticeEntry` (`editorial.ts`): title in column 1, unlinked `LinkedRow`s (title over a display date) in columns 2–3, links in the utility slot (§73). |

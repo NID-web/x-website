@@ -1,14 +1,13 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
 import { GridItem } from "@/components/layout/GridItem";
 import { BackNav } from "@/components/spine/BackNav";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Footer } from "@/components/spine/Footer";
-import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
@@ -59,32 +58,23 @@ export default async function NewsEventsPage() {
 
           <BackNav {...staticMarkProp(slots.backNav)} />
 
-          {page.sections.map((section, i) => (
-            <Fragment key={section.id}>
-              {i > 0 && <Separator />}
-              <SectionRenderer
-                section={section}
-                staticSlots={slots}
-                lead={section.id === FEATURED_SECTION ? "feature" : "wide"}
-                patternSeed={SECTION_PATTERN[section.id]}
-              />
-            </Fragment>
+          <Spacer />
+
+          {page.sections.map((section) => (
+            <SectionRenderer
+              key={section.id}
+              section={section}
+              staticSlots={slots}
+              lead={section.id === FEATURED_SECTION ? "feature" : "wide"}
+              patternSeed={SECTION_PATTERN[section.id]}
+            />
           ))}
 
-          {/* The separator belongs to the band: with no siblings neither renders,
-              and the page does not close on two rules in a row. */}
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                staticMark={staticMark(slots["derived.siblingBand"])}
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            staticMark={staticMark(slots["derived.siblingBand"])}
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

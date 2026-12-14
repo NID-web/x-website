@@ -66,14 +66,18 @@ export interface ResolvedLink {
   href: string;
 }
 
+// `items-end` sits every row on the bottom of its grid row, so where one label
+// wraps and its neighbour doesn't, their rules still line up (STAGE-0-NOTES
+// §164). It carries the grid's own breakpoint prefix: on the one-column flex
+// stack below it, `items-end` would push every row to the right edge.
 const TWO_UP = {
   "tablet-only":
-    "tablet:max-laptop:grid tablet:max-laptop:grid-cols-2 tablet:max-laptop:gap-x-gutter tablet:max-laptop:gap-y-rowgutter",
-  "tablet-up": "tablet:grid tablet:grid-cols-2 tablet:gap-x-gutter tablet:gap-y-rowgutter",
+    "tablet:max-laptop:grid tablet:max-laptop:grid-cols-2 tablet:max-laptop:items-end tablet:max-laptop:gap-x-gutter tablet:max-laptop:gap-y-rowgutter",
+  "tablet-up": "tablet:grid tablet:grid-cols-2 tablet:items-end tablet:gap-x-gutter tablet:gap-y-rowgutter",
   /** Two across from tablet, three at desktop — inside a `span="hero"` cell
    *  (columns 2–3, then 2–4) the gutters are the page's, so the rows sit on
    *  real columns. People's sub-page grid (§81). */
-  "three-up": "tablet:grid tablet:grid-cols-2 tablet:gap-x-gutter tablet:gap-y-rowgutter desktop:grid-cols-3",
+  "three-up": "tablet:grid tablet:grid-cols-2 tablet:items-end tablet:gap-x-gutter tablet:gap-y-rowgutter desktop:grid-cols-3",
 } as const;
 
 /**

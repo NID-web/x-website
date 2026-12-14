@@ -152,6 +152,8 @@ are meant to differ optically) is Stage 1+ work, not done here.
 
 ## 11. The body face is a single-place swap — briefly Merriweather Sans, now Tonos again, final
 
+(Superseded 14 Dec 2026: the body face is now Futura PT, §161. The swap below is how it was done.)
+
 Tonos was retired for a few commits (provisional Merriweather Sans, loaded from Google
 Fonts, while the kit's weight coverage was in question), then reinstated — **final, not
 provisional** (`design/NID-CONTEXT.md` §6.4, dated note). The kit now carries
@@ -9174,9 +9176,9 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/programmes/industry-online`, `/consulting/outreach`,
-  `/consulting/ndbi`, `/people/pride-of-nid`, `/people/visitor`, `/kmc/e-resources` (`/kmc` was here
-  until §130).
+- Fixture-only pages: `/programmes/ctl`, `/consulting/ndbi`, `/kmc/e-resources` (`/kmc` was here
+  until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
+  `/people/visitor` until §158).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
@@ -10866,7 +10868,7 @@ All four follow from the route, with no other change:
 | "More in Programmes" | five on M.Des, Ph.D, FDP, International, Curriculum Objectives and Integrated Masters (`siblingBand←menu(5)`); none on B.Des |
 
 Only Industry & Online (`industry-and-online-programmes`) still drops, here and in the chrome's
-`menu dropped` list. One new CMS request: `/public/content/integrated-masters-programmes` (DOCUMENTS
+`menu dropped` list (it has its route since §158). One new CMS request: `/public/content/integrated-masters-programmes` (DOCUMENTS
 255 → 256).
 
 ### Verification (12 Dec 2026)
@@ -11329,3 +11331,373 @@ so on a phone the title and arrow are centred together exactly as §153 measured
 - **375, mobile preset (`hover: none`):** slot 40 at rest, the arrow 8px under the text, the group
   centred (Alumni 17.3/17.3, Pride 26.9/26.9, Young Designers 18.4/18.4), tiles 343x343, and each
   arrow the topmost element at its centre, so a tap lands on it.
+
+## 158. Industry & Online, Outreach, Visitor and Pride of NID from the CMS
+
+**The backend** (NID-backend `4736801` and later) publishes a `static` document for each of four
+pages that were fixture-only (§108, §123, §124): every box on them was static and marked, and they
+sat on §127's "Waiting for a CMS source" list. Each is now CMS-owned (R1j's "when the document
+lands"): its slug in `PATH_BY_CMS_SLUG`, a `PAGE_CONFIG` entry, and in LIVE it shows only what the
+document sends (§127). The fixtures stay as the skeleton and the FIXTURE build's content; each
+route keeps its `page.tsx` props, except Industry & Online's hero box (below). The four are off
+§127's list.
+
+| Route | CMS slug | Config |
+|---|---|---|
+| `/programmes/industry-online` | `industry-and-online-programmes` | FDP's shape: no heroText, so About block 1 is the standfirst and blocks 2–6 About's body (`afterIntro`); the four contacts the page's; `siblingBandFrom: "menu"` (§141) |
+| `/consulting/outreach` | `outreach-programmes` | `intro: "static"` (no heroText, no break to take a standfirst from, as the fixture); "About Outreach Programmes" and "Design Intervention Areas" whole, each in its fixture slot |
+| `/people/visitor` | `president-of-india` | heroText the standfirst; the one section, "Smt. Droupadi Murmu", whole in the first slot (History's precedent, §130); the thumbnail the portrait (below) |
+| `/people/pride-of-nid` | `pride-of-nid` | heroText the standfirst; About whole; the two STRUCTURED `person` sections (CURATED) as the fixture's two Pride card sections, `nth: 1` and `nth: 2`, `unlinked` |
+
+All four carry `appendText` (§130), so a titled section the CMS adds later shows in CMS order. It
+already matters in a Hindi build (§136): the Hindi documents translate the section titles, so the
+English `textTitle` rules do not match there, and Outreach's two sections and Visitor's one arrive
+through `appendText` under their Hindi titles instead of being dropped.
+
+- **Pride of NID**: each card is the CMS item, in CMS order (Lakshmi Murthy, Pratap Bose; K. B.
+  Jinan, David Abraham): name = `title`, the line under it = `heroText`, the photo = `thumbnail`
+  through `toMediaAsset` (each has alt text). The section titles are the CMS's ("44th Convocation
+  Winners", "45th Convocation Winners"). Matched by order, not title: whichever person sections the
+  CMS sends fill the two slots, under their own titles. No per-person bio section is added; the
+  fixture's four are not shown in LIVE.
+- **Visitor's portrait**: the document's `thumbnail`, never a hero. The secondary template already
+  has a slot for it, `portrait` (a 144px circle at the top of the key-info column, the faculty
+  pages' and Director's Message's, §83, §60), so `getPage` reads it for the routes in `PORTRAIT`
+  (Visitor only) into `PageData.portrait` (beside the model, as `railLinks`), and the route passes
+  it. No thumbnail, or one `toMediaAsset` refuses, and there is no portrait (`portrait(<reason>)`
+  under `static=`). A FIXTURE build has none. **On 14 Dec the thumbnail is the CMS's placeholder**
+  ("Image needed to be added by NID", 1600 × 900), and it shows as sent (§131): the editors'
+  to replace with a portrait.
+- **Industry & Online** is now in the header menu, the /programmes rail and cards, and every
+  Programmes child's band (no longer `dropped slug industry-and-online-programmes`). Its card has
+  no photo: the record sends no thumbnail. Outreach and Visitor are now in the CMS menu's Consulting
+  and People groups. The Consulting and People rails and the bands of their children are unchanged
+  (fixture rails: neither landing document sends a `static` list).
+
+### What LIVE no longer shows (fixture units, for NID to check)
+
+| Page | From the CMS now | Not shown in LIVE (fixture only) |
+|---|---|---|
+| Industry & Online | title, standfirst (About block 1, the fixture's words), About (blocks 2–6, with the CMS's lead-in "The key objectives include:" and its `<ul>`), the four contacts (cep@, ipp@, two phones, one row each), SEO, band | the hero (the studio photograph); the sections "Key Objectives" and "How I&OP Works" (their words are in About); the fixture's three contact rows (replaced: its phone "+91 79 26629767 / 746" is now two rows) |
+| Outreach | title, both sections under the CMS's titles ("About Outreach Programmes", "Design Intervention Areas"), SEO | the fixture's two sections as it wrote them: titled "About", reading "Integrated Design Services (IDS)" where the CMS says "Design Consultancy Services (DCS)" (the content team ruled IDS, 3 Dec 2026), the area names in title case where the CMS sets them in capitals, and without the lead-in "Design Intervention areas are:" |
+| Visitor | title ("Visitor/President of India"), standfirst (heroText "Smt. Droupadi Murmu, Hon'ble President of India"), the one section "Smt. Droupadi Murmu" (eleven paragraphs: "Hon'ble President of India", the fixture's standfirst paragraph, then every paragraph of both fixture sections), the portrait, SEO | the key-info pair "Hon'ble President of India" / "Smt. Droupadi Murmu" (a fact row; `facts` is `[]`, §137); the section titles "Life and Public Service" and "Association with NID"; the fixture's standfirst as a standfirst (it is the section's second paragraph now); the two convocation quotations as italic paragraphs (the CMS's are plain) |
+| Pride of NID | title ("Pride of NID Ahmedabad Award"), standfirst, About (three paragraphs), the two convocations' cards with the CMS's titles, SEO | the four per-person bio sections ("Lakshmi Murthy", "Pratap Bose", "K. B. Jinan", "David Abraham", each with its role line); the fixture's card section titles "44th Convocation" and "45th Convocation"; the award section's title "Pride of NID Ahmedabad Award" (the CMS's is "About") |
+
+None of the four sends a hero, `facts` or (except Industry & Online) contacts. Nothing is added
+back to keep a unit.
+
+### Verification (14 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds on this Mac against the CMS of the hour,
+`main` (`5a3b1a5`) built in a scratch copy the same hour, Hindi on: both pass, 372 pages, every
+`[locale]` route `●`/`○`. DOCUMENTS 512 → 520 (the four documents, in each language).
+**STATIC 68 content boxes on 27 pages → 45 on 23** (Pride 9, Industry & Online 6, Visitor 5,
+Outreach 3); **REMOVED 39 units on 19 pages → 50 on 23** (the eleven units above); **NAV 227 on
+179 pages → 226 on 179** (Industry & Online's band is the menu's, unmarked, §139); **GATE 97 links
+across 182 pages**, unchanged. The `[cms]` lines (English):
+
+- `/programmes/industry-online: api=title,intro,keyInfo←facts(0),contacts(4 contacts),seo,
+  publishedAt,siblingBand←menu(6),section:about(after the standfirst) · static=hero(api empty),
+  section:objectives,section:how,backNav · unused api sections: none`
+- `/consulting/outreach: api=title,keyInfo←facts(0),seo,publishedAt,section:about,section:areas ·
+  static=hero(api empty),intro(config),contacts(api empty),backNav,siblingBand · section:areas: 5
+  authored paragraph breaks kept · unused api sections: none`
+- `/people/visitor: api=title,intro(heroText),keyInfo←facts(0),seo,publishedAt,section:life,
+  portrait←thumbnail · static=hero(api empty),contacts(api empty),section:nid,backNav,siblingBand ·
+  unused api sections: none`
+- `/people/pride-of-nid: api=title,intro(heroText),keyInfo←facts(0),seo,publishedAt,section:award,
+  section:convocation-44→"44th Convocation Winners"(2),section:convocation-45→"45th Convocation
+  Winners"(2) · static=hero(api empty),contacts(api empty),section:lakshmi-murthy,
+  section:pratap-bose,section:k-b-jinan,section:david-abraham,backNav,siblingBand · unused api
+  sections: none`
+
+/programmes: `subPages←menu(6)` → `(7)` and `section:list(6)` → `(7)`, no `dropped slug`; every
+menu-band Programmes child gains Industry & Online (`siblingBand←menu(5)` → `(6)`). The chrome's
+`menu dropped` list loses `industry-and-online-programmes`, `outreach-programmes` and
+`president-of-india`. `/consulting`, `/people`, their CMS-owned children, Alumni and the campus
+pages: lines unchanged.
+
+The same build with `NEXT_PUBLIC_STATIC_MARKERS=on` under `next start` (Playwright, 1440 and 390):
+the four pages show the CMS's content, one `<h1>`, one contentinfo, no horizontal overflow; no
+`data-static` on any CMS box: each page's only marks are the back link and, on Outreach, Visitor and
+Pride, the Consulting/People fixture band (out of scope). Industry & Online's four contacts appear
+once each. Industry & Online kept its route's `heroPlaceholder` (on), so with no CMS hero it drew
+the flat placeholder box, unmarked: an empty cyan box under the title. Its route now sets
+`heroPlaceholder={false}`, as Integrated Masters' does (§142), so the page closes up — the
+standfirst follows the title — and the box comes back as the CMS's photograph the day the document
+sends a hero. In a FIXTURE build the fixture's studio photograph still shows. Visitor's portrait is the CMS placeholder cropped to the 144px
+circle. Pride's four cards carry the CMS photos and headlines under the CMS titles. The header menu
+(LIVE, the CMS's): Programmes lists seven, Industry & Online sixth; Consulting & Entrepreneurship
+lists Integrated Design Services and Outreach Programmes; People lists Visitor/President of India
+first, then Governing Council, NID Senate, Faculty, Staff, Alumni. The /programmes rail lists the
+seven with no marker.
+
+## 159. No arrow on a faculty member's card
+
+**Decided 14 Dec 2026**, on the design owner's call. `PersonCard`, the round portrait with a name
+(a discipline page's Faculty rail, History's Faculty Stalwarts band, Director's Message), no longer
+opens an arrow under the name on hover or keyboard focus. Its hover is colour only: the name goes
+from `text/secondary` to `text/primary`, as it already did. This matches the portrait tiles on Home
+(§156).
+
+The arrow was the card's own (a 28px slot inside the heading, opening by height), not
+`TileArrowRow`, and unlike the tiles it never showed at rest on a phone, so phones lose nothing.
+The name stays the card's one link, stretched over it; the email stays its own target above it.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE, `/programmes/bdes/animation-film-design` at 1319:
+the three faculty cards carry no `svg`; under a real hover (`:hover` true) the name goes from
+`rgb(166, 234, 242)` to `rgb(250, 255, 255)` and the card stays 251.5px tall, as it does with the
+name link focused.
+
+## 160. "See more" fills on hover
+
+**Decided 14 Dec 2026**, on the design owner's call. `ClampedProse`'s "See more" / "See less"
+button now answers a hover with a fill as well as colour: a pill of `surface/raised` behind it,
+the label from `text/secondary` to `text/primary` (as before), and the plus or minus from
+`icon/quaternary` to `icon/secondary`. All three are colour changes at 150ms ease; nothing moves.
+
+The fill is the header pill's (`pill.ts`): `surface/raised` with `rounded-pill`. `surface/hover`
+was the other candidate, but it is a step stronger and reads as a pressed control on the page
+surface. The pill takes 12px of side padding, and `-ml-3` pulls the button back by the same
+amount, so at rest the glyph still sits on the prose's left edge (measured 0px apart).
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE, the Independence Day invitation-kit article at 1319, peacock dark: under a real
+hover (`:hover` true) the background goes from transparent to `rgb(0, 63, 69)`, the label from
+`rgb(166, 234, 242)` to `rgb(250, 255, 255)`, the plus from `rgb(0, 154, 166)` to
+`rgb(166, 234, 242)`. The button is 108.9 × 44 with a 24px radius. Over the twenty theme ×
+appearance states, `text/primary` on `surface/raised` is at least 11.58:1 and `icon/secondary` on it
+at least 8.71:1. The fill against the page is 1.05–1.15:1: it is a hover tint, not a boundary, and
+the label carries the control.
+
+## 161. The body face is Futura PT
+
+**Decided 14 Dec 2026**, on the design owner's call. Every `Body/*` style sets in `futura-pt`, the
+primary face, instead of Tonos. Sizes, line heights and tracking are untouched; only the family
+changes (they rose a step later the same day, §162). It is §11's single-place swap: `BODY_FACE` in `design/generate.py`, then
+`npm run generate:tokens`, which rewrites `--nid-font-body` in `themes.css`, `tokens.json` and
+both copies of `font-manifest.json`. No component names a family, so nothing else changed.
+
+The four body weights map to real Futura PT cuts the kit already serves: 300 Light, 400 Book,
+600 Demi, 700 Heavy. The fallback stack is the primary face's (`Futura`, `Century Gothic`), not
+Merriweather Sans, which no longer resembles what it falls back from. The kit is unchanged: one
+`<link>`, no second stylesheet.
+
+**Italics are synthesised.** The kit serves no Futura PT italic cut (`document.fonts` lists
+`futura-pt` 300–800 roman only; Tonos had an italic for every weight). An `<em>` in body copy, such
+as *kala* in Director's Message, is the browser's slanted roman until an italic is added to kit
+`svx1oks`. `BODY_FACE["italic"] = False` records this, and the generated `themes.css` comment says
+"roman only, italic synthesised". Adding the cuts to the kit needs no code change.
+
+### Verified (14 Dec 2026)
+
+`npm run verify:fonts` PASS 6: each of the four body weights is a real `futura-pt` `@font-face`
+cut, loaded explicitly, not a nearest-weight match. `npm run verify:tokens` PASS 667, including
+Body/Large/Regular at 300 and Body/Large/Bold at 600 in the DOM. `verify:parity` PASS 2. In
+`next dev` at 1319 the invitation-kit article's prose computes to `futura-pt` 300, 20px/30px,
+−0.2px tracking, the same box as before; the clamp still stops at nine lines with "See more" under
+it.
+
+## 162. Body text a step larger, and the standfirst a step above it
+
+**Decided 14 Dec 2026**, on the design owner's call, after §161. Futura PT has a smaller
+x-height than Tonos, so at Tonos's sizes the body copy set small and tight. Two changes, both in
+the generator's style table (`design/generate.py`), so `themes.css`, `tokens.json` and the
+breakpoint steps all follow from one edit:
+
+| Style | Was (4 / 3 / 2 / 1 col) | Now | Tracking |
+|---|---|---|---|
+| Body/Large/Regular | 20/30 · 18/27 · 18/27 · 16/24 | 21/32 · 19/29 · 19/29 · 17/26 | −1% → 1% |
+| Body/Large/Bold | same | same as Regular | 2% → 3% |
+| Body/Base/Regular | 16/28 · 16/28 · 16/26 · 16/26 | 17/30 · 17/30 · 17/28 · 17/28 | 1% → 2% |
+| Body/Base/Bold, Italic | 16/26 | 17/28 | 1% → 2% |
+| **Body/Lead/Regular** (new) | — | 26/38 · 23/34 · 22/32 · 19/28 | 1% |
+| **Body/Lead/Bold** (new) | — | same as Regular | 3% |
+
+Leading stays in the old proportion (about 1.5 for Large, 1.65–1.75 for Base). Captions are
+unchanged: they are labels under pictures, and the ask was running copy.
+
+**The standfirst gets its own style.** Every page's standfirst (`Standfirst`, through
+`ClampedProse`) drew as Body/Large, the same size as the section text under it, so it did not
+read as the page's lead. It now sets in Body/Lead, five pixels above Body/Large on a desktop and
+two on a phone; on phones it keeps the 390 board's treatment, the Bold cut in `text/primary`.
+Body/Lead is the first body style that is not in the Figma file; it lives in the generator, not
+by hand in `globals.css` like the home statement (§17), because its four steps follow the same
+breakpoints as the rest of the scale. `design/verify.py` now expects 24 styles and checks that
+Lead is larger than Large at every breakpoint. `text-body-lead` and `text-body-lead-bold` are in
+`globals.css`'s `@theme`, the lead's tracking is reset with the others for Hindi, and the swatch
+lists both.
+
+No component set its own size, so nothing else had to change: `TextSection`, `Prose`, the
+section parts and "See more" (Body/Base in Futura PT Medium) all take the new values from their
+`text-*` utility.
+
+### Verified (14 Dec 2026)
+
+`python3 design/verify.py` PASS 27, among them "the standfirst is larger than the body copy at
+every breakpoint". `npm run verify:tokens` PASS 667: its body-size check now reads Body/Base's size
+from `tokens.json` instead of a written 16, and measures 17px at 1440, 1024, 768 and 390.
+`next dev`: the invitation-kit article at 1319 sets the standfirst in futura-pt 300 at 26/38,
+letter-spacing 0.26px, and the body at 21/32, 0.21px. History at 375: standfirst 600 at 19/28,
+body 300 at 17/26, the clamp at 9 lines with "See more". `/en/swatch`: Lead 26/38 (300),
+Lead Bold 26/38 (600), Body/Large 21/32, Body/Base 17/30 with 0.34px tracking.
+
+## 163. No separator between sections; a spacer under the title row and above the footer
+
+**Partly superseded by §167, the same day:** sections are a `Spacer` apart again (48px, not 72).
+
+**Decided 14 Dec 2026**, on the design owner's call. The `Separator`, the empty 24px full-width row
+the boards draw between sections (§33: "a 24px row with no rule"), is gone from every page. With
+the grid's row gap on either side it made sections 72px apart on a desktop; they are now one row
+gap apart (24px; 20 at 2 columns, 16 on a phone, where the separator was already hidden). In its
+place are two spacers, `Spacer`, an empty full-width row: one under the page's title row and one
+above the footer, so each stands two row gaps (48px) from the content beside it.
+
+**The separator was also a row break, and that had to be kept.** A section's cells are items of
+the page's one grid. Without a full-width row between sections, a section's title auto-places
+into the first free cell of the section above: on the invitation-kit article "Video" landed in
+column 4 beside the previous section's body, and "More news" in column 2 beside the YouTube link.
+`SectionRenderer` now wraps every section in a `GridItem span={4} subgrid` (the page's columns,
+the section's own rows, the row gap restated), and `SiblingBand` does the same. That starts each
+on a new row and changes nothing inside it. `SectionRenderer` returns `null` itself for an empty
+section or a `files`/`mosaic` one, because an empty wrapper would still take a row and its gap.
+`RowGroup` (the archive years, student awards) needs no wrapper: its title is `start={1}`, which
+already opens a row. `GroupedCards`' groups (B.Des by faculty) are 24px apart now, not 72.
+
+`Footer` draws the one above it, as a sibling before the `<footer>`, not inside it: the spacer
+is layout, not part of the contentinfo landmark. It is on every page that has the footer, Home
+included (Home's last tiles were 24px above the footer, now 48px).
+
+Under the title, `Spacer` goes after the utility slot in source order, never between the title
+and the back link: from 3 columns the back link is pinned into row 1, but at 2 and 1 it has a row
+of its own under the title, and the spacer would push it off its title. It is in all eleven places
+a page title is drawn (the three templates and the eight hand-built About and News pages).
+
+The comments and docs that explained code by the separator ("skipped here so the separator goes
+with it") were reworded; the filtering itself stays, since templates still read their filtered
+section lists. The `TODO(review)` asking whether events should drop separators is moot and gone.
+
+### To bring the separator back
+
+The component was one line, `src/components/spine/Separator.tsx`:
+
+```tsx
+export function Separator() {
+  return <GridItem as="hr" span={4} className="hidden h-6 border-0 tablet:block" />;
+}
+```
+
+It was drawn before each `SectionRenderer` (after the first only on News & Events and the
+archive), before `SiblingBand`, and once before `<Footer />` in every template and hand-built
+page; `git show` the commit that removed it for the exact sites. Put it back before each section
+in the templates; the subgrid wrappers can stay, since a section on rows of its own is correct
+either way. Drop the title row's `Spacer` if the separator returns between the title row and the
+first section, and the footer's if one returns before the footer, or the two stack.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `eslint` clean. `next dev` at 1319, measured in fourteen pages (About, Study, B.Des, Animation
+Film Design, History, Charter, Campuses, Director's Message, News & Events, the archive, Student
+Awards, Our Themes, Careers, Tenders): every page has the spacer, and the gap from the bottom of
+the title row to the first content is 48px; every section `h2` sits in column 1 (the two that do
+not are meant: the director's name card in column 2 and the Our Themes cards). At 768 the gap is
+40px and at 390 it is 32px (twice each width's row gap), with every section title still in
+column 1. The invitation-kit article: standfirst to the first section 24px, "Video" in column 1
+with its link in column 2, "More news" in column 1. Above the footer, on Home, History, the
+article and Careers: 48px from the last content to the `<footer>`, one `<footer>` per page, outside
+`<main>`.
+
+## 164. Two-up link rows sit on the bottom of their row
+
+**Decided 14 Dec 2026**, on the design owner's call. Where links sit two or three across (a
+`links` section, the sibling band, Campuses' and People's sub-page links: `LinkStack`'s `TWO_UP`),
+a label that wraps made its row taller than its neighbour's, and both sat at the top of the grid
+row, so their bottom rules were at different heights: on the invitation-kit article "Admissions
+2026-27 for B.Des. & M.Des." took two lines and "All News & Events" one, its rule 24px higher.
+
+Every two-up grid now carries `items-end`, so each row sits on the bottom of its grid row and the
+rules line up; the shorter label drops to the last line of the taller one. The class carries the
+grid's own breakpoint prefix (`tablet:`, or `tablet:max-laptop:` for the tablet-only grid): below
+it the list is a one-column flex stack, where `items-end` would push every row to the right edge.
+
+### Verified (14 Dec 2026)
+
+`next dev`. The invitation-kit article at 1319: both rules end at the same y (1629), the
+one-line label 24px lower than the two-line one's top. Measured in every two-up grid on People
+(1319, three across; 768), Campuses (768, both grids), History (1319): no grid row whose links
+end at different heights. At 390 History's and Campuses' lists are still one-column flex, rows at
+the left edge (align-items normal).
+
+## 165. A wrapped row's arrow sits on its last line
+
+**Decided 14 Dec 2026**, on the design owner's call. A full-width `Cta` row (`primary`, `filled`)
+used to put its trailing arrow on the label's first line, so that a label that wraps lined up with
+the one-line rows beside it. Since §164 those rows sit on the bottom of the grid row, so the
+first line no longer meets anything: "Admissions 2026-27 for B.Des. & M.Des." had its arrow a line
+above "All News & Events"' arrow. The trailing arrow now takes the label's last line (`self-end`
+on its one-line box), where the label ends and where a one-line neighbour's arrow is.
+
+The leading glyph (the back link's arrow, a document link's file glyph) stays on the first line,
+where the label starts. A one-line row is unchanged: its first line is its last.
+
+### Verified (14 Dec 2026)
+
+`eslint` clean. `next dev`, the invitation-kit article at 1319: the two-line label runs 747–795
+and its arrow box 771–795, the glyph centred at 783, the centre of the last line; the one-line
+"All News & Events" beside it has its glyph at 783 as well.
+
+## 166. Body copy and the standfirst are Book, not Light
+
+**Decided 14 Dec 2026**, on the design owner's call. Body/Large/Regular (section text, article
+prose) and Body/Lead/Regular (the standfirst, §162) were Light (300), as the Figma file sets
+Body/Large; set in Futura PT (§161) Light read thin. Both are now Book (400), the weight
+Body/Base/Regular already had, so every regular body style is one weight. The bold styles keep
+theirs (Large and Lead Bold 600, Base Bold 700), and the phone standfirst is still Lead Bold.
+
+The weight is set in two places that must agree: the style's `weight` in `design/generate.py`
+(which writes `tokens.json` and the `.nid-body-*` classes in `themes.css`) and the `--text-body-lg`
+/ `--text-body-lead` `--font-weight` in `globals.css`, which the utilities components actually
+use. `verify:tokens` checks Body/Large/Regular computes to 400 in the DOM (it checked 300).
+`--nid-weight-body-light` is now used by nothing in `src/` but `themes.css` itself; it stays, as
+a primitive of the face.
+
+### Verified (14 Dec 2026)
+
+`npm run generate:tokens`, `verify:parity` PASS 2, `design/verify.py` PASS 27. `next dev`, the
+invitation-kit article at 1319: standfirst futura-pt 400 at 26/38, body 400 at 21/32, and the
+kit's 400 cut is loaded (`document.fonts`: 300, 400, 500, 600, 700, roman). History at 390: body
+400 at 17/26, the clamp still at 9 lines with "See more".
+
+## 167. A spacer between sections too
+
+**Decided 14 Dec 2026**, on the design owner's call, a few hours after §163 took the separator
+out. With sections one row gap (24px) apart, one section's last line and the next one's title read
+as one block. Sections are a `Spacer` apart now, the same empty, zero-height full-width row that
+§163 put under the title row and above the footer: two row gaps, 48px on a desktop, 40 at 768 and
+32 on a phone. (The old separator made 72px, and was omitted on phones.)
+
+The spacers go where the separators went, minus the one before the footer (`Footer` draws its
+own): `SectionRenderer` draws one before each section, `SiblingBand` one before the band, the
+archive one between years and `GroupedCards` one between faculty groups. Student Awards' award
+groups had no separator and get no spacer. A section `SectionRenderer` drops (empty, `files`,
+`mosaic`) drops its spacer with it.
+
+**Two spacers never stack.** Where a page has no intro, the title row's spacer is directly
+followed by the first section's: News & Events always, and any CMS page whose document sends no
+hero or standfirst (§127). `Spacer` carries `data-spacer` and `[[data-spacer]+&]:hidden`, so a
+spacer right after another is `display: none`, out of the grid with no row and no gap. This is
+the rule §163's notes said the old separator handled per page ("after the first only" on News &
+Events); now it is one rule, and it holds for any content.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `eslint` clean. `next dev` at 1319, measuring the gaps between the main grid's blocks and to
+the `<footer>`: the invitation-kit article 48 · 24 · 48 · 48 · 48 and 48 to the footer (the 24 is
+inside the intro, photo to standfirst); News & Events seven spacers, the first hidden, every gap
+48; About, Study, B.Des, Animation Film Design, History, the archive, Student Awards and Careers:
+every gap between blocks 48, the intro's own 24 aside, and 48 to the footer. B.Des's faculty
+groups 48 apart, the first still beside the section title. At 768 the gaps are 40 and at 390 they
+are 32, the back link's own row under the title (20, 16) aside.

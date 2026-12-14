@@ -19,7 +19,8 @@ check("sitemap.json parses", True)
 check("10 themes", len(THEMES) == 10, str(len(THEMES)))
 check("65 primitives", len(tok["primitives"]) == 65, str(len(tok["primitives"])))
 check("28 semantic tokens", len(tok["semantic"]["aliases"]) == 28, str(len(tok["semantic"]["aliases"])))
-check("22 text styles", len(tok["typography"]["styles"]) == 22, str(len(tok["typography"]["styles"])))
+# 22 from the Figma file, plus Body/Lead/Regular and Body/Lead/Bold (STAGE-0-NOTES §162).
+check("24 text styles", len(tok["typography"]["styles"]) == 24, str(len(tok["typography"]["styles"])))
 
 # every primitive has a value for every theme, and it is a valid 6-digit hex
 hexre = re.compile(r"^#[0-9A-F]{6}$")
@@ -117,8 +118,11 @@ check("text/quote clears 4.5:1 on surface/page in all 20 states", not low, str(l
 ty = tok["typography"]["styles"]
 check("Heading/1 ramps 60/52/40/32",
       [ty["Heading/1"]["size"][b] for b in ("desktop","laptop","tablet","mobile")] == [60,52,40,32])
-check("Body/Base/Regular holds 16px at every breakpoint",
+check("Body/Base/Regular holds one size at every breakpoint",
       len(set(ty["Body/Base/Regular"]["size"].values())) == 1)
+check("the standfirst is larger than the body copy at every breakpoint",
+      all(ty["Body/Lead/Regular"]["size"][b] > ty["Body/Large/Regular"]["size"][b]
+          for b in ("desktop","laptop","tablet","mobile")))
 check("labels never scale",
       all(len(set(ty[s]["size"].values())) == 1
           for s in ("Label/Overline","Label/Meta","Label/Small","Label/Button","Label/Micro")))
