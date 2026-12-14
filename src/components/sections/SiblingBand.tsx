@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { GridItem } from "@/components/layout/GridItem";
 import { PatternTile } from "@/components/home/tiles/PatternTile";
+import { Spacer } from "@/components/spine/Spacer";
 import { Title } from "@/components/spine/Title";
 import { LinkStack } from "@/components/sections/parts";
 import type { DerivedPageContext } from "@/lib/content-model";
@@ -30,22 +31,27 @@ export async function SiblingBand({
   const t = await getTranslations("Page");
   const headingId = "sibling-band-heading";
 
+  // After a spacer and on rows of its own, as every section (SectionRenderer,
+  // §163, §167): otherwise its title flows into a free cell of the section above.
   return (
     <>
-      <Title variant="section" id={headingId}>
-        {title ?? t("moreIn", { section: parentTitle })}
-      </Title>
-      <GridItem span={2} start={2} as="nav" aria-labelledby={headingId} {...staticMark}>
-        <LinkStack
-          links={items.map((sibling) => ({ label: sibling.title, href: sibling.href }))}
-          twoUp="tablet-up"
-        />
-      </GridItem>
-      {pattern && (
-        <GridItem span="full-then-1">
-          <PatternTile seed={1} band />
+      <Spacer />
+      <GridItem span={4} subgrid>
+        <Title variant="section" id={headingId}>
+          {title ?? t("moreIn", { section: parentTitle })}
+        </Title>
+        <GridItem span={2} start={2} as="nav" aria-labelledby={headingId} {...staticMark}>
+          <LinkStack
+            links={items.map((sibling) => ({ label: sibling.title, href: sibling.href }))}
+            twoUp="tablet-up"
+          />
         </GridItem>
-      )}
+        {pattern && (
+          <GridItem span="full-then-1">
+            <PatternTile seed={1} band />
+          </GridItem>
+        )}
+      </GridItem>
     </>
   );
 }

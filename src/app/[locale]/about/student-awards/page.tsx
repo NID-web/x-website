@@ -8,8 +8,8 @@ import { PageGrid } from "@/components/layout/PageGrid";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Cta } from "@/components/spine/Cta";
 import { Footer } from "@/components/spine/Footer";
-import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { AWARDS_SECTION, getAwards } from "@/lib/content/getAwards";
 import { staticMark } from "@/lib/static-markers";
@@ -53,6 +53,8 @@ export default async function StudentAwardsPage() {
 
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
+          <Spacer />
+
           {groups.map((group, i) => (
             <RowGroup key={group.label} title={group.label} id={`awards-${i + 1}`} staticMark={staticMark(i === 0 ? slots[`section:${AWARDS_SECTION}`] : undefined)}>
               {group.items.map((item) => (
@@ -61,16 +63,9 @@ export default async function StudentAwardsPage() {
             </RowGroup>
           ))}
 
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
-                  board stacks these one per row. Shared component, left alone. */}
-              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
-            </>
-          )}
-
-          <Separator />
+          {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
+              board stacks these one per row. Shared component, left alone. */}
+          <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
         </GridItem>
         <Footer />
       </PageGrid>

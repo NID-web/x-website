@@ -7,6 +7,7 @@ import { BackNav } from "@/components/spine/BackNav";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Footer } from "@/components/spine/Footer";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
 import { THEME_LABELS } from "@/lib/nav-content";
@@ -52,6 +53,8 @@ export default async function OurThemesPage() {
           </Title>
 
           <BackNav {...staticMarkProp(slots.backNav)} />
+
+          <Spacer />
 
           {/* The theme's name, and under it the faculty stream it belongs to,
               so the link is not lost (§118). */}

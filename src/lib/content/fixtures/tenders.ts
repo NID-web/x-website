@@ -45,7 +45,7 @@ export const TENDERS: PageResponse = {
         // The CMS's notices, one LINK block per document (§76's list of
         // documents, Careers' openings shape, §101), when it sends a section
         // titled "Current Tenders" (TN3). Empty here on purpose: with no
-        // notices the route gate removes the section, and its separator.
+        // notices the route gate removes the section.
         id: "section-tenders-current",
         page: PAGE_ID.tenders,
         order: 2,

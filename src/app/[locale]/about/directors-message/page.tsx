@@ -10,8 +10,8 @@ import { BackNav } from "@/components/spine/BackNav";
 import { Blockquote } from "@/components/spine/Blockquote";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Footer } from "@/components/spine/Footer";
-import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { SectionBody } from "@/components/sections/parts";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { pullQuoteOf } from "@/lib/content/editorial";
@@ -68,6 +68,8 @@ export default async function DirectorsMessagePage() {
               visitor arrived from another page) until the board says otherwise. */}
           <BackNav {...staticMarkProp(slots.backNav)} />
 
+          <Spacer />
+
           {/* One subgrid on the page's own tracks, so the essay is a single
               <article> without a second grid or a second margin (§33, §40). */}
           <GridItem subgrid span={4} as="article">
@@ -104,19 +106,12 @@ export default async function DirectorsMessagePage() {
             })}
           </GridItem>
 
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                staticMark={staticMark(slots["derived.siblingBand"])}
-                items={derived.siblingBand}
-                parentTitle={derived.backNav?.label ?? page.title}
-                pattern={false}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            staticMark={staticMark(slots["derived.siblingBand"])}
+            items={derived.siblingBand}
+            parentTitle={derived.backNav?.label ?? page.title}
+            pattern={false}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

@@ -152,6 +152,8 @@ are meant to differ optically) is Stage 1+ work, not done here.
 
 ## 11. The body face is a single-place swap — briefly Merriweather Sans, now Tonos again, final
 
+(Superseded 14 Dec 2026: the body face is now Futura PT, §161. The swap below is how it was done.)
+
 Tonos was retired for a few commits (provisional Merriweather Sans, loaded from Google
 Fonts, while the kit's weight coverage was in question), then reinstated — **final, not
 provisional** (`design/NID-CONTEXT.md` §6.4, dated note). The kit now carries
@@ -11330,3 +11332,273 @@ circle. Pride's four cards carry the CMS photos and headlines under the CMS titl
 lists Integrated Design Services and Outreach Programmes; People lists Visitor/President of India
 first, then Governing Council, NID Senate, Faculty, Staff, Alumni. The /programmes rail lists the
 seven with no marker.
+
+## 159. No arrow on a faculty member's card
+
+**Decided 14 Dec 2026**, on the design owner's call. `PersonCard`, the round portrait with a name
+(a discipline page's Faculty rail, History's Faculty Stalwarts band, Director's Message), no longer
+opens an arrow under the name on hover or keyboard focus. Its hover is colour only: the name goes
+from `text/secondary` to `text/primary`, as it already did. This matches the portrait tiles on Home
+(§156).
+
+The arrow was the card's own (a 28px slot inside the heading, opening by height), not
+`TileArrowRow`, and unlike the tiles it never showed at rest on a phone, so phones lose nothing.
+The name stays the card's one link, stretched over it; the email stays its own target above it.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE, `/programmes/bdes/animation-film-design` at 1319:
+the three faculty cards carry no `svg`; under a real hover (`:hover` true) the name goes from
+`rgb(166, 234, 242)` to `rgb(250, 255, 255)` and the card stays 251.5px tall, as it does with the
+name link focused.
+
+## 160. "See more" fills on hover
+
+**Decided 14 Dec 2026**, on the design owner's call. `ClampedProse`'s "See more" / "See less"
+button now answers a hover with a fill as well as colour: a pill of `surface/raised` behind it,
+the label from `text/secondary` to `text/primary` (as before), and the plus or minus from
+`icon/quaternary` to `icon/secondary`. All three are colour changes at 150ms ease; nothing moves.
+
+The fill is the header pill's (`pill.ts`): `surface/raised` with `rounded-pill`. `surface/hover`
+was the other candidate, but it is a step stronger and reads as a pressed control on the page
+surface. The pill takes 12px of side padding, and `-ml-3` pulls the button back by the same
+amount, so at rest the glyph still sits on the prose's left edge (measured 0px apart).
+
+### Verified (14 Dec 2026)
+
+`next dev`, LIVE, the Independence Day invitation-kit article at 1319, peacock dark: under a real
+hover (`:hover` true) the background goes from transparent to `rgb(0, 63, 69)`, the label from
+`rgb(166, 234, 242)` to `rgb(250, 255, 255)`, the plus from `rgb(0, 154, 166)` to
+`rgb(166, 234, 242)`. The button is 108.9 × 44 with a 24px radius. Over the twenty theme ×
+appearance states, `text/primary` on `surface/raised` is at least 11.58:1 and `icon/secondary` on it
+at least 8.71:1. The fill against the page is 1.05–1.15:1: it is a hover tint, not a boundary, and
+the label carries the control.
+
+## 161. The body face is Futura PT
+
+**Decided 14 Dec 2026**, on the design owner's call. Every `Body/*` style sets in `futura-pt`, the
+primary face, instead of Tonos. Sizes, line heights and tracking are untouched; only the family
+changes (they rose a step later the same day, §162). It is §11's single-place swap: `BODY_FACE` in `design/generate.py`, then
+`npm run generate:tokens`, which rewrites `--nid-font-body` in `themes.css`, `tokens.json` and
+both copies of `font-manifest.json`. No component names a family, so nothing else changed.
+
+The four body weights map to real Futura PT cuts the kit already serves: 300 Light, 400 Book,
+600 Demi, 700 Heavy. The fallback stack is the primary face's (`Futura`, `Century Gothic`), not
+Merriweather Sans, which no longer resembles what it falls back from. The kit is unchanged: one
+`<link>`, no second stylesheet.
+
+**Italics are synthesised.** The kit serves no Futura PT italic cut (`document.fonts` lists
+`futura-pt` 300–800 roman only; Tonos had an italic for every weight). An `<em>` in body copy, such
+as *kala* in Director's Message, is the browser's slanted roman until an italic is added to kit
+`svx1oks`. `BODY_FACE["italic"] = False` records this, and the generated `themes.css` comment says
+"roman only, italic synthesised". Adding the cuts to the kit needs no code change.
+
+### Verified (14 Dec 2026)
+
+`npm run verify:fonts` PASS 6: each of the four body weights is a real `futura-pt` `@font-face`
+cut, loaded explicitly, not a nearest-weight match. `npm run verify:tokens` PASS 667, including
+Body/Large/Regular at 300 and Body/Large/Bold at 600 in the DOM. `verify:parity` PASS 2. In
+`next dev` at 1319 the invitation-kit article's prose computes to `futura-pt` 300, 20px/30px,
+−0.2px tracking, the same box as before; the clamp still stops at nine lines with "See more" under
+it.
+
+## 162. Body text a step larger, and the standfirst a step above it
+
+**Decided 14 Dec 2026**, on the design owner's call, after §161. Futura PT has a smaller
+x-height than Tonos, so at Tonos's sizes the body copy set small and tight. Two changes, both in
+the generator's style table (`design/generate.py`), so `themes.css`, `tokens.json` and the
+breakpoint steps all follow from one edit:
+
+| Style | Was (4 / 3 / 2 / 1 col) | Now | Tracking |
+|---|---|---|---|
+| Body/Large/Regular | 20/30 · 18/27 · 18/27 · 16/24 | 21/32 · 19/29 · 19/29 · 17/26 | −1% → 1% |
+| Body/Large/Bold | same | same as Regular | 2% → 3% |
+| Body/Base/Regular | 16/28 · 16/28 · 16/26 · 16/26 | 17/30 · 17/30 · 17/28 · 17/28 | 1% → 2% |
+| Body/Base/Bold, Italic | 16/26 | 17/28 | 1% → 2% |
+| **Body/Lead/Regular** (new) | — | 26/38 · 23/34 · 22/32 · 19/28 | 1% |
+| **Body/Lead/Bold** (new) | — | same as Regular | 3% |
+
+Leading stays in the old proportion (about 1.5 for Large, 1.65–1.75 for Base). Captions are
+unchanged: they are labels under pictures, and the ask was running copy.
+
+**The standfirst gets its own style.** Every page's standfirst (`Standfirst`, through
+`ClampedProse`) drew as Body/Large, the same size as the section text under it, so it did not
+read as the page's lead. It now sets in Body/Lead, five pixels above Body/Large on a desktop and
+two on a phone; on phones it keeps the 390 board's treatment, the Bold cut in `text/primary`.
+Body/Lead is the first body style that is not in the Figma file; it lives in the generator, not
+by hand in `globals.css` like the home statement (§17), because its four steps follow the same
+breakpoints as the rest of the scale. `design/verify.py` now expects 24 styles and checks that
+Lead is larger than Large at every breakpoint. `text-body-lead` and `text-body-lead-bold` are in
+`globals.css`'s `@theme`, the lead's tracking is reset with the others for Hindi, and the swatch
+lists both.
+
+No component set its own size, so nothing else had to change: `TextSection`, `Prose`, the
+section parts and "See more" (Body/Base in Futura PT Medium) all take the new values from their
+`text-*` utility.
+
+### Verified (14 Dec 2026)
+
+`python3 design/verify.py` PASS 27, among them "the standfirst is larger than the body copy at
+every breakpoint". `npm run verify:tokens` PASS 667: its body-size check now reads Body/Base's size
+from `tokens.json` instead of a written 16, and measures 17px at 1440, 1024, 768 and 390.
+`next dev`: the invitation-kit article at 1319 sets the standfirst in futura-pt 300 at 26/38,
+letter-spacing 0.26px, and the body at 21/32, 0.21px. History at 375: standfirst 600 at 19/28,
+body 300 at 17/26, the clamp at 9 lines with "See more". `/en/swatch`: Lead 26/38 (300),
+Lead Bold 26/38 (600), Body/Large 21/32, Body/Base 17/30 with 0.34px tracking.
+
+## 163. No separator between sections; a spacer under the title row and above the footer
+
+**Partly superseded by §167, the same day:** sections are a `Spacer` apart again (48px, not 72).
+
+**Decided 14 Dec 2026**, on the design owner's call. The `Separator`, the empty 24px full-width row
+the boards draw between sections (§33: "a 24px row with no rule"), is gone from every page. With
+the grid's row gap on either side it made sections 72px apart on a desktop; they are now one row
+gap apart (24px; 20 at 2 columns, 16 on a phone, where the separator was already hidden). In its
+place are two spacers, `Spacer`, an empty full-width row: one under the page's title row and one
+above the footer, so each stands two row gaps (48px) from the content beside it.
+
+**The separator was also a row break, and that had to be kept.** A section's cells are items of
+the page's one grid. Without a full-width row between sections, a section's title auto-places
+into the first free cell of the section above: on the invitation-kit article "Video" landed in
+column 4 beside the previous section's body, and "More news" in column 2 beside the YouTube link.
+`SectionRenderer` now wraps every section in a `GridItem span={4} subgrid` (the page's columns,
+the section's own rows, the row gap restated), and `SiblingBand` does the same. That starts each
+on a new row and changes nothing inside it. `SectionRenderer` returns `null` itself for an empty
+section or a `files`/`mosaic` one, because an empty wrapper would still take a row and its gap.
+`RowGroup` (the archive years, student awards) needs no wrapper: its title is `start={1}`, which
+already opens a row. `GroupedCards`' groups (B.Des by faculty) are 24px apart now, not 72.
+
+`Footer` draws the one above it, as a sibling before the `<footer>`, not inside it: the spacer
+is layout, not part of the contentinfo landmark. It is on every page that has the footer, Home
+included (Home's last tiles were 24px above the footer, now 48px).
+
+Under the title, `Spacer` goes after the utility slot in source order, never between the title
+and the back link: from 3 columns the back link is pinned into row 1, but at 2 and 1 it has a row
+of its own under the title, and the spacer would push it off its title. It is in all eleven places
+a page title is drawn (the three templates and the eight hand-built About and News pages).
+
+The comments and docs that explained code by the separator ("skipped here so the separator goes
+with it") were reworded; the filtering itself stays, since templates still read their filtered
+section lists. The `TODO(review)` asking whether events should drop separators is moot and gone.
+
+### To bring the separator back
+
+The component was one line, `src/components/spine/Separator.tsx`:
+
+```tsx
+export function Separator() {
+  return <GridItem as="hr" span={4} className="hidden h-6 border-0 tablet:block" />;
+}
+```
+
+It was drawn before each `SectionRenderer` (after the first only on News & Events and the
+archive), before `SiblingBand`, and once before `<Footer />` in every template and hand-built
+page; `git show` the commit that removed it for the exact sites. Put it back before each section
+in the templates; the subgrid wrappers can stay, since a section on rows of its own is correct
+either way. Drop the title row's `Spacer` if the separator returns between the title row and the
+first section, and the footer's if one returns before the footer, or the two stack.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `eslint` clean. `next dev` at 1319, measured in fourteen pages (About, Study, B.Des, Animation
+Film Design, History, Charter, Campuses, Director's Message, News & Events, the archive, Student
+Awards, Our Themes, Careers, Tenders): every page has the spacer, and the gap from the bottom of
+the title row to the first content is 48px; every section `h2` sits in column 1 (the two that do
+not are meant: the director's name card in column 2 and the Our Themes cards). At 768 the gap is
+40px and at 390 it is 32px (twice each width's row gap), with every section title still in
+column 1. The invitation-kit article: standfirst to the first section 24px, "Video" in column 1
+with its link in column 2, "More news" in column 1. Above the footer, on Home, History, the
+article and Careers: 48px from the last content to the `<footer>`, one `<footer>` per page, outside
+`<main>`.
+
+## 164. Two-up link rows sit on the bottom of their row
+
+**Decided 14 Dec 2026**, on the design owner's call. Where links sit two or three across (a
+`links` section, the sibling band, Campuses' and People's sub-page links: `LinkStack`'s `TWO_UP`),
+a label that wraps made its row taller than its neighbour's, and both sat at the top of the grid
+row, so their bottom rules were at different heights: on the invitation-kit article "Admissions
+2026-27 for B.Des. & M.Des." took two lines and "All News & Events" one, its rule 24px higher.
+
+Every two-up grid now carries `items-end`, so each row sits on the bottom of its grid row and the
+rules line up; the shorter label drops to the last line of the taller one. The class carries the
+grid's own breakpoint prefix (`tablet:`, or `tablet:max-laptop:` for the tablet-only grid): below
+it the list is a one-column flex stack, where `items-end` would push every row to the right edge.
+
+### Verified (14 Dec 2026)
+
+`next dev`. The invitation-kit article at 1319: both rules end at the same y (1629), the
+one-line label 24px lower than the two-line one's top. Measured in every two-up grid on People
+(1319, three across; 768), Campuses (768, both grids), History (1319): no grid row whose links
+end at different heights. At 390 History's and Campuses' lists are still one-column flex, rows at
+the left edge (align-items normal).
+
+## 165. A wrapped row's arrow sits on its last line
+
+**Decided 14 Dec 2026**, on the design owner's call. A full-width `Cta` row (`primary`, `filled`)
+used to put its trailing arrow on the label's first line, so that a label that wraps lined up with
+the one-line rows beside it. Since §164 those rows sit on the bottom of the grid row, so the
+first line no longer meets anything: "Admissions 2026-27 for B.Des. & M.Des." had its arrow a line
+above "All News & Events"' arrow. The trailing arrow now takes the label's last line (`self-end`
+on its one-line box), where the label ends and where a one-line neighbour's arrow is.
+
+The leading glyph (the back link's arrow, a document link's file glyph) stays on the first line,
+where the label starts. A one-line row is unchanged: its first line is its last.
+
+### Verified (14 Dec 2026)
+
+`eslint` clean. `next dev`, the invitation-kit article at 1319: the two-line label runs 747–795
+and its arrow box 771–795, the glyph centred at 783, the centre of the last line; the one-line
+"All News & Events" beside it has its glyph at 783 as well.
+
+## 166. Body copy and the standfirst are Book, not Light
+
+**Decided 14 Dec 2026**, on the design owner's call. Body/Large/Regular (section text, article
+prose) and Body/Lead/Regular (the standfirst, §162) were Light (300), as the Figma file sets
+Body/Large; set in Futura PT (§161) Light read thin. Both are now Book (400), the weight
+Body/Base/Regular already had, so every regular body style is one weight. The bold styles keep
+theirs (Large and Lead Bold 600, Base Bold 700), and the phone standfirst is still Lead Bold.
+
+The weight is set in two places that must agree: the style's `weight` in `design/generate.py`
+(which writes `tokens.json` and the `.nid-body-*` classes in `themes.css`) and the `--text-body-lg`
+/ `--text-body-lead` `--font-weight` in `globals.css`, which the utilities components actually
+use. `verify:tokens` checks Body/Large/Regular computes to 400 in the DOM (it checked 300).
+`--nid-weight-body-light` is now used by nothing in `src/` but `themes.css` itself; it stays, as
+a primitive of the face.
+
+### Verified (14 Dec 2026)
+
+`npm run generate:tokens`, `verify:parity` PASS 2, `design/verify.py` PASS 27. `next dev`, the
+invitation-kit article at 1319: standfirst futura-pt 400 at 26/38, body 400 at 21/32, and the
+kit's 400 cut is loaded (`document.fonts`: 300, 400, 500, 600, 700, roman). History at 390: body
+400 at 17/26, the clamp still at 9 lines with "See more".
+
+## 167. A spacer between sections too
+
+**Decided 14 Dec 2026**, on the design owner's call, a few hours after §163 took the separator
+out. With sections one row gap (24px) apart, one section's last line and the next one's title read
+as one block. Sections are a `Spacer` apart now, the same empty, zero-height full-width row that
+§163 put under the title row and above the footer: two row gaps, 48px on a desktop, 40 at 768 and
+32 on a phone. (The old separator made 72px, and was omitted on phones.)
+
+The spacers go where the separators went, minus the one before the footer (`Footer` draws its
+own): `SectionRenderer` draws one before each section, `SiblingBand` one before the band, the
+archive one between years and `GroupedCards` one between faculty groups. Student Awards' award
+groups had no separator and get no spacer. A section `SectionRenderer` drops (empty, `files`,
+`mosaic`) drops its spacer with it.
+
+**Two spacers never stack.** Where a page has no intro, the title row's spacer is directly
+followed by the first section's: News & Events always, and any CMS page whose document sends no
+hero or standfirst (§127). `Spacer` carries `data-spacer` and `[[data-spacer]+&]:hidden`, so a
+spacer right after another is `display: none`, out of the grid with no row and no gap. This is
+the rule §163's notes said the old separator handled per page ("after the first only" on News &
+Events); now it is one rule, and it holds for any content.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `eslint` clean. `next dev` at 1319, measuring the gaps between the main grid's blocks and to
+the `<footer>`: the invitation-kit article 48 · 24 · 48 · 48 · 48 and 48 to the footer (the 24 is
+inside the intro, photo to standfirst); News & Events seven spacers, the first hidden, every gap
+48; About, Study, B.Des, Animation Film Design, History, the archive, Student Awards and Careers:
+every gap between blocks 48, the intro's own 24 aside, and 48 to the footer. B.Des's faculty
+groups 48 apart, the first still beside the section title. At 768 the gaps are 40 and at 390 they
+are 32, the back link's own row under the title (20, 16) aside.

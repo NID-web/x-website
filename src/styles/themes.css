@@ -37,17 +37,17 @@
 
   /* ---- font families ----
      primary + secondary: Adobe Typekit kit svx1oks.
-     body: tonos, from Adobe Typekit kit svx1oks (final — the kit already linked above, no second stylesheet). */
+     body: futura-pt, from Adobe Typekit kit svx1oks (final — the kit already linked above, no second stylesheet). */
   --nid-font-primary: "futura-pt", "Futura", "Century Gothic", sans-serif;
   --nid-font-primary-display: "futura-pt-bold", "futura-pt", sans-serif;
   --nid-font-secondary: "bodoni-pt-variable", "Bodoni Moda", Didot, serif;
-  --nid-font-body: "tonos", "Merriweather Sans", system-ui, sans-serif;
+  --nid-font-body: "futura-pt", Futura, "Century Gothic", sans-serif;
 
   /* ---- font weights ----
      futura-pt          300 400 500 600 700 800  — Adobe Typekit kit svx1oks
      futura-pt-bold     700                        — Adobe Typekit kit svx1oks
      bodoni-pt-variable 400–800 variable, roman + italic — Adobe Typekit kit svx1oks
-     tonos 300 400 600 700, roman + italic — Adobe Typekit kit svx1oks */
+     futura-pt 300 400 600 700, roman only, italic synthesised — Adobe Typekit kit svx1oks */
   --nid-weight-light: 300;         /* Futura PT Light  */
   --nid-weight-book: 400;          /* Futura PT Book   */
   --nid-weight-medium: 500;        /* Futura PT Medium */
@@ -56,10 +56,10 @@
   --nid-weight-bold: 800;          /* Futura PT Bold   */
   --nid-weight-serif-display: 600; /* Bodoni Display Demi   */
   --nid-weight-serif-subhead: 400; /* Bodoni Subhead        */
-  --nid-weight-body-light: 300;     /* tonos Light    */
-  --nid-weight-body: 400;           /* tonos Regular  */
-  --nid-weight-body-semibold: 600;  /* tonos SemiBold */
-  --nid-weight-body-bold: 700;      /* tonos Bold     */
+  --nid-weight-body-light: 300;     /* futura-pt Light    */
+  --nid-weight-body: 400;           /* futura-pt Regular  */
+  --nid-weight-body-semibold: 600;  /* futura-pt SemiBold */
+  --nid-weight-body-bold: 700;      /* futura-pt Bold     */
 
   /* ---- grid (desktop / 4 col default; overridden in media queries below) ---- */
   --nid-grid-columns: 4;
@@ -998,21 +998,27 @@
   --nid-type-label-micro-size: 12px;
   --nid-type-label-micro-lh: 15.5px;
   --nid-type-label-micro-tracking: 0.04em;
-  --nid-type-body-large-regular-size: 20px;
-  --nid-type-body-large-regular-lh: 30px;
-  --nid-type-body-large-regular-tracking: -0.01em;
-  --nid-type-body-large-bold-size: 20px;
-  --nid-type-body-large-bold-lh: 30px;
-  --nid-type-body-large-bold-tracking: 0.02em;
-  --nid-type-body-base-regular-size: 16px;
-  --nid-type-body-base-regular-lh: 28px;
-  --nid-type-body-base-regular-tracking: 0.01em;
-  --nid-type-body-base-bold-size: 16px;
-  --nid-type-body-base-bold-lh: 26px;
-  --nid-type-body-base-bold-tracking: 0.01em;
-  --nid-type-body-base-italic-size: 16px;
-  --nid-type-body-base-italic-lh: 26px;
-  --nid-type-body-base-italic-tracking: 0.01em;
+  --nid-type-body-large-regular-size: 21px;
+  --nid-type-body-large-regular-lh: 32px;
+  --nid-type-body-large-regular-tracking: 0.01em;
+  --nid-type-body-large-bold-size: 21px;
+  --nid-type-body-large-bold-lh: 32px;
+  --nid-type-body-large-bold-tracking: 0.03em;
+  --nid-type-body-lead-regular-size: 26px;
+  --nid-type-body-lead-regular-lh: 38px;
+  --nid-type-body-lead-regular-tracking: 0.01em;
+  --nid-type-body-lead-bold-size: 26px;
+  --nid-type-body-lead-bold-lh: 38px;
+  --nid-type-body-lead-bold-tracking: 0.03em;
+  --nid-type-body-base-regular-size: 17px;
+  --nid-type-body-base-regular-lh: 30px;
+  --nid-type-body-base-regular-tracking: 0.02em;
+  --nid-type-body-base-bold-size: 17px;
+  --nid-type-body-base-bold-lh: 28px;
+  --nid-type-body-base-bold-tracking: 0.02em;
+  --nid-type-body-base-italic-size: 17px;
+  --nid-type-body-base-italic-lh: 28px;
+  --nid-type-body-base-italic-tracking: 0.02em;
   --nid-type-body-caption-regular-size: 12px;
   --nid-type-body-caption-regular-lh: 18px;
   --nid-type-body-caption-regular-tracking: 0.02em;
@@ -1046,10 +1052,14 @@
     --nid-type-heading-3-lh: 34px;
     --nid-type-heading-4-size: 23px;
     --nid-type-heading-4-lh: 29px;
-    --nid-type-body-large-regular-size: 18px;
-    --nid-type-body-large-regular-lh: 27px;
-    --nid-type-body-large-bold-size: 18px;
-    --nid-type-body-large-bold-lh: 27px;
+    --nid-type-body-large-regular-size: 19px;
+    --nid-type-body-large-regular-lh: 29px;
+    --nid-type-body-large-bold-size: 19px;
+    --nid-type-body-large-bold-lh: 29px;
+    --nid-type-body-lead-regular-size: 23px;
+    --nid-type-body-lead-regular-lh: 34px;
+    --nid-type-body-lead-bold-size: 23px;
+    --nid-type-body-lead-bold-lh: 34px;
   }
 }
 
@@ -1077,7 +1087,11 @@
     --nid-type-heading-4-size: 21px;
     --nid-type-heading-4-lh: 27px;
     --nid-type-heading-5-size: 19px;
-    --nid-type-body-base-regular-lh: 26px;
+    --nid-type-body-lead-regular-size: 22px;
+    --nid-type-body-lead-regular-lh: 32px;
+    --nid-type-body-lead-bold-size: 22px;
+    --nid-type-body-lead-bold-lh: 32px;
+    --nid-type-body-base-regular-lh: 28px;
   }
 }
 
@@ -1105,10 +1119,14 @@
     --nid-type-heading-4-size: 20px;
     --nid-type-heading-4-lh: 26px;
     --nid-type-heading-5-size: 18px;
-    --nid-type-body-large-regular-size: 16px;
-    --nid-type-body-large-regular-lh: 24px;
-    --nid-type-body-large-bold-size: 16px;
-    --nid-type-body-large-bold-lh: 24px;
+    --nid-type-body-large-regular-size: 17px;
+    --nid-type-body-large-regular-lh: 26px;
+    --nid-type-body-large-bold-size: 17px;
+    --nid-type-body-large-bold-lh: 26px;
+    --nid-type-body-lead-regular-size: 19px;
+    --nid-type-body-lead-regular-lh: 28px;
+    --nid-type-body-lead-bold-size: 19px;
+    --nid-type-body-lead-bold-lh: 28px;
   }
 }
 
@@ -1222,13 +1240,27 @@
   font-size: calc(var(--nid-type-body-large-regular-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-large-regular-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-large-regular-tracking);
-  font-weight: var(--nid-weight-body-light);
+  font-weight: var(--nid-weight-body);
 }
 .nid-body-large-bold {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-large-bold-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-large-bold-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-large-bold-tracking);
+  font-weight: var(--nid-weight-body-semibold);
+}
+.nid-body-lead-regular {
+  font-family: var(--nid-font-body);
+  font-size: calc(var(--nid-type-body-lead-regular-size) * var(--nid-tile-scale, 1));
+  line-height: calc(var(--nid-type-body-lead-regular-lh) * var(--nid-tile-scale, 1));
+  letter-spacing: var(--nid-type-body-lead-regular-tracking);
+  font-weight: var(--nid-weight-body);
+}
+.nid-body-lead-bold {
+  font-family: var(--nid-font-body);
+  font-size: calc(var(--nid-type-body-lead-bold-size) * var(--nid-tile-scale, 1));
+  line-height: calc(var(--nid-type-body-lead-bold-lh) * var(--nid-tile-scale, 1));
+  letter-spacing: var(--nid-type-body-lead-bold-tracking);
   font-weight: var(--nid-weight-body-semibold);
 }
 .nid-body-base-regular {

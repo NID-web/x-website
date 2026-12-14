@@ -8,7 +8,7 @@
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
 import type { MediaAsset } from "@/lib/content-model";
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageGrid } from "@/components/layout/PageGrid";
@@ -19,9 +19,9 @@ import type { Clamp } from "@/components/spine/ClampedProse";
 import { Cta } from "@/components/spine/Cta";
 import { Footer } from "@/components/spine/Footer";
 import { PageHero } from "@/components/spine/PageHero";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ContactList } from "@/components/sections/parts";
 import { Portrait } from "@/components/cards/PersonCard";
 import { DisciplineMotifDefs, hasDisciplineMotif } from "@/components/faculty/discipline-motifs";
@@ -135,9 +135,7 @@ export async function SecondaryTemplate({
 
   // Page contacts surface in column 4 of the first text section (the model's
   // placement; Campuses' precedent). Sections with nothing to show are skipped
-  // HERE, not only in SectionRenderer, so their separator goes with them — an
-  // unroutable links section or a note-only body would otherwise leave two
-  // rules in a row.
+  // here as well as in SectionRenderer (NID-CONTEXT §8.3).
   const sections = page.sections
     .map((section, i) =>
       i === 0 && section.type === "text" && page.contacts.length > 0
@@ -193,6 +191,8 @@ export async function SecondaryTemplate({
             <BackNav {...staticMarkProp(slots.backNav)} />
           )}
 
+          <Spacer />
+
           {/* The rail: key info, then the filled buttons (the events rail's
               order, §68). Without buttons it is the element the campus pages have
               always rendered. */}
@@ -244,41 +244,32 @@ export async function SecondaryTemplate({
           {sections.map((section) => {
             const sectionClamp = clamp[section.id];
             return (
-              <Fragment key={section.id}>
-                <Separator />
-                <SectionRenderer
-                  section={section}
-                  clamp={sectionClamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: sectionClamp } : undefined}
-                  imagePlaceholder={imaged?.has(section.id) ?? false}
-                  pattern={false}
-                  linksLayout={
-                    documentLists?.has(section.id) ? "documents" : twoUpLinks?.has(section.id) ? "two-up" : undefined
-                  }
-                  groups={response.groupedItems?.[section.id]}
-                  filledLinks={section.id === filledLinks}
-                  railThreeUp={railThreeUp}
-                  railOverline={railThreeUp}
-                  split={section.id === split}
-                  staticSlots={slots}
-                />
-              </Fragment>
+              <SectionRenderer
+                key={section.id}
+                section={section}
+                clamp={sectionClamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: sectionClamp } : undefined}
+                imagePlaceholder={imaged?.has(section.id) ?? false}
+                pattern={false}
+                linksLayout={
+                  documentLists?.has(section.id) ? "documents" : twoUpLinks?.has(section.id) ? "two-up" : undefined
+                }
+                groups={response.groupedItems?.[section.id]}
+                filledLinks={section.id === filledLinks}
+                railThreeUp={railThreeUp}
+                railOverline={railThreeUp}
+                split={section.id === split}
+                staticSlots={slots}
+              />
             );
           })}
 
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              <SiblingBand
-                items={derived.siblingBand}
-                parentTitle={siblingParent ?? derived.backNav?.label ?? page.title}
-                title={siblingTitle ? t(siblingTitle) : undefined}
-                pattern={false}
-                staticMark={staticMark(slots["derived.siblingBand"])}
-              />
-            </>
-          )}
-
-          <Separator />
+          <SiblingBand
+            items={derived.siblingBand}
+            parentTitle={siblingParent ?? derived.backNav?.label ?? page.title}
+            title={siblingTitle ? t(siblingTitle) : undefined}
+            pattern={false}
+            staticMark={staticMark(slots["derived.siblingBand"])}
+          />
         </GridItem>
         <Footer />
       </PageGrid>

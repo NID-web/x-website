@@ -8,10 +8,12 @@ import { LinksSection } from "@/components/sections/LinksSection";
 import { NoticesSection } from "@/components/sections/NoticesSection";
 import { RailSection } from "@/components/sections/RailSection";
 import { TextSection } from "@/components/sections/TextSection";
+import { GridItem } from "@/components/layout/GridItem";
+import { Spacer } from "@/components/spine/Spacer";
 import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 /** The model's rule: a section with no body, image, links or items renders
- *  nothing (NID-CONTEXT §8.3). Exported so a page can skip the separator too. */
+ *  nothing (NID-CONTEXT §8.3). Exported so a template can drop it from its own list. */
 export function hasContent(s: Section) {
   return (
     Boolean(s.body?.trim()) || Boolean(s.image) || s.links.length > 0 || s.items.length > 0
@@ -19,9 +21,30 @@ export function hasContent(s: Section) {
 }
 
 /**
- * Dispatches a content Section to its appropriate renderer.
+ * Dispatches a content Section to its appropriate renderer, on rows of its own,
+ * after a `Spacer` (STAGE-0-NOTES §167).
+ *
+ * The wrapper is a full-width subgrid: the page's columns, the section's own
+ * rows. Without it a section's cells flow into free cells of the section above
+ * (a title landing in column 4 beside the previous body, §163). The subgrid
+ * restates the row gap, so nothing inside a section moves.
  */
-export function SectionRenderer({
+export function SectionRenderer(props: Parameters<typeof SectionBlock>[0]) {
+  // Checked here, not left to SectionBlock's null: an empty wrapper would still
+  // take a row, and its row gap.
+  const { section } = props;
+  if (!hasContent(section) || section.type === "files" || section.type === "mosaic") return null;
+  return (
+    <>
+      <Spacer />
+      <GridItem span={4} subgrid>
+        <SectionBlock {...props} />
+      </GridItem>
+    </>
+  );
+}
+
+function SectionBlock({
   section,
   lead,
   clamp,
@@ -72,7 +95,6 @@ export function SectionRenderer({
   /** The page's static slots (src/lib/static-markers.ts), passed through. */
   staticSlots?: StaticSlots;
 }) {
-  if (!hasContent(section)) return null;
   switch (section.type) {
     case "text":
       return (

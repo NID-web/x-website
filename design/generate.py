@@ -85,11 +85,21 @@ TYPE = collections.OrderedDict([
  ("Label/Small",          {"font":"primary",  "weight":"Medium",         "tracking":"4%",   "case":"none", "size":[14,14,14,14], "lh":[20,20,20,20]}),
  ("Label/Button",         {"font":"primary",  "weight":"Bold",           "tracking":"10%",  "case":"upper","size":[14,14,14,14], "lh":[16,16,16,16]}),
  ("Label/Micro",          {"font":"primary",  "weight":"Medium",         "tracking":"4%",   "case":"none", "size":[12,12,12,12], "lh":[15.5,15.5,15.5,15.5]}),
- ("Body/Large/Regular",   {"font":"body",     "weight":"Light",          "tracking":"-1%",  "case":"none", "size":[20,18,18,16], "lh":[30,27,27,24]}),
- ("Body/Large/Bold",      {"font":"body",     "weight":"SemiBold",       "tracking":"2%",   "case":"none", "size":[20,18,18,16], "lh":[30,27,27,24]}),
- ("Body/Base/Regular",    {"font":"body",     "weight":"Regular",        "tracking":"1%",   "case":"none", "size":[16,16,16,16], "lh":[28,28,26,26]}),
- ("Body/Base/Bold",       {"font":"body",     "weight":"Bold",           "tracking":"1%",   "case":"none", "size":[16,16,16,16], "lh":[26,26,26,26]}),
- ("Body/Base/Italic",     {"font":"body",     "weight":"Regular Italic", "tracking":"1%",   "case":"none", "size":[16,16,16,16], "lh":[26,26,26,26]}),
+ # Body/Large and Body/Base are a step above the Figma file (20→21, 16→17,
+ # leading kept in proportion) and a little more open (+2% Large, +1% Base
+ # and Large Bold) since the body face became Futura PT, whose small x-height
+ # set small and tight at the old values (STAGE-0-NOTES §162). Body/Large/Regular
+ # and Body/Lead/Regular are Book, not the file's Light: Light read thin in
+ # Futura PT (§166).
+ ("Body/Large/Regular",   {"font":"body",     "weight":"Regular",        "tracking":"1%",   "case":"none", "size":[21,19,19,17], "lh":[32,29,29,26]}),
+ ("Body/Large/Bold",      {"font":"body",     "weight":"SemiBold",       "tracking":"3%",   "case":"none", "size":[21,19,19,17], "lh":[32,29,29,26]}),
+ # Not in the Figma file: the standfirst under every page title, which drew
+ # as Body/Large and so read as no larger than the copy below it (§162).
+ ("Body/Lead/Regular",    {"font":"body",     "weight":"Regular",        "tracking":"1%",   "case":"none", "size":[26,23,22,19], "lh":[38,34,32,28]}),
+ ("Body/Lead/Bold",       {"font":"body",     "weight":"SemiBold",       "tracking":"3%",   "case":"none", "size":[26,23,22,19], "lh":[38,34,32,28]}),
+ ("Body/Base/Regular",    {"font":"body",     "weight":"Regular",        "tracking":"2%",   "case":"none", "size":[17,17,17,17], "lh":[30,30,28,28]}),
+ ("Body/Base/Bold",       {"font":"body",     "weight":"Bold",           "tracking":"2%",   "case":"none", "size":[17,17,17,17], "lh":[28,28,28,28]}),
+ ("Body/Base/Italic",     {"font":"body",     "weight":"Regular Italic", "tracking":"2%",   "case":"none", "size":[17,17,17,17], "lh":[28,28,28,28]}),
  ("Body/Caption/Regular", {"font":"body",     "weight":"Regular",        "tracking":"2%",   "case":"none", "size":[12,12,12,12], "lh":[18,18,18,18]}),
  ("Body/Caption/Bold",    {"font":"body",     "weight":"Bold",           "tracking":"1%",   "case":"none", "size":[12,12,12,12], "lh":[18,18,18,18]}),
  ("Body/Caption/Italic",  {"font":"body",     "weight":"Regular Italic", "tracking":"1%",   "case":"none", "size":[12,12,12,12], "lh":[18,18,18,18]}),
@@ -131,16 +141,20 @@ SPACING = [0, 2, 4, 8, 12, 16, 24, 32, 48, 56, 64]
 # this, re-run generate.py, and copy tokens/{themes.css,font-manifest.json}
 # into src/{styles,lib}/ — nothing else needs hand-editing.
 BODY_FACE = {
-    "family": "tonos",                                     # Typekit CSS family name
-    "fallback": ["Merriweather Sans", "system-ui", "sans-serif"],
-    # Tonos ships in the same Typekit kit (svx1oks) already linked in
-    # HeadShell for futura-pt/bodoni-pt-variable — None means exactly that:
+    # Futura PT since 14 Dec 2026, on the design owner's call (STAGE-0-NOTES
+    # §161); Tonos before it. The primary face, from the same Typekit kit
+    # (svx1oks) already linked in HeadShell — None below means exactly that:
     # no second stylesheet, no preconnect of its own (resolve_preconnect()
-    # below returns [] when both this and "preconnect" are unset). Final
-    # decision, not provisional — the kit now serves 300/400/600/700 with
-    # italics, so all four spec weights are real cuts, no substitution.
+    # returns [] when both this and "preconnect" are unset). The kit serves
+    # futura-pt at 300/400/500/600/700/800, so the four body weights are real
+    # cuts (Light, Book, Demi, Heavy). It serves NO futura-pt italics: an
+    # <em> in body copy is a browser-synthesised oblique until the kit adds
+    # them. "italic" says which, for the generated comment.
+    "family": "futura-pt",                                 # Typekit CSS family name
+    "fallback": ["Futura", "Century Gothic", "sans-serif"],  # the primary stack's
     "stylesheetUrl": None,
     "weights": {"light": 300, "regular": 400, "semibold": 600, "bold": 700},
+    "italic": False,
 }
 
 def body_font_css():
@@ -314,10 +328,11 @@ w("     futura-pt          300 400 500 600 700 800  — Adobe Typekit kit svx1ok
 w("     futura-pt-bold     700                        — Adobe Typekit kit svx1oks")
 w("     bodoni-pt-variable 400–800 variable, roman + italic — Adobe Typekit kit svx1oks")
 w(
-    "     %s %s, roman + italic — %s */"
+    "     %s %s, %s — %s */"
     % (
         BODY_FACE["family"],
         " ".join(str(v) for v in BODY_FACE["weights"].values()),
+        "roman + italic" if BODY_FACE.get("italic", True) else "roman only, italic synthesised",
         body_source,
     )
 )

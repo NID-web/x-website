@@ -1,6 +1,6 @@
+import { Fragment } from "react";
 import { Main } from "@/components/spine/Main";
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { getLocale } from "next-intl/server";
 import { ArchiveRow } from "@/components/cards/ArchiveRow";
 import { RowGroup } from "@/components/cards/RowGroup";
@@ -9,8 +9,8 @@ import { PageGrid } from "@/components/layout/PageGrid";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import { Cta } from "@/components/spine/Cta";
 import { Footer } from "@/components/spine/Footer";
-import { Separator } from "@/components/spine/Separator";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { ARCHIVE_SECTION, getArchive } from "@/lib/content/getArchive";
 import { staticMark } from "@/lib/static-markers";
@@ -56,9 +56,11 @@ export default async function NewsArchivePage() {
 
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
+          <Spacer />
+
           {years.map((year, i) => (
             <Fragment key={year.label}>
-              {i > 0 && <Separator />}
+              {i > 0 && <Spacer />}
               <RowGroup title={year.label} id={year.label} anchored staticMark={staticMark(i === 0 ? slots[`section:${ARCHIVE_SECTION}`] : undefined)}>
                 {year.items.map((item) => (
                   <ArchiveRow key={item.id} item={item} locale={locale} />
@@ -67,16 +69,9 @@ export default async function NewsArchivePage() {
             </Fragment>
           ))}
 
-          {derived.siblingBand.length > 0 && (
-            <>
-              <Separator />
-              {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
-                  board stacks these one per row. Shared component, left alone. */}
-              <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
-            </>
-          )}
-
-          <Separator />
+          {/* TODO(review): SiblingBand is two-up from 2 columns; the 1024
+              board stacks these one per row. Shared component, left alone. */}
+          <SiblingBand items={derived.siblingBand} parentTitle={siblingBandParent} pattern={false} staticMark={staticMark(slots["derived.siblingBand"])} />
         </GridItem>
         <Footer />
       </PageGrid>

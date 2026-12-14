@@ -8,9 +8,9 @@ import { BackNav } from "@/components/spine/BackNav";
 import { BrandStrip } from "@/components/spine/BrandStrip";
 import type { Clamp } from "@/components/spine/ClampedProse";
 import { Footer } from "@/components/spine/Footer";
-import { Separator } from "@/components/spine/Separator";
 import { Standfirst } from "@/components/spine/Standfirst";
 import { Title } from "@/components/spine/Title";
+import { Spacer } from "@/components/spine/Spacer";
 import { ContactList, LinkStack } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import type { PageResponse } from "@/lib/content-model";
@@ -59,7 +59,7 @@ export async function PrimaryTemplate({
   const t = await getTranslations("Page");
   const hero = page.hero[0];
   const moved = contactsIn !== undefined && page.sections.some((s) => s.id === contactsIn);
-  // Skipped here, not only in SectionRenderer, so the separator goes with it.
+  // Empty sections are dropped here as well as in SectionRenderer (NID-CONTEXT §8.3).
   const sections = page.sections
     .map((s) => (moved && s.id === contactsIn ? { ...s, contacts: [...s.contacts, ...page.contacts] } : s))
     .filter(hasContent);
@@ -84,6 +84,8 @@ export async function PrimaryTemplate({
 
           <BackNav />
 
+          <Spacer />
+
           {derived.subPageLinks.length > 0 && !below && (
             <GridItem span="full-then-1" start={1} as="nav" aria-label={t("subPages")} {...staticMark(slots["derived.subPageLinks"])}>
               <LinkStack links={derived.subPageLinks} twoUp="tablet-only" />
@@ -106,8 +108,8 @@ export async function PrimaryTemplate({
           )}
 
           {/* TODO(review): designer — the Programmes board sets the standfirst in
-              Body/Large/Bold; Standfirst is Regular from 768 up (Bold on phones
-              only), as About has always shipped. The template wins. */}
+              Body/Large/Bold; Standfirst is Body/Lead Regular from 768 up (Bold on
+              phones only, §162), as About has always shipped. The template wins. */}
           {page.intro && (
             <GridItem span={2} start={2} {...staticMark(slots.intro)}>
               <Standfirst text={page.intro} seeMore={t("seeMore")} />
@@ -127,28 +129,24 @@ export async function PrimaryTemplate({
 
           {/* TODO(review): designer — the Programmes board sets the Curriculum
               Objectives body in text/secondary; SectionBody uses text/primary
-              for every section body (see its note). The template wins. */}
+              for every section body (see its note). The template wins.
+              No craft tile beside a section photo: /study's Life at NID, the
+              first primary page with one, draws none. A text section's links
+              go by the utility rule, not into a free cell beside it (§73). */}
           {sections.map((section) => (
-            <Fragment key={section.id}>
-              <Separator />
-              {/* No craft tile beside a section photo: /study's Life at NID, the
-                  first primary page with one, draws none. A text section's links
-                  go by the utility rule, not into a free cell beside it (§73). */}
-              <SectionRenderer
-                section={section}
-                thumbs={thumbs}
-                thumbMeta={thumbMeta}
-                clamp={clamp[section.id] && { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: clamp[section.id] }}
-                pattern={false}
-                utilityLinks
-                anchor={anchors[section.id]}
-                labelledContacts={labelledContacts?.has(section.id)}
-                staticSlots={slots}
-              />
-            </Fragment>
+            <SectionRenderer
+              key={section.id}
+              section={section}
+              thumbs={thumbs}
+              thumbMeta={thumbMeta}
+              clamp={clamp[section.id] && { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp: clamp[section.id] }}
+              pattern={false}
+              utilityLinks
+              anchor={anchors[section.id]}
+              labelledContacts={labelledContacts?.has(section.id)}
+              staticSlots={slots}
+            />
           ))}
-
-          <Separator />
         </GridItem>
         <Footer />
       </PageGrid>
