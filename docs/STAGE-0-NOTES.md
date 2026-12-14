@@ -10379,7 +10379,8 @@ second place. A language switch is rare enough that a full load costs nothing a 
 - **The अ/A icon is approved** as the language switch (above, "The switch as an icon").
 - **No Devanagari web font for now.** The device's own Devanagari face is fine. The "Devanagari
   fallback before Hindi ships" item (CLAUDE.md, routing.ts, the developer manual) is closed; the
-  icon's letters stay outlines, so the icon does not depend on any font.
+  icon's letters stay outlines, so the icon does not depend on any font. The body face's move from
+  Tonos to Futura PT the same day (§161) changes nothing here: Futura PT has no Devanagari either.
 - **No "not available in Hindi" notice.** A page with no Hindi text shows the English the CMS sends
   back. `hasTranslation` stays unread.
 - **English is the default**, as built: `defaultLocale: "en"`, and an unprefixed path goes to
@@ -10433,6 +10434,34 @@ scratch copy, never the repo's `.next/`:
 - **Not done**: a LIVE build. The original bug was not reproduced on `main` in a build here; the
   cause is from the production report and the code path. The marker check is what shows the switch
   now reloads the document.
+
+### Merged with `main` (14 Dec 2026)
+
+`origin/main` at `09aa02e` (PR #36, §160–§167: Futura PT body text, spacers, the footer and
+template changes) merged into the branch with no conflicts. Both sides are kept where they touch:
+
+- **Our Themes** has main's `<Spacer />` under the back link and the branch's theme names from
+  `ThemeName`. Main added no other place that renders a theme name.
+- **The font-decision lines** (CLAUDE.md, routing.ts, the developer manual and "Decided with
+  Aditya" above) named Tonos as the body face. They now say no site face covers Devanagari:
+  Futura PT, which sets body text too since §161, has none, and neither has Bodoni PT. Hindi still
+  renders in the device's own face.
+
+### Verified, the merge (14 Dec 2026)
+
+`tsc` and `npm run lint` clean (152 keys in both message files, §1–§167). FIXTURE, in scratch
+copies:
+
+- **Flag on**: 190 pages (en 95, hi 95). Every `/en` page has its `/hi` twin and none is unpaired
+  (94 under each prefix, plus `/en` and `/hi`). Every `[locale]` route is `●` or `○`, and
+  `/api/revalidate` is the one `ƒ` route.
+- **`verify:a11y`, flag on**: 27 passed, 0 failed. One `<h1>` on 191 pages, contentinfo on 188
+  with main's new footer, the four clamp runs on 166 each, and the Accessibility panel.
+- **Browser**, the check above on `/about/history` and `/about/our-themes`: Kiln, dark,
+  Highlight links and 125% all survive en→hi→en, focus lands on `#main-content`, and each switch
+  is a full page load. The theme names are Hindi on `/hi` and English on `/en`. No console errors.
+- **Not done**: a LIVE build, and a flag-off comparison against `main` (the branch's own changes
+  were 580 of 580 identical before the merge).
 
 ## 137. Key info from the CMS `facts`
 

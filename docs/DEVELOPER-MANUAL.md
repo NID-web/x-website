@@ -945,7 +945,7 @@ A further language:
 
 1. Add the code to `locales` in `src/i18n/routing.ts`, and to `LOCALES` in `scripts/build-summary.mjs`. The CMS must accept it as `lang` (it answers any other value with a 400, which fails a LIVE build, §135).
 2. Create `messages/<code>.json` with exactly `en.json`'s keys: `npm run lint` fails on a missing or extra one (`scripts/lint-messages.mjs`).
-3. A script the fonts do not cover falls back to the device's own face. Neither Futura PT nor Tonos covers Devanagari, and for Hindi that is the decision: no web font for now (STAGE-0-NOTES §136, 14 Dec 2026).
+3. A script the fonts do not cover falls back to the device's own face. No site face covers Devanagari (Futura PT, which sets body text too since STAGE-0-NOTES §161, nor Bodoni PT), and for Hindi that is the decision: no web font for now (§136, 14 Dec 2026).
 
 Never add `?lang=` to a CMS path yourself: `client.ts` adds it to every request from the render's locale (`src/lib/api/lang.ts`), and a path that already has one throws. Code that runs outside a page render and reaches the CMS (`generateStaticParams`) wraps itself in `withCmsLang(locale, …)`; code inside a `cmsCached` load passes `lang` to `cmsFetch` itself.
 
