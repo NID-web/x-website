@@ -339,6 +339,17 @@ export function studentWorkDetail(api: PublicContentResponse): { studentName: st
   return { studentName: (d.studentName as string | null | undefined) ?? null };
 }
 
+/** `detail` on a "convocation" record (probed 14 Dec 2026): `convocationNumber`
+ *  is null on all 48, so its type is unseen. A whole number, or a string of
+ *  digits, is read; anything else is no number, not a malformed record. */
+export function convocationNumber(api: PublicContentResponse): number | null {
+  const d = api.detail;
+  if (!isObj(d)) return null;
+  const v = d.convocationNumber;
+  const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
 /** `detail` on a "student_award" record. The recipient arrives as a card (name,
  *  slug, thumbnail inline). `awardYear` is null on every record (28 Sep 2026). */
 export interface AwardDetail {

@@ -72,15 +72,6 @@
      wider than this. */
   --nid-grid-content-width: 1392px;
 
-  /* Total COLUMN TRACK this breakpoint's board was drawn at: its content
-     width minus the gutters, i.e. every column added together. globals.css
-     divides the rendered track by it to learn how far the layout has
-     outgrown its artboard (§24). Deliberately the track and not one column:
-     it is a whole integer at all four breakpoints (1320 / 928 / 700 / 358)
-     where a single column is 309.3333…, so the ratio lands on exactly 1 at
-     the artboard instead of 1.000001, and the type there is bit-identical. */
-  --nid-grid-track-ref: 1320px;
-
   /* The ONE cap on the page shell, and the only place it is declared — no
      media query overrides it. Below 1440 the shell is fluid: 100% of the
      viewport minus the page margin, with no dead space at either side. At
@@ -1038,7 +1029,6 @@
     --nid-grid-column-gap: 24px;
     --nid-grid-row-gap: 24px;
     --nid-grid-content-width: 976px;
-    --nid-grid-track-ref: 928px;
     --nid-type-display-serif-card-size: 26px;
     --nid-type-display-serif-card-lh: 28px;
     --nid-type-display-serif-size: 26px;
@@ -1071,7 +1061,6 @@
     --nid-grid-column-gap: 20px;
     --nid-grid-row-gap: 20px;
     --nid-grid-content-width: 720px;
-    --nid-grid-track-ref: 700px;
     --nid-type-display-serif-card-size: 24px;
     --nid-type-display-serif-card-lh: 26px;
     --nid-type-display-serif-size: 24px;
@@ -1103,7 +1092,6 @@
     --nid-grid-column-gap: 16px;
     --nid-grid-row-gap: 16px;
     --nid-grid-content-width: 358px;
-    --nid-grid-track-ref: 358px;
     --nid-type-display-serif-card-size: 22px;
     --nid-type-display-serif-card-lh: 24px;
     --nid-type-display-serif-size: 22px;
@@ -1128,6 +1116,39 @@
     --nid-type-body-lead-bold-size: 19px;
     --nid-type-body-lead-bold-lh: 28px;
   }
+}
+
+/* --- tiles and the menu drawer ---
+   Each keeps the 4-column board's type at every layout; globals.css scales
+   it with the page's column (STAGE-0-NOTES §173, §174). Declared on the
+   element, so it wins over the breakpoint values it would otherwise inherit. */
+[data-nid-tile],
+[data-nid-menu] {
+  --nid-tile-column-ref: 330px;
+  --nid-type-display-serif-card-size: 28px;
+  --nid-type-display-serif-card-lh: 29.5px;
+  --nid-type-display-serif-size: 28px;
+  --nid-type-display-serif-lh: 26px;
+  --nid-type-display-quote-size: 25px;
+  --nid-type-display-quote-lh: 32px;
+  --nid-type-heading-1-size: 60px;
+  --nid-type-heading-1-lh: 60px;
+  --nid-type-heading-2-size: 32px;
+  --nid-type-heading-2-lh: 36px;
+  --nid-type-heading-3-size: 27px;
+  --nid-type-heading-3-lh: 35px;
+  --nid-type-heading-4-size: 24px;
+  --nid-type-heading-4-lh: 30px;
+  --nid-type-heading-5-size: 20px;
+  --nid-type-body-large-regular-size: 21px;
+  --nid-type-body-large-regular-lh: 32px;
+  --nid-type-body-large-bold-size: 21px;
+  --nid-type-body-large-bold-lh: 32px;
+  --nid-type-body-lead-regular-size: 26px;
+  --nid-type-body-lead-regular-lh: 38px;
+  --nid-type-body-lead-bold-size: 26px;
+  --nid-type-body-lead-bold-lh: 38px;
+  --nid-type-body-base-regular-lh: 30px;
 }
 
 /* ==========================================================================

@@ -50,7 +50,7 @@ export function PortraitTile({
       <div className="flex min-h-0 flex-1 flex-col">
         {tile.overlineKey && (
           <div className="pt-2">
-            <Overline shortRule hoverDark={Boolean(tile.href)}>
+            <Overline hoverDark={Boolean(tile.href)}>
               {t(tile.overlineKey)}
             </Overline>
           </div>
@@ -69,7 +69,16 @@ export function PortraitTile({
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="my-auto">
             <div className="flex flex-col gap-2">
-              <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary">
+              {/* The same title and hover as the workshop and Young Designers
+                  cards (STAGE-0-NOTES §171). */}
+              <TileHeading
+                level={headingLevel}
+                className={clsx(
+                  "font-primary text-h5 text-text-primary",
+                  tile.href &&
+                    "transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary",
+                )}
+              >
                 {tile.href ? (
                   <Link
                     href={tile.href}

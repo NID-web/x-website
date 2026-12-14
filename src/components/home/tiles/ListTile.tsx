@@ -56,7 +56,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
         ) : undefined
       }
     >
-      <Overline>{t(tile.overlineKey)}</Overline>
+      <Overline hoverDark>{t(tile.overlineKey)}</Overline>
 
       <ul
         // grid-cols-1 is minmax(0, 1fr): an implicit `auto` column grows to a
@@ -115,7 +115,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
               const body = (
                 <>
                   {row.thumbnail ? (
-                    <TileImage media={row.thumbnail} className={newsThumb} sizes="90px" />
+                    <TileImage media={row.thumbnail} className={newsThumb} sizes="128px" />
                   ) : (
                     // TileImage's loading backer at the same size: a row without
                     // a usable image keeps its rhythm and its column instead of

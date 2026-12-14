@@ -38,7 +38,7 @@ export function RosterTile({
               key={avatar.id}
               media={avatar}
               className="relative size-[calc(76px*var(--nid-tile-scale))] shrink-0 rounded-full shadow-avatar ring-[1.5px] ring-surface-page motion-safe:transition-[margin] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
-              sizes="105px"
+              sizes="152px"
             />
           ))}
         </div>

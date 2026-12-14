@@ -211,6 +211,20 @@
     "gandhinagar": "Gandhinagar",
     "bengaluru": "Bengaluru"
   },
+  "Slideshow": {
+    "years": "Years",
+    "chooseYear": "{year}, choose a year",
+    "previous": "Previous year",
+    "next": "Next year",
+    "status": "{title}, {index} of {total}",
+    "batch": "Batch {number}",
+    "enlarge": "View {title} full screen",
+    "close": "Close full screen",
+    "works": "Student work",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "imageStatus": "{title}, image {index} of {total}"
+  },
   "ThemeName": {
     "kiln": "Kiln",
     "lantern": "Lantern",

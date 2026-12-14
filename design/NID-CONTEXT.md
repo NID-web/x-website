@@ -495,8 +495,8 @@ Tracking is in percent, so it scales with the size on its own and needs no varia
 | Label/Small | Futura · Medium | 4% | 14 / 20 | — | — | — | Filters, meta rows, menu links |
 | Label/Button | Futura · Bold | 10% ᴜᴘᴘᴇʀ | 14 / 16 | — | — | — | Buttons and CTAs |
 | Label/Micro | Futura · Medium | 4% | 12 / 15.5 | — | — | — | Captions inside components |
-| Body/Lead/Regular ✱ | Futura · Book | 1% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | The standfirst under a page title |
-| Body/Lead/Bold ✱ | Futura · Demi | 3% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | The standfirst on phones |
+| Body/Lead/Regular ✱ | Futura · Book | 1% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | The standfirst under a page title, at every width, in `text/tertiary` (STAGE-0-NOTES §179) |
+| Body/Lead/Bold ✱ | Futura · Demi | 3% | 26 / 38 | 23 / 34 | 22 / 32 | 19 / 28 | In the scale; not used since the standfirst stopped switching to it on phones (§179) |
 | Body/Large/Regular ✱ | Futura · Book | 1% | 21 / 32 | 19 / 29 | 19 / 29 | 17 / 26 | Section text, article prose |
 | Body/Large/Bold ✱ | Futura · Demi | 3% | 21 / 32 | 19 / 29 | 19 / 29 | 17 / 26 | Emphasis within section text |
 | Body/Base/Regular ✱ | Futura · Book | 2% | 17 / 30 | 17 / 30 | 17 / 28 | 17 / 28 | Default running copy |
