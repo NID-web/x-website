@@ -161,9 +161,12 @@ added once in `client.ts` from the render's `[locale]` root param (`src/lib/api/
 never hand-build `?lang=`, and code outside a render (`generateStaticParams`, a `cmsCached`
 load) names the language explicitly — the root param throws inside `unstable_cache`. The
 published index reads English only: publication is per page, not per language.
-`messages/hi.json` must have exactly `en.json`'s keys (`npm run lint`). Before Hindi ships:
-a Devanagari fallback in the font stacks (neither Futura PT nor the body face covers the
-script) and a `metadataBase`, so the hreflang alternates are absolute.
+`messages/hi.json` must have exactly `en.json`'s keys (`npm run lint`). Devanagari renders
+in the device's own face: no site face covers it (Futura PT, which sets body text too since
+§161, nor Bodoni PT), and no web font is added (decided 14 Dec 2026, STAGE-0-NOTES §136). Before Hindi
+ships: a `metadataBase`, so the hreflang alternates are absolute. The language switch is a
+plain `<a>`, a full page load: a soft navigation across locales replaces `<html>` without
+re-running the theme script (§136).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

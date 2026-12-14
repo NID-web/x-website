@@ -5,8 +5,9 @@ import { defineRouting } from "next-intl/routing";
  *  unset builds exactly the English-only site. */
 export const HINDI = process.env.NEXT_PUBLIC_HINDI === "on";
 
-// A Devanagari fallback still needs adding to the font stacks before Hindi
-// ships: neither Futura PT nor the body face covers the script.
+// No Devanagari web font: no site face covers the script (Futura PT, which
+// sets body text too since STAGE-0-NOTES §161, nor Bodoni PT), and Hindi text
+// renders in the device's own face (decided 14 Dec 2026, §136).
 export const routing = defineRouting({
   locales: HINDI ? ["en", "hi"] : ["en"],
   defaultLocale: "en",

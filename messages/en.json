@@ -224,5 +224,13 @@
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "imageStatus": "{title}, image {index} of {total}"
+  },
+  "ThemeName": {
+    "kiln": "Kiln",
+    "lantern": "Lantern",
+    "loom": "Loom",
+    "circuit": "Circuit",
+    "threshold": "Threshold",
+    "confluence": "Confluence"
   }
 }

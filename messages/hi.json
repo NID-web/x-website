@@ -224,5 +224,13 @@
     "previousImage": "पिछला चित्र",
     "nextImage": "अगला चित्र",
     "imageStatus": "{title}, {total} में से चित्र {index}"
+  },
+  "ThemeName": {
+    "kiln": "किल्न",
+    "lantern": "लैंटर्न",
+    "loom": "लूम",
+    "circuit": "सर्किट",
+    "threshold": "थ्रेशोल्ड",
+    "confluence": "कॉन्फ्लुएंस"
   }
 }

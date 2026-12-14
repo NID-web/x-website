@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
 import { HINDI } from "@/i18n/routing";
+import { THEME_LABELS, THEME_NAME_KEY } from "@/lib/nav-content";
+import type { Theme } from "@/lib/theme-constants";
 
 type HeaderKey = keyof (typeof import("../../../messages/en.json"))["Header"];
 
@@ -26,4 +28,14 @@ const ENGLISH: Record<HeaderKey, string> = {
 export function useHeaderLabel(): (key: HeaderKey) => string {
   const t = useTranslations("Header");
   return (key) => (HINDI ? t(key) : ENGLISH[key]);
+}
+
+/** A theme's name in the page's language: the ThemeName messages with Hindi,
+ *  THEME_LABELS without, for the same reason as the labels above. */
+export function useThemeName(): (theme: Theme) => string {
+  const t = useTranslations("ThemeName");
+  return (theme) => {
+    const key = THEME_NAME_KEY[theme];
+    return HINDI && key ? t(key) : THEME_LABELS[theme];
+  };
 }

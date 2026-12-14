@@ -9950,7 +9950,8 @@ would need a Suspense boundary on every static page.
 - **Where.** In Apply's place in the header, at every width (below, "The switch replaces Apply").
   Until then it sat left of Apply from `tablet` up and in the drawer below it; that first spot was
   provisional.
-- **Focus.** The switch is a soft navigation, but it remounts the whole tree under
+- **Focus.** *The switch is now a full page load (below, "The switch is a full page load"); the
+  focus hand-off is unchanged.* The switch is a soft navigation, but it remounts the whole tree under
   `[locale]/layout.tsx` (the header element is a new node afterwards), so nothing held in a component
   reaches the new page. The page being left writes the target locale to `sessionStorage`
   (`nid:language-switch`); the new page's switch reads it once and focuses `<main>`, as a menu link
@@ -9961,7 +9962,8 @@ would need a Suspense boundary on every static page.
   its own, even rendering `false`, it moved the Accessibility button to a new index and changed its
   `useId` (`_R_beaivb_` became `_R_feaivb_`, the panel's `id`/`aria-controls`) on every page: the
   first flag-off build differed in all 96 `.html` files for that reason alone.
-- **The locale cookie.** next-intl writes `NEXT_LOCALE` from the browser when a locale-changing
+- **The locale cookie.** *No longer written: the switch is a plain `<a>` now (below, "The switch is
+  a full page load").* next-intl writes `NEXT_LOCALE` from the browser when a locale-changing
   link is clicked. It decides nothing (`localeDetection: false`, above). Left on: `localeCookie: false`
   in `routing.ts` would change every page, since the cookie config is serialized into the props of
   every next-intl `Link` in the payload.
@@ -10108,7 +10110,8 @@ shows the Devanagari) goes to Ravi/NID. 70 of its 133 rows carry a note on somet
   the chandrabindu plural (सेवाएँ, not सेवाएं). Event is आयोजन, so कार्यक्रम stays for academic
   programmes, as the CMS has it.
 - **What the messages do not reach.** The menu's section titles are the CMS's (the FIXTURE menu is
-  English). The theme names (Kiln, Lantern, Loom, Circuit, Threshold, Confluence) stay English in
+  English). *The theme names are now transliterated on Hindi pages (below, "Theme names in
+  Hindi").* The theme names (Kiln, Lantern, Loom, Circuit, Threshold, Confluence) stay English in
   both languages: the backend treats them as the same in both, and the review sheet asks NID to
   decide. The FIXTURE build's page text, fixture dates included, is English. The header's labels and
   the campus names were hard-coded English until the change below ("The header's labels and the
@@ -10342,6 +10345,131 @@ the merge touches no component, heading, landmark or clamp, so `verify:a11y` was
 - **Not done here**: a LIVE build. The new requests to look for in its summary: two more
   documents (`research-publications`, `campuses`) and one more list (`contentType=workshop`)
   per language, each under `REQUESTS` en and hi.
+
+### The switch is a full page load
+
+**Production bug, 14 Dec 2026.** Switching language with the अ/A icon dropped the theme. After
+the switch `<html>` had no `data-theme` or `data-appearance` (seen on `/hi/about/history`), so the
+page showed unthemed colours and motifs until a reload. The Accessibility panel's settings went
+the same way. They are attributes on `<html>` as well (`data-contrast`, `data-a11y`,
+`data-text-size`), and `THEME_SCRIPT` sets them in the same pass.
+
+**Cause.** The switch was next-intl's `Link`, a soft navigation. Changing the locale changes the
+root layout (`[locale]/layout.tsx`, the one that renders `<html>`), so React replaces `<html>`
+with a fresh element carrying only what the layout renders: `lang` and the static-markers flag.
+`THEME_SCRIPT` runs from the inline `<head>` script, which is executed only on a full page load.
+`ThemeProvider` and the Accessibility panel *adopt* what the script set (they read `<html>` after
+mount), so they found nothing and kept their defaults. Within one locale nothing of this happens:
+the root layout persists, and so does `<html>`. That is why the bug was only on the switch.
+
+**Fix.** The switch is a plain `<a href>` to the other locale's path, built with next-intl's
+`getPathname` (`/hi/about/history` from `/en/about/history`, `/hi` from `/en`). The browser loads
+a new document and the head script runs before first paint, as on any first visit. `hrefLang`,
+the endonym's `lang`, `title`, the visually hidden name and the class are unchanged. The focus
+hand-off is unchanged: the page being left writes `nid:language-switch` to `sessionStorage`, and
+the new page's switch reads it on mount and focuses `<main>`. A click that opens a new tab or window
+(a modifier key, or not the main button) writes nothing now. Before, it left a note behind in
+this tab that would pull focus on the next arrival in that language. No other link changed.
+
+Not taken: re-running the script on the client after a locale change. That would repaint after
+React's first commit of the new `<html>`, a frame late, and copy the head script's job into a
+second place. A language switch is rare enough that a full load costs nothing a reader notices.
+
+- **The cost.** No prefetch, and the full document and its scripts load again. The other language
+  shares no RSC payload with this one anyway.
+- **`NEXT_LOCALE`.** A plain `<a>` does not write next-intl's locale cookie. It decided nothing
+  (`localeDetection: false`, above), so nothing reads it.
+- **The back button.** It returns to the page that was left: from the bfcache with its `<html>`
+  intact, or by a full load that runs the script again.
+
+### Decided with Aditya (14 Dec 2026)
+
+- **The अ/A icon is approved** as the language switch (above, "The switch as an icon").
+- **No Devanagari web font for now.** The device's own Devanagari face is fine. The "Devanagari
+  fallback before Hindi ships" item (CLAUDE.md, routing.ts, the developer manual) is closed; the
+  icon's letters stay outlines, so the icon does not depend on any font. The body face's move from
+  Tonos to Futura PT the same day (§161) changes nothing here: Futura PT has no Devanagari either.
+- **No "not available in Hindi" notice.** A page with no Hindi text shows the English the CMS sends
+  back. `hasTranslation` stays unread.
+- **English is the default**, as built: `defaultLocale: "en"`, and an unprefixed path goes to
+  `/en` (`localeDetection: false`).
+
+### Theme names in Hindi
+
+**Decided 14 Dec 2026 (Aditya).** On Hindi pages the six theme names are direct
+transliterations, not translations: Kiln किल्न, Lantern लैंटर्न, Loom लूम, Circuit सर्किट,
+Threshold थ्रेशोल्ड, Confluence कॉन्फ्लुएंस. English pages are unchanged. This replaces the
+earlier suggestion of translations (भट्ठा, लालटेन, करघा…) in the review sheet.
+
+- **Messages, not code.** A new namespace, `ThemeName`, at the end of both message files. Its keys
+  are the English names (`kiln` … `confluence`), not the internal ids, so the review sheet never
+  shows Peacock or Lotus (§110). `THEME_NAME_KEY` (`nav-content.ts`) maps a theme to its key, typed
+  against `en.json`.
+- **Where.** The theme picker's rows (the visible name and the row group's `aria-label`) and the
+  Our Themes cards. The client reads it through `useThemeName()` (`labels.ts`), the server through
+  `themeNames()` (`src/lib/theme-names.ts`).
+- **The English-only build is untouched** by the same means as the header's labels: `ThemeName` is
+  `HINDI_ONLY` in the layout's client messages, `useThemeName` returns `THEME_LABELS` with the flag
+  off, and the Our Themes page reads `HINDI ? await themeNames() : themeName`, so it takes no extra
+  await (the extra-await trap above). `en.json`'s values must say what `THEME_LABELS` says.
+- **Not covered.** A hidden theme has no message and keeps its craft name; none is shown. The
+  faculty stream under each Our Themes card ("Industrial Design") is still English.
+- **The review sheet.** `Claude outputs/hi-strings-review.csv`: its free-form theme-names row is now
+  six `ThemeName.*` rows, one per key like the rest of the sheet, each noting Aditya's approval. 152
+  rows, 152 keys.
+
+### Verified, the full-load switch and the theme names (14 Dec 2026)
+
+`tsc` and `npm run lint` clean (lint-messages: 152 keys in both files). Every build FIXTURE, in a
+scratch copy, never the repo's `.next/`:
+
+- **Flag on**: 190 pages (en 95, hi 95), `/api/revalidate` the one `ƒ` route.
+- **Browser** (Playwright against `next start`, 1440, one tab throughout). The settings were made
+  through the UI on `/en/about`: Kiln, dark, Highlight links, text 125%. Then, on
+  `/about/history`, `/about/our-themes` and `/programmes/bdes`, the switch was taken en→hi→en by
+  keyboard (focus, Enter). After every switch: `data-theme="terracotta"`, `data-appearance="dark"`,
+  `data-a11y="links"`, `data-text-size="125"`, `<html lang>` the new language, focus on
+  `#main-content`, and a marker set on `window` before the switch gone (a full page load). The
+  `href` was `/hi/…` and `/en/…` as expected, `hreflang` and the endonym's `lang` the target
+  language. The picker's rows and the Our Themes cards read किल्न · लैंटर्न · लूम · सर्किट ·
+  थ्रेशोल्ड · कॉन्फ्लुएंस on `/hi` and Kiln … Confluence on `/en`. No console errors.
+- **`verify:a11y`, flag on**: 27 passed, 0 failed. One `<h1>` on 191 pages, contentinfo on 188,
+  the four clamp runs on 166 each, and the Accessibility panel.
+- **Flag off against `main`** (`ff687e5`): 95 pages each, and **580 of 580** prerendered files
+  (`.html` and `.rsc`) identical with the build id and chunk names normalised. Nothing else was
+  normalised. The switch renders only with Hindi, `ThemeName` stays off the client without it, and
+  Our Themes takes no extra await.
+- **Not done**: a LIVE build. The original bug was not reproduced on `main` in a build here; the
+  cause is from the production report and the code path. The marker check is what shows the switch
+  now reloads the document.
+
+### Merged with `main` (14 Dec 2026)
+
+`origin/main` at `09aa02e` (PR #36, §160–§167: Futura PT body text, spacers, the footer and
+template changes) merged into the branch with no conflicts. Both sides are kept where they touch:
+
+- **Our Themes** has main's `<Spacer />` under the back link and the branch's theme names from
+  `ThemeName`. Main added no other place that renders a theme name.
+- **The font-decision lines** (CLAUDE.md, routing.ts, the developer manual and "Decided with
+  Aditya" above) named Tonos as the body face. They now say no site face covers Devanagari:
+  Futura PT, which sets body text too since §161, has none, and neither has Bodoni PT. Hindi still
+  renders in the device's own face.
+
+### Verified, the merge (14 Dec 2026)
+
+`tsc` and `npm run lint` clean (152 keys in both message files, §1–§167). FIXTURE, in scratch
+copies:
+
+- **Flag on**: 190 pages (en 95, hi 95). Every `/en` page has its `/hi` twin and none is unpaired
+  (94 under each prefix, plus `/en` and `/hi`). Every `[locale]` route is `●` or `○`, and
+  `/api/revalidate` is the one `ƒ` route.
+- **`verify:a11y`, flag on**: 27 passed, 0 failed. One `<h1>` on 191 pages, contentinfo on 188
+  with main's new footer, the four clamp runs on 166 each, and the Accessibility panel.
+- **Browser**, the check above on `/about/history` and `/about/our-themes`: Kiln, dark,
+  Highlight links and 125% all survive en→hi→en, focus lands on `#main-content`, and each switch
+  is a full page load. The theme names are Hindi on `/hi` and English on `/en`. No console errors.
+- **Not done**: a LIVE build, and a flag-off comparison against `main` (the branch's own changes
+  were 580 of 580 identical before the merge).
 
 ## 137. Key info from the CMS `facts`
 
