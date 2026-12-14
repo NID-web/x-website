@@ -160,10 +160,11 @@ export function MediaCardTile({
         )}
         {/* The title, centred between the overline and the rule, as on the
             workshop card (STAGE-0-NOTES §153). `justify-between` over the
-            parts put it a third of the way down (§148's finding). No arrow
-            row, at rest, on hover or on a phone (§156): the title is the
-            tile's link and its hover is colour only, as on the portrait
-            tiles. `min-h-0` all the way down and `my-auto`: a title taller
+            parts put it a third of the way down (§148's finding). No arrow on
+            hover (§156): the title is the tile's link and its hover is colour
+            only, as on the portrait tiles. Where nothing hovers the arrow row
+            is open at rest under the title (§157). `min-h-0` all the way down
+            and `my-auto`: a title taller
             than the room spills down into the rule's empty space instead of
             growing the tile. */}
         <div className="flex min-h-0 flex-1 flex-col">
@@ -208,6 +209,7 @@ export function MediaCardTile({
                 />
               )}
             </div>
+            <TileArrowRow href={tile.href} redundant touchOnly />
           </div>
         </div>
         {/* 8px over the line, as on every card. The avatar card's was 32px,

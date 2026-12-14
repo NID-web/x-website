@@ -17,6 +17,10 @@ interface TileArrowRowProps {
   redundant?: boolean;
   /** Over a photograph's scrim: the glyph is white at rest (§150). */
   onPhoto?: boolean;
+  /** Only where nothing hovers (a phone, a touch screen), open at rest there;
+   *  it never opens on hover or keyboard focus. The tiles whose hover is
+   *  colour only, with no arrow (§156, §157). */
+  touchOnly?: boolean;
   /** Where a lone arrow sits; "end" for text set to the right. */
   align?: "start" | "end";
   /** Controls at the row's far end: the workshop card's flip control. */
@@ -26,8 +30,8 @@ interface TileArrowRowProps {
 /**
  * The linked tile's arrow row, one component for every home tile and card
  * that has one (STAGE-0-NOTES §152; the workshop card's row is the model).
- * The portrait tiles and Young Designers have none: their title is the link
- * and their hover is colour only (§156).
+ * The portrait tiles and Young Designers show theirs only where nothing
+ * hovers (`touchOnly`): their hover is colour only (§156, §157).
  *
  * The slot opens from nothing on hover or keyboard focus, by height, under
  * `motion-safe:` so reduced motion still gets the arrow, instantly (§48). The
@@ -54,6 +58,7 @@ export function TileArrowRow({
   external,
   redundant = false,
   onPhoto = false,
+  touchOnly = false,
   align = "start",
   children,
 }: TileArrowRowProps) {
@@ -68,8 +73,10 @@ export function TileArrowRow({
     <div
       className={clsx(
         "h-0 self-stretch overflow-hidden",
-        "motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-        "group-hover/tile:h-10 group-focus-within/tile:h-10",
+        !touchOnly && [
+          "motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "group-hover/tile:h-10 group-focus-within/tile:h-10",
+        ],
         "max-tablet:h-10 [@media(hover:none)]:h-10",
       )}
     >

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Link } from "@/i18n/navigation";
 import { Tile } from "@/components/home/Tile";
+import { TileArrowRow } from "@/components/home/TileArrowRow";
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
 import {
   PatternFieldAlumni,
@@ -56,10 +57,12 @@ export function PortraitTile({
         )}
 
         {/* The name and bio, centred between the overline and the rule
-            (STAGE-0-NOTES §153). No arrow row, at rest, on hover or on a
-            phone (§156): the name is the tile's link, stretched over the
-            tile, and the hover is colour only, the overline darkening and
-            the rule lighting. `my-auto` in a `min-h-0` region, not
+            (STAGE-0-NOTES §153). No arrow on hover (§156): the name is the
+            tile's link, stretched over the tile, and the hover is colour
+            only, the overline darkening and the rule lighting. Where nothing
+            hovers, a phone or a touch screen, the arrow row is open at rest
+            under the name and centred with it (§149, §157). `my-auto` in a
+            `min-h-0` region, not
             `justify-center`: auto margins stop at 0, so a bio taller than the
             room spills down into the rule's empty 6px instead of growing the
             tile or riding up over the overline. */}
@@ -82,6 +85,7 @@ export function PortraitTile({
                 <p className="font-primary text-label text-text-tertiary">{t(tile.bioKey)}</p>
               )}
             </div>
+            <TileArrowRow href={tile.href} redundant touchOnly />
           </div>
         </div>
 

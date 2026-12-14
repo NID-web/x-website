@@ -11192,7 +11192,7 @@ and KMC.
   does not arise on these three. The title (with bio or byline) is centred between the overline
   and the rule at rest and on hover alike, in the same `min-h-0` region with `my-auto`.
 - **Phones lose the arrow too.** It was open at rest there (§149), as hover's stand-in; with no
-  hover arrow there is nothing for it to stand in for.
+  hover arrow there is nothing for it to stand in for. (Reversed the same day, §157.)
 
 ### Verified (14 Dec 2026)
 
@@ -11207,3 +11207,26 @@ with the title link focused (which opens a row where there is one), and arrow li
 Every tile stays square (300 and 343). The five tiles that keep the arrow still have it: the two
 workshop cards, Campuses, Research & Publications and KMC, each slot 40px open on a phone.
 Hovered at 1319, Young Designers and Pride show no arrow and no movement.
+
+## 157. The three hover-less tiles keep their arrow on phones
+
+**Decided 14 Dec 2026**, on the design owner's call, reversing §156's last point. Notable Alumni,
+Pride of NID and Young Designers show the arrow row again where nothing hovers: on a phone (one
+column) and on any device without hover, open at rest, as every linked tile is there (§149). On a
+device that hovers it still never appears, on hover or on keyboard focus.
+
+`TileArrowRow` takes `touchOnly`: the slot keeps only its at-rest opening
+(`max-tablet:h-10 [@media(hover:none)]:h-10`) and drops the hover and focus-within opening and
+the height transition, since it never animates. The three tiles render it as before §156, the
+redundant twin of the title link (`aria-hidden`, out of the tab order), inside the centred group,
+so on a phone the title and arrow are centred together exactly as §153 measured.
+
+### Verified (14 Dec 2026)
+
+`tsc`, `npm run lint` clean. `next dev`, LIVE content.
+
+- **1319, mouse:** slot 0 at rest, with the title link focused and under a real hover (`:hover`
+  true); the title stays centred (Alumni 28.4/28.4, Pride 37.5/37.5, Young Designers 24.5/24.5).
+- **375, mobile preset (`hover: none`):** slot 40 at rest, the arrow 8px under the text, the group
+  centred (Alumni 17.3/17.3, Pride 26.9/26.9, Young Designers 18.4/18.4), tiles 343x343, and each
+  arrow the topmost element at its centre, so a tap lands on it.
