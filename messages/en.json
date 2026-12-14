@@ -210,5 +210,13 @@
     "ahmedabad": "Ahmedabad",
     "gandhinagar": "Gandhinagar",
     "bengaluru": "Bengaluru"
+  },
+  "ThemeName": {
+    "kiln": "Kiln",
+    "lantern": "Lantern",
+    "loom": "Loom",
+    "circuit": "Circuit",
+    "threshold": "Threshold",
+    "confluence": "Confluence"
   }
 }

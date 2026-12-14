@@ -223,5 +223,22 @@ export const THEME_LABELS: Record<Theme, string> = Object.fromEntries(
   THEMES.map((t) => [t, FACULTY_BY_THEME[t]?.themeName ?? CRAFT_LABELS[t]]),
 ) as Record<Theme, string>;
 
+export type ThemeNameKey = keyof (typeof import("../../messages/en.json"))["ThemeName"];
+
+/** A visible theme's key in the ThemeName messages, which name it on Hindi
+ *  pages (transliterated, not translated: Kiln is किल्न; STAGE-0-NOTES §136).
+ *  Keyed by the English name, not the internal id, so the review sheet never
+ *  shows Peacock or Lotus. en.json's values must say what THEME_LABELS says:
+ *  an English-only build renders THEME_LABELS, a build with Hindi the messages.
+ *  Read through useThemeName (client) or themeNames (src/lib/theme-names.ts). */
+export const THEME_NAME_KEY: Partial<Record<Theme, ThemeNameKey>> = {
+  terracotta: "kiln",
+  tanjore: "lantern",
+  indigo: "loom",
+  peacock: "circuit",
+  henna: "threshold",
+  lotus: "confluence",
+};
+
 // Re-exported so header components import the ordered lists from one place.
 export { THEMES, VISIBLE_THEMES };

@@ -14,7 +14,7 @@ import { HeadShell } from "../head-shell";
 import "../globals.css";
 import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
 
-const HINDI_ONLY = new Set(["LanguageSwitch", "MainMenu", "Header"]);
+const HINDI_ONLY = new Set(["LanguageSwitch", "MainMenu", "Header", "ThemeName"]);
 const SERVER_ONLY = new Set(["Campus"]);
 
 export function generateStaticParams() {
@@ -39,11 +39,12 @@ export default async function LocaleLayout({
 
   // The messages are serialized into every page, so a namespace a client
   // component does not read must not reach the client (STAGE-0-NOTES §136).
-  // HINDI_ONLY: the switch, the drawer's Apply and the header's labels, read
-  // only when the build has Hindi (with the flag off the header renders its
-  // English literals, src/components/header/labels.ts). SERVER_ONLY: read by
-  // server code alone. Filtered, not respread, so every other namespace keeps
-  // its order and the English-only payload its bytes.
+  // HINDI_ONLY: the switch, the drawer's Apply, the header's labels and the
+  // theme picker's names, read only when the build has Hindi (with the flag
+  // off the header renders its English literals, src/components/header/
+  // labels.ts). SERVER_ONLY: read by server code alone. Filtered, not
+  // respread, so every other namespace keeps its order and the English-only
+  // payload its bytes.
   const messages = Object.fromEntries(
     Object.entries(await getMessages()).filter(
       ([ns]) => !SERVER_ONLY.has(ns) && (HINDI || !HINDI_ONLY.has(ns)),

@@ -9,7 +9,8 @@ import { Footer } from "@/components/spine/Footer";
 import { Title } from "@/components/spine/Title";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { getPage } from "@/lib/content/getPage";
-import { THEME_LABELS } from "@/lib/nav-content";
+import { themeName, themeNames } from "@/lib/theme-names";
+import { HINDI } from "@/i18n/routing";
 import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
@@ -41,6 +42,7 @@ export default async function OurThemesPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
   const { page, staticSlots: slots } = response;
+  const nameOf = HINDI ? await themeNames() : themeName;
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
@@ -59,7 +61,7 @@ export default async function OurThemesPage() {
             <ThemeCard
               key={theme}
               theme={theme}
-              label={THEME_LABELS[theme]}
+              label={nameOf(theme)}
               body={FACULTY_BY_THEME[theme]?.name}
             />
           ))}
