@@ -884,7 +884,7 @@ the half-empty row back.
 
 ## 24. Tile text is scaled to the column, because the column is fluid and the type isn't
 
-*(Superseded in part by §172 (14 Dec 2026): the scale now divides by the 4-column board's column at every layout, and a tile's type is the 4-column step. The measurements below are how it was.)*
+*(Superseded in part by §173 (14 Dec 2026): the scale now divides by the 4-column board's column at every layout, and a tile's type is the 4-column step. The measurements below are how it was.)*
 
 
 §19 made the shell fluid. The type scale did not follow, and the two came apart: **the
@@ -979,7 +979,7 @@ nine that did not equal the column. It is declared on `[data-nid-grid] > *` inst
 
 ## 25. The position statement is 55 at desktop and 50 at laptop, because the two squares differ
 
-*(Superseded by §172 (14 Dec 2026): the statement is 55 at every layout, scaled with its tile. 6 × 55 still fills the 330 square; at 1024 the scale 0.9374 makes it fill 309.33 too.)*
+*(Superseded by §173 (14 Dec 2026): the statement is 55 at every layout, scaled with its tile. 6 × 55 still fills the 330 square; at 1024 the scale 0.9374 makes it fill 309.33 too.)*
 
 
 Raised three times before it was settled — in the first overflow report, again in §20, and
@@ -1467,7 +1467,7 @@ between sections. The close button is an `icon/primary` instance, not §7.2's de
 `className`: two colour utilities tie on specificity, and stylesheet order decides (and
 `icon-quaternary` is emitted after `icon-primary`, so a `className` override loses).
 
-Below 400 the panel is full-bleed (`w-full max-w-[400px]`). *(Since §173 (14 Dec 2026) the 400
+Below 400 the panel is full-bleed (`w-full max-w-[400px]`). *(Since §174 (14 Dec 2026) the 400
 is the 1440 board's width, scaled with the page's column: 375 at 1024, 424 at 768.)* It slides in over a
 `bg-surface-inverse/40` scrim, 300ms, gated on `prefers-reduced-motion`; it stays mounted
 so it can animate out as well as in, and is `inert` while closed.
@@ -3660,10 +3660,10 @@ the same `DisciplineSource`:
   designation; nothing else is parsed. A `rail` section, three across (`threeUp`), overline on;
   the role wraps (a 45-character role overflowed a phone card by 192px). Email only from the CMS.
 - **Student Work**: `detail.studentWorks`, each with its work record for the student's name; the
-  first (CMS order) is the feature, the rest Thumbs three across (a deck since §179). A work whose image has no alt
+  first (CMS order) is the feature, the rest Thumbs three across (a deck since §180). A work whose image has no alt
   text is dropped (Strategic Design Management's only one, Interaction Design's third). The
   feature's arrow is a real URL, which does not exist today, so it does not render.
-  `studentWorkDescription` was the feature's description; since §179 it is the section's prose.
+  `studentWorkDescription` was the feature's description; since §180 it is the section's prose.
   `StudentWorkSection` is new: NewsCard's feature is news-specific.
 - **Resources**: no record ties a lab to a discipline (twenty lab records exist), so on no page
   but the demo, which carries the board's as a LIVE supplement. TextSection's `split` layout,
@@ -11739,7 +11739,81 @@ every gap between blocks 48, the intro's own 24 aside, and 48 to the footer. B.D
 groups 48 apart, the first still beside the section title. At 768 the gaps are 40 and at 390 they
 are 32, the back link's own row under the title (20, 16) aside.
 
-## 168. The overline's rule is as tall as its capitals
+## 168. The faculty view switcher prefetches on intent and shows a pending view; the directory's cards prefetch on intent only
+
+`ViewSwitcher` (§82) keeps its views, URLs and `<details>`; JavaScript adds two things. The
+directory's person cards stop prefetching on load, so the switcher's requests are not queued
+behind them.
+
+- **Prefetch on intent.** Pointer entering the summary, focus reaching it, or the panel opening
+  calls `router.prefetch` for every view but the current one, through next-intl's `useRouter`, so
+  the href keeps the locale (`/hi/people/faculty/by/name`). A ref holds the hrefs already asked
+  for: once per view per mounted page. `<Link>`'s own viewport prefetch cannot see the views
+  while the `<details>` is closed (no box), and only starts once it opens; intent starts them a
+  hover or a Tab earlier.
+- **Pending feedback.** `useLinkStatus` only answers inside its `<Link>`, so each link carries a
+  `PendingReport` that lifts its state to the switcher. While a view is pending the summary names
+  it, `aria-busy` is on the `<details>`, and an `aria-hidden` 8px `accent/primary` square beside
+  the caret goes from opacity 0 to 1, pulsing (`animate-pulse`, opacity only) under `motion-safe:`
+  alone. It is always in the row, so showing it moves nothing. A click on a view closes the panel
+  and returns focus to the summary, as Escape does. With the view prefetched it rarely shows.
+- **The directory's cards prefetch on intent only.** A grouped rail (only the directory sends
+  one, §82) passes `intentPrefetch` to each `PersonCard`, whose name link is then
+  `IntentPrefetchLink`: `<Link prefetch={false}>` (no viewport prefetch, and none on hover either)
+  plus `router.prefetch` on pointer entering or focus reaching it, once per card. Every other
+  `PersonCard` (a discipline's faculty, Senate, History's band, Director's Message) renders the
+  plain `<Link>` it always did, viewport prefetch included.
+
+**Why the cards.** `router.prefetch` is a no-op under `next dev`
+(`createPrefetchURL` returns null in development), so prefetching can only be seen on `next start`.
+`router.prefetch` queues at Default priority, newest first, at most four requests in flight; only
+a hover on a `<Link>` itself is Intent priority, which the API cannot ask for. On a fresh page
+under Slow 4G the directory's own viewport prefetches (about 24 requests, mostly the cards in the
+first screen) took about 14 s to finish, and a view asked for before then waited for a slot.
+
+**What it cannot fix.** Under Slow 4G a prefetch is two round trips (the route tree, then the page
+segment) at 562.5 ms each, so it needs over 1.1 s however empty the queue. A view picked 1 s after
+load, with the first intent 400 ms before, has nothing ready, with or without the cards (below).
+
+### Verified (14 Dec 2026)
+
+`npx tsc --noEmit`, `npm run lint` clean. FIXTURE build (Hindi on): the route table is identical
+to `main`'s built the same hour. LIVE build: passes, 372 pages, the faculty routes `●`, the one
+`ƒ` route `/api/revalidate`. Playwright against `next start`, 1440 wide, DevTools' Slow 4G values
+(562.5 ms, 180 kB/s down). First, the switcher alone, each run after the page's own prefetches
+finished (`main` here is `97b9112`, before §168):
+
+| Pick | `main` | the switcher |
+|---|---|---|
+| 2 s after opening | views prefetched on open (+82 ms), click to URL 59–64 ms, no request on click | views prefetched on hover (+55 ms), click to URL 64–74 ms, no request on click |
+| 300 ms after opening | click to URL 746–749 ms | click to URL 399–404 ms |
+
+Both languages: the Hindi page prefetches `/hi/…` only. Keyboard: Tab onto the summary prefetches
+the three views at once, Enter opens, Escape closes with focus on the summary, Enter on a view
+closes, focuses the summary and arrives. With `_rsc` held 3 s: the summary names the picked view
+and `aria-busy="true"` within 100 ms, the square at opacity 1, `animation-name: pulse`; under
+`reduce` opacity 1, `animation-name: none`; both cleared on arrival.
+
+Then the cards, from a fresh load (a new browser each run): hover the summary at load + 600 ms,
+open it at + 700, pick a view. "Before" is the switcher alone (`e98b478`), "after" adds the cards;
+six picks per run (three views, English and Hindi), two runs each, time from click to the new
+view's page:
+
+| Pick at | before | after |
+|---|---|---|
+| load + 1 s | median 1090 / 1116 ms (734–1167), a request on click 12/12 | median 1247 / 1113 ms (1044–1518), a request on click 12/12 |
+| load + 3 s | median 156 / 411 ms (72–724), a request on click 12/12 | median 79 / 67 ms (57–218), a request on click 4/12 |
+
+Before the 1 s click: 3–9 member pages and 1–4 views asked for before, 0 member pages and 2–4
+views after. So at 1 s nothing changes (the round trips above); by 3 s the views have the slots
+the cards held. Unthrottled, on the directory: 0 member pages prefetched on load (`/en` 9 and
+`/hi/…/by/name` 5 before); hovering a card prefetches that member once (tree and segment),
+hovering or focusing it again asks for nothing, and the click lands in 49–83 ms. Elsewhere,
+scrolled through: the Animation Film Design page's three linked cards and Senate's one prefetch
+on viewport, before and after alike. FIXTURE route table identical before and after; LIVE passes
+again, 372 pages, the faculty routes `●`.
+
+## 169. The overline's rule is as tall as its capitals
 
 **Decided 14 Dec 2026**, on the design owner's call. The gradient rule beside a tile's overline
 (ACADEMIC CALENDAR, NEWS & EVENTS, WORKSHOP, a person card's designation) filled the label's whole
@@ -11774,7 +11848,7 @@ their tops on the cap line and their bottoms on the baseline to 0.01px, every ro
 `1cap` computes to 7.6875 there, the same as the H's ink. The Senate page's thirteen rules, three
 of them beside two-line labels: 8 tall, on the cap line and baseline of the first line.
 
-## 169. The calendar and news tiles' overlines darken on hover too
+## 170. The calendar and news tiles' overlines darken on hover too
 
 **Decided 14 Dec 2026**, on the design owner's call. A photo or portrait tile's overline (WORKSHOP,
 PRIDE OF NID) turns from `text/quaternary` to `text/primary` while its tile is hovered; the
@@ -11793,7 +11867,7 @@ its label is `text/primary` and its rule at opacity 1, while News & Events, Nota
 Workshop stay quaternary at 0.45; inside News & Events the reverse. Hovering a Workshop tile
 darkens only that Workshop label, as before.
 
-## 170. Two title treatments on the home page
+## 171. Two title treatments on the home page
 
 **Decided 14 Dec 2026**, on the design owner's call. The home page's tile titles are of two
 kinds, and each kind is now one treatment.
@@ -11818,7 +11892,7 @@ the others only when the tile is a link.
 carrying the hover. Hovering Pride of NID, a Workshop card and Notable Alumni in turn: only the
 hovered tile's title goes to `text/secondary`, the other two stay `text/primary`.
 
-## 171. A sheen crosses the Institute of National Importance disc
+## 172. A sheen crosses the Institute of National Importance disc
 
 **Decided 14 Dec 2026**, on the design owner's call: a very subtle, soft shine runs once over the
 feature disc on the home page, to draw the eye to it. `Sheen` (`src/components/home/Sheen.tsx`)
@@ -11854,7 +11928,7 @@ Looked at, paused halfway at 800 wide: a soft lighter band across the disc, the 
 A prototype at the same strength in dark mode showed a faint teal lift with the subhead legible;
 the white version it replaced did not.
 
-## 172. A tile is the 4-column composition at every layout
+## 173. A tile is the 4-column composition at every layout
 
 **Decided 14 Dec 2026**, on the design owner's call: at 2 columns the squares grow and some of
 their text did not, and the 4-column layout's text sizing is "just perfect". So every tile, its
@@ -11903,9 +11977,9 @@ hidden spans aside, as before). News & Events, About and Alumni cards: none past
 390, 768 and 1024 other than titles clipped by their own one-line clamp. The feature news card's
 two cells start on the page's column lines at 1024, 1279, 1280 and 1440.
 
-## 173. The menu drawer is scaled as a tile is
+## 174. The menu drawer is scaled as a tile is
 
-**Decided 14 Dec 2026**, on the design owner's call, right after §172: the site menu needed the
+**Decided 14 Dec 2026**, on the design owner's call, right after §173: the site menu needed the
 same treatment as the tiles. It kept the 400 × 900 board's pixel size at every layout (§34), with
 per-breakpoint type, so next to the scaled tiles it went small: titles 19px at 2 columns where a
 tile's name is 21–29, and the drawer 96% of a page column at 899 where it is 121% at 1440.
@@ -11940,7 +12014,7 @@ equals the home tiles' at every 2–4 column width (0.909 at 668 to 1.447 at 102
 any of them. Before, as a share of a page column: drawer 121 / 129 / 114 / 109% and titles 6.06 /
 6.47 / 5.43 / 5.03% at 1440 / 1024 / 768 / 390.
 
-## 174. A page hero names column 2; it no longer waits for a rail to push it there
+## 175. A page hero names column 2; it no longer waits for a rail to push it there
 
 **Found 14 Dec 2026** by the design owner on Charter: the hero filled columns 1–3 at 1440, where
 NID-CONTEXT §5.3 puts every page hero at columns 2–4 at 4 columns and 2–3 at 3.
@@ -11971,7 +12045,7 @@ Study, a campus page and a news story: all at columns 2–3 (x 357, 643 wide). A
 Charter, About and Senate: full width as before. About, Study, Ahmedabad, a news story and a
 discipline page keep their rail in column 1 beside the hero.
 
-## 175. History's convocation photographs are a year slideshow
+## 176. History's convocation photographs are a year slideshow
 
 **Asked 14 Dec 2026** by the design owner. The 48 convocation records (§130) were Thumb cards
 three across: sixteen rows of 157px photographs. They are now one slideshow, `SlideshowSection`
@@ -11980,7 +12054,7 @@ model has no field for it, as it has none for `thumbs`). The FIXTURE build is un
 the section is the board's prose.
 
 **Placement.** The title in column 1; the slideshow in the hero's columns, `span="hero"
-start="2-hero"` (§174): 2–4 at 4 columns, 2–3 at 3, both at 2, the one at 1.
+start="2-hero"` (§175): 2–4 at 4 columns, 2–3 at 3, both at 2, the one at 1.
 
 **Order.** Oldest first, whatever order the CMS sends. A list record has no year field (its full
 record has `detail.convocationDate`, but the list does not carry it), so the year is read from the
@@ -12056,11 +12130,11 @@ The batch number, with two numbers put in by hand for the check and taken out af
 choose a year" and "Convocation 2025, Batch 44, 48 of 48". At 320, "2025 • Batch 44" ends 32px
 short of Prev, on one line. With the CMS's own (null) numbers the label is the year alone.
 
-## 176. The slideshow's photograph opens it full screen
+## 177. The slideshow's photograph opens it full screen
 
 The design owner's: clicking the photograph opens the slideshow full screen. `SlideViewer`
 (src/components/sections/SlideViewer.tsx): a bar the height of the header with the year (and
-batch, §175) at the left and Prev, Next and Close at the right, the photograph under it as large
+batch, §176) at the left and Prev, Next and Close at the right, the photograph under it as large
 as the screen allows, contained and centred, never cropped, on surface/page. It steps the
 slideshow's own index, so closing it leaves the page on the last year seen, and the photographs
 either side are loaded as on the page. Prev and Next are the page's own (`StepButtons`,
@@ -12082,7 +12156,7 @@ region reads "Convocation 1979, 2 of 48", the page's being inert behind it.
 **The photograph is the button**, drawn at the photograph's ratio and as large as the stage
 allows: the stage is a size container, and the button is `min(100cqw, ratio × 100cqh)` wide.
 So the zoom-in pointer and the focus ring are the photograph's, not the empty page beside it
-(§175: the photograph hangs from the stage's top left, unfilled). Named "View Convocation 1978
+(§176: the photograph hangs from the stage's top left, unfilled). Named "View Convocation 1978
 full screen". A record whose image has no dimensions gets the whole stage instead.
 
 ### Content found (CMS, for the editors)
@@ -12107,7 +12181,7 @@ Tab ×5 runs Prev, Next, Close, Prev, Next, never outside. Close returns focus t
 the bar's year and three buttons on one line, no horizontal scroll; a touch swipe left steps
 forward, right back, a vertical drag does nothing.
 
-## 177. "See more" fades the text out, with the button over the fade
+## 178. "See more" fades the text out, with the button over the fade
 
 **Decided 14 Dec 2026**, on the design owner's call: a clamped body no longer ends in line-clamp's
 ellipsis ("…in Ne…") with "See more" below it. The text fades out over its last two lines and
@@ -12149,10 +12223,10 @@ Young Designers' two 7s): no mask, no button. History's Origins: `line-clamp` 10
 cut, all as above; thirteen fit, unmasked and with no button. About's standfirst (`phone-7`):
 `line-clamp` 8 at 28px, the button on the last line; See more removes the mask, the clamp and the
 button (one-way, as shipped). `npm run verify:a11y` (FIXTURE build of the fade, before the 8px
-drop and §178): 27 passed, 0 failed, among them "no clamp hides a line without See more" on 83
+drop and §179): 27 passed, 0 failed, among them "no clamp hides a line without See more" on 83
 pages at 768 and 150%, 390 and 768 with the fonts held back, and 390 after text spacing.
 
-## 178. The standfirst takes the theme's tint, and stays Regular on phones
+## 179. The standfirst takes the theme's tint, and stays Regular on phones
 
 **Decided 14 Dec 2026**, on the design owner's call. Every page's standfirst (`Standfirst`) sets
 in `text/tertiary`, the tint the section titles use, where it was `text/secondary` from 768 up
@@ -12178,7 +12252,7 @@ the "History of NID" title, weight 400, 26/38. 390: the same colour, weight 400,
 under it `text/primary`, 17px. Light, 390: `rgb(58, 94, 156)` on `rgb(250, 253, 255)`, the
 title's colour.
 
-## 179. A discipline's student works are a deck
+## 180. A discipline's student works are a deck
 
 **Decided 14 Dec 2026**, on the design owner's call. The Student Work section (§72) showed the
 first work as the feature and the rest as Thumbs. It is now a deck (`StudentWorkDeck`). One work
@@ -12207,13 +12281,13 @@ description. Column 1 now carries each image's own description, so the record's 
 the section's body under the title, as the demo's prose does. It is empty on every discipline
 today.
 
-**Where the arrows sit.** Where the convocation slideshow has them (§175): at the right end of
+**Where the arrows sit.** Where the convocation slideshow has them (§176): at the right end of
 the row above the stage, top right of the image. With no section prose that row is the title's
 row, level with "Student Work". With prose (the FIXTURE demo has some), the prose takes columns
 2–3 of the title's row and the arrows drop to their own row under it. Nothing pins a row: the
 arrows' cell comes first in the source and auto-placement does the rest. They use the same
 `StepButtons` as the slideshow, which now takes labels: "Previous image" and "Next image". There
-is no wrap; at either end the button stays, aria-disabled (§175). The arrows' row is drawn
+is no wrap; at either end the button stays, aria-disabled (§176). The arrows' row is drawn
 whenever any work has more than one image. On a work of one image the buttons go but the row
 keeps its 32px, so switching works never moves the stage.
 
@@ -12232,7 +12306,7 @@ change.
 
 **Semantics.** The tiles are a list of buttons (`role="list"`, since Safari drops a list's role
 once its markers go). The selected one has `aria-current="true"`, the same pattern as the year
-picker (§175). A tile's image has empty alt, because the title beside it names the button. The
+picker (§176). A tile's image has empty alt, because the title beside it names the button. The
 tiles lost their `h3`s, which no longer fit inside a button; the work on the stage keeps its `h3`
 in the panel, under the section's `h2`. A polite live region announces each change: "Pulse" for
 a work of one image, "Pulse, image 2 of 4" for a step.

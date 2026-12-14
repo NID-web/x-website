@@ -16,9 +16,9 @@ const BELOW_HEADER =
   "scroll-mt-[calc(50px_+_var(--nid-grid-row-gap))] tablet:scroll-mt-[calc(60px_+_var(--nid-grid-row-gap))]";
 
 /**
- * A discipline's student works (STAGE-0-NOTES §179). One work at a time: its
+ * A discipline's student works (STAGE-0-NOTES §180). One work at a time: its
  * images on the stage, one at a time, Prev and Next stepping through them
- * where the convocation slideshow has its arrows (§175) — the right end of the
+ * where the convocation slideshow has its arrows (§176) — the right end of the
  * row above the stage, which is the title's row when the section has no
  * prose. Column 1 beside the stage: the image's description above the work's
  * title and student. Every work a tile below; a tile puts its work on the

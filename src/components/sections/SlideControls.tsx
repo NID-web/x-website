@@ -8,7 +8,7 @@ import type { Slide } from "@/components/sections/YearSlideshow";
 
 // Prev and Next sit in the year's row, at its right end — not on the stage's
 // edges, where the library Slideshow draws them (NID-CONTEXT §7): the design
-// owner moved them (STAGE-0-NOTES §175). Off the photograph they are the
+// owner moved them (STAGE-0-NOTES §176). Off the photograph they are the
 // site's icon buttons, icon/primary, inverting on hover (§145). At either end
 // the button stays, aria-disabled rather than disabled, so a keyboard user
 // stepping through does not lose focus at 2025; its glyph drops to

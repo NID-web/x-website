@@ -23,7 +23,7 @@ import { mediaAsset } from "@/lib/media";
 const DIR = "/programmes/bdes/animation-film-design";
 
 // One image a work: the board draws one. Its description, where the board
-// gives one, is that image's (§179).
+// gives one, is that image's (§180).
 function work(
   id: string,
   title: string,

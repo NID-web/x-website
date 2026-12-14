@@ -15,7 +15,7 @@ export type SlideshowOptions = {
 };
 
 /**
- * A cards section as a year slideshow (STAGE-0-NOTES §175): the title in
+ * A cards section as a year slideshow (STAGE-0-NOTES §176): the title in
  * column 1, the slideshow in the hero's columns — 2–4 at 4 columns, 2–3 at 3,
  * both at 2, the one at 1.
  *

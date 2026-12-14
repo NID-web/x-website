@@ -230,7 +230,7 @@ export function MainMenu({
     <div
       ref={rootRef}
       // @container: the drawer's scale measures the viewport through this root,
-      // since the drawer sits outside the page grid (STAGE-0-NOTES §173).
+      // since the drawer sits outside the page grid (STAGE-0-NOTES §174).
       className={clsx("@container fixed inset-0 z-50", !open && "pointer-events-none")}
       inert={!open}
     >
@@ -257,7 +257,7 @@ export function MainMenu({
         aria-label={label("menu")}
         // Drawn at 400 on the 1440 board and scaled with the page's column, or
         // to the screen where that is narrower; its type, padding and buttons
-        // scale with it (globals.css, STAGE-0-NOTES §173).
+        // scale with it (globals.css, STAGE-0-NOTES §174).
         data-nid-menu=""
         className={clsx(
           "absolute inset-y-0 right-0 flex w-full max-w-[calc(400px*var(--nid-tile-scale))] flex-col overflow-y-auto bg-surface-page",

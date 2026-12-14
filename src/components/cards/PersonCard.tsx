@@ -4,6 +4,7 @@
 // accent gradient rule (§60). `profile` stays unrendered.
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
 import { TileImage } from "@/components/home/TileImage";
+import { IntentPrefetchLink } from "@/components/spine/IntentPrefetchLink";
 import { Link } from "@/i18n/navigation";
 import type { MediaAsset, Person } from "@/lib/content-model";
 import { facultyMemberPath } from "@/lib/content/faculty-views";
@@ -24,6 +25,9 @@ export function Portrait({ photo, name, priority = false }: { photo: MediaAsset;
   );
 }
 
+const NAME_LINK =
+  "no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary";
+
 export function PersonCard({
   person,
   overline = false,
@@ -31,6 +35,7 @@ export function PersonCard({
   priority = false,
   wrapOverline = false,
   headingLevel = 3,
+  intentPrefetch = false,
 }: {
   person: Person;
   /** Draw `designation` as the overline above the name. Off on History's band,
@@ -49,6 +54,10 @@ export function PersonCard({
   /** The name's level: 3 in a band of people under a section title; a page
    *  whose person sits directly under its <h1> passes 2. */
   headingLevel?: HeadingLevel;
+  /** Prefetch the person's page on hover or focus only, never on entering the
+   *  viewport: the faculty directory, where a screenful of cards would hold
+   *  the prefetch queue the view switcher needs (STAGE-0-NOTES §168). */
+  intentPrefetch?: boolean;
 }) {
   // The person's page, when it built (a faculty member, §83). The gate
   // registered the built slugs before this renders: every caller's data
@@ -62,12 +71,15 @@ export function PersonCard({
             reasoning): the accessible name is the person, the target the
             whole card. The hover is colour only, the name lightening; no
             arrow opens under it (STAGE-0-NOTES §159). */}
-        <Link
-          href={href}
-          className="no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary"
-        >
-          {person.name}
-        </Link>
+        {intentPrefetch ? (
+          <IntentPrefetchLink href={href} className={NAME_LINK}>
+            {person.name}
+          </IntentPrefetchLink>
+        ) : (
+          <Link href={href} className={NAME_LINK}>
+            {person.name}
+          </Link>
+        )}
       </TileHeading>
     ) : (
       <TileHeading key={key} level={headingLevel} className="font-primary text-h6 text-text-secondary">

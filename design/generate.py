@@ -468,15 +468,15 @@ for label, idx, mq in MQ:
 
 # --- tiles: one composition at every layout
 # A home tile (or a card built on Tile) is drawn once, at the 4-column board,
-# and scaled to its square: the design owner's call (STAGE-0-NOTES §172); the
-# menu drawer is drawn once at that board too and scaled the same way (§173). The
+# and scaled to its square: the design owner's call (STAGE-0-NOTES §173); the
+# menu drawer is drawn once at that board too and scaled the same way (§174). The
 # per-breakpoint steps above are for running text, whose measure changes with
 # the layout; a square does not change shape, so its type keeps the desktop
 # step and globals.css scales it, with the tile's spacing, by the rendered
 # column over this board's. Only the styles that step are re-declared.
 w("/* --- tiles and the menu drawer ---")
 w("   Each keeps the 4-column board's type at every layout; globals.css scales")
-w("   it with the page's column (STAGE-0-NOTES §172, §173). Declared on the")
+w("   it with the page's column (STAGE-0-NOTES §173, §174). Declared on the")
 w("   element, so it wins over the breakpoint values it would otherwise inherit. */")
 w("[data-nid-tile],")
 w("[data-nid-menu] {")

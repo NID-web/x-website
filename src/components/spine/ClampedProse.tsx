@@ -19,7 +19,7 @@ import { Prose } from "@/components/spine/Prose";
 // (STAGE-0-NOTES §74).
 //
 // Each clamp is one line more than the lines it shows: the last line is the
-// fade's clear line, under "See more" (globals.css `fade-clamp`, §177). The
+// fade's clear line, under "See more" (globals.css `fade-clamp`, §178). The
 // names and keys below stay the lines shown, as the boards count them.
 //   phone-7    the standfirst: clamped on phones only (4361:190044)
 //   always-9   a section body: clamped at every width. Nine lines of
@@ -70,7 +70,7 @@ export type ClampLines = keyof typeof LINES;
 // after a spacing change. A max-height clamp that leaves an inner box free
 // was measured and rejected: it counts the paragraph gaps that line-clamp does
 // not, changing 28 pages. (It also dropped line-clamp's ellipsis, then a loss;
-// the fade has replaced the ellipsis since, §177.)
+// the fade has replaced the ellipsis since, §178.)
 const remeasures = new Set<() => void>();
 let watcher: MutationObserver | null = null;
 let frame = 0;
@@ -182,7 +182,7 @@ export function ClampedProse({
     // 8px of room under the box when it fades, and the button at the bottom of
     // it: 8px under the clear line's foot, which centres its label on that
     // line (the button is 46px on a 32px line). Room, not overflow, so the
-    // button never lies over whatever follows (§177).
+    // button never lies over whatever follows (§178).
     <div className={clsx("relative", faded && room)}>
       <div
         ref={ref}
@@ -204,7 +204,7 @@ export function ClampedProse({
           // text/primary and the glyph to icon/secondary, all colour (§160).
           // The pill's 12px of side padding is pulled back by `-ml-3`, so at
           // rest the glyph still lines up with the prose above. Closed, it
-          // lies over the fade's clear last line (§177); open, "See less"
+          // lies over the fade's clear last line (§178); open, "See less"
           // follows the text.
           className={clsx(
             "group -ml-3 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:bg-surface-raised hover:text-text-primary",

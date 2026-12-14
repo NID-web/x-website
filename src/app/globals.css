@@ -246,7 +246,7 @@
      throughout; that guidance is overridden here on the design owner's call.
      Kept as its own style rather than a local font-size. It lives only in
      the statement tile, so like every tile's type it is one size, 55, scaled
-     with the square at every layout (STAGE-0-NOTES §172).
+     with the square at every layout (STAGE-0-NOTES §173).
 
      The panel's text size stops at 125% here. At 150% the single word
      "tomorrow." is wider than its 1-column tile at 1440 and 1024 and runs into
@@ -421,7 +421,7 @@
 /* The one type style that is not in the generated scale — see --text-statement
    above. Declared here, not in themes.css, which design/generate.py rewrites.
 
-   One size at every layout, as every tile's type is (STAGE-0-NOTES §172): the
+   One size at every layout, as every tile's type is (STAGE-0-NOTES §173): the
    tile scale makes it the 4-column composition at any width. It used to step
    55 / 50 / 40 / 32 by breakpoint. The 50 at laptop was there because the old
    scale was 1 at the 1024 board, where 6 × 55 overflowed the 309.33 square; on
@@ -509,7 +509,7 @@
    It is the rendered column over the 4-COLUMN board's column (330), at every
    layout, and a tile's type is the 4-column step at every layout too
    (themes.css's [data-nid-tile] block): a tile is one composition, scaled to
-   its square (STAGE-0-NOTES §172). Until 14 Dec 2026 it was the column over
+   its square (STAGE-0-NOTES §173). Until 14 Dec 2026 it was the column over
    THIS breakpoint's board, with this breakpoint's type, so each layout
    rendered its own board exactly; but those boards set type smaller for their
    square at 2 and 1 columns (headings 16% and 25% under the 4-column
@@ -557,7 +557,7 @@
 /* The menu drawer, scaled as a tile is: drawn once at the 1440 board (400 wide,
    STAGE-0-NOTES §34) and multiplied by the same column ratio, so at every
    layout it is the same share of a page column and its type matches the
-   tiles' beside it (§173).
+   tiles' beside it (§174).
 
    It cannot read the page grid's 100cqi: it is a fixed sibling of the header,
    outside the grid. Its fixed root is its container instead (`@container` in
@@ -621,7 +621,7 @@
   );
 }
 
-/* The feature disc's sheen (Sheen.tsx, STAGE-0-NOTES §171): one soft band of
+/* The feature disc's sheen (Sheen.tsx, STAGE-0-NOTES §172): one soft band of
    light that crosses the disc the first time it is on screen.
 
    The band is surface/page, screen-blended, not white. White read well in
@@ -690,7 +690,7 @@
   clip-path: inset(0 round 0 var(--radius-arch) var(--radius-arch) 0);
 }
 
-/* "See more"'s fade (STAGE-0-NOTES §177). The clamp keeps one line more than
+/* "See more"'s fade (STAGE-0-NOTES §178). The clamp keeps one line more than
    it shows: the two lines above that one fade out, and that one is clear, for
    the button to sit on — clear enough to hide the ellipsis line-clamp draws at
    its end. A mask, not a gradient in the page's colour laid over the text: it

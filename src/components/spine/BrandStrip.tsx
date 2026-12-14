@@ -41,7 +41,7 @@ export function BrandStrip({
         className,
       )}
     >
-      {/* 48px, not h-12: the menu drawer scales its spacing unit (§173), and
+      {/* 48px, not h-12: the menu drawer scales its spacing unit (§174), and
           the strip is a fixed band site-wide, its 48-unit pattern shared by id
           with every other strip on the page, so it does not scale with it. */}
       <svg

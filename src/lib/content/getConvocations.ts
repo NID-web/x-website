@@ -1,5 +1,5 @@
 // History's convocation numbers, for the slideshow's "1978 • Batch 45"
-// (STAGE-0-NOTES §175). The number is on a record's own `detail`
+// (STAGE-0-NOTES §176). The number is on a record's own `detail`
 // (`convocationNumber`); the list in History's document does not carry it, so
 // each record is fetched: 48 documents, cmsFetch's, so once per build and once
 // per refresh. Backend ask: the number on the list's card, as a discipline's

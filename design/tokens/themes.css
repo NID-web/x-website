@@ -1120,7 +1120,7 @@
 
 /* --- tiles and the menu drawer ---
    Each keeps the 4-column board's type at every layout; globals.css scales
-   it with the page's column (STAGE-0-NOTES §172, §173). Declared on the
+   it with the page's column (STAGE-0-NOTES §173, §174). Declared on the
    element, so it wins over the breakpoint values it would otherwise inherit. */
 [data-nid-tile],
 [data-nid-menu] {

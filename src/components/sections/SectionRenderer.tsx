@@ -80,7 +80,7 @@ function SectionBlock({
   thumbs?: "two-up" | "three-up";
   thumbMeta?: boolean;
   /** A cards section's items as a year slideshow, not cards (History's
-   *  convocation, STAGE-0-NOTES §175). The model has no field for it, so the
+   *  convocation, STAGE-0-NOTES §176). The model has no field for it, so the
    *  page names it, as it does `thumbs`. */
   slideshow?: SlideshowOptions;
   /** This section's groups from `PageResponse.groupedItems`, already grouped:

@@ -66,8 +66,10 @@ export function RailSection({
             <div className="col-span-full grid grid-cols-2 gap-x-gutter gap-y-rowgutter tablet:contents">
               {(group.items as RailSectionData["items"]).map((person, i) => (
                 <GridItem key={person.id} span={1} className={threeUpStart(i)}>
-                  {/* The first row is above the fold: eager, the rest lazy. */}
-                  <PersonCard person={person} overline={overline} wrapOverline priority={g === 0 && i < 3} />
+                  {/* The first row is above the fold: eager, the rest lazy.
+                      Only a grouped rail (the directory) prefetches on intent:
+                      its cards would otherwise hold the queue (§168). */}
+                  <PersonCard person={person} overline={overline} wrapOverline priority={g === 0 && i < 3} intentPrefetch />
                 </GridItem>
               ))}
             </div>

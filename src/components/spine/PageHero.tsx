@@ -2,7 +2,7 @@
 // (NID-CONTEXT §5.3), with the 64px top-left radius §8.6 gives a secondary hero.
 // Column 2 is named (`start="2-hero"`), not reached by flow: left to flow, the
 // hero only skipped column 1 when a rail had taken it first, and the sixteen
-// pages with no rail drew it at columns 1–3 (STAGE-0-NOTES §174).
+// pages with no rail drew it at columns 1–3 (STAGE-0-NOTES §175).
 // The first hero renders; the model draws more than one as a slider, and the
 // Slideshow (4862:584301) is not built. Without an asset it draws the boards'
 // flat placeholder at the same crop, so nothing moves when one lands.

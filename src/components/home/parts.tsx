@@ -14,7 +14,7 @@ export function TileHeading({ level, ...props }: { level: HeadingLevel } & React
 }
 
 /** The overline's trailing rule, as tall as the label's capitals and sitting on
- *  its baseline (STAGE-0-NOTES §168). It takes `1cap` from the font it inherits
+ *  its baseline (STAGE-0-NOTES §169). It takes `1cap` from the font it inherits
  *  from `Overline`; 0.67em is Futura PT's cap height, for a browser without the
  *  `cap` unit, where the rule would otherwise collapse to nothing. */
 function GradientRule() {

@@ -12,7 +12,7 @@ import type { Slide } from "@/components/sections/YearSlideshow";
 const SWIPE_PX = 48;
 
 /**
- * The slideshow full screen (STAGE-0-NOTES §176): the photograph as large as
+ * The slideshow full screen (STAGE-0-NOTES §177): the photograph as large as
  * the screen allows, the year in a bar above it with Prev, Next and Close. It
  * steps the slideshow's own index, so closing it leaves the page on the last
  * year seen. Arrow keys step anywhere in it; on a touch screen a swipe does.

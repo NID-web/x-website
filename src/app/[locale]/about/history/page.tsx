@@ -42,7 +42,7 @@ const CLAMP: Record<string, Clamp> = {
 };
 
 // In LIVE the convocation slot is the CMS's 48 records (STAGE-0-NOTES §130), as
-// a year slideshow, oldest first (§175). They were Thumb cards three across,
+// a year slideshow, oldest first (§176). They were Thumb cards three across,
 // sixteen rows of them; no board draws the records.
 const CONVOCATION = "section-history-convocation";
 
@@ -75,7 +75,7 @@ export default async function HistoryPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
   const { page, derived, staticSlots: slots } = response;
-  // The records' numbers ("1978 • Batch 45"), each on its own record (§175).
+  // The records' numbers ("1978 • Batch 45"), each on its own record (§176).
   const convocation = page.sections.find((s) => s.id === CONVOCATION);
   const batches = await getConvocationNumbers(
     convocation?.type === "cards" ? convocation.items.flatMap((item) => ("slug" in item ? [item.slug] : [])) : [],

@@ -8,7 +8,7 @@ const IN_VIEW = 0.6;
 /**
  * A soft band of light that crosses its parent once, the first time most of it
  * is on screen: at load if it is already there, else when the page is
- * scrolled to it (STAGE-0-NOTES §171). The parent must be `relative isolate`;
+ * scrolled to it (STAGE-0-NOTES §172). The parent must be `relative isolate`;
  * the band sits under its content, so text never washes out, and takes the
  * parent's border radius. Drawn by `.nid-sheen` in globals.css.
  *

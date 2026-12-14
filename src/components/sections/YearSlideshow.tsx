@@ -21,23 +21,23 @@ export type Slide = {
 };
 
 // The stage keeps one shape whatever the photograph, so nothing below it jumps
-// from year to year. The page hero's (§174) crops at 2:1 and 2.2:1: the
+// from year to year. The page hero's (§175) crops at 2:1 and 2.2:1: the
 // convocation photographs run 1.5:1 to 4.4:1, median 2.43, and at 2.2:1 they
 // fill 81% of the stage on average, contained — near the best any single ratio
 // gives (83% at 2.4). Contained, never cropped: a group photograph cropped to
 // the stage loses the people at its ends. No fill behind it (the design
-// owner's call, §175), so the photograph hangs from the stage's top left: its
+// owner's call, §176), so the photograph hangs from the stage's top left: its
 // left edge stays on the column line under the year, and what it does not fill
 // is page, to its right or below it.
 const STAGE = "aspect-[2/1] desktop:aspect-[2.2/1]";
 
 /**
- * A run of records, one a year, as a slideshow (STAGE-0-NOTES §175): History's
+ * A run of records, one a year, as a slideshow (STAGE-0-NOTES §176): History's
  * convocation photographs, oldest first. The year sits above the photograph
  * and opens a grid of every year over it; Prev and Next step one year at a
  * time. Switching is instant — no slide or fade — and the photographs either
  * side of the current one are already loaded, so it is instant in fact too.
- * The photograph opens it full screen (SlideViewer, §176).
+ * The photograph opens it full screen (SlideViewer, §177).
  */
 export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string }) {
   const t = useTranslations("Slideshow");
@@ -199,7 +199,7 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
 
         {/* The years over the stage, exactly its size, in the page's colour at
             90% so the photograph shows through faintly (the design owner's
-            call, §175). The rows share the stage's height. On a phone the
+            call, §176). The rows share the stage's height. On a phone the
             stage is 144–179px tall, too short for 48 years at a tappable 40px
             a row, so there the panel keeps the stage's width and runs down
             over the page instead — min-height, not height. */}

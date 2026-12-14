@@ -53,7 +53,7 @@ export function subtitleOf(section: Section): string | undefined {
 }
 
 /**
- * A student work as a cards item on a discipline page (STAGE-0-NOTES §179):
+ * A student work as a cards item on a discipline page (STAGE-0-NOTES §180):
  * a tile, and the images its deck steps through. The model's cards union has
  * no work; front-end only, like AwardEntry. `url` renders only when real.
  */

@@ -70,7 +70,7 @@ export function PortraitTile({
           <div className="my-auto">
             <div className="flex flex-col gap-2">
               {/* The same title and hover as the workshop and Young Designers
-                  cards (STAGE-0-NOTES §170). */}
+                  cards (STAGE-0-NOTES §171). */}
               <TileHeading
                 level={headingLevel}
                 className={clsx(

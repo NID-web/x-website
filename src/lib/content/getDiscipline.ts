@@ -205,7 +205,7 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
   ]);
   const shown = works.filter((w): w is StudentWorkCard => w !== null);
   // The discipline's own words on its students' work: the section's prose,
-  // now that column 1 carries each image's description (§179).
+  // now that column 1 carries each image's description (§180).
   const description = detail.studentWorkDescription?.trim();
   const prose = description ? joinBlocks([richParagraphs(description).text]).body : "";
 

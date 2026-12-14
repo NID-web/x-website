@@ -97,7 +97,7 @@ export async function PrimaryTemplate({
           {hero && (
             // Column 2 named, as PageHero does: with no rail to hold column 1
             // (below-intro, or a page with no sub-pages) the hero would otherwise
-            // flow into it (STAGE-0-NOTES §174).
+            // flow into it (STAGE-0-NOTES §175).
             <GridItem span="hero" start="2-hero" {...staticMark(slots.hero)}>
               <TileImage
                 media={hero}
