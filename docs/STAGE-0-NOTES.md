@@ -11330,3 +11330,46 @@ circle. Pride's four cards carry the CMS photos and headlines under the CMS titl
 lists Integrated Design Services and Outreach Programmes; People lists Visitor/President of India
 first, then Governing Council, NID Senate, Faculty, Staff, Alumni. The /programmes rail lists the
 seven with no marker.
+
+## 159. The faculty view switcher prefetches on intent and shows a pending view
+
+`ViewSwitcher` (§82) keeps its views, URLs and `<details>`; JavaScript adds two things.
+
+- **Prefetch on intent.** Pointer entering the summary, focus reaching it, or the panel opening
+  calls `router.prefetch` for every view but the current one, through next-intl's `useRouter`, so
+  the href keeps the locale (`/hi/people/faculty/by/name`). A ref holds the hrefs already asked
+  for: once per view per mounted page. `<Link>`'s own viewport prefetch cannot see the views
+  while the `<details>` is closed (no box), and only starts once it opens; intent starts them a
+  hover or a Tab earlier.
+- **Pending feedback.** `useLinkStatus` only answers inside its `<Link>`, so each link carries a
+  `PendingReport` that lifts its state to the switcher. While a view is pending the summary names
+  it, `aria-busy` is on the `<details>`, and an `aria-hidden` 8px `accent/primary` square beside
+  the caret goes from opacity 0 to 1, pulsing (`animate-pulse`, opacity only) under `motion-safe:`
+  alone. It is always in the row, so showing it moves nothing. A click on a view closes the panel
+  and returns focus to the summary, as Escape does. With the view prefetched it rarely shows.
+
+**Two things that look like bugs and are not.** `router.prefetch` is a no-op under `next dev`
+(`createPrefetchURL` returns null in development), so prefetching can only be seen on `next start`.
+And `router.prefetch` queues at Default priority, newest first, at most four requests in flight;
+only a hover on a `<Link>` itself is Intent priority, which the API cannot ask for. On a fresh page
+under Slow 4G the page's own viewport prefetches (about 24 requests, mostly the faculty cards) take
+about 14 s to finish, and a view asked for before then waits for a slot, as it did before this
+change, when opening the panel queued it.
+
+### Verified (14 Dec 2026)
+
+`npx tsc --noEmit`, `npm run lint` clean. FIXTURE build (Hindi on): the route table is identical
+to `main`'s built the same hour. LIVE build: passes, 372 pages, the faculty routes `●`, the one
+`ƒ` route `/api/revalidate`. Playwright against `next start`, 1440 wide, DevTools' Slow 4G values
+(562.5 ms, 180 kB/s down), each run after the page's own prefetches finished:
+
+| Pick | `main` | this branch |
+|---|---|---|
+| 2 s after opening | views prefetched on open (+82 ms), click to URL 59–64 ms, no request on click | views prefetched on hover (+55 ms), click to URL 64–74 ms, no request on click |
+| 300 ms after opening | click to URL 746–749 ms | click to URL 399–404 ms |
+
+Both languages: the Hindi page prefetches `/hi/…` only. Keyboard: Tab onto the summary prefetches
+the three views at once, Enter opens, Escape closes with focus on the summary, Enter on a view
+closes, focuses the summary and arrives. With `_rsc` held 3 s: the summary names the picked view
+and `aria-busy="true"` within 100 ms, the square at opacity 1, `animation-name: pulse`; under
+`reduce` opacity 1, `animation-name: none`; both cleared on arrival.
