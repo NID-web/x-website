@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { getPathname, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { MAIN_ID } from "@/components/spine/Main";
 import { normalise } from "@/lib/nav-trail";
@@ -20,6 +20,15 @@ const ARRIVAL_KEY = "nid:language-switch";
  * navigates. Render it only when the build has Hindi (`HINDI`): with one locale
  * there is nothing to switch to and it renders nothing.
  *
+ * A plain <a>, not next-intl's Link: the switch must be a full page load.
+ * Changing the locale changes the root layout, so React replaces <html>, and
+ * the new element has none of what THEME_SCRIPT set on the old one before first
+ * paint — data-theme, data-appearance, data-contrast, data-a11y,
+ * data-text-size. As a soft navigation the page came up unthemed, Accessibility
+ * settings off, until a reload (production, 14 Dec 2026). A full load runs the
+ * head script again. Every other link stays a soft navigation: within a locale
+ * the root layout, and so <html>, persists.
+ *
  * It sits in the header at every width, where Apply was (decided 11 Dec
  * 2026; the header lost Apply altogether in §143): the अ/A icon, the same in
  * both languages, drawn as an icon button size="header" beside Accessibility
@@ -33,12 +42,11 @@ export function LanguageSwitch() {
   const pathname = normalise(usePathname());
   const other = routing.locales.find((l) => l !== locale);
 
-  // A switch remounts the whole tree under [locale]/layout.tsx, header and
-  // drawer included, so nothing held in a component survives to the new page.
-  // The page being left writes down where it is going; the new page's switch
-  // reads it once and sends focus to <main>, as a menu link does (MainMenu).
-  // Without it focus fell back to <body>, and the next Tab started again at the
-  // skip link.
+  // A switch loads a new document, so nothing held in a component survives to
+  // the new page. The page being left writes down where it is going; the new
+  // page's switch reads it once and sends focus to <main>, as a menu link does
+  // (MainMenu). Without it focus fell back to <body>, and the next Tab started
+  // again at the skip link.
   useEffect(() => {
     let arrived = false;
     try {
@@ -53,11 +61,13 @@ export function LanguageSwitch() {
   if (!other) return null;
 
   return (
-    <Link
-      href={pathname}
-      locale={other}
+    <a
+      href={getPathname({ href: pathname, locale: other })}
       hrefLang={other}
-      onClick={() => {
+      onClick={(event) => {
+        // A click that opens a new tab or window leaves this tab where it is,
+        // and a note left behind would pull focus on a later visit.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         try {
           sessionStorage.setItem(ARRIVAL_KEY, other);
         } catch {
@@ -74,6 +84,6 @@ export function LanguageSwitch() {
       <span className="sr-only">
         <span lang={other}>{ENDONYM[other]}</span>, {t("name")}
       </span>
-    </Link>
+    </a>
   );
 }

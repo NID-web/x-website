@@ -210,5 +210,13 @@
     "ahmedabad": "अहमदाबाद",
     "gandhinagar": "गांधीनगर",
     "bengaluru": "बेंगलुरु"
+  },
+  "ThemeName": {
+    "kiln": "किल्न",
+    "lantern": "लैंटर्न",
+    "loom": "लूम",
+    "circuit": "सर्किट",
+    "threshold": "थ्रेशोल्ड",
+    "confluence": "कॉन्फ्लुएंस"
   }
 }

@@ -2,12 +2,12 @@
 
 import clsx from "clsx";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { VISIBLE_THEMES, THEME_LABELS } from "@/lib/nav-content";
+import { VISIBLE_THEMES } from "@/lib/nav-content";
 import type { Theme, Appearance } from "@/lib/theme-constants";
 import { ThemeMotif } from "@/components/header/ThemeMotif";
 import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
-import { useHeaderLabel } from "@/components/header/labels";
+import { useHeaderLabel, useThemeName } from "@/components/header/labels";
 
 /**
  * Theme switcher dropdown: the themes a visitor can choose, one per faculty stream, each in light or dark.
@@ -46,6 +46,7 @@ function ModeButton({
 export function ThemeMenu({ id }: { id: string }) {
   const { theme, appearance, setTheme, setAppearance } = useTheme();
   const label = useHeaderLabel();
+  const themeName = useThemeName();
 
   const pick = (next: Theme, mode?: Appearance) => {
     setTheme(next);
@@ -67,7 +68,7 @@ export function ThemeMenu({ id }: { id: string }) {
           <div
             key={t}
             role="group"
-            aria-label={THEME_LABELS[t]}
+            aria-label={themeName(t)}
             data-theme={t}
             data-appearance={appearance}
             className={clsx(
@@ -86,7 +87,7 @@ export function ThemeMenu({ id }: { id: string }) {
             >
               <ThemeMotif theme={t} />
               <span className="truncate font-primary text-label text-text-primary">
-                {THEME_LABELS[t]}
+                {themeName(t)}
               </span>
             </button>
             {/* Modes cluster — light / dark for this theme. */}
