@@ -1,9 +1,9 @@
 import { Tile } from "@/components/home/Tile";
-import { Icon } from "@/components/spine/Icon";
 import { SiteLink } from "@/components/spine/SiteLink";
 import type { HomeTile, Translate } from "@/lib/home-content";
 import { TileHeading, type HeadingLevel } from "@/components/home/parts";
 import { SpineShelf } from "@/components/home/tiles/SpineShelf";
+import { TileArrowRow } from "@/components/home/TileArrowRow";
 
 type SpineTileData = Extract<HomeTile, { kind: "spine" }>;
 
@@ -43,13 +43,9 @@ export function SpineTile({
         )}
       </TileHeading>
 
-      {tile.href && (
-        // The visit arrow, left, in a slot that opens from nothing — the same
-        // row the media cards draw (STAGE-0-NOTES §48's pattern).
-        <div className="h-0 overflow-hidden motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:h-8 group-focus-within/tile:h-8">
-          <Icon name="arrow-up-right" className="size-6 text-icon-quaternary" />
-        </div>
-      )}
+      {/* The visit arrow, the row every linked tile shares (TileArrowRow,
+          §152). The heading is the link; the arrow is its redundant twin. */}
+      <TileArrowRow href={tile.href} redundant />
 
       {/* Same 32px closing rule the media cards carry. */}
       <span

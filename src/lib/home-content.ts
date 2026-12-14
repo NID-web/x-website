@@ -105,9 +105,10 @@ export type HomeTile =
        *  different three colours. */
       bed?: "alumni" | "pride";
       /** Where the tile goes. With one set the name becomes the link, the whole
-       *  tile becomes its target, and the visit arrow appears on hover. Without
-       *  one the tile is a static portrait — an arrow promising a destination
-       *  there is not one is worse than no arrow. */
+       *  tile becomes its target, and the overline and rule take the hover
+       *  colours. No arrow on hover; one at rest only where nothing hovers
+       *  (STAGE-0-NOTES §156, §157). Without one the tile is a static
+       *  portrait: no link and no hover. */
       href?: string;
     })
   | (Base & { kind: "pattern"; seed?: number })

@@ -29,6 +29,27 @@ export function formatArchiveDate(iso: string, locale: string): string {
   return `${day} ${month} ${year}`;
 }
 
+// English day and month names, written out or already short ("Aug", "Sept.").
+const DAY_NAME =
+  /\b(Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:r(?:s(?:day)?)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\b\.?/gi;
+const MONTH_NAME =
+  /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b\.?/gi;
+
+const titleCase = (word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+
+// A day number's leading zero ("07"), but not a time's minutes ("10:05").
+const PADDED_DAY = /(?<![\d:.])0(\d)(?!\d)/g;
+
+/** A date as the home page's list tiles show it (STAGE-0-NOTES §147): days and
+ *  months cut to three letters and no leading zero, "Friday, 07 August 2026" →
+ *  "Fri, 7 Aug 2026". Works on the text, because the calendar's dates are the
+ *  CMS's own wording (`heroText`, never parsed) and the FIXTURE's are the
+ *  board's. Only English names match; any other language keeps its words. */
+export function shortDate(text: string): string {
+  const short = (name: string) => titleCase(name.slice(0, 3));
+  return text.replace(DAY_NAME, short).replace(MONTH_NAME, short).replace(PADDED_DAY, "$1");
+}
+
 /** The year an NID reader sees for this instant — the year formatArchiveDate
  *  prints, so a row never sits under a year its own date contradicts. Latin
  *  digits whatever NUMBERING_SYSTEM says: it is the archive's grouping key,

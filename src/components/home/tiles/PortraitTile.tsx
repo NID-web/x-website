@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Link } from "@/i18n/navigation";
 import { Tile } from "@/components/home/Tile";
-import { Icon } from "@/components/spine/Icon";
+import { TileArrowRow } from "@/components/home/TileArrowRow";
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
 import {
   PatternFieldAlumni,
@@ -47,7 +47,7 @@ export function PortraitTile({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {tile.overlineKey && (
           <div className="pt-2">
             <Overline shortRule hoverDark={Boolean(tile.href)}>
@@ -56,62 +56,38 @@ export function PortraitTile({
           </div>
         )}
 
-        {/* Two spacers rather than `justify-between`, because the gap ABOVE the
-            name is the thing that animates: `flex-grow` is a number, so it
-            interpolates — `justify-content` does not, which is why that could
-            not carry this. `motion-safe:` gates the TRANSITION, not the state
-            change, so under prefers-reduced-motion the tile still opens,
-            instantly, rather than not opening at all. That differs from
-            RosterTile, which suppresses its avatar fan outright: the fan is a
-            flourish nothing depends on, whereas this movement is what makes room
-            for the arrow, and suppressing it would leave a linked tile with no
-            visible affordance. */}
-        <span
-          aria-hidden="true"
-          className={clsx(
-            "min-h-[10px] flex-1",
-            tile.href &&
-              "motion-safe:transition-[flex-grow] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:grow-0",
-          )}
-        />
-        <div className="flex flex-col gap-2">
-          <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary">
-            {tile.href ? (
-              <Link
-                href={tile.href}
-                className="no-underline after:absolute after:inset-0 after:content-['']"
-              >
-                {t(tile.nameKey)}
-              </Link>
-            ) : (
-              t(tile.nameKey)
-            )}
-          </TileHeading>
-          {tile.bioKey && (
-            <p className="font-primary text-label text-text-tertiary">{t(tile.bioKey)}</p>
-          )}
-        </div>
-        <span aria-hidden="true" className="flex-1" />
-
-        {/* The arrow's SLOT opens from nothing rather than being reserved, and
-            the difference from ListTile's rows is deliberate: the Figma Default
-            variant has no arrow AND sits its name 22px lower, so reserving the
-            slot would spend that 22px at rest and leave nothing to move. The
-            rule below is pinned to the bottom of a fixed-height column, so the
-            slot opens into the spacers above it and the rule never shifts.
-            `size-8` and not `size-4`: the glyph occupies x7–x17 of a 24 box, so a
-            16px icon draws 8px of ink where the variant measures 15px. The
-            negative margin puts that ink on the text's left edge rather than the
-            box's. aria-hidden and redundant with the link, which is what allows
-            the decorative icon ramp here. */}
-        {tile.href && (
-          <div className="h-0 overflow-hidden motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:h-11">
-            <Icon
-              name="arrow-up-right"
-              className="-ml-2 size-8 shrink-0 text-icon-quaternary opacity-0 transition-opacity duration-150 ease-in-out group-hover/tile:opacity-100 motion-reduce:transition-none"
-            />
+        {/* The name and bio, centred between the overline and the rule
+            (STAGE-0-NOTES §153). No arrow on hover (§156): the name is the
+            tile's link, stretched over the tile, and the hover is colour
+            only, the overline darkening and the rule lighting. Where nothing
+            hovers, a phone or a touch screen, the arrow row is open at rest
+            under the name and centred with it (§149, §157). `my-auto` in a
+            `min-h-0` region, not
+            `justify-center`: auto margins stop at 0, so a bio taller than the
+            room spills down into the rule's empty 6px instead of growing the
+            tile or riding up over the overline. */}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="my-auto">
+            <div className="flex flex-col gap-2">
+              <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary">
+                {tile.href ? (
+                  <Link
+                    href={tile.href}
+                    className="no-underline after:absolute after:inset-0 after:content-['']"
+                  >
+                    {t(tile.nameKey)}
+                  </Link>
+                ) : (
+                  t(tile.nameKey)
+                )}
+              </TileHeading>
+              {tile.bioKey && (
+                <p className="font-primary text-label text-text-tertiary">{t(tile.bioKey)}</p>
+              )}
+            </div>
+            <TileArrowRow href={tile.href} redundant touchOnly />
           </div>
-        )}
+        </div>
 
         {/* Bottom rule lights up on hover when linked */}
         <span

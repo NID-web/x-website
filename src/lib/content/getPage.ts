@@ -200,7 +200,7 @@ const DISCIPLINES: Record<string, { level: ProgrammeLevel; section: string }> = 
 // The rail's Apply button (a filled Cta, the events rail's `apply` link). Only
 // a real URL renders it: the CMS's own LINK block in its "Apply" section (B.Des
 // §130, M.Des and Ph.D §132), else the fixture's.
-// The site's Apply (the header's, or the drawer's with Hindi, §136) points at
+// The site's Apply (the drawer's, with Hindi, §136; the header has none, §143) points at
 // /study/admission (APPLY_HREF, nav-content.ts),
 // the page that explains admissions; these buttons go straight to the portal.
 // No `href`: the CMS's link or no button. Integrated Masters' document sends no

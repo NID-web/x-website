@@ -122,7 +122,7 @@ function Section({
 
 /** Rendered only when the build has Hindi: its namespace reaches the client
  *  only then ([locale]/layout.tsx), and the label must follow the page's
- *  language, which the header's flag-off Apply never had to. */
+ *  language. */
 function ApplyLink({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations("MainMenu");
   return (
@@ -272,9 +272,9 @@ export function MainMenu({
             <BrandStrip flush className="h-12 min-w-0 flex-1" />
           </div>
 
-          {/* With Hindi the language switch has Apply's header slot, so Apply
-              comes here (STAGE-0-NOTES §136). Nothing in the drawer takes a
-              useId, so this slot shifts nothing after it. */}
+          {/* With Hindi, Apply is here (STAGE-0-NOTES §136); the header has
+              none (§143). Nothing in the drawer takes a useId, so this slot
+              shifts nothing after it. */}
           {HINDI && <ApplyLink onNavigate={navigate} />}
 
           {sections.map((section) => (

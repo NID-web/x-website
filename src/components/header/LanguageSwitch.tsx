@@ -20,9 +20,10 @@ const ARRIVAL_KEY = "nid:language-switch";
  * navigates. Render it only when the build has Hindi (`HINDI`): with one locale
  * there is nothing to switch to and it renders nothing.
  *
- * It sits in Apply's place in the header, at every width (decided 11 Dec
- * 2026): the अ/A icon, the same in both languages, drawn as an icon button
- * size="small" beside Accessibility and Search.
+ * It sits in the header at every width, where Apply was (decided 11 Dec
+ * 2026; the header lost Apply altogether in §143): the अ/A icon, the same in
+ * both languages, drawn as an icon button size="header" beside Accessibility
+ * and Search.
  */
 export function LanguageSwitch() {
   const locale = useLocale();
@@ -64,9 +65,9 @@ export function LanguageSwitch() {
         }
       }}
       title={ENDONYM[other]}
-      className={iconButtonClass("small")}
+      className={iconButtonClass("header", "primary")}
     >
-      <Icon name="language" className={ICON_SIZE.small} />
+      <Icon name="language" className={ICON_SIZE.header} />
       {/* Visually hidden text, not an aria-label: the endonym first, in its
           own language so a screen reader speaks it in the right voice, then
           the sentence in the page's. An aria-label could carry only one lang. */}

@@ -87,6 +87,12 @@
   --color-white: var(--nid-white);
 
   /* ---- layer 2: semantic. THE ONLY COLOURS A COMPONENT MAY USE ---- */
+  /* Text over a photograph and the scrim under it (PhotoScrim, STAGE-0-NOTES
+     §150): neutral, and the same in every theme and appearance, because the
+     photo they sit on changes with neither. */
+  --color-photo-scrim: var(--nid-black);
+  --color-text-on-photo: var(--nid-white);
+  --color-icon-on-photo: var(--nid-white);
   --color-surface-page: var(--nid-surface-page);
   --color-surface-raised: var(--nid-surface-raised);
   --color-surface-hover: var(--nid-surface-hover);
@@ -561,6 +567,22 @@
   );
 }
 
+/* The arch, cut with clip-path rather than border-radius + overflow: hidden.
+   Under a rounded overflow clip Chrome draws a masked backdrop-filter as if
+   unmasked, so PhotoScrim's progressive blur became one hard-edged band
+   across the arch; a clip-path (or a square overflow clip) keeps the mask
+   (STAGE-0-NOTES §150). Corners in inset() order: top-left, top-right,
+   bottom-right, bottom-left. */
+@utility clip-arch-t {
+  clip-path: inset(0 round var(--radius-arch) var(--radius-arch) 0 0);
+}
+@utility clip-arch-l {
+  clip-path: inset(0 round var(--radius-arch) 0 0 var(--radius-arch));
+}
+@utility clip-arch-r {
+  clip-path: inset(0 round 0 var(--radius-arch) var(--radius-arch) 0);
+}
+
 /* The page grid. `--nid-grid-columns` is 4/3/2/1 by breakpoint, so this one
    declaration is correct everywhere. */
 @utility grid-cols-page {
@@ -942,7 +964,7 @@ html[data-a11y~="links"] a[href]:is(:hover, :focus-visible) {
    of the picture. The picture is pushed out of its own box rather than hidden,
    because hiding the element would hide that fill with it. !important because
    TileImage sets the focal point as an inline object-position. Text drawn over
-   a photograph keeps its scrim, and PHOTO_SCRIM's bound holds over any flat
+   a photograph keeps its scrim, and PhotoScrim's bound holds over any flat
    surface (TileImage). Alt text still reaches assistive technology. */
 html[data-a11y~="images"] :is(img, video) {
   object-position: -99999px 0 !important;

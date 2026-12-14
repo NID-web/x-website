@@ -108,7 +108,7 @@ const ICONS: Record<IconName, IconDef> = {
   // 5.3.2, 13 units high from (1, 2); A from Jost SemiBold (600), @fontsource/jost
   // 5.3.1, 10.5 high to (23, 22), Jost standing in for Futura PT, which is not
   // OFL. The weights put every stem near 2 units, the stroke of `search`, so the
-  // icon matches it and `person-arms-spread` at size="small".
+  // icon matches it and `person-arms-spread` at every size.
   language: {
     viewBox: "0 0 24 24",
     content: (

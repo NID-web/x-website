@@ -2,7 +2,10 @@ import type { Ref } from "react";
 import clsx from "clsx";
 import { Icon, type IconName } from "@/components/spine/Icon";
 
-type Size = "medium" | "small";
+// "header" is the header's own controls (Accessibility, Search, the menu, the
+// language switch): a step up from "small" and in icon/primary, the logo's
+// colour (STAGE-0-NOTES §145). "small" stays 24 for the menu's +/- toggles.
+type Size = "medium" | "header" | "small";
 type Tone = "quaternary" | "primary";
 
 /**
@@ -14,13 +17,18 @@ export function iconButtonClass(size: Size = "medium", tone: Tone = "quaternary"
   return clsx(
     "inline-flex shrink-0 items-center justify-center rounded-full p-1",
     tone === "primary" ? "text-icon-primary" : "text-icon-quaternary",
-    "transition-colors duration-150 ease-in-out hover:bg-accent-quaternary",
+    "transition-colors duration-150 ease-in-out",
+    // An icon/primary button inverts on hover: the fill takes its own colour
+    // and the icon the page's. In dark mode accent/quaternary under an
+    // icon/primary glyph measured 1.3:1 and the icon vanished; inverted, at
+    // least 13:1 in every theme (STAGE-0-NOTES §145).
+    tone === "primary" ? "hover:bg-icon-primary hover:text-surface-page" : "hover:bg-accent-quaternary",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
-    size === "medium" ? "size-8" : "size-6",
+    size === "medium" ? "size-8" : size === "header" ? "size-7" : "size-6",
   );
 }
 
-export const ICON_SIZE: Record<Size, string> = { medium: "size-6", small: "size-4" };
+export const ICON_SIZE: Record<Size, string> = { medium: "size-6", header: "size-5", small: "size-4" };
 
 /**
  * Circular icon-only button with hover and active states.
