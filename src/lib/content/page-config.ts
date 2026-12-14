@@ -205,7 +205,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     sections: {
       "section-programmes-curriculum": { textTitle: "Curriculum Objectives" },
       // The CMS types its curated "Programmes" list `static` (its items mix
-      // programme and static records). All seven route (§129, §142, §143); a
+      // programme and static records). All seven route (§129, §142, §158); a
       // slug with no route would stay out until it has one (§130).
       "section-programmes-list": { structuredKey: "static" },
     },
@@ -288,7 +288,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-international-partners": { textTitle: "Partner Institutions" },
     },
   },
-  // A Programmes child from a `static` document (§143), FDP's shape: no
+  // A Programmes child from a `static` document (§158), FDP's shape: no
   // heroText, so "About" block 1 is the standfirst and blocks 2–6 (the
   // objectives' lead-in, the CMS's <ul>, How I&OP Works) its body under the
   // CMS's title. The four contacts are the page's, as sent. No hero, facts or
@@ -473,7 +473,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     rejectMedia: ["cmuaop6bi0000acpdkjco9gxw"], // service-cep-hero.jpg, captioned
     sections: { "section-cep-about": { textTitle: "About", linkBlocks: true } },
   },
-  // A Consulting child from a `static` document (§143). No heroText and no
+  // A Consulting child from a `static` document (§158). No heroText and no
   // break to take a standfirst from (the fixture has none either, §124), so
   // none: both sections render whole under the CMS's titles. The CMS's words
   // name "Design Consultancy Services (DCS)", which the content team ruled is
@@ -522,7 +522,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-senate-profiles": { structuredKey: "person" },
     },
   },
-  // A People child from a `static` document (§143): heroText the standfirst
+  // A People child from a `static` document (§158): heroText the standfirst
   // ("Smt. Droupadi Murmu, Hon'ble President of India"), and the CMS's one
   // section, "Smt. Droupadi Murmu", whole in the first slot under its own
   // title (History's precedent, §130). Its thumbnail is the portrait above
@@ -534,7 +534,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     appendText: true,
     sections: { "section-visitor-life": { textTitle: "Smt. Droupadi Murmu" } },
   },
-  // A People child from a `static` document (§143): heroText the standfirst,
+  // A People child from a `static` document (§158): heroText the standfirst,
   // About whole, and the two STRUCTURED person sections as the fixture's Pride
   // cards (AlumniCard on the Pride bed, CARD_KIND_BY_PARENT), each under the
   // CMS's title, items in CMS order, never linked. Matched by order (`nth`), so

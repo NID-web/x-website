@@ -198,7 +198,7 @@ export function routeTitle(route: string): string | undefined {
   return ROUTE_TITLE[route];
 }
 
-// The "Apply" CTA in the header points at the admissions flow.
+// The drawer's Apply (with Hindi, STAGE-0-NOTES §136) points at the admissions flow.
 export const APPLY_HREF = "/study/admission";
 
 // Display names. A theme the picker offers has its own short name, oblique to

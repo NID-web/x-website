@@ -32,7 +32,7 @@ export const ABOUT_BAND_PARENT = NEWS_EVENTS.derived.backNav?.label ?? "About NI
  *  order — minus `path`. Curriculum Objectives is not in the rail, so its band
  *  is all six. The FIXTURE build's band, and the fixture-only children's (CTL,
  *  Resources) in LIVE: the CMS-owned ones read it from the header menu
- *  (`siblingBandFrom`, §141; Industry & Online since §143). */
+ *  (`siblingBandFrom`, §141; Industry & Online since §158). */
 export function programmesBand(path: string): DerivedPageContext["siblingBand"] {
   return PROGRAMMES.derived.subPageLinks
     .filter((link) => link.href !== path)

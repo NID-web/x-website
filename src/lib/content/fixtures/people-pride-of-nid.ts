@@ -1,5 +1,5 @@
 // /people/pride-of-nid — Pride of NID, a People child (STAGE-0-NOTES §108). No
-// board: the secondary template by its own rules. CMS-owned since §143
+// board: the secondary template by its own rules. CMS-owned since §158
 // (`pride-of-nid`): in LIVE the page is what that document sends (page-
 // config.ts) — About and the two convocations' cards, no per-person bios — and
 // this file is the skeleton and the FIXTURE build's content.

@@ -1,5 +1,5 @@
 // Industry & Online Programmes (I&OP) — a Programmes child on the secondary
-// template (STAGE-0-NOTES §123), CMS-owned since §143.
+// template (STAGE-0-NOTES §123), CMS-owned since §158.
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/programmes/industry-online";

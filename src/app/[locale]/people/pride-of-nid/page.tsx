@@ -1,5 +1,5 @@
 // Pride of NID — a People child, on the secondary template (STAGE-0-NOTES §108),
-// CMS-owned since §143.
+// CMS-owned since §158.
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/people/pride-of-nid";

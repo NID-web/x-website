@@ -5,13 +5,24 @@ import { TileImage } from "@/components/home/TileImage";
 import { Cta } from "@/components/spine/Cta";
 import { Icon } from "@/components/spine/Icon";
 import { Link } from "@/i18n/navigation";
+import { shortDate } from "@/lib/content/format";
 import type { HomeTile, Translate } from "@/lib/home-content";
 
 type ListTileData = Extract<HomeTile, { kind: "calendar" | "news" }>;
 
-const rowRule = "border-b border-border-subtle";
-const rowGap = "pt-3";
-const calendarRowRule = `pb-2 ${rowRule}`;
+// Every row is one equal share of the space between the overline and the CTA
+// (the list is `flex-1`, its rows `1fr`), its content centred above its rule,
+// so the rows read as one rhythm and the tile stays square, which is what
+// lines the calendar's CTA up with the news tile's beside it. `py-1` is only a
+// floor between text and rule; the share supplies the real spacing.
+// STAGE-0-NOTES §147.
+const rowClass = "flex flex-col justify-center border-b border-border-subtle py-1";
+
+// The rows each tile is drawn with: the calendar asks the CMS for four
+// (ACADEMIC_CALENDAR_LIST), the news tile takes three (NEWS_ROWS). A tile sent
+// fewer keeps its rows at this share and leaves the space below, rather than
+// stretching two rows over the room for four.
+const SLOTS = { calendar: 4, news: 3 } as const;
 
 const linkedRow = "group transition-colors duration-150 ease-in-out hover:border-border-default";
 const newsThumb = "relative size-[calc(64px*var(--nid-tile-scale))] shrink-0";
@@ -47,23 +58,36 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
     >
       <Overline>{t(tile.overlineKey)}</Overline>
 
-      <ul className="mt-4 flex flex-col">
+      <ul
+        // grid-cols-1 is minmax(0, 1fr): an implicit `auto` column grows to a
+        // one-line date's full width, and the ellipsis never comes (a long
+        // date pushed a row 145px past its tile).
+        className="mt-4 grid min-h-0 flex-1 grid-cols-1"
+        style={{ gridTemplateRows: `repeat(${Math.max(tile.rows.length, SLOTS[tile.kind])}, 1fr)` }}
+      >
         {tile.kind === "calendar"
-          ? tile.rows.map((row, i) => {
+          ? tile.rows.map((row) => {
               const body = (
                 <>
                   <span className="min-w-0 flex-1">
                     <span
                       className={clsx(
-                        "block font-primary text-label text-text-primary",
+                        "block truncate font-primary text-label text-text-primary",
                         row.href &&
                           "transition-colors duration-150 ease-in-out group-hover:text-accent-primary",
                       )}
+                      title={row.label}
                     >
                       {row.label}
                     </span>
-                    <span className="mt-0.5 block font-primary text-label text-text-tertiary">
-                      {row.date}
+                    {/* One line each, so four rows fit the square tile at one
+                        height: a two-line date ("Friday, 07 August 2026;
+                        Friday, 16 October 2026") made its row 20px taller than
+                        the rest and pushed the tile 6px past its column. The
+                        ellipsis is visual only; the text stays whole for a
+                        screen reader, in the tooltip, and on /study. */}
+                    <span className="mt-0.5 block truncate font-primary text-label text-text-tertiary" title={row.date}>
+                      {shortDate(row.date)}
                     </span>
                   </span>
                   {row.href && <Icon name="arrow-up-right" className={rowArrow} />}
@@ -72,11 +96,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
               return (
                 <li
                   key={row.label}
-                  className={clsx(
-                    calendarRowRule,
-                    i > 0 && rowGap,
-                    row.href && linkedRow,
-                  )}
+                  className={clsx(rowClass, row.href && linkedRow)}
                 >
                   {row.href ? (
                     <Link
@@ -91,7 +111,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
                 </li>
               );
             })
-          : tile.rows.map((row, i) => {
+          : tile.rows.map((row) => {
               const body = (
                 <>
                   {row.thumbnail ? (
@@ -103,9 +123,13 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
                     <span aria-hidden="true" className={clsx("block bg-accent-subtle", newsThumb)} />
                   )}
                   <span className="min-w-0 flex-1">
+                    {/* No `block` beside the clamp: `line-clamp-2` works by
+                        setting `display: -webkit-box`, and `.block` comes later
+                        in the stylesheet, so it wins and the clamp silently
+                        stops (a headline ran to three lines). */}
                     <span
                       className={clsx(
-                        "line-clamp-2 block font-primary text-label text-text-primary",
+                        "line-clamp-2 font-primary text-label text-text-primary",
                         row.href &&
                           "transition-colors duration-150 ease-in-out group-hover:text-accent-primary",
                       )}
@@ -113,7 +137,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
                       {t(row.headlineKey)}
                     </span>
                     <span className="mt-0.5 block font-primary text-micro text-text-tertiary">
-                      {row.date}
+                      {shortDate(row.date)}
                     </span>
                   </span>
                   {row.href && <Icon name="arrow-up-right" className={rowArrow} />}
@@ -124,7 +148,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
               return (
                 <li
                   key={row.headlineKey}
-                  className={clsx(rowRule, row.href && linkedRow, i > 0 && rowGap)}
+                  className={clsx(rowClass, row.href && linkedRow)}
                 >
                   {row.href ? (
                     <Link href={row.href} className="flex gap-3 no-underline">

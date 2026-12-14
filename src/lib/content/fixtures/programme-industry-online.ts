@@ -1,7 +1,7 @@
 // /programmes/industry-online — Industry and Online Programmes (I&OP), a Programmes
 // child (STAGE-0-NOTES §123). No board: the secondary template by its own rules.
 //
-// CMS-owned since §143 (`industry-and-online-programmes`): in LIVE the page is
+// CMS-owned since §158 (`industry-and-online-programmes`): in LIVE the page is
 // what that document sends (page-config.ts), and this file is the skeleton and
 // the FIXTURE build's content. The words are the content team's "Industry and
 // Online Programmes (I&OP)" document (read 4 Dec 2026) as written, built

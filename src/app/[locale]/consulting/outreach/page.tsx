@@ -1,5 +1,5 @@
 // Outreach Programmes — a Consulting & Entrepreneurship child on the secondary
-// template (STAGE-0-NOTES §124), CMS-owned since §143.
+// template (STAGE-0-NOTES §124), CMS-owned since §158.
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/consulting/outreach";

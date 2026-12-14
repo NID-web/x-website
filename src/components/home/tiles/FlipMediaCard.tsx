@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import clsx from "clsx";
 import { Tile } from "@/components/home/Tile";
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
+import { TileArrowRow } from "@/components/home/TileArrowRow";
 import { TileImage } from "@/components/home/TileImage";
 import { Cta } from "@/components/spine/Cta";
-import { Icon } from "@/components/spine/Icon";
 import { IconButton } from "@/components/spine/IconButton";
-import { Link } from "@/i18n/navigation";
 import type { MediaAsset } from "@/lib/content-model";
 
 // The two-faced workshop card (Figma 257:12880, variants Default / Variant3 /
@@ -28,12 +28,32 @@ import type { MediaAsset } from "@/lib/content-model";
 // that the other media cards stay server-rendered: `MediaCardTile` translates
 // and hands plain strings over the boundary rather than a `t` function.
 //
-// The swap is INSTANT — no 3D transform. The design gives three variants and no
-// motion between them, and inventing a flip here would be the one transform in
-// a codebase whose state changes are colour-only (CLAUDE.md § Icons and motion).
-// Only the arrow row's reveal is animated, and that follows PortraitTile: the
-// slot opens from nothing under `motion-safe:`, so reduced motion still gets the
-// arrows, instantly (STAGE-0-NOTES §48).
+// The card TURNS OVER when the flip control is pressed (STAGE-0-NOTES §146): it
+// rotates edge-on, the faces swap while it is edge-on and shows nothing, and it
+// rotates back to face the viewer. Only one face is ever in the DOM, so the
+// heading, the focus hand-off and the screen-reader view are what they were
+// when the swap was instant. Under reduced motion it still is instant. A
+// pointer resting on the card changes colour only; the turn answers a press,
+// so CLAUDE.md's no-transform rule for hover states is not what governs it.
+// The arrow row is TileArrowRow, shared with every linked tile (§152): the
+// slot opens from nothing under `motion-safe:`, so reduced motion still gets
+// the arrows, instantly (STAGE-0-NOTES §48).
+
+// Each half of the turn: edge-on and back. 2 × 200ms, the second half easing
+// out so the card settles rather than stops.
+const HALF_TURN_MS = 200;
+const EASE_IN = "cubic-bezier(0.4, 0, 1, 1)";
+const EASE_OUT = "cubic-bezier(0, 0, 0.2, 1)";
+
+function halfTurn(card: HTMLElement, from: number, to: number, easing: string) {
+  return card.animate(
+    [
+      { transform: `perspective(1000px) rotateY(${from}deg)` },
+      { transform: `perspective(1000px) rotateY(${to}deg)` },
+    ],
+    { duration: HALF_TURN_MS, easing, fill: "forwards" },
+  );
+}
 
 export interface FlipMediaCardProps {
   media?: MediaAsset;
@@ -70,6 +90,7 @@ export function FlipMediaCard({
   const faceId = useId();
   const flipRef = useRef<HTMLButtonElement>(null);
   const turnedByUser = useRef(false);
+  const turning = useRef(false);
 
   // Each face renders its own copy of the flip control, so turning the card
   // unmounts the button that was just pressed and focus fell to <body>. Hand
@@ -80,6 +101,43 @@ export function FlipMediaCard({
     if (turnedByUser.current) flipRef.current?.focus();
   }, [flipped]);
 
+  function turnOver() {
+    if (turning.current) return;
+    turnedByUser.current = true;
+    const tile = () => flipRef.current?.closest<HTMLElement>("[data-nid-tile]") ?? null;
+    const card = tile();
+    if (
+      !card ||
+      typeof card.animate !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setFlipped((v) => !v);
+      return;
+    }
+    turning.current = true;
+    // To the back one way, to the front the other, as a card in the hand.
+    const way = flipped ? -1 : 1;
+    // Raised while it turns: the near edge swells past the tile's box, and a
+    // later tile in the grid would otherwise paint over it.
+    card.style.zIndex = "1";
+    const away = halfTurn(card, 0, 90 * way, EASE_IN);
+    away.finished
+      .then(() => {
+        // Swap while edge-on, synchronously, so the second half starts on the
+        // new face and the old one never shows at an angle on the way back.
+        flushSync(() => setFlipped((v) => !v));
+        const turned = tile() ?? card;
+        const back = halfTurn(turned, -90 * way, 0, EASE_OUT);
+        away.cancel();
+        return back.finished.then(() => back.cancel());
+      })
+      .catch(() => {})
+      .finally(() => {
+        card.style.zIndex = "";
+        turning.current = false;
+      });
+  }
+
   const flipButton = (
     <IconButton
       ref={flipRef}
@@ -89,10 +147,7 @@ export function FlipMediaCard({
       // quaternary ramp is near-invisible on the page surface.
       tone="primary"
       label={flipped ? showCoverLabel : showDetailsLabel}
-      onClick={() => {
-        turnedByUser.current = true;
-        setFlipped((v) => !v);
-      }}
+      onClick={turnOver}
       expanded={flipped}
       controls={faceId}
     />
@@ -156,7 +211,7 @@ export function FlipMediaCard({
         {media && (
           <TileImage media={media} className="relative min-h-40 w-full flex-1" />
         )}
-        <div className="flex flex-1 flex-col justify-between">
+        <div className="flex min-h-0 flex-1 flex-col">
           {overline && (
             <div className="pt-2">
               <Overline shortRule hoverDark>
@@ -165,51 +220,33 @@ export function FlipMediaCard({
             </div>
           )}
 
-          <div className="flex w-full items-start gap-2">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary">
-                {title}
-              </TileHeading>
-              {date && (
-                <p className="font-primary text-label text-text-tertiary">{date}</p>
-              )}
-            </div>
-          </div>
-
-          {/* The arrow row's slot opens from nothing rather than being reserved:
-              the Default variant has no row at all, so reserving 32px would
-              spend it at rest and leave nothing to open. `focus-within` as well
-              as `hover`, because a keyboard reaches the flip control before any
-              pointer does — and on a touch device there is no hover at all, so
-              this is the only thing that makes the card turnable there. */}
-          <div
-            className={clsx(
-              "h-0 overflow-hidden",
-              "motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-              "group-hover/tile:h-8 group-focus-within/tile:h-8",
-            )}
-          >
-            <div
-              className={clsx(
-                "flex w-full items-center",
-                ctaHref ? "justify-between" : "justify-end",
-              )}
-            >
-              {ctaHref && (
-                <Link
-                  href={ctaHref}
-                  {...(ctaExternal ? { target: "_blank", rel: "noreferrer" } : {})}
-                  aria-label={ctaLabel}
-                  // icon/quaternary, as PortraitTile's arrow is and as the export
-                  // fills this glyph — NOT the darker icon/tertiary. The flip
-                  // control beside it is icon/primary, and the two being
-                  // different weights is the board's intent, not an oversight.
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full p-1 text-icon-quaternary no-underline transition-colors duration-150 ease-in-out hover:bg-accent-quaternary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong"
-                >
-                  <Icon name="arrow-up-right" className="size-6" />
-                </Link>
-              )}
-              {flipButton}
+          {/* The title and the arrow row are one group, centred between the
+              overline and the rule (STAGE-0-NOTES §148, §153): at rest the
+              row is closed and the title alone is centred; on hover it opens
+              and the pair is. `min-h-0` all the way down, so a group taller
+              than the room spills instead of growing the tile: a hover must
+              never resize a tile in the grid. `my-auto`, not
+              `justify-center`: auto margins stop at 0, so the spill goes
+              down into the rule's empty 6px, where it meets only the button's
+              padding, and never up against the overline. */}
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="my-auto">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary">
+                  {title}
+                </TileHeading>
+                {date && (
+                  <p className="font-primary text-label text-text-tertiary">{date}</p>
+                )}
+              </div>
+              {/* The workshop's page left, the flip control right. Every
+                  linked tile's row is this one component (§152); here the
+                  arrow is the front face's only link, so it carries the name.
+                  A keyboard reaches the flip control before any pointer does,
+                  and focus opens the row as hover does. */}
+              <TileArrowRow href={ctaHref} label={ctaLabel} external={ctaExternal}>
+                {flipButton}
+              </TileArrowRow>
             </div>
           </div>
 

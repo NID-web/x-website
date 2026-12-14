@@ -2,8 +2,8 @@ import clsx from "clsx";
 import { Tile } from "@/components/home/Tile";
 import { FlipMediaCard } from "@/components/home/tiles/FlipMediaCard";
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
-import { PHOTO_SCRIM, PHOTO_TEXT, TileImage } from "@/components/home/TileImage";
-import { Icon } from "@/components/spine/Icon";
+import { TileArrowRow } from "@/components/home/TileArrowRow";
+import { PHOTO_TEXT, PhotoScrim, TileImage } from "@/components/home/TileImage";
 import { Link } from "@/i18n/navigation";
 import type { HomeTile, Translate } from "@/lib/home-content";
 
@@ -74,7 +74,7 @@ export function MediaCardTile({
         {/* The TITLE is the link and `after:inset-0` stretches its target over
             the whole tile, so the accessible name is the place rather than an
             arrow, while the click target stays the entire card — PortraitTile
-            and ListTile's reasoning. The arrow below is decorative. */}
+            and ListTile's reasoning. The arrow below is its redundant twin. */}
         {isOverlay && tile.href ? (
           <Link
             href={tile.href}
@@ -86,18 +86,9 @@ export function MediaCardTile({
           t(tile.titleKey)
         )}
       </TileHeading>
-      {isOverlay && tile.href && (
-        // The arrow's slot opens from nothing on hover, as PortraitTile's does
-        // (STAGE-0-NOTES §48): the rest variant has no arrow, so reserving the
-        // room would spend it at rest and leave nothing to open. `focus-within`
-        // as well as `hover`, because a keyboard reaches the link first and a
-        // touch device never hovers at all.
-        <div className="h-0 overflow-hidden motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:h-8 group-focus-within/tile:h-8">
-          <Icon
-            name="arrow-up-right"
-            className="mt-1 size-6 text-icon-on-accent"
-          />
-        </div>
+      {isOverlay && (
+        // The arrow row every linked tile shares (TileArrowRow, §152).
+        <TileArrowRow href={tile.href} redundant onPhoto={Boolean(onPhoto)} />
       )}
       {tile.date && (
         <p
@@ -134,11 +125,14 @@ export function MediaCardTile({
         surface="raised"
         padding={false}
         radius={false}
-        className={isArch ? "rounded-r-arch" : undefined}
+        className={isArch ? "clip-arch-r" : undefined}
         interactive
       >
         <TileImage media={tile.media} className="absolute inset-0 h-full w-full" />
-        <div className={clsx("relative mt-auto backdrop-blur-[1px]", PHOTO_SCRIM)}>{label}</div>
+        <div className="relative mt-auto">
+          <PhotoScrim />
+          <div className="relative">{label}</div>
+        </div>
       </Tile>
     );
   }
@@ -156,7 +150,7 @@ export function MediaCardTile({
       {tile.media && (
         <TileImage media={tile.media} className="relative min-h-40 w-full flex-1" />
       )}
-      <div className="flex flex-1 flex-col justify-between">
+      <div className="flex min-h-0 flex-1 flex-col">
         {tile.overlineKey && (
           <div className="pt-2">
             <Overline shortRule hoverDark={Boolean(tile.href)}>
@@ -164,61 +158,68 @@ export function MediaCardTile({
             </Overline>
           </div>
         )}
-        <div className="flex w-full items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <TileHeading
-              level={headingLevel}
-              className={clsx(
-                "font-primary text-h5 text-text-primary",
-                tile.href &&
-                  "transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary",
-              )}
-            >
-              {/* Title is the link, `after:inset-0` makes the whole tile the
-                  target, arrow below is decorative — PortraitTile's reasoning,
-                  and the same shape FlipMediaCard's front face uses. */}
-              {tile.href ? (
-                <Link
-                  href={tile.href}
-                  className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
+        {/* The title, centred between the overline and the rule, as on the
+            workshop card (STAGE-0-NOTES §153). `justify-between` over the
+            parts put it a third of the way down (§148's finding). No arrow on
+            hover (§156): the title is the tile's link and its hover is colour
+            only, as on the portrait tiles. Where nothing hovers the arrow row
+            is open at rest under the title (§157). `min-h-0` all the way down
+            and `my-auto`: a title taller
+            than the room spills down into the rule's empty space instead of
+            growing the tile. */}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="my-auto">
+            <div className="flex w-full items-start gap-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <TileHeading
+                  level={headingLevel}
+                  className={clsx(
+                    "font-primary text-h5 text-text-primary",
+                    tile.href &&
+                      "transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary",
+                  )}
                 >
-                  {t(tile.titleKey)}
-                </Link>
-              ) : (
-                t(tile.titleKey)
+                  {/* Title is the link, `after:inset-0` makes the whole tile
+                      the target, as on the portrait tiles. */}
+                  {tile.href ? (
+                    <Link
+                      href={tile.href}
+                      className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
+                    >
+                      {t(tile.titleKey)}
+                    </Link>
+                  ) : (
+                    t(tile.titleKey)
+                  )}
+                </TileHeading>
+                {tile.date && (
+                  <p className="font-primary text-label text-text-tertiary">{tile.date}</p>
+                )}
+                {tile.bylineKey && (
+                  <p className="font-primary text-label text-text-quaternary">
+                    {t(tile.bylineKey)}
+                  </p>
+                )}
+              </div>
+              {tile.bylineAvatar && (
+                <TileImage
+                  media={tile.bylineAvatar}
+                  className="relative size-14 shrink-0 rounded-full"
+                  sizes="56px"
+                />
               )}
-            </TileHeading>
-            {tile.date && (
-              <p className="font-primary text-label text-text-tertiary">{tile.date}</p>
-            )}
-            {tile.bylineKey && (
-              <p className="font-primary text-label text-text-quaternary">
-                {t(tile.bylineKey)}
-              </p>
-            )}
+            </div>
+            <TileArrowRow href={tile.href} redundant touchOnly />
           </div>
-          {tile.bylineAvatar && (
-            <TileImage
-              media={tile.bylineAvatar}
-              className="relative size-14 shrink-0 rounded-full border border-border-strong"
-              sizes="56px"
-            />
-          )}
         </div>
-        {tile.href && (
-          // The visit arrow, left, in a slot that opens from nothing on hover —
-          // the same row FlipMediaCard's front face draws, without the flip
-          // control, since this card has no back face. icon/quaternary is the
-          // fill the export gives this glyph.
-          <div className="h-0 overflow-hidden motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:h-8 group-focus-within/tile:h-8">
-            <Icon name="arrow-up-right" className="size-6 text-icon-quaternary" />
-          </div>
-        )}
+        {/* 8px over the line, as on every card. The avatar card's was 32px,
+            which spaced the old `justify-between` layout; under a centred
+            group it is empty room that sits the group 30px nearer the
+            overline than the line (§153). */}
         <span
           aria-hidden="true"
           className={clsx(
-            "block border-b-2 border-border-subtle",
-            tile.bylineAvatar ? "h-8" : "h-2",
+            "block h-2 border-b-2 border-border-subtle",
             tile.href &&
               "transition-colors duration-150 ease-in-out group-hover/tile:border-icon-tertiary",
           )}

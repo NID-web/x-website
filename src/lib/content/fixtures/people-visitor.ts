@@ -1,7 +1,7 @@
 // /people/visitor — Visitor / President of India, a People child (STAGE-0-NOTES
 // §124). No board: the secondary template by its own rules.
 //
-// CMS-owned since §143 (`president-of-india`): in LIVE the page is what that
+// CMS-owned since §158 (`president-of-india`): in LIVE the page is what that
 // document sends (page-config.ts), its thumbnail the portrait, and this file is
 // the skeleton and the FIXTURE build's content. The words are the content team's
 // "President of India" document (read 4 Dec 2026) as written, built through the

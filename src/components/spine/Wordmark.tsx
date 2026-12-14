@@ -14,8 +14,10 @@ export type WordmarkTone = keyof typeof TONE;
 /**
  * NID bilingual wordmark.
  * - variant="full": bilingual vector mark (213×29.5834)
- * - variant="compact": mobile mark. STILL A STAND-IN — the export is the 1440
- *   desktop artboard only and carries no mobile mark.
+ * - variant="compact": the mobile mark, the logomark alone (the Foundations
+ *   file's "NID Logo", Variant=Logomark only: 46.77×36.9445, drawn at the
+ *   32 wide NID-CONTEXT §7.3 gives). The full mark's first three shapes at a
+ *   larger scale.
  */
 export function Wordmark({
   variant = "full",
@@ -23,22 +25,30 @@ export function Wordmark({
   className,
 }: {
   variant?: "full" | "compact";
-  /** Semantic colour token. Defaults per §7.3: the header draws the full mark
-   *  in icon/primary, the compact mark in accent/strong. */
+  /** Semantic colour token. Defaults to icon/primary for both marks, so the
+   *  header's logo is one colour at every width in every theme. §7.3 binds the
+   *  compact mark to accent/strong; that was changed on purpose
+   *  (STAGE-0-NOTES §144). */
   tone?: WordmarkTone;
   className?: string;
 }) {
   if (variant === "compact") {
     return (
-      <span
+      <svg
+        viewBox="0 0 46.77 36.9445"
+        role="img"
+        aria-label="National Institute of Design"
+        fill="currentColor"
         className={clsx(
-          "font-primary text-h4 font-bold leading-none tracking-tight",
-          TONE[tone ?? "accent-strong"],
+          "inline-block h-[25.2774px] w-[32px]",
+          TONE[tone ?? "icon-primary"],
           className,
         )}
       >
-        NID
-      </span>
+        <path clipRule="evenodd" fillRule="evenodd" d="M0 10.1836H22.2023V36.9445L0 10.1836Z" />
+        <path clipRule="evenodd" fillRule="evenodd" d="M29.259 10.1748H34.2957C39.2424 10.1748 46.77 14.4974 46.77 23.3435C46.77 32.5791 39.2424 36.4178 34.2957 36.4178H29.259V10.1748Z" />
+        <path d="M25.7588 9.2972C28.3649 9.2972 30.4775 7.21595 30.4775 4.6486C30.4775 2.08125 28.3649 0 25.7588 0C23.1527 0 21.04 2.08125 21.04 4.6486C21.04 7.21595 23.1527 9.2972 25.7588 9.2972Z" />
+      </svg>
     );
   }
 
