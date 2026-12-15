@@ -605,7 +605,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-tenders-current": { textTitle: "Current Tenders", linkBlocks: true },
     },
   },
-  // Three secondary pages from `static` documents, Careers' shape (§169): heroText
+  // Three secondary pages from `static` documents, Careers' shape (§181): heroText
   // the standfirst, About whole (its IMAGE block has no alt text: logged,
   // dropped), the two contacts in column 4 of About. The hero has no alt text
   // and is refused (§127). The fixtures are empty skeletons, so in LIVE every

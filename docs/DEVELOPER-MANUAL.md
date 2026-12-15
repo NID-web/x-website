@@ -573,7 +573,7 @@ A page whose only section is the person list (Staff, §99) needs no `clamp`. The
 
 ## R2 — Add a new component
 
-**Before you build:** check `src/components/spine/` and `src/components/home/parts.tsx`. `Cta`, `Icon`, `IconButton`, `Overline`, `GradientRule`, `Tile` already exist and are probably 80% of what you need.
+**Before you build:** check `src/components/spine/` and `src/components/home/parts.tsx`. `Cta`, `Icon`, `IconButton`, `Overline`, `Tile` already exist and are probably 80% of what you need.
 
 ### The template
 
@@ -722,9 +722,11 @@ case "timeline":
 | `surface` | `page` `raised` `inverse` `accent` | `raised` | `page` = flush on the page, no card. `raised` = a visible card. `inverse` = the one sanctioned dark card. `accent` = decorative bed only. |
 | `square` | `true` `false` `"tablet"` `"laptop"` `"desktop"` `"max-laptop"` `"max-tablet"` | `true` | 1:1 box. `true` = at every breakpoint, phones included. A named range = only there: `"desktop"` = ≥1280 (the alumni card, which is a square at 4 columns and natural height below), `"max-laptop"` = only below 1024. |
 | `stretch` | `true` `false` `"laptop"` | `false` | fill the row height set by square neighbours instead of setting it (the 2-wide hero, at ≥1024). Never `square` and `stretch` in the same range. |
-| `padding` | boolean | `true` | `p-6` = 24px inset. Pass `false` to sit flush on the grid column. |
+| `padding` | boolean | `true` | `p-6` = 24px inset at 4 columns, scaled with the square (§173). Pass `false` to sit flush on the grid column. |
 | `interactive` | boolean | `false` | adds the sanctioned colour-only hover |
 | `footer` | ReactNode | — | bottom-pinned slot (a CTA), pushed down with `mt-auto` |
+
+**A tile is drawn once, at 4 columns, and scaled to its square** (STAGE-0-NOTES §173). Inside a `Tile`, every `text-*` style is its 4-column size and every spacing utility (`p-*`, `gap-*`, `size-*`, `h-*`) is multiplied by `--nid-tile-scale`, so build the tile against the 1440 board and the other layouts follow. Two things don't follow on their own: a fixed `px` dimension that is content (a thumbnail, a portrait) is `size-[calc(64px*var(--nid-tile-scale))]`, with a `sizes` hint of twice the base; and a subgrid inside a tile takes `gap-gutter`, never a spacing gap, or its cells leave the page's columns.
 
 **Why `surface="page"` for most tiles:** in the design, most home tiles are flush text on the page background, not cards. `page` also skips `overflow-hidden`, which matters — a tall statement tile gets clipped otherwise (this actually happened; see the progress notes).
 
@@ -1188,8 +1190,7 @@ transition-colors duration-150 ease-in-out
 | `Tile` | `@/components/home/Tile` | the base card primitive |
 | `TileImage` | `@/components/home/TileImage` | `next/image` wrapper |
 | `PatternTile` | `@/components/home/tiles/PatternTile` | a square of one pattern field; with `cta`, a row of it above and below a centred CTA |
-| `Overline` | `@/components/home/parts` | uppercase label + gradient hairline |
-| `GradientRule` | `@/components/home/parts` | the fading hairline |
+| `Overline` | `@/components/home/parts` | uppercase label + the fading gradient rule, as tall as its capitals (§169). The rule is private to it: it takes its height from the label's font |
 | `GradientWash` | `@/components/home/parts` | diagonal gradient triangle; `shape="polygon"` is the outline behind the page title |
 | `getPage()` | `@/lib/content/getPage` | the content seam — `Promise<PageResponse \| null>` |
 | `mediaAsset()` | `@/lib/media` | the one place an image path becomes a `MediaAsset` |

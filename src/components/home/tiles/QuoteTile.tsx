@@ -24,7 +24,7 @@ export function QuoteTile({ tile, t }: { tile: QuoteTileData; t: Translate }) {
           <TileImage
             media={tile.avatar}
             className="relative size-12 shrink-0 rounded-full"
-            sizes="48px"
+            sizes="96px"
           />
         )}
         {tile.attribution.href ? (

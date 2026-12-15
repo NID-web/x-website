@@ -15,6 +15,7 @@ import { Spacer } from "@/components/spine/Spacer";
 import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
+import { getConvocationNumbers } from "@/lib/content/getConvocations";
 import { getPage } from "@/lib/content/getPage";
 import { staticMark, staticMarkProp } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
@@ -40,9 +41,9 @@ const CLAMP: Record<string, Clamp> = {
   "section-history-faculty-stalwarts": "phone-7",
 };
 
-// In LIVE the convocation slot is the CMS's 48 records as Thumb cards (STAGE-0-
-// NOTES §130), three across, Programmes' layout: two-up, the default, is 24
-// rows. TODO(designer): no board draws the records.
+// In LIVE the convocation slot is the CMS's 48 records (STAGE-0-NOTES §130), as
+// a year slideshow, oldest first (§176). They were Thumb cards three across,
+// sixteen rows of them; no board draws the records.
 const CONVOCATION = "section-history-convocation";
 
 // The four sections the boards draw an image for (4140:246860–63). The India
@@ -74,6 +75,11 @@ export default async function HistoryPage() {
   const response = await getPage(PATH);
   if (!response) notFound();
   const { page, derived, staticSlots: slots } = response;
+  // The records' numbers ("1978 • Batch 45"), each on its own record (§176).
+  const convocation = page.sections.find((s) => s.id === CONVOCATION);
+  const batches = await getConvocationNumbers(
+    convocation?.type === "cards" ? convocation.items.flatMap((item) => ("slug" in item ? [item.slug] : [])) : [],
+  );
   const t = await getTranslations("Page");
 
   return (
@@ -113,8 +119,7 @@ export default async function HistoryPage() {
                 staticSlots={slots}
                 clamp={clamp ? { seeMore: t("seeMore"), seeLess: t("seeLess"), clamp } : undefined}
                 imagePlaceholder={IMAGED.has(section.id)}
-                thumbs={section.id === CONVOCATION ? "three-up" : undefined}
-                thumbMeta={section.id === CONVOCATION ? false : undefined}
+                slideshow={section.id === CONVOCATION ? { batches } : undefined}
                 // TODO(review): designer — Charter pairs each section image with
                 // a craft tile in the rail; History's 1440 board instances none.
                 // Meant, or not yet drawn? (STAGE-0-NOTES §50 has the rail cell

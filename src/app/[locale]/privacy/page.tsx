@@ -1,4 +1,4 @@
-// Privacy Policy, a footer page, on the secondary template (STAGE-0-NOTES §169).
+// Privacy Policy, a footer page, on the secondary template (STAGE-0-NOTES §181).
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/privacy";

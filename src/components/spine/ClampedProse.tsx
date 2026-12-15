@@ -10,17 +10,33 @@ import { Icon } from "@/components/spine/Icon";
 import { Prose } from "@/components/spine/Prose";
 
 // Complete class strings, because Tailwind scans source text and never sees a
-// name that was assembled at runtime. `body` clamps, `button` hides the control
-// outside the range the clamp applies to. Every clamp is `scripting:`-gated: the
-// server HTML is clamped from the first paint where JavaScript runs, and full,
-// with no button, where it does not — a clip behind a button that cannot open
-// it hides the text from that reader for good (STAGE-0-NOTES §74).
+// name that was assembled at runtime. `body` clamps, `fade` fades its end,
+// `room` makes space under it for the button, `button` hides the control
+// outside the range the clamp applies to. Every
+// clamp is `scripting:`-gated: the server HTML is clamped from the first paint
+// where JavaScript runs, and full, with no button, where it does not — a clip
+// behind a button that cannot open it hides the text from that reader for good
+// (STAGE-0-NOTES §74).
+//
+// Each clamp is one line more than the lines it shows: the last line is the
+// fade's clear line, under "See more" (globals.css `fade-clamp`, §178). The
+// names and keys below stay the lines shown, as the boards count them.
 //   phone-7    the standfirst: clamped on phones only (4361:190044)
 //   always-9   a section body: clamped at every width. Nine lines of
 //              Body/Large/Regular at 30px is the board's 270px "Focus body".
 const CLAMP = {
-  "phone-7": { body: "scripting:max-tablet:line-clamp-[7]", button: "scripting:tablet:hidden" },
-  "always-9": { body: "scripting:line-clamp-[9]", button: "" },
+  "phone-7": {
+    body: "scripting:max-tablet:line-clamp-[8]",
+    fade: "scripting:max-tablet:fade-clamp",
+    room: "scripting:max-tablet:pb-2",
+    button: "scripting:tablet:hidden",
+  },
+  "always-9": {
+    body: "scripting:line-clamp-[10]",
+    fade: "scripting:fade-clamp",
+    room: "scripting:pb-2",
+    button: "",
+  },
 } as const;
 
 // A section body clamped at every width, by TEXT line count. Count the lines of
@@ -28,16 +44,17 @@ const CLAMP = {
 // paragraphs with a blank 30px line, this component with a 16px margin, and
 // `line-clamp` counts neither — History's 300px "Focus body" is nine lines of
 // text, not ten (STAGE-0-NOTES §55). Same constraint as above: one complete
-// class string per count, never `line-clamp-[${n}]`.
+// class string per count, never `line-clamp-[${n}]`. Keyed by the lines
+// shown; each clamps one more, the fade's clear line (above).
 const LINES = {
-  4: "scripting:line-clamp-[4]",
-  6: "scripting:line-clamp-[6]",
-  7: "scripting:line-clamp-[7]",
-  8: "scripting:line-clamp-[8]",
-  9: "scripting:line-clamp-[9]",
-  10: "scripting:line-clamp-[10]",
+  4: "scripting:line-clamp-[5]",
+  6: "scripting:line-clamp-[7]",
+  7: "scripting:line-clamp-[8]",
+  8: "scripting:line-clamp-[9]",
+  9: "scripting:line-clamp-[10]",
+  10: "scripting:line-clamp-[11]",
   // The Senate's member list, with its profile cards below (§96).
-  12: "scripting:line-clamp-[12]",
+  12: "scripting:line-clamp-[13]",
 } as const;
 
 export type ClampLines = keyof typeof LINES;
@@ -51,8 +68,9 @@ export type ClampLines = keyof typeof LINES;
 // §107). Observing the box's paragraphs instead does nothing in Chromium,
 // which clamps their boxes too: 168px, the seven clamped lines, before and
 // after a spacing change. A max-height clamp that leaves an inner box free
-// was measured and rejected: it drops line-clamp's ellipsis, and counts the
-// paragraph gaps that line-clamp does not, changing 28 pages.
+// was measured and rejected: it counts the paragraph gaps that line-clamp does
+// not, changing 28 pages. (It also dropped line-clamp's ellipsis, then a loss;
+// the fade has replaced the ellipsis since, §178.)
 const remeasures = new Set<() => void>();
 let watcher: MutationObserver | null = null;
 let frame = 0;
@@ -127,8 +145,10 @@ export function ClampedProse({
   const [clips, setClips] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
-  const { body, button } =
-    typeof clamp === "number" ? { body: LINES[clamp], button: "" } : CLAMP[clamp];
+  const { body, fade, room, button } =
+    typeof clamp === "number"
+      ? { body: LINES[clamp], fade: "scripting:fade-clamp", room: "scripting:pb-2", button: "" }
+      : CLAMP[clamp];
   useEffect(() => {
     const el = ref.current;
     if (!el || open) return;
@@ -154,16 +174,23 @@ export function ClampedProse({
     };
   }, [open]);
   const showButton = (reCollapse || !open) && (open || clips);
+  // Closed and cutting something: the text fades and the button lies on its
+  // clear last line. Copy that fits is drawn whole, unfaded, with no button.
+  const faded = !open && clips;
 
   return (
-    <>
+    // 8px of room under the box when it fades, and the button at the bottom of
+    // it: 8px under the clear line's foot, which centres its label on that
+    // line (the button is 46px on a 32px line). Room, not overflow, so the
+    // button never lies over whatever follows (§178).
+    <div className={clsx("relative", faded && room)}>
       <div
         ref={ref}
         id={id}
         // Paragraph spacing is a margin, not a flex `gap`: `line-clamp` sets
         // `display: -webkit-box`, which drops the flex layout and with it any
         // gap, so a gap-spaced stack loses its rhythm the moment it clamps.
-        className={clsx("[&>p+p]:mt-4", className, !open && body)}
+        className={clsx("[&>p+p]:mt-4", className, !open && body, faded && fade)}
       >
         <Prose text={text} />
       </div>
@@ -176,9 +203,12 @@ export function ClampedProse({
           // Hover: a pill of surface/raised behind it, the label to
           // text/primary and the glyph to icon/secondary, all colour (§160).
           // The pill's 12px of side padding is pulled back by `-ml-3`, so at
-          // rest the glyph still lines up with the prose above.
+          // rest the glyph still lines up with the prose above. Closed, it
+          // lies over the fade's clear last line (§178); open, "See less"
+          // follows the text.
           className={clsx(
-            "group -ml-3 mt-4 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:bg-surface-raised hover:text-text-primary",
+            "group -ml-3 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:bg-surface-raised hover:text-text-primary",
+            faded ? "absolute bottom-0 left-0" : "mt-4",
             button,
           )}
         >
@@ -189,6 +219,6 @@ export function ClampedProse({
           {open ? seeLess : seeMore}
         </button>
       )}
-    </>
+    </div>
   );
 }

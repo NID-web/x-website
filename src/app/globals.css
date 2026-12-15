@@ -244,9 +244,9 @@
   /* Added — Home's position statement. NID-CONTEXT.md §14 flags the desktop
      Home hero as 50px against Heading/1's 60 and says to bind Heading/1
      throughout; that guidance is overridden here on the design owner's call.
-     Kept as its own style rather than a local font-size so the responsive
-     ramp still comes from one place. Below 1024 it rejoins Heading/1's
-     values, so the scale never grows as the viewport shrinks.
+     Kept as its own style rather than a local font-size. It lives only in
+     the statement tile, so like every tile's type it is one size, 55, scaled
+     with the square at every layout (STAGE-0-NOTES §173).
 
      The panel's text size stops at 125% here. At 150% the single word
      "tomorrow." is wider than its 1-column tile at 1440 and 1024 and runs into
@@ -420,11 +420,13 @@
 
 /* The one type style that is not in the generated scale — see --text-statement
    above. Declared here, not in themes.css, which design/generate.py rewrites.
-   Four steps: 55 desktop, 50 laptop, then Heading/1's own tablet and mobile.
-   
-   The breakpoint boundaries below are hand-written, because this block is
-   hand-written. They must stay in step with GRID["minViewport"] in
-   design/generate.py — 1280 / 1024 / 668 today. */
+
+   One size at every layout, as every tile's type is (STAGE-0-NOTES §173): the
+   tile scale makes it the 4-column composition at any width. It used to step
+   55 / 50 / 40 / 32 by breakpoint. The 50 at laptop was there because the old
+   scale was 1 at the 1024 board, where 6 × 55 overflowed the 309.33 square; on
+   the 4-column column the scale there is 0.9374, and 6 lines of 55 × 0.9374
+   fill 309.33 exactly, as they fill 330 at 1440. */
 :root {
   /* 55, not Heading/1's 60 and not the 50 that §17 first recorded: the
      statement wraps to 6 lines in the 4-column column, and 6 × 55 = 330 fills
@@ -432,32 +434,6 @@
   --nid-type-home-statement-size: 55px;
   --nid-type-home-statement-lh: 55px;
   --nid-type-home-statement-tracking: -0.03em;
-}
-
-/* Laptop drops to 50 rather than carrying 55 down. The two squares want
-   different numbers: the same 330 that fills the 4-column square exactly
-   overflows the 3-column one (309.33), where it would drive row 1 and drag the
-   hero up with it. At 50 the whole laptop range squares — 309.3 / 334.7 / 368 /
-   394.3 at 1024 / 1100 / 1200 / 1279 — and desktop keeps its exact fill. */
-@media (max-width: 1279px) {
-  :root {
-    --nid-type-home-statement-size: 50px;
-    --nid-type-home-statement-lh: 50px;
-  }
-}
-
-@media (max-width: 1023px) {
-  :root {
-    --nid-type-home-statement-size: 40px;
-    --nid-type-home-statement-lh: 44px;
-  }
-}
-
-@media (max-width: 667px) {
-  :root {
-    --nid-type-home-statement-size: 32px;
-    --nid-type-home-statement-lh: 36px;
-  }
 }
 
 /* The page grid is a size container, so anything inside it can be measured
@@ -524,17 +500,25 @@
    the top of every range a tile outgrew its own text: −27% at 1023, −44% at
    667. See docs/STAGE-0-NOTES.md §24 for the measurements.
    
-   --nid-tile-scale multiplies every size and line-height in themes.css, and the
+   --nid-tile-scale multiplies every size and line-height in themes.css, the
    handful of fixed pixel dimensions inside tiles that are content rather than
-   chrome: the News thumbnails, the KMC spine pitch, the Faculty portraits and
-   their overlaps (§27). It is
-   the ratio of the rendered column track to the one this breakpoint's board was
-   drawn at, so it is exactly 1 at 1440 / 1024 / 768 / 390 and the artboards
-   render bit-identically. The bounds are asymmetric only because the ranges
-   are: a column reaches 1.77× its artboard at the top of the 1-column range but
-   never falls below 0.857× (668, where a 300px column is drawn at 350), so 0.85
-   and 1.4 both sit just outside what the grid can actually produce — the scale
-   tracks the column in BOTH directions and only the bounds are inert.
+   chrome (the News thumbnails, the KMC spine pitch, the Faculty portraits and
+   their overlaps, §27), and the spacing unit, so every padding, gap and icon
+   inside a tile, its calls to action included, scales with it.
+
+   It is the rendered column over the 4-COLUMN board's column (330), at every
+   layout, and a tile's type is the 4-column step at every layout too
+   (themes.css's [data-nid-tile] block): a tile is one composition, scaled to
+   its square (STAGE-0-NOTES §173). Until 14 Dec 2026 it was the column over
+   THIS breakpoint's board, with this breakpoint's type, so each layout
+   rendered its own board exactly; but those boards set type smaller for their
+   square at 2 and 1 columns (headings 16% and 25% under the 4-column
+   proportion), and the squares read emptier as they grew.
+
+   At 1440 the scale is exactly 1 and the 4-column board renders
+   bit-identically. The bounds sit just outside what the grid produces, so
+   they are inert: the column runs from 0.87× the board's (288 at 320) to 1.92×
+   (635 at 667, the top of the 1-column range).
 
    The floor was 1 at first, on the instinct that text should never shrink below
    its designed size. That was wrong: it left every width whose column is
@@ -543,21 +527,72 @@
    stranded 1280-1439 — the position statement is 6 lines of 55px = 330, it
    needs a 330 column, and the 4-column range below 1440 has 290-325, so row 1
    stayed 330 while every other row shrank with the grid (§26).
-   
+
    `tan(atan2(a, b))` is the sanctioned way to divide one length by another —
    calc() cannot do length ÷ length, and this is the CSS Values 4 idiom for it,
-   not a hack. */
+   not a hack.
+
+   --spacing is Tailwind's unit (4px in @theme): every p-*, gap-*, size-*,
+   h-* is a multiple of it, so re-declaring it here scales them all inside the
+   tile and nowhere else. A custom property resolves its var()s where it is
+   declared, so it takes this tile's scale and its descendants inherit the
+   result. Border widths and arbitrary px values do not follow; a px dimension
+   that is content uses calc(Npx * var(--nid-tile-scale)) instead. */
 [data-nid-tile] {
   --nid-tile-scale: clamp(
     0.85,
     tan(
       atan2(
-        calc(100cqi - (var(--nid-grid-columns) - 1) * var(--nid-grid-column-gap)),
-        var(--nid-grid-track-ref)
+        calc(
+          (100cqi - (var(--nid-grid-columns) - 1) * var(--nid-grid-column-gap)) / var(--nid-grid-columns)
+        ),
+        var(--nid-tile-column-ref)
       )
     ),
-    1.4
+    2
   );
+  --spacing: calc(4px * var(--nid-tile-scale));
+}
+
+/* The menu drawer, scaled as a tile is: drawn once at the 1440 board (400 wide,
+   STAGE-0-NOTES §34) and multiplied by the same column ratio, so at every
+   layout it is the same share of a page column and its type matches the
+   tiles' beside it (§174).
+
+   It cannot read the page grid's 100cqi: it is a fixed sibling of the header,
+   outside the grid. Its fixed root is its container instead (`@container` in
+   MainMenu), whose inline size is the viewport less any scrollbar, the width
+   the page shell spans. The column is derived from it as the grid derives it:
+   the shell capped at --nid-grid-shell-width, less two page margins and the
+   gutters. Measured equal to the page's column at 390 / 768 / 1024 / 1440.
+
+   Never wider than the screen: the min() takes the screen over the 400 board
+   where 400 × the column ratio would not fit, which is only at 1 column, where
+   the drawer is full-bleed. There the column ratio outgrew the drawer it had
+   to fit in (1.92 at 667, a 770 drawer on a 667 screen) and "Consulting &
+   Entrepreneurship" wrapped; scaled to the screen, the drawer is the 1440 one,
+   exactly, at every width. The floor is 0.75, under 0.8 at 320. */
+[data-nid-menu] {
+  --nid-tile-scale: clamp(
+    0.75,
+    min(
+      tan(
+        atan2(
+          calc(
+            (
+                min(100cqi, var(--nid-grid-shell-width)) - 2 * var(--nid-grid-page-margin) -
+                  (var(--nid-grid-columns) - 1) * var(--nid-grid-column-gap)
+              ) /
+              var(--nid-grid-columns)
+          ),
+          var(--nid-tile-column-ref)
+        )
+      ),
+      tan(atan2(100cqi, 400px))
+    ),
+    2
+  );
+  --spacing: calc(4px * var(--nid-tile-scale));
 }
 
 @utility bg-overline-rule {
@@ -586,6 +621,59 @@
   );
 }
 
+/* The feature disc's sheen (Sheen.tsx, STAGE-0-NOTES §172): one soft band of
+   light that crosses the disc the first time it is on screen.
+
+   The band is surface/page, screen-blended, not white. White read well in
+   light mode but in dark mode it was a bright stripe behind light text, and
+   the subhead dropped below legible as it passed. Screen only ever lightens,
+   and by as much as the colour it screens with is light: surface/page is
+   near-white in light mode (a clear shine) and the theme's darkest step in
+   dark (a faint, tinted lift), so one rule fits both appearances and every
+   theme with no token of its own.
+
+   It sits under the disc's content (`z-index: -1` in the disc's `isolate`
+   layer) and moves by transform, which the compositor runs without repaints.
+   This is not a hover state, so CLAUDE.md's no-transform rule for hover does
+   not apply; it is gated on reduced motion like every animation. */
+.nid-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.nid-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    110deg,
+    transparent 30%,
+    color-mix(in oklab, var(--nid-surface-page) 70%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nid-sheen[data-run]::before {
+    animation: nid-sheen 2s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both;
+  }
+}
+
+@keyframes nid-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* The arch, cut with clip-path rather than border-radius + overflow: hidden.
    Under a rounded overflow clip Chrome draws a masked backdrop-filter as if
    unmasked, so PhotoScrim's progressive blur became one hard-edged band
@@ -600,6 +688,17 @@
 }
 @utility clip-arch-r {
   clip-path: inset(0 round 0 var(--radius-arch) var(--radius-arch) 0);
+}
+
+/* "See more"'s fade (STAGE-0-NOTES §178). The clamp keeps one line more than
+   it shows: the two lines above that one fade out, and that one is clear, for
+   the button to sit on — clear enough to hide the ellipsis line-clamp draws at
+   its end. A mask, not a gradient in the page's colour laid over the text: it
+   fades to whatever is behind, in any theme or on a raised surface, and names
+   no colour (black is the mask's opacity, not a colour drawn). `lh` is the
+   box's line height, which the prose inherits. */
+@utility fade-clamp {
+  mask-image: linear-gradient(to bottom, black calc(100% - 3lh), transparent calc(100% - 1lh));
 }
 
 /* The page grid. `--nid-grid-columns` is 4/3/2/1 by breakpoint, so this one

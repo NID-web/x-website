@@ -7,6 +7,7 @@ import { StudentWorkSection } from "@/components/sections/StudentWorkSection";
 import { LinksSection } from "@/components/sections/LinksSection";
 import { NoticesSection } from "@/components/sections/NoticesSection";
 import { RailSection } from "@/components/sections/RailSection";
+import { SlideshowSection, type SlideshowOptions } from "@/components/sections/SlideshowSection";
 import { TextSection } from "@/components/sections/TextSection";
 import { GridItem } from "@/components/layout/GridItem";
 import { Spacer } from "@/components/spine/Spacer";
@@ -54,6 +55,7 @@ function SectionBlock({
   linksLayout,
   thumbs,
   thumbMeta,
+  slideshow,
   groups,
   filledLinks,
   railThreeUp,
@@ -77,6 +79,10 @@ function SectionBlock({
   /** Passed to CardsSection. */
   thumbs?: "two-up" | "three-up";
   thumbMeta?: boolean;
+  /** A cards section's items as a year slideshow, not cards (History's
+   *  convocation, STAGE-0-NOTES §176). The model has no field for it, so the
+   *  page names it, as it does `thumbs`. */
+  slideshow?: SlideshowOptions;
   /** This section's groups from `PageResponse.groupedItems`, already grouped:
    *  a cards section with groups renders as GroupedCards. */
   groups?: Array<{ label: string; sublabel?: string; items: unknown[] }>;
@@ -115,6 +121,7 @@ function SectionBlock({
     case "links":
       return <LinksSection section={section} layout={linksLayout} staticSlots={staticSlots} />;
     case "cards":
+      if (slideshow) return <SlideshowSection section={section} batches={slideshow.batches} staticSlots={staticSlots} />;
       // A discipline's student works (editorial.ts): the feature and thumbs.
       {
         const works = (section.items as unknown[]).filter(isStudentWorkCard);

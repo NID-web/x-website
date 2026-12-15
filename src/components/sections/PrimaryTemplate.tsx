@@ -95,9 +95,10 @@ export async function PrimaryTemplate({
           {/* Not PageHero: a primary page draws nothing without an asset (no
               placeholder box), and the rail and standfirst close up. */}
           {hero && (
-            // Below-intro, column 1 stays empty: with no rail to hold it, the hero
-            // would otherwise flow into column 1.
-            <GridItem span="hero" start={below ? "2-hero" : undefined} {...staticMark(slots.hero)}>
+            // Column 2 named, as PageHero does: with no rail to hold column 1
+            // (below-intro, or a page with no sub-pages) the hero would otherwise
+            // flow into it (STAGE-0-NOTES §175).
+            <GridItem span="hero" start="2-hero" {...staticMark(slots.hero)}>
               <TileImage
                 media={hero}
                 priority

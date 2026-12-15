@@ -32,7 +32,7 @@ export const PAGE_ID = {
   tenders: "page-tenders",
   privacy: "page-privacy",
   terms: "page-terms",
-  // Under Industry Connect, which has no landing page (STAGE-0-NOTES §169).
+  // Under Industry Connect, which has no landing page (STAGE-0-NOTES §181).
   industryPlacements: "page-industry-placements",
   sitemap: "page-sitemap",
   campusAhmedabad: "page-about-campuses-ahmedabad",

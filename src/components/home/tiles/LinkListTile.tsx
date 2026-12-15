@@ -23,7 +23,9 @@ export function LinkListTile({
       {tile.gradient && <GradientWash />}
       {tile.overlineKey && <Overline>{t(tile.overlineKey)}</Overline>}
       {tile.headingKey && (
-        <TileHeading level={headingLevel} className="relative font-primary text-h3 text-text-tertiary">
+        // text/primary, as KMC and Faculty Stalwarts: one treatment for the home
+        // page's section titles (STAGE-0-NOTES §171).
+        <TileHeading level={headingLevel} className="relative font-primary text-h3 text-text-primary">
           {t(tile.headingKey)}
         </TileHeading>
       )}

@@ -1,5 +1,5 @@
 // /privacy — Privacy Policy, a footer page (sitemap.json §12; STAGE-0-NOTES
-// §169). Careers' shape (§101): no parent, no band, the back link to Home.
+// §181). Careers' shape (§101): no parent, no band, the back link to Home.
 //
 // The skeleton only, with no content of its own: the title is sitemap.json's,
 // and the About slot is empty. The CMS document is the page's only source, so a
