@@ -12429,3 +12429,92 @@ Added the same day, on the front-end lead's call. It still misses six blocks whe
 which would make seven lines: only measuring in the browser could catch that, and no editor has
 sent one.
 
+## 182. Placements, Privacy Policy and Terms & Conditions from the CMS
+
+**The bug.** The footer and the header menu's Industry Connect group linked `/industry/placements`,
+`/privacy` and `/terms` (sitemap.json §10 and §12, `PATH_BY_CMS_SLUG`), but none of the three routes
+existed, so every link answered 404 in both languages. Nothing reported it: the footer is not
+route-gated, so `main`'s LIVE build log never names the three paths. The CMS publishes all three as
+`static` documents: `placements`, `privacy-policy`, `terms-and-conditions`.
+
+**What the front end does.** Each is a CMS-owned secondary page, Careers' shape (§101) brought onto
+its document the way §158 brought Industry & Online, Outreach, Visitor and Pride of NID:
+
+- **Routes** `src/app/[locale]/industry/placements`, `/privacy`, `/terms` on `SecondaryTemplate`,
+  `backFallback="/"` and `heroPlaceholder={false}`, in `BUILT_ROUTES`, `PAGE_ID`/`PATH` and
+  `FIXTURES`. There is no `/industry` landing: Placements has no parent and no band, and its back link
+  follows the visitor, else goes Home, as Careers' does. The `/hi` twins come with the `[locale]`
+  segment.
+- **`PAGE_CONFIG`**, one entry each: `intro: "heroText"`, the SPECIFIC "About" whole
+  (`textTitle: "About"`), the document's two contacts in column 4 of About (the page's contacts,
+  `SecondaryTemplate`'s placement), and `appendText` (§130), so a titled section added later shows in
+  CMS order, as does the Hindi document's "About" once it is translated (§136, §158). Whatever the
+  document does not send is not shown (§127). The hero has no alt text, so `toMediaAsset` refuses it,
+  as everywhere else, and the page closes up. About's IMAGE block has no alt text either: dropped and
+  logged, as on Careers (and `sectionImages` is off).
+- **The fixtures are skeletons with no content** (`industry-placements.ts`, `privacy.ts`, `terms.ts`):
+  sitemap.json's title and an empty "About" slot, no standfirst, hero, contacts or `publishedAt`. That
+  is §142's skeleton without its snapshot standfirst, and a CMS-added lab's empty page (§104). No prose
+  is written for these pages, so nothing we write can stand in for the CMS: a FIXTURE build draws the
+  title and the back link only (the empty section is not rendered), and in LIVE every word is the
+  document's. Since the fixtures have no content, `cms-only.ts` has nothing to remove: REMOVED is
+  unchanged.
+- **Static hrefs corrected to sitemap.json's paths.** `footer-content.ts` (the FIXTURE footer):
+  `/placements` → `/industry/placements`, `/privacy-policy` → `/privacy`. `nav-content.ts` (the FIXTURE
+  menu's Industry Connect): `/placements` → `/industry/placements`. The LIVE chrome already had the
+  right paths from `PATH_BY_CMS_SLUG`.
+
+**Not done: four more FIXTURE footer hrefs 404.** `footer-content.ts` still has
+`/integrated-design-services`, `/young-designers`, `/pm-vidyalaxmi` and `/right-to-information`;
+sitemap.json's are `/consulting/ids`, `/study/young-designers`, `/study/pm-vidyalaxmi` and
+`/regulatory/rti`. Only the FIXTURE footer has them: the LIVE footer is the CMS's, and right. Outside
+this change's scope.
+
+### What the documents send (15 Dec 2026)
+
+The English and Hindi documents are identical (nothing is translated yet).
+
+| Page | Standfirst (heroText) | About (one TEXT block) | Contacts |
+|---|---|---|---|
+| Placements | "NID graduates are recruited by leading design studios, corporations, and startups across India and abroad." | "The Placement Cell supports graduating students through portfolio reviews, recruiter outreach, and on-campus placement drives." | placements@nid.edu, +91 79 2662 9520 |
+| Privacy Policy | "How NID collects, uses, and protects your personal information." | "This policy describes what personal information NID collects through this website, how it is used, and how it is protected." | privacy@nid.edu, +91 79 2662 9500 |
+| Terms & Conditions | "Terms of use for the NID website." | "These terms govern use of the NID website. By accessing this site, you agree to these terms." | webmaster@nid.edu, +91 79 2662 9500 |
+
+None sends `facts`, an SEO title or an SEO description (the metadata falls back to the title and
+standfirst). Each sends a hero, a thumbnail and an About IMAGE block, all without alt text; the files
+serve (200), unlike Careers' (CR5).
+
+### Backend asks
+
+- **PL1** The three heroes (`placements-hero.jpg`, `privacy-policy-hero.jpg`,
+  `terms-and-conditions-hero.jpg`) need alt text. Until then each page has no hero. The thumbnails and
+  the About IMAGE blocks have none either.
+- **PL2** Privacy Policy and Terms & Conditions are a one-line placeholder each, a summary and not a
+  policy or terms of use. The site shows them as sent. A government site's privacy policy and terms
+  need the real text (nid.edu's, or the legal team's) before launch.
+
+### Verification (15 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean (`lint-routes`: 63 routes). Builds in scratch copies, Hindi
+on, against the CMS of the hour, `main` (`65954ea`) built LIVE the same hour:
+
+- **LIVE**: exit 0; every `[locale]` route `●`/`○`, the one `ƒ` `/api/revalidate`; the three new routes
+  `●` in both languages. PAGES 372 → 378, DOCUMENTS 520 → 526 (the three documents, in each
+  language), GATE 97 links unchanged (pages 182 → 185), NAV 226 on 179 pages → 229 on 182 (the three
+  back links), REMOVED 50 on 23 and STATIC 45 on 23 unchanged. No `[routes]` line names any of the
+  three. The pages' lines (English; Hindi is the same):
+  `/industry/placements: api=title,intro(heroText),keyInfo←facts(0),contacts(2 contacts),seo,
+  publishedAt,section:about · static=hero(media rejected: no altText),backNav · section:about: dropped
+  1 IMAGE block · unused api sections: none`, and the same for `/privacy` and `/terms`.
+- Under `next start`: on `/en`, `/en/careers`, `/en/sitemap` and their `/hi` twins the footer links
+  `/{locale}/industry/placements`, `/{locale}/privacy` and `/{locale}/terms`; the header menu's
+  Industry Connect carries Placements → `/industry/placements` (the panel renders on the client).
+  All six pages answer 200 with one `<h1>` (the CMS title), the standfirst, About and the two
+  contacts, no image. The old `/placements` and `/privacy-policy` answer 404 and nothing links them.
+  The Sitemap (§106) gains an "Industry Connect" section with the one row Placements (from
+  `MENU_SECTIONS`; Shifting Paradigms is already under Events), and Quick Links gains Privacy Policy
+  and Terms & Conditions (from the footer). Its contacts still close the last section.
+- **FIXTURE** (`npm run verify:a11y`, Hindi on): every `[locale]` route `●`/`○`, the three new routes
+  `●` in both languages; no `[routes]` line names them; the FIXTURE footer links
+  `/en/industry/placements` and `/en/privacy`. `verify:a11y`: 27 passed, 0 failed (one `<h1>` on
+  each of 197 pages, no skipped heading level, one contentinfo on 194, no clamp hiding a line).

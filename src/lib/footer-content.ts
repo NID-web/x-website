@@ -50,7 +50,7 @@ export const FOOTER: FooterContent = {
   primaryLinks: [
     { labelKey: "careers", href: "/careers" },
     { labelKey: "ids", href: "/integrated-design-services" },
-    { labelKey: "placements", href: "/placements" },
+    { labelKey: "placements", href: "/industry/placements" },
     { labelKey: "youngDesigners", href: "/young-designers" },
     { labelKey: "alumniReg", href: "/people/alumni" },
     { labelKey: "tenders", href: "/tenders" },
@@ -58,7 +58,7 @@ export const FOOTER: FooterContent = {
   ],
   secondaryLinks: [
     { labelKey: "rti", href: "/right-to-information" },
-    { labelKey: "privacy", href: "/privacy-policy" },
+    { labelKey: "privacy", href: "/privacy" },
     { labelKey: "terms", href: "/terms" },
     { labelKey: "sitemap", href: "/sitemap" },
   ],

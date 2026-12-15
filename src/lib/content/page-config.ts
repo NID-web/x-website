@@ -605,6 +605,32 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-tenders-current": { textTitle: "Current Tenders", linkBlocks: true },
     },
   },
+  // Three secondary pages from `static` documents, Careers' shape (§182): heroText
+  // the standfirst, About whole (its IMAGE block has no alt text: logged,
+  // dropped), the two contacts in column 4 of About. The hero has no alt text
+  // and is refused (§127). The fixtures are empty skeletons, so in LIVE every
+  // word is the document's; appendText shows a titled section the CMS adds
+  // later, in CMS order, and the Hindi document's translated "About" (§136).
+  // TODO(review): backend — PL1 (hero alt text), PL2 (Privacy and Terms are a
+  // one-line placeholder each).
+  "/industry/placements": {
+    slug: "placements",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-placements-about": { textTitle: "About" } },
+  },
+  "/privacy": {
+    slug: "privacy-policy",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-privacy-about": { textTitle: "About" } },
+  },
+  "/terms": {
+    slug: "terms-and-conditions",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-terms-about": { textTitle: "About" } },
+  },
   // A footer page whose list is generated (§106): heroText the standfirst, the
   // contacts the CMS's. "About" says what heroText says and has no slot: unused,
   // logged, its IMAGE (no alt text) with it. The sections are getSitemap.ts's.
