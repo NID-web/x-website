@@ -1,7 +1,7 @@
 // /programmes/bdes/animation-film-design — the discipline board's demo (1440
-// only). Copy is the board's, verbatim: the whole page in FIXTURE builds, and in
-// LIVE only its Resources (getDiscipline.ts). It is a demo, never a template for
-// the other 26 disciplines.
+// only). Copy is the board's, verbatim: the whole page in FIXTURE builds, and
+// nothing in LIVE, where the record is the page (getDiscipline.ts, §183). It is
+// a demo, never a template for the other disciplines.
 //
 // Photos: the hero is the CMS's animation-bdes-hero-1 and Ajay Kumar Tiwari's
 // portrait the CMS's (both the board's own files, pixel-identical); Kaushik
@@ -41,12 +41,6 @@ function work(
     work: true,
   };
 }
-
-export const DEMO_RESOURCES: NonNullable<DisciplineSource["resources"]> = {
-  subtitle: "The Animation Film Lab",
-  body: "The Animation Film Design Lab at NID Ahmedabad is a vibrant hub where students, faculty, and industry professionals create animation films, graphic novels, and illustrated books. Equipped with Wacom Cintiqs and HP workstations, it supports 3D, hand-drawn, experimental, and stop-motion animation, backed by two full-time staff.",
-  image: mediaAsset(`${DIR}/lab-workstations.png`, "Students at computer workstations in the Animation Film Design Lab.", 1264, 620),
-};
 
 export const DEMO_DISCIPLINE: DisciplineSource = {
   slug: "animation-film-design-bdes",
@@ -88,7 +82,16 @@ export const DEMO_DISCIPLINE: DisciplineSource = {
       email: "dhiman_s@nid.edu",
     },
   ],
-  resources: DEMO_RESOURCES,
+  resourcesTitle: "Resources",
+  // The board's lab, under its own sub-title; the slug links the lab's page.
+  resources: [
+    {
+      slug: "animation-film-design-lab",
+      title: "The Animation Film Lab",
+      body: "The Animation Film Design Lab at NID Ahmedabad is a vibrant hub where students, faculty, and industry professionals create animation films, graphic novels, and illustrated books. Equipped with Wacom Cintiqs and HP workstations, it supports 3D, hand-drawn, experimental, and stop-motion animation, backed by two full-time staff.",
+      image: mediaAsset(`${DIR}/lab-workstations.png`, "Students at computer workstations in the Animation Film Design Lab.", 1264, 620),
+    },
+  ],
   studentWork: {
     prose:
       "Animation Film Design graduates thrive in production houses, TV channels, independent studios, digital gaming, UI/UX, and e-learning. Many NID Animation alumni run successful studios and contribute significantly to the Indian Animation Industry.",

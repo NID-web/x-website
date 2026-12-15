@@ -3666,7 +3666,8 @@ the same `DisciplineSource`:
   `studentWorkDescription` was the feature's description; since §180 it is the section's prose.
   `StudentWorkSection` is new: NewsCard's feature is news-specific.
 - **Resources**: no record ties a lab to a discipline (twenty lab records exist), so on no page
-  but the demo, which carries the board's as a LIVE supplement. TextSection's `split` layout,
+  but the demo, which carries the board's as a LIVE supplement. (Superseded by §183: twelve records
+  list their labs, and the demo's is FIXTURE only.) TextSection's `split` layout,
   with the section's `subtitle` (editorial.ts, like the pull quote).
 - **Social links**: not built — no URL exists in the CMS or on the board.
 - **Siblings**: the programme's other disciplines in its card order, through the gate.
@@ -9137,10 +9138,10 @@ stays, marked `structure`, counted under NAV.
 | Home news tile; chrome: menu, footer links, contacts, social, collaborations | the static modules | **A**: an empty unit is not drawn, heading and all; its grid cell stays |
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
-| `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
+| `/programmes/resources` (title, intro, group headings); the archive title (an interface label since §185) | static modules | **B** |
 | 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
-| Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
+| Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
 | A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
 | Back links, sibling bands, sub-page rails, the sitemap's generated sections | sitemap / nav-content | **C** (unchanged) |
@@ -9184,10 +9185,11 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/consulting/ndbi`, `/kmc/e-resources` (`/kmc` was here
+- Fixture-only pages: `/programmes/ctl`, `/kmc/e-resources` (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158).
-- `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
+  `/people/visitor` until §158; `/consulting/ndbi` until §184).
+- `/programmes/resources`: title, intro, the five group headings. (`/about/news-events/archive`'s
+  title was here until §185: it is an interface label.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
@@ -9196,7 +9198,7 @@ Each is static in LIVE and marked, a backend ask, not an exception:
 - Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
-- Director's Message pull quotes (two). The AFD demo Resources section.
+- Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
 - The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
@@ -12518,3 +12520,155 @@ on, against the CMS of the hour, `main` (`65954ea`) built LIVE the same hour:
   `●` in both languages; no `[routes]` line names them; the FIXTURE footer links
   `/en/industry/placements` and `/en/privacy`. `verify:a11y`: 27 passed, 0 failed (one `<h1>` on
   each of 197 pages, no skipped heading level, one contentinfo on 194, no clamp hiding a line).
+
+## 183. A discipline's Resources from the CMS
+
+**Supersedes §72's Resources bullet** ("no record ties a lab to a discipline … on no page but the
+demo"). Since mid-December 12 of the 31 discipline records send a STRUCTURED section of
+`lab_and_facilities` cards, CURATED, titled "Resources" (read 15 Dec 2026):
+animation-film-design (B.Des, M.Des), apparel-design-mdes, ceramic-glass-design (B.Des, M.Des),
+exhibition-design-bdes, film-and-video-communication (B.Des, M.Des),
+lifestyle-accessory-design-mdes, textile-design (B.Des, M.Des: two labs each, Weaving, then
+Dyeing and Printing) and toy-game-design-mdes. The other 19 send a SPECIFIC "Resources" holding
+one TEXT block, "Content need to be provided or added by NID", and an IMAGE block with no file.
+
+**What the page does** (`getDiscipline.ts`):
+
+- The section is found by `structuredContentType.key === "lab_and_facilities"`, never by its title.
+  The labs keep the record's order. The SPECIFIC placeholder is not read, as before, and is now
+  logged with every other section the page does not read:
+  `unused sections: "Resources" (SPECIFIC), "Social Links" (SPECIFIC)`.
+- **One split section per lab** (TextSection's `split`, the board's layout): the lab's card `title`
+  as the sub-title, linked to its lab page; its `heroText` as the prose; its `thumbnail` through
+  `toMediaAsset` as the photo. The section title is the CMS's own ("Resources", untranslated in the
+  Hindi documents today), on the first lab only; a second lab follows in the same layout with
+  column 1 empty. Section ids are `section-discipline-resources-<lab slug>`.
+- **`split` names several sections.** It was one section id on SecondaryTemplate; it is now a
+  `ReadonlySet<string>` like `twoUpLinks`, and the discipline routes pass `splitSections(response)`
+  (the lab sections the page built). `DisciplineSource.resources` is a list (`DisciplineLab[]`)
+  beside `resourcesTitle`. The sub-title link is `subtitleHref` beside `subtitle` on
+  `EditorialSection`: a colour change on hover (`text-tertiary` → `text-primary`, 150ms), no
+  underline, no arrow.
+- **The prose is the card's `heroText`, as sent.** It is the lab document's auto-excerpt (§104,
+  RS4): cut at about 280 characters and ending "…" on eight of the nine labs; FVC's 116 characters
+  are whole. The link leads to the full text.
+- **Links only to labs that build.** `getDiscipline` awaits `labIndex()` (with `disciplineIndex` and
+  `facultyIndex`) before the route gate runs, and the link is `builtHref(labPath(slug))`. A lab
+  `labIndex()` does not build (`WITHHELD_LABS`, or one missing from the list) is not shown at all,
+  logged `lab <slug> not shown (no lab page)`; so is a card with neither text nor photo. All nine
+  labs the records name build today.
+- **The demo's Resources is FIXTURE only.** `DEMO_RESOURCES` is gone: the demo fixture carries one
+  lab in the same shape (the board's "The Animation Film Lab", linked to
+  `animation-film-design-lab`) and is used only when no record arrived. In LIVE, Animation Film
+  Design (B.Des) is its record, whole: no `section:section-discipline-resources` static slot, one
+  content box fewer. The `Discipline.resources` UI string is gone from both message files (the
+  title is the CMS's, or the fixture's in FIXTURE). Off §127's "Waiting for a CMS source".
+- The `[cms]` line gains `labs N`; ` + demo Resources` is gone.
+
+Nothing else on the page changes: Overview, Faculty, Student Work and the band are as §72/§180.
+The headings gain one `<h3>` per lab under the Resources `<h2>`. Verification: §185.
+
+## 184. NDBI from the CMS
+
+`/consulting/ndbi` was fixture-only (§124): every box static and marked (title, standfirst, About),
+on §127's "Waiting for a CMS source". The CMS now publishes it as a `static` document under a
+**temporary slug**, `yet-to-confirm-national-design-business-incubator` (read 15 Dec 2026): title
+"National Design Business Incubator", one SPECIFIC "About" of three TEXT blocks and one IMAGE block,
+no heroText, no contacts, no `facts`, no SEO, one hero. The Hindi document translates the title and
+the three blocks; the section title stays "About".
+
+- **`PATH_BY_CMS_SLUG`** maps the slug to `/consulting/ndbi`, and a **`PAGE_CONFIG`** entry makes the
+  page CMS-owned, Industry & Online's shape (§158): `appendText: true`,
+  `sections: { "section-ndbi-about": { textTitle: "About", afterIntro: true } }`. Block 1 is the
+  standfirst, blocks 2–3 About's body. No `siblingBandFrom`: the band stays the fixture's
+  Consulting band (marked, NAV), a later task. Slugs cannot be edited in the CMS, so when NID
+  publishes the record under a final slug, both places change (the comment on each says so).
+- **The hero is the CMS's placeholder** ("Image needed to be added by NID", 1600px wide, alt text
+  the same words). It stays in the CMS on purpose, to mark that NID must replace it, and shows as
+  sent (§131); nothing refuses it in code. The route already passes `heroPlaceholder={false}`, so
+  the day the document sends no hero the page closes up. About's IMAGE block is the same placeholder:
+  dropped and logged (`sectionImages` is off), as on Careers and Placements.
+- **What LIVE no longer shows:** the fixture's SEO title ("National Design Business Incubator |
+  National Institute of Design"; `removed in LIVE — SEO title`, the metadata falls back to the CMS
+  title and standfirst). The words are the fixture's, block for block.
+- **The header menu** (LIVE, the CMS's) now lists NDBI under Consulting & Entrepreneurship, after
+  Integrated Design Services and Outreach Programmes: the CMS's menu item had been dropped for want
+  of a route for its slug.
+- The comments in `consulting-ndbi.ts` and the route's `page.tsx` no longer say fixture-only; the
+  fixture's "About is our title" TODO is gone (the CMS's section is titled "About").
+
+The `[cms]` line (English): `/consulting/ndbi: api=title,hero,intro,keyInfo←facts(0),publishedAt,
+section:about(after the standfirst) · static=contacts(api empty),seo(no metaTitle or
+metaDescription),backNav,siblingBand · section:about: dropped 1 IMAGE block · unused api sections:
+none`. Verification: §185.
+
+## 185. The archive's title is an interface label
+
+`/about/news-events/archive` has no CMS document (§66, getArchive.ts): its rows are the three list
+endpoints' items grouped by year, and its title names that generated list, as the Sitemap's
+headings name theirs. It was marked static (`title: "fixture"`) and sat on §127's "Waiting for a
+CMS source", a dot that no CMS work could ever clear.
+
+- **"News & Events Archive" and the page's SEO description move to `messages/*.json`**, a new
+  `Archive` namespace (`title`, `seoDescription`), the same keys in both files. `getArchive.ts` reads
+  them with `getTranslations("Archive")` in both FIXTURE and LIVE; the fixture's `title` is empty and
+  its `seoDescription` gone, with a comment saying where they live.
+- **Hindi (a draft, for NID to check):** title "समाचार एवं आयोजन संग्रह"; description "राष्ट्रीय
+  डिज़ाइन संस्थान के सभी समाचार, आयोजन और कार्यशालाएँ, वर्षवार।". "समाचार एवं आयोजन" is the wording
+  hi.json already uses for News & Events ("सभी समाचार एवं आयोजन"); "संग्रह" (collection) for archive.
+- **The title slot is no longer recorded** (`title: "fixture"` dropped from `staticSlotsOf`). It is
+  not re-marked as `structure`: that would still draw a dot. The back link and the band stay marked
+  (NAV), a later task. The `[cms]` line reads `static=backNav,siblingBand`.
+- `nav-content.ts`'s route title "News & Events Archive" (the back link and band label other pages
+  show for this route) is unchanged: it is navigation, counted under NAV.
+
+### Verification (15 Dec 2026, §183–§185 together)
+
+`npx tsc --noEmit` and `npm run lint` clean (`lint-messages`: 165 keys in both files;
+`lint-notes`: 185 sections). LIVE builds in a git worktree of this branch, Hindi on, against the
+CMS of the hour; `origin/main` (`e206c10`) built LIVE the same hour as the baseline. One LIVE
+attempt failed on a CMS timeout (`ahmedabad-campus?lang=hi`, no response in 10s, 3 attempts),
+as §65 requires; the CMS answered in 1–2s a minute later and the rebuild passed.
+
+| | `origin/main` | this branch |
+|---|---|---|
+| exit, routes | 0; every `[locale]` route `●`/`○` | 0; every `[locale]` route `●`/`○`, the one `ƒ` `/api/revalidate` |
+| PAGES | 378 | 378 |
+| DOCUMENTS | 626 | 628 (the NDBI document, in each language) |
+| STATIC | 44 content boxes on 23 pages | **39 on 20** |
+| NAV | 228 on 182 pages | 229 on 182 |
+| REMOVED | 54 units on 23 pages | 51 on 24 |
+| GATE | 97 links across 185 pages | 97 across 185 |
+
+STATIC loses exactly the five boxes: Animation Film Design's `section:section-discipline-resources`,
+NDBI's `title`, `intro` and `section:section-ndbi-about`, and the archive's `title`; three pages
+leave the list. The baseline's 23 pages (one more than the 22 expected) include `/programmes/bdes`'s
+`railLinks`, which this change does not touch. **NAV +1 and REMOVED −3 are the CMS, not this
+change:** between the two builds the editors published Life at NID's six sections (its REMOVED went
+from the six sections to two Hostel links, and its Hostel column became a `structure` box). NDBI
+adds one REMOVED unit (its fixture SEO title) and one page.
+
+The discipline `[cms]` lines: 12 pages `labs 1` or `labs 2` (the two Textile Design pages), 15
+`labs 0`; none logs a lab not shown or a photo dropped. Graphic Design (M.Des): `labs 0 · unused
+sections: "Resources" (SPECIFIC), "Social Links" (SPECIFIC)`. The header menu (LIVE) no longer drops
+the NDBI item.
+
+**Markers on** (`NEXT_PUBLIC_STATIC_MARKERS=on`, a second LIVE build with the same counts, under
+`next start` on a scratch port; Playwright, a fresh page per URL, at 1440, 1024, 768 and 390, `/en` and `/hi`): every page
+answers 200 with one `<h1>`, one contentinfo and no horizontal overflow.
+
+- Animation Film Design (B.Des): Resources is the CMS lab ("Animation Film Design Lab", its excerpt
+  ending "…", its photograph); no dot on it. The sub-title links
+  `/{locale}/programmes/resources/animation-film-design-lab` (200), and a click opens that page.
+  The only dot is the back link.
+- Textile Design (M.Des): one "Resources" `<h2>`, then Weaving Labs and Dyeing and Printing, each an
+  `<h3>` link (both 200), text beside the photo at 1440 and stacked at 390.
+- Graphic Design (M.Des): no Resources section, no "Content need to be provided" text.
+- NDBI: the CMS title (Hindi: "राष्ट्रीय डिज़ाइन व्यवसाय संवर्धन केंद्र (एनडीबीआई)"), the placeholder
+  hero, standfirst, About; dots on the back link and the Consulting band only.
+- Archive: no dot on the title ("समाचार एवं आयोजन संग्रह" on `/hi`); dots on the back link and band.
+
+`npm run verify:a11y` (its own FIXTURE build, Hindi on; every `[locale]` route `●`/`○`): 27 passed,
+0 failed: one `<h1>` on each of 197 pages, no heading skips a level (the demo's Resources `<h2>`
+over its lab `<h3>`, linked to `animation-film-design-lab`), one contentinfo on 194, no clamp
+hiding a line.

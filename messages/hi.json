@@ -135,7 +135,6 @@
   "Discipline": {
     "overview": "अवलोकन",
     "faculty": "संकाय सदस्य",
-    "resources": "संसाधन",
     "studentWork": "छात्रों के कार्य",
     "programme": {
       "bdes": "बैचलर ऑफ डिज़ाइन (बी.डेस.)",
@@ -154,6 +153,10 @@
     "abstractSubmission": "सार प्रस्तुति",
     "selectionAnnouncement": "चयन की घोषणाएँ",
     "symposium": "संगोष्ठी"
+  },
+  "Archive": {
+    "title": "समाचार एवं आयोजन संग्रह",
+    "seoDescription": "राष्ट्रीय डिज़ाइन संस्थान के सभी समाचार, आयोजन और कार्यशालाएँ, वर्षवार।"
   },
   "Cards": {
     "latest": "नवीनतम"

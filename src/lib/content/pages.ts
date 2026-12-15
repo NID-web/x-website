@@ -284,6 +284,9 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "integrated-design-services": "/consulting/ids",
   "continuing-education-programme": "/consulting/continuing-education",
   "outreach-programmes": "/consulting/outreach",
+  // A temporary slug (§184). Slugs cannot be edited in the CMS, so when NID
+  // publishes a replacement record, change its slug here and in page-config.ts.
+  "yet-to-confirm-national-design-business-incubator": "/consulting/ndbi",
   "consulting-and-entrepreneurship": "/consulting",
   placements: "/industry/placements",
   tenders: "/tenders",

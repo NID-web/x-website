@@ -8,7 +8,7 @@ import type { Discipline, MediaAsset, Page, Section, UUID } from "@/lib/content-
  * name is the field the backend is asked for; delete this type the day
  * `Section` carries it.
  */
-export type EditorialSection = Section & { pullQuote?: string; subtitle?: string };
+export type EditorialSection = Section & { pullQuote?: string; subtitle?: string; subtitleHref?: string };
 
 export function pullQuoteOf(section: Section): string | undefined {
   return (section as EditorialSection).pullQuote;
@@ -47,9 +47,11 @@ export function isDisciplineCard(item: unknown): item is DisciplineCard {
 }
 
 /** A section's sub-title above its body — the discipline board's Resources ("The
- *  Animation Film Lab"). Front-end only, like the pull quote. */
-export function subtitleOf(section: Section): string | undefined {
-  return (section as EditorialSection).subtitle;
+ *  Animation Film Lab") — and the page it links, a lab's. Front-end only, like
+ *  the pull quote. */
+export function subtitleOf(section: Section): { text: string; href?: string } | undefined {
+  const { subtitle, subtitleHref } = section as EditorialSection;
+  return subtitle ? { text: subtitle, ...(subtitleHref ? { href: subtitleHref } : {}) } : undefined;
 }
 
 /**

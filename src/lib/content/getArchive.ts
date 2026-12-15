@@ -11,6 +11,7 @@
 // the day it exists with no component change. The ask: an archive document
 // whose section is DYNAMIC with a year grouping (GroupBy has no "year"; "month"
 // is the mosaic's), or a grouped endpoint.
+import { getTranslations } from "next-intl/server";
 import type { Link, Page, PageResponse } from "@/lib/content-model";
 import { logDetail, report } from "@/lib/api/build-mode";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
@@ -94,7 +95,7 @@ function groupByYear(rows: Page[]): ArchiveGroup[] {
 // them out?
 async function loadArchive(): Promise<ArchiveResponse> {
   // publishedIndex(): the archive's links skip unpublished pages (§127).
-  const [feed, listed] = await Promise.all([articleFeed(), listedItems(), publishedIndex()]);
+  const [feed, listed, , t] = await Promise.all([articleFeed(), listedItems(), publishedIndex(), getTranslations("Archive")]);
   const live = listed.ok;
 
   const noDate: string[] = [];
@@ -167,6 +168,10 @@ async function loadArchive(): Promise<ArchiveResponse> {
   const response: PageResponse = {
     page: {
       ...fixture.page,
+      // Interface labels (messages `Archive`): the page has no CMS document and
+      // its title names the generated list, as the Sitemap's headings do (§185).
+      title: t("title"),
+      seoDescription: t("seoDescription"),
       sections: fixture.page.sections.map((s) =>
         s.id === ARCHIVE_SECTION && s.type === "cards" ? { ...s, items: rows } : s,
       ),
@@ -193,7 +198,7 @@ async function loadArchive(): Promise<ArchiveResponse> {
       ` · dropped: ${live ? `calendar ${listed.calendar}, ` : ""}no article page ${noPage.length}, same story ${duplicate.length}${duplicate.length ? ` (${duplicate.join(", ")})` : ""}, no publishedAt ${noDate.length}` +
       (noDate.length ? ` (${noDate.join(", ")})` : "") +
       (live ? ` · thumb none ${thumbs.none}, thumb missing ${missing.length}${reject}` : "") +
-      ` · static=title,backNav,siblingBand · fixture=${live ? "none" : "all rows"}` +
+      ` · static=backNav,siblingBand · fixture=${live ? "none" : "all rows"}` +
       ` · ${auditSummary(gated.audit)}`,
   );
   report({ t: "archive", rows: rows.length, years: groups.map((g) => g.label), noPage: noPage.length, noDate: noDate.length, live });
@@ -203,7 +208,7 @@ async function loadArchive(): Promise<ArchiveResponse> {
     ...gated.response,
     groupedItems: { [ARCHIVE_SECTION]: groups },
     siblingBandParent: ABOUT_BAND_PARENT,
-    staticSlots: staticSlotsOf(PATH, { title: "fixture", "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" }, gated.response),
+    staticSlots: staticSlotsOf(PATH, { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" }, gated.response),
   };
 }
 

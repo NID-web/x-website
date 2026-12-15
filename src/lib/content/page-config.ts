@@ -488,6 +488,18 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-outreach-areas": { textTitle: "Design Intervention Areas" },
     },
   },
+  // A Consulting child from a `static` document (§184), Industry & Online's
+  // shape: no heroText, so "About" block 1 is the standfirst and blocks 2–3
+  // About's body. The hero is the CMS's placeholder ("Image needed to be added
+  // by NID"), shown as sent (§131) for the editors to replace. No band from
+  // the menu yet: the fixture's Consulting band stays.
+  // The slug is temporary and cannot be edited in the CMS: a replacement
+  // record means changing it here and in pages.ts's PATH_BY_CMS_SLUG.
+  "/consulting/ndbi": {
+    slug: "yet-to-confirm-national-design-business-incubator",
+    appendText: true,
+    sections: { "section-ndbi-about": { textTitle: "About", afterIntro: true } },
+  },
   // The sixth primary page (STAGE-0-NOTES §81): no sections on the board. The
   // standfirst is "About", claimed BY TITLE: it and "Overview" tie at orderIndex
   // 1, so "the first section" would be whichever the API sent first. "Explore"

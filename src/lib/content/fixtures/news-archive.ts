@@ -74,7 +74,10 @@ export const NEWS_ARCHIVE: Omit<PageResponse, "groupedItems"> & {
 } = {
   page: {
     id: PAGE_ID.newsArchive,
-    title: "News & Events Archive",
+    // An interface label, not CMS content: the page names a generated list, as
+    // the Sitemap's headings do. getArchive.ts sets it, and the SEO
+    // description, from messages (`Archive`, §185).
+    title: "",
     slug: "archive",
     parent: PAGE_ID.newsEvents,
     template: "secondary",
@@ -95,8 +98,6 @@ export const NEWS_ARCHIVE: Omit<PageResponse, "groupedItems"> & {
       },
     ],
     contacts: [],
-    seoDescription:
-      "Every news item, event and workshop from the National Institute of Design, by year.",
     publishedAt: "2026-07-23T00:00:00+05:30",
   },
   derived: { menuTree: [], breadcrumb: [], backNav: null, subPageLinks: [], siblingBand: [] },

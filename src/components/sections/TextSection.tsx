@@ -6,6 +6,7 @@ import { ImagePlaceholder } from "@/components/spine/ImagePlaceholder";
 import { Cta } from "@/components/spine/Cta";
 import { Prose } from "@/components/spine/Prose";
 import { Title } from "@/components/spine/Title";
+import { Link } from "@/i18n/navigation";
 import {
   ContactList,
   LinkStack,
@@ -62,7 +63,7 @@ export function TextSection({
   filledLinks?: boolean;
   /** Sub-title and prose in column 2, the photo beside them in columns 3–4
    *  (column 3 at three columns; stacked below that) — the discipline board's
-   *  Resources (STAGE-0-NOTES §72). */
+   *  Resources, one lab a section (STAGE-0-NOTES §72, §183). */
   split?: boolean;
   /** Place the links column by the utility rule (GridItem's `flow-utility`)
    *  rather than the next free cell — the primary template's sections, where
@@ -86,7 +87,20 @@ export function TextSection({
       <>
         {section.title && <Title variant="section" staticMark={staticMark(sectionMark ?? staticSlots?.[`title:${section.id}`])}>{section.title}</Title>}
         <GridItem span="full-then-1" start={2} className="flex flex-col gap-4">
-          {subtitle && <h3 className="font-primary text-h5 text-text-tertiary">{subtitle}</h3>}
+          {subtitle && (
+            <h3 className="font-primary text-h5 text-text-tertiary">
+              {subtitle.href ? (
+                <Link
+                  href={subtitle.href}
+                  className="no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
+                >
+                  {subtitle.text}
+                </Link>
+              ) : (
+                subtitle.text
+              )}
+            </h3>
+          )}
           {section.body && (
             <Prose text={section.body} blockClassName="font-body text-body-lg text-text-primary" spacing="gap" />
           )}
