@@ -9206,6 +9206,9 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
 - Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
+- Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
+  §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
+  content box. (Every other band and side menu reads the menu since §187.)
 - The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
@@ -10675,6 +10678,9 @@ slugs are CMS-owned pages.
   `siblingBand←menu(n)`; `siblingBand` leaves `static=`. Each still keeps an unbuilt sibling as an
   unlinked row (`KEEP_UNBUILT_BAND`, §74), now by its config rather than by `STUDY`'s fixture hrefs.
   `studyBand()` stays as the FIXTURE build's band.
+- **Since §187** About, Research & Publications, Consulting & Entrepreneurship and People read
+  their side menus from the menu too, and their children (and About's) their bands; the pages
+  with no document read a menu section's rows through `menuBand`.
 - **/study** uses `subPagesFrom: "menu"`; its `subPagesKey` is gone. **Nothing else changed**:
   Programmes' menu children (eight, Integrated Masters and Industry & Online among them) differ from
   its board's rail, and that was waiting on the backend. Sharmila's rule settled it: since §141
@@ -12745,5 +12751,51 @@ spreads it only then: the dot is decided where the link is chosen, in the browse
 count cannot see the trail, so it counts a page's `backNav` only where the page has no usable
 `parent` (`staticSlotsOf`'s `parent`). The `[cms]` line says `backNav←parent` under `api=`, or
 `backNav(no parent)` / `backNav(parent <slug> unusable)` under `static=`.
+
+Verification: §188.
+
+## 187. "More in…" bands and side menus from the header menu
+
+§139 read /study's side menu and its children's bands from the header menu, and §141 did the same
+for /programmes and its children. Every other main landing's side menu and child page's band was
+still the fixture's (`subPagesKey: "static"`, which found no list), so each was hard-coded and
+counted under NAV. The rule (§139: a main page's side menu is its children in the header menu) now
+covers the rest. The mechanisms are §139's, reused.
+
+| Page | Side menu or band | Source |
+|---|---|---|
+| `/about`, `/research`, `/consulting`, `/people` | side menu | `subPagesFrom: "menu"` (replaces `subPagesKey: "static"`) |
+| Charter, History, Director's Message, Campuses, News & Events | band | `siblingBandFrom: "menu"` |
+| the research centres (`researchCentre()`) | band | `siblingBandFrom: "menu"` |
+| IDS, Continuing Education, Outreach, NDBI | band | `siblingBandFrom: "menu"` |
+| Governing Council, Senate, Staff, Alumni, Visitor, Pride of NID | band | `siblingBandFrom: "menu"` |
+| News archive, Student Awards | band | About NID's menu children (`menuBand("about-nid")`) |
+| CTL, Programmes › Resources | band | Programmes' menu children (`menuBand("programmes")`) |
+| the three campus pages ("Other campuses") | band | the `campus` list in the `campuses` document, minus the page |
+| NID Act, Annual Reports, RTI ("More in Regulatory") | band | **static**, with its dot: no menu section lists them |
+
+- **The menu is the whole list**, in menu order, under the menu's labels; never merged with the
+  fixture's. An item with no route here is dropped and logged (§139). Nothing is checked against
+  the fixture's list, so links the fixture had and the menu does not go: "Ongoing Projects"
+  (Consulting) and "Faculty Stalwarts" (People).
+- **`menuBand(slug, exclude)`** (`menu-band.ts`) is for a page whose own document cannot give its
+  band: one with no document (CTL, Resources, the archive), or one whose parent in the menu is not
+  the band it needs (Student Awards: `parent` null). It reads the header menu the layout already
+  loads (`getSiteChrome`, cached per render), so no request of its own; its routes are already
+  derived and its unpublished pages already dropped. Without a CMS menu (FIXTURE) it returns null
+  and the page keeps its fixture band.
+- **The campus band** is the CMS's `campus` list (Hindi titles on /hi), read from the `campuses`
+  document (`pageDocument`, cached), minus the page. The menu has two levels and cannot list them.
+  The heading stays "Other campuses".
+- **The heading** ("More in {parent}") is the CMS's name: the menu parent's label (`bandParent`,
+  from the adapter or `menuBand`), else the document's `parent.title` (§186), else, as before, the
+  back link's label. "Other campuses" and "More in Regulatory" are unchanged.
+- **Markers.** A band or side menu read from the CMS is a new array, so `keptByReference` marks
+  neither. A page marked whole (`"*"`, CTL) records its band as `FROM_CMS`, which `staticSlotsOf`
+  leaves unmarked.
+- **What stays.** The fixture bands (`sibling-bands.ts`, the fixtures' `siblingBand`) are the
+  FIXTURE build's. `KEEP_UNBUILT` and `KEEP_UNBUILT_BAND` stay: in LIVE the menu-sourced lists
+  already keep an unbuilt sibling as an unlinked row through `siblingBandFrom` (§139), and the sets
+  still serve the FIXTURE build's fixture bands and Regulatory's static band.
 
 Verification: §188.

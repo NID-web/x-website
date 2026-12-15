@@ -24,6 +24,7 @@ import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-ga
 import { ARCHIVE_SECTION, NEWS_ARCHIVE } from "@/lib/content/fixtures/news-archive";
 import { NEWS_EVENTS } from "@/lib/content/fixtures/news-events";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
+import { menuBand } from "@/lib/content/menu-band";
 import { menuTitleOf } from "@/lib/content/getSiteChrome";
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
@@ -96,7 +97,13 @@ function groupByYear(rows: Page[]): ArchiveGroup[] {
 // them out?
 async function loadArchive(): Promise<ArchiveResponse> {
   // publishedIndex(): the archive's links skip unpublished pages (§127).
-  const [feed, listed, , t] = await Promise.all([articleFeed(), listedItems(), publishedIndex(), getTranslations("Archive")]);
+  const [feed, listed, , t, band] = await Promise.all([
+    articleFeed(),
+    listedItems(),
+    publishedIndex(),
+    getTranslations("Archive"),
+    menuBand("about-nid", PATH),
+  ]);
   const backLabel = await menuTitleOf(PARENT);
   const live = listed.ok;
 
@@ -184,8 +191,9 @@ async function loadArchive(): Promise<ArchiveResponse> {
       // TODO(review): designer — the board labels it "Back to Latest"; CLAUDE.md
       // says a back link names its destination, which is News & Events.
       backNav: { label: backLabel ?? routeTitle(PARENT) ?? NEWS_EVENTS.page.title, href: PARENT },
-      // About's children, shared with the gallery (sibling-bands.ts).
-      siblingBand: aboutChildrenBand(),
+      // About NID's children in the header menu (§187); in FIXTURE the
+      // fixture's, shared with the gallery (sibling-bands.ts).
+      siblingBand: band?.items ?? aboutChildrenBand(),
     },
   };
   const gated = gatePage(response);
@@ -200,7 +208,8 @@ async function loadArchive(): Promise<ArchiveResponse> {
       ` · dropped: ${live ? `calendar ${listed.calendar}, ` : ""}no article page ${noPage.length}, same story ${duplicate.length}${duplicate.length ? ` (${duplicate.join(", ")})` : ""}, no publishedAt ${noDate.length}` +
       (noDate.length ? ` (${noDate.join(", ")})` : "") +
       (live ? ` · thumb none ${thumbs.none}, thumb missing ${missing.length}${reject}` : "") +
-      ` · static=backNav,siblingBand · fixture=${live ? "none" : "all rows"}` +
+      (band ? ` · ${band.note}` : "") +
+      ` · static=backNav${band ? "" : ",siblingBand"} · fixture=${live ? "none" : "all rows"}` +
       ` · ${auditSummary(gated.audit)}`,
   );
   report({ t: "archive", rows: rows.length, years: groups.map((g) => g.label), noPage: noPage.length, noDate: noDate.length, live });
@@ -209,8 +218,8 @@ async function loadArchive(): Promise<ArchiveResponse> {
   return {
     ...gated.response,
     groupedItems: { [ARCHIVE_SECTION]: groups },
-    siblingBandParent: ABOUT_BAND_PARENT,
-    staticSlots: staticSlotsOf(PATH, { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" }, gated.response),
+    siblingBandParent: band?.parent || ABOUT_BAND_PARENT,
+    staticSlots: staticSlotsOf(PATH, band ? {} : { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" }, gated.response),
   };
 }
 

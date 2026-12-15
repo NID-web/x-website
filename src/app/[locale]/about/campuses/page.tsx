@@ -112,7 +112,7 @@ export default async function CampusesPage() {
           <SiblingBand
             staticMark={staticMark(slots["derived.siblingBand"])}
             items={derived.siblingBand}
-            parentTitle={derived.backNav?.label ?? page.title}
+            parentTitle={response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
             pattern={false}
           />
         </GridItem>

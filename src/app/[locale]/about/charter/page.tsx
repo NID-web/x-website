@@ -102,7 +102,7 @@ export default async function CharterPage() {
           <SiblingBand
             staticMark={staticMark(slots["derived.siblingBand"])}
             items={derived.siblingBand}
-            parentTitle={derived.backNav?.label ?? page.title}
+            parentTitle={response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
           />
         </GridItem>
         <Footer />

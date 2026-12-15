@@ -132,7 +132,7 @@ export default async function HistoryPage() {
           <SiblingBand
             staticMark={staticMark(slots["derived.siblingBand"])}
             items={derived.siblingBand}
-            parentTitle={derived.backNav?.label ?? page.title}
+            parentTitle={response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
             // No craft tile here either (4315:276234); same TODO as above.
             pattern={false}
           />

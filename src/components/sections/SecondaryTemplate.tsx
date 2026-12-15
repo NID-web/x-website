@@ -49,8 +49,8 @@ export interface SecondaryLayout {
    *  "More in {parent}". */
   siblingTitle?: "otherCampuses" | "browseFacultyBy";
   /** The `{parent}` in "More in {parent}" where the band's parent is a section
-   *  with no page of its own — "Regulatory" (§86). Otherwise the back-nav's
-   *  label, as always. */
+   *  with no page of its own — "Regulatory" (§86). Otherwise the CMS's name:
+   *  the menu parent's label, else the document's parent (§187). */
   siblingParent?: string;
   /** Where the back link goes with no usable trail (BackNav's fallback). */
   backFallback?: string;
@@ -264,7 +264,7 @@ export async function SecondaryTemplate({
 
           <SiblingBand
             items={derived.siblingBand}
-            parentTitle={siblingParent ?? derived.backNav?.label ?? page.title}
+            parentTitle={siblingParent ?? response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
             title={siblingTitle ? t(siblingTitle) : undefined}
             pattern={false}
             staticMark={staticMark(slots["derived.siblingBand"])}

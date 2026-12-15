@@ -82,7 +82,10 @@ import { RESEARCH_CENTRE_PAGES } from "@/lib/content/fixtures/research-centres";
 import { RESEARCH_CHILDREN, researchPath } from "@/lib/content/research-centres";
 import { REGULATORY_CHILDREN } from "@/lib/content/regulatory";
 import { ADMISSIONS_URL } from "@/lib/content/fixtures/programme-parts";
-import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { FROM_CMS, markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
+import { menuBand } from "@/lib/content/menu-band";
+import { pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { RESOURCES_PATH } from "@/lib/content/resources";
 import { logDetail, report } from "@/lib/api/build-mode";
 import { hasTranslationOf } from "@/lib/api/lang";
 import { cmsOnly, hasContent } from "@/lib/content/cms-only";
@@ -254,7 +257,40 @@ export type PageData = PageResponse & {
   hasTranslation?: boolean;
   portrait?: MediaAsset;
   parent?: BackLink;
+  /** The band's "More in {parent}", the CMS's name for it (§187). */
+  bandParent?: string;
 };
+
+// Pages with no document whose band is a header-menu section's rows (§187).
+const MENU_BAND: Record<string, string> = {
+  "/programmes/ctl": "programmes",
+  [RESOURCES_PATH]: "programmes",
+};
+
+// The campus pages' "Other campuses": the menu has two levels, so it cannot
+// list them; the Campuses document's `campus` list does (§187).
+const CAMPUS_PATH = /^\/about\/campuses\/[^/]+$/;
+const CAMPUSES_SLUG = "campuses";
+
+/** The band from the CMS, for a page the adapter cannot read one for; null
+ *  keeps the page's own (FIXTURE, or a page not listed above). */
+async function cmsBand(path: string): Promise<{ items: PageResponse["derived"]["siblingBand"]; parent?: string; note: string } | null> {
+  const section = MENU_BAND[path];
+  if (section) {
+    const band = await menuBand(section, path);
+    return band && { items: band.items, parent: band.parent, note: band.note };
+  }
+  if (!CAMPUS_PATH.test(path) || !PAGE_CONFIG[path]) return null;
+  const doc = await pageDocument(CAMPUSES_SLUG);
+  if ("unpublished" in doc || !doc.api) return null;
+  const list = doc.api.sections.find((s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "campus");
+  const items = (list?.items ?? []).flatMap((item) => {
+    const href = pathOfCmsSlug(item.slug);
+    const title = item.title?.trim();
+    return href && title && href !== path ? [{ id: pageIdOf(href) ?? href, title, href }] : [];
+  });
+  return { items, note: `siblingBand←${CAMPUSES_SLUG}:campus(${items.length})` };
+}
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -266,8 +302,10 @@ const KEEP_UNBUILT = new Set(["/programmes", "/study", "/research", "/consulting
 // Pages whose sibling band keeps an unbuilt sibling as an unlinked row — the
 // band of a landing whose children are built one at a time would otherwise thin
 // out or vanish (§74, §75). A sibling that is built links as usual. Every page
-// whose band is read from the menu (`siblingBandFrom`, Study at NID's children,
-// §139) is one too.
+// whose band is read from the menu (`siblingBandFrom`, §139, §187) is one too.
+// Since §187 the centres', Consulting's and People's bands are the menu's in
+// LIVE; their entries here are the FIXTURE build's, whose bands are still the
+// fixtures'.
 const KEEP_UNBUILT_BAND = new Set([
   // Research & Publications' centres: a withheld one (Nation Building) stays an
   // unlinked row in every centre's band (§79).
@@ -342,10 +380,22 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     path === SITEMAP_PATH
       ? await withSitemapSections(parts, async (landing) => (await getPage(landing))?.derived.subPageLinks ?? [], staticSlots)
       : parts;
+  // The band the adapter could not read from the page's own document (§187):
+  // a new array, so keptByReference does not mark it.
+  const band = await cmsBand(path);
+  const withBand = band ? { ...assembled, derived: { ...assembled.derived, siblingBand: band.items } } : assembled;
+  if (band) {
+    // FROM_CMS: a page with no document is marked whole ("*"); its band is not.
+    markStatic(staticSlots, "derived.siblingBand", merged ? null : FROM_CMS);
+    if (merged) {
+      merged.sources.api.push(band.note);
+      merged.sources.static = merged.sources.static.filter((unit) => unit !== "siblingBand");
+    } else logDetail(`[cms] ${path}: ${band.note}`);
+  }
   const keepUnbuilt = detailSections(config?.detail);
   if (KEEP_UNBUILT.has(path)) {
     keepUnbuilt.add(SUB_PAGE_RAIL);
-    for (const section of assembled.page.sections) keepUnbuilt.add(section.id);
+    for (const section of withBand.page.sections) keepUnbuilt.add(section.id);
   }
   if (KEEP_UNBUILT_BAND.has(path) || config?.siblingBandFrom === "menu") keepUnbuilt.add(SIBLING_BAND);
   // LIVE: only what the CMS sends (§127). Before the gate, so a removed
@@ -353,12 +403,12 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // have shown: a removed section the gate would have emptied is not listed.
   const stripped =
     api && merged
-      ? cmsOnly(assembled, fixture, api, staticSlots, merged.cmsBodies, () => {
-          const shown = gatePage(assembled, { keepUnbuilt }).response.page.sections;
+      ? cmsOnly(withBand, fixture, api, staticSlots, merged.cmsBodies, () => {
+          const shown = gatePage(withBand, { keepUnbuilt }).response.page.sections;
           return (id) => shown.some((s) => s.id === id && hasContent(s));
         })
       : null;
-  const page = stripped?.response ?? assembled;
+  const page = stripped?.response ?? withBand;
   if (stripped?.removed.length) {
     logDetail(`[cms] ${path}: removed in LIVE — ${stripped.removed.join(" · ")}`);
     report({ t: "removed", path, units: stripped.removed });
@@ -406,6 +456,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...hasTranslationOf(api),
     ...(portrait && "asset" in portrait ? { portrait: portrait.asset } : {}),
     ...(parent ? { parent } : {}),
+    ...(band?.parent || merged?.bandParent ? { bandParent: band?.parent || merged?.bandParent } : {}),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [], parent }),
   };
 });

@@ -36,6 +36,10 @@ export type StaticSlots = Record<string, string>;
 
 export type StaticMark = { "data-static"?: string };
 
+/** markStatic's source for a box the CMS fills on a page that otherwise has no
+ *  document (`"*"`): staticSlotsOf leaves it unmarked. */
+export const FROM_CMS = "";
+
 /** The navigation boxes, counted on their own line: they stay static until the
  *  CMS sends the page tree (parent and children, NID-CONTEXT §8.1). Any slot
  *  whose source is "structure…" joins them. */
@@ -137,7 +141,9 @@ function rendered(path: string, slots: StaticSlots, { page, derived, railLinks, 
   const whole = cmsMode() === "fixture" || "*" in slots;
   const out: StaticSlots = {};
   const take = (slot: string, renders: unknown) => {
-    const source = whole ? (slots["*"] ?? "fixture") : slots[slot];
+    // FROM_CMS: a box a page with no document still fills from the CMS (a band
+    // from the header menu, §187), which "*" would otherwise mark.
+    const source = slots[slot] === FROM_CMS ? undefined : whole ? (slots["*"] ?? "fixture") : slots[slot];
     if (renders && source) out[slot] = source;
   };
   take("title", page.title);

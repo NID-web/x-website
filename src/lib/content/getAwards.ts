@@ -25,6 +25,7 @@ import { plainText } from "@/lib/content/format";
 import { PAGE_ID, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
+import { menuBand } from "@/lib/content/menu-band";
 import { menuTitleOf } from "@/lib/content/getSiteChrome";
 import { AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-awards";
 import { routeTitle } from "@/lib/nav-content";
@@ -143,7 +144,9 @@ async function loadAwards(): Promise<AwardsResponse | null> {
   // The back link: the document's parent (§186; null today), else About.
   const parent = await parentLink(api);
   const log: Log = { dropped: [], standIn: 0, rejected: [], missing: 0 };
-  const staticSlots: StaticSlots = { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" };
+  // The band: About NID's children in the header menu (§187), else the fixture's.
+  const band = await menuBand("about-nid", PATH);
+  const staticSlots: StaticSlots = band ? {} : { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" };
 
   let groups: AwardGroup[];
   let sectionTitle: string | undefined;
@@ -180,7 +183,7 @@ async function loadAwards(): Promise<AwardsResponse | null> {
     derived: {
       ...fixture.derived,
       backNav: parent ?? { label: (await menuTitleOf(ABOUT)) ?? routeTitle(ABOUT) ?? "About NID", href: ABOUT },
-      siblingBand: aboutChildrenBand(),
+      siblingBand: band?.items ?? aboutChildrenBand(),
     },
   };
   const gated = gatePage(response);
@@ -194,7 +197,8 @@ async function loadAwards(): Promise<AwardsResponse | null> {
           ` · dropped ${log.dropped.length}${log.dropped.length ? ` (${log.dropped.join(", ")})` : ""}`
         : "") +
       (parent ? " · backNav←parent" : "") +
-      ` · static=${parent ? "" : "backNav,"}siblingBand · fixture=${api ? "none" : "all rows"}` +
+      (band ? ` · ${band.note}` : "") +
+      ` · static=${[...(parent ? [] : ["backNav"]), ...(band ? [] : ["siblingBand"])].join(",") || "none"} · fixture=${api ? "none" : "all rows"}` +
       ` · no row links (no award route) · ${auditSummary(gated.audit)}`,
   );
   report({ t: "awards", rows: rows.length, live: Boolean(api), standIn: log.standIn });
@@ -203,7 +207,7 @@ async function loadAwards(): Promise<AwardsResponse | null> {
   return {
     ...gated.response,
     groupedItems: { [AWARDS_SECTION]: groups },
-    siblingBandParent: ABOUT_BAND_PARENT,
+    siblingBandParent: band?.parent || ABOUT_BAND_PARENT,
     staticSlots: staticSlotsOf(PATH, staticSlots, { ...gated.response, parent }),
   };
 }
