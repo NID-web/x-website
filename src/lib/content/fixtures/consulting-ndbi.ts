@@ -2,15 +2,15 @@
 // Entrepreneurship child (STAGE-0-NOTES §124). No board: the secondary template
 // by its own rules.
 //
-// Fixture-only, as CTL (§103): the CMS has no document for it, so no PAGE_CONFIG,
-// and FIXTURE and LIVE render this file alike. The words are the content team's
-// "National Design Business Incubator (NDBI)" document (read 4 Dec 2026) as
-// written, built through the adapter's own prose rules (richParagraphs,
-// joinBlocks). ¶1 is the standfirst, ¶2–¶3 About. The NDBI folder under
+// CMS-owned since §184 (the `static` document
+// `yet-to-confirm-national-design-business-incubator`, PAGE_CONFIG): this file
+// is the skeleton and the FIXTURE build's content, and LIVE shows only what the
+// document sends (§127). The words are the content team's "National Design
+// Business Incubator (NDBI)" document (read 4 Dec 2026) as written, built
+// through the adapter's own prose rules (richParagraphs, joinBlocks). ¶1 is the
+// standfirst, ¶2–¶3 About, as the CMS's three blocks are. The NDBI folder under
 // LAB/CENTRE in Drive was empty on the same day.
-// TODO(review): content — "About" is our title; the document's only heading is
-// the page's name.
-// TODO(review): content — the document gives no contacts and no link. The CMS's
+// TODO(review): content — neither document gives contacts or a link. The CMS's
 // /consulting document has an unused NDBI section (§80) with one paragraph the
 // document does not (a Section 8 company under the Companies Act, 2013) and a
 // link to ndbiindia.org; neither is added here without the content team.
@@ -41,7 +41,8 @@ export const CONSULTING_NDBI: PageResponse = {
     template: "secondary",
     utility: "back",
     keyInfo: [],
-    // TODO(review): content — no photograph was supplied: no hero, the closed-up state.
+    // No photograph in the content team's document: FIXTURE closes up; LIVE
+    // shows the CMS's hero.
     hero: [],
     intro:
       "The National Design Business Incubator (NDBI) is an independent, not-for-profit organisation located within the premises of the National Institute of Design (NID). Hosted at NID, it draws on the Institute’s design expertise, knowledge base and facilities to nurture entrepreneurship and support the development of innovative ideas into commercially viable products, services and ventures.",

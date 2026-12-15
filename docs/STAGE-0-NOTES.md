@@ -9185,9 +9185,9 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/consulting/ndbi`, `/kmc/e-resources` (`/kmc` was here
+- Fixture-only pages: `/programmes/ctl`, `/kmc/e-resources` (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158).
+  `/people/visitor` until §158; `/consulting/ndbi` until §184).
 - `/programmes/resources`: title, intro, the five group headings. `/about/news-events/archive`: title.
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
@@ -12566,3 +12566,37 @@ one TEXT block, "Content need to be provided or added by NID", and an IMAGE bloc
 
 Nothing else on the page changes: Overview, Faculty, Student Work and the band are as §72/§180.
 The headings gain one `<h3>` per lab under the Resources `<h2>`. Verification: §185.
+
+## 184. NDBI from the CMS
+
+`/consulting/ndbi` was fixture-only (§124): every box static and marked (title, standfirst, About),
+on §127's "Waiting for a CMS source". The CMS now publishes it as a `static` document under a
+**temporary slug**, `yet-to-confirm-national-design-business-incubator` (read 15 Dec 2026): title
+"National Design Business Incubator", one SPECIFIC "About" of three TEXT blocks and one IMAGE block,
+no heroText, no contacts, no `facts`, no SEO, one hero. The Hindi document translates the title and
+the three blocks; the section title stays "About".
+
+- **`PATH_BY_CMS_SLUG`** maps the slug to `/consulting/ndbi`, and a **`PAGE_CONFIG`** entry makes the
+  page CMS-owned, Industry & Online's shape (§158): `appendText: true`,
+  `sections: { "section-ndbi-about": { textTitle: "About", afterIntro: true } }`. Block 1 is the
+  standfirst, blocks 2–3 About's body. No `siblingBandFrom`: the band stays the fixture's
+  Consulting band (marked, NAV), a later task. Slugs cannot be edited in the CMS, so when NID
+  publishes the record under a final slug, both places change (the comment on each says so).
+- **The hero is the CMS's placeholder** ("Image needed to be added by NID", 1600px wide, alt text
+  the same words). It stays in the CMS on purpose, to mark that NID must replace it, and shows as
+  sent (§131); nothing refuses it in code. The route already passes `heroPlaceholder={false}`, so
+  the day the document sends no hero the page closes up. About's IMAGE block is the same placeholder:
+  dropped and logged (`sectionImages` is off), as on Careers and Placements.
+- **What LIVE no longer shows:** the fixture's SEO title ("National Design Business Incubator |
+  National Institute of Design"; `removed in LIVE — SEO title`, the metadata falls back to the CMS
+  title and standfirst). The words are the fixture's, block for block.
+- **The header menu** (LIVE, the CMS's) now lists NDBI under Consulting & Entrepreneurship, after
+  Integrated Design Services and Outreach Programmes: the CMS's menu item had been dropped for want
+  of a route for its slug.
+- The comments in `consulting-ndbi.ts` and the route's `page.tsx` no longer say fixture-only; the
+  fixture's "About is our title" TODO is gone (the CMS's section is titled "About").
+
+The `[cms]` line (English): `/consulting/ndbi: api=title,hero,intro,keyInfo←facts(0),publishedAt,
+section:about(after the standfirst) · static=contacts(api empty),seo(no metaTitle or
+metaDescription),backNav,siblingBand · section:about: dropped 1 IMAGE block · unused api sections:
+none`. Verification: §185.
