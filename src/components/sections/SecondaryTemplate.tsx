@@ -66,8 +66,9 @@ export interface SecondaryLayout {
   /** Rail sections three across with the role overline (the discipline
    *  board's Faculty, STAGE-0-NOTES §72). */
   railThreeUp?: boolean;
-  /** A text section in the split layout: sub-title and prose beside a photo. */
-  split?: string;
+  /** Text sections in the split layout: sub-title and prose beside a photo
+   *  (a discipline's labs, one section each). */
+  split?: ReadonlySet<string>;
   /** The page's own control (the model's `utility: "filter"`), stacked under
    *  the back link in the page-utility cell — the faculty directory's view
    *  switcher (§82). Without it, the back link alone, the element it always was. */
@@ -257,7 +258,7 @@ export async function SecondaryTemplate({
                 filledLinks={section.id === filledLinks}
                 railThreeUp={railThreeUp}
                 railOverline={railThreeUp}
-                split={section.id === split}
+                split={split?.has(section.id) ?? false}
                 staticSlots={slots}
               />
             );

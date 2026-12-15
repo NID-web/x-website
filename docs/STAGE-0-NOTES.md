@@ -3666,7 +3666,8 @@ the same `DisciplineSource`:
   `studentWorkDescription` was the feature's description; since §180 it is the section's prose.
   `StudentWorkSection` is new: NewsCard's feature is news-specific.
 - **Resources**: no record ties a lab to a discipline (twenty lab records exist), so on no page
-  but the demo, which carries the board's as a LIVE supplement. TextSection's `split` layout,
+  but the demo, which carries the board's as a LIVE supplement. (Superseded by §183: twelve records
+  list their labs, and the demo's is FIXTURE only.) TextSection's `split` layout,
   with the section's `subtitle` (editorial.ts, like the pull quote).
 - **Social links**: not built — no URL exists in the CMS or on the board.
 - **Siblings**: the programme's other disciplines in its card order, through the gate.
@@ -9140,7 +9141,7 @@ stays, marked `structure`, counted under NAV.
 | `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
 | 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
-| Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
+| Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
 | A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
 | Back links, sibling bands, sub-page rails, the sitemap's generated sections | sitemap / nav-content | **C** (unchanged) |
@@ -9196,7 +9197,7 @@ Each is static in LIVE and marked, a backend ask, not an exception:
 - Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
-- Director's Message pull quotes (two). The AFD demo Resources section.
+- Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
 - The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
@@ -12518,3 +12519,50 @@ on, against the CMS of the hour, `main` (`65954ea`) built LIVE the same hour:
   `●` in both languages; no `[routes]` line names them; the FIXTURE footer links
   `/en/industry/placements` and `/en/privacy`. `verify:a11y`: 27 passed, 0 failed (one `<h1>` on
   each of 197 pages, no skipped heading level, one contentinfo on 194, no clamp hiding a line).
+
+## 183. A discipline's Resources from the CMS
+
+**Supersedes §72's Resources bullet** ("no record ties a lab to a discipline … on no page but the
+demo"). Since mid-December 12 of the 31 discipline records send a STRUCTURED section of
+`lab_and_facilities` cards, CURATED, titled "Resources" (read 15 Dec 2026):
+animation-film-design (B.Des, M.Des), apparel-design-mdes, ceramic-glass-design (B.Des, M.Des),
+exhibition-design-bdes, film-and-video-communication (B.Des, M.Des),
+lifestyle-accessory-design-mdes, textile-design (B.Des, M.Des: two labs each, Weaving, then
+Dyeing and Printing) and toy-game-design-mdes. The other 19 send a SPECIFIC "Resources" holding
+one TEXT block, "Content need to be provided or added by NID", and an IMAGE block with no file.
+
+**What the page does** (`getDiscipline.ts`):
+
+- The section is found by `structuredContentType.key === "lab_and_facilities"`, never by its title.
+  The labs keep the record's order. The SPECIFIC placeholder is not read, as before, and is now
+  logged with every other section the page does not read:
+  `unused sections: "Resources" (SPECIFIC), "Social Links" (SPECIFIC)`.
+- **One split section per lab** (TextSection's `split`, the board's layout): the lab's card `title`
+  as the sub-title, linked to its lab page; its `heroText` as the prose; its `thumbnail` through
+  `toMediaAsset` as the photo. The section title is the CMS's own ("Resources", untranslated in the
+  Hindi documents today), on the first lab only; a second lab follows in the same layout with
+  column 1 empty. Section ids are `section-discipline-resources-<lab slug>`.
+- **`split` names several sections.** It was one section id on SecondaryTemplate; it is now a
+  `ReadonlySet<string>` like `twoUpLinks`, and the discipline routes pass `splitSections(response)`
+  (the lab sections the page built). `DisciplineSource.resources` is a list (`DisciplineLab[]`)
+  beside `resourcesTitle`. The sub-title link is `subtitleHref` beside `subtitle` on
+  `EditorialSection`: a colour change on hover (`text-tertiary` → `text-primary`, 150ms), no
+  underline, no arrow.
+- **The prose is the card's `heroText`, as sent.** It is the lab document's auto-excerpt (§104,
+  RS4): cut at about 280 characters and ending "…" on eight of the nine labs; FVC's 116 characters
+  are whole. The link leads to the full text.
+- **Links only to labs that build.** `getDiscipline` awaits `labIndex()` (with `disciplineIndex` and
+  `facultyIndex`) before the route gate runs, and the link is `builtHref(labPath(slug))`. A lab
+  `labIndex()` does not build (`WITHHELD_LABS`, or one missing from the list) is not shown at all,
+  logged `lab <slug> not shown (no lab page)`; so is a card with neither text nor photo. All nine
+  labs the records name build today.
+- **The demo's Resources is FIXTURE only.** `DEMO_RESOURCES` is gone: the demo fixture carries one
+  lab in the same shape (the board's "The Animation Film Lab", linked to
+  `animation-film-design-lab`) and is used only when no record arrived. In LIVE, Animation Film
+  Design (B.Des) is its record, whole: no `section:section-discipline-resources` static slot, one
+  content box fewer. The `Discipline.resources` UI string is gone from both message files (the
+  title is the CMS's, or the fixture's in FIXTURE). Off §127's "Waiting for a CMS source".
+- The `[cms]` line gains `labs N`; ` + demo Resources` is gone.
+
+Nothing else on the page changes: Overview, Faculty, Student Work and the band are as §72/§180.
+The headings gain one `<h3>` per lab under the Resources `<h2>`. Verification: §185.

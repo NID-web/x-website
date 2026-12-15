@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SecondaryTemplate } from "@/components/sections/SecondaryTemplate";
-import { disciplineSlugs, getDiscipline } from "@/lib/content/getDiscipline";
+import { disciplineSlugs, getDiscipline, splitSections } from "@/lib/content/getDiscipline";
 import { withCmsLang } from "@/lib/api/lang";
 import { localeAlternates } from "@/i18n/alternates";
 
@@ -49,7 +49,7 @@ export default async function DisciplinePage({ params }: Params) {
       introTitle={t("overview")}
       railThreeUp
       discipline={discipline}
-      split="section-discipline-resources"
+      split={splitSections(response)}
     />
   );
 }

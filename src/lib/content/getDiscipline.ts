@@ -3,8 +3,7 @@
 // so — as for articles (§59) — the RECORD owns the page's structure: there is no
 // fixture per page, and a slot the record cannot fill does not render. The one
 // fixture, Animation Film Design (B.Des), is the board's demo: the whole page in
-// FIXTURE builds, and in LIVE only its Resources section, which no record ties
-// to a discipline.
+// FIXTURE builds and nothing in LIVE.
 //
 // Everything is read through cmsFetch, so through the build cache (§71): the
 // discipline list and records are the programme pages' own, and each person and
@@ -29,20 +28,22 @@ import { HINDI, routing } from "@/i18n/routing";
 import { joinBlocks, richParagraphs } from "@/lib/content/format";
 import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { facultyIndex } from "@/lib/content/getFaculty";
+import { labIndex } from "@/lib/content/getResources";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
-import { registerBuiltParams } from "@/lib/content/links";
+import { builtHref, registerBuiltParams } from "@/lib/content/links";
 import { renderMemo } from "@/lib/content/render-memo";
 import { disciplineBase } from "@/lib/content/discipline-route";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { routeTitle } from "@/lib/nav-content";
-import { DEMO_DISCIPLINE, DEMO_RESOURCES } from "@/lib/content/fixtures/discipline-afd";
+import { labPath } from "@/lib/content/resources";
+import { DEMO_DISCIPLINE } from "@/lib/content/fixtures/discipline-afd";
 import { PROGRAMME_BDES } from "@/lib/content/fixtures/programme-bdes";
 import { staticSlotsOf } from "@/lib/static-markers";
 
-// TODO(review): backend — no record ties a lab (Resources) or social links to a
-// discipline, and works carry no film URL; 4 people have no role line (their
-// designation shows) and 2 works have no alt text (dropped).
+// TODO(review): backend — no record ties social links to a discipline, and
+// works carry no film URL; 4 people have no role line (their designation
+// shows) and 2 works have no alt text (dropped).
 export const DISCIPLINE_ROUTE = {
   bdes: "/programmes/bdes/[discipline]",
   mdes: "/programmes/mdes/[discipline]",
@@ -68,11 +69,31 @@ export interface DisciplineSource {
   /** Every paragraph of the record's "About" section. */
   overview?: string;
   people: Person[];
-  resources?: { subtitle: string; body: string; image?: MediaAsset };
+  /** The record's Resources section's own title, shown once above its labs. */
+  resourcesTitle?: string;
+  /** The labs the record lists under Resources, in its order (§183). */
+  resources: DisciplineLab[];
   studentWork: { prose?: string; works: StudentWorkCard[] };
   seoTitle?: string;
   seoDescription?: string;
   hasTranslation?: boolean;
+}
+
+/** One lab under a discipline's Resources: its card in the record. */
+export interface DisciplineLab {
+  slug: string;
+  title: string;
+  /** The card's heroText, as sent: an excerpt that can end in "…". */
+  body?: string;
+  image?: MediaAsset;
+}
+
+/** The Resources sections' ids: one per lab, the split layout's. */
+const RESOURCES_ID = "section-discipline-resources";
+
+/** The sections a discipline page draws in the split layout (its labs). */
+export function splitSections(page: PageData): ReadonlySet<string> {
+  return new Set(page.page.sections.filter((s) => s.id.startsWith(`${RESOURCES_ID}-`)).map((s) => s.id));
 }
 
 type Card = { slug: string; name: string };
@@ -141,6 +162,29 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     .sort((a, b) => a.orderIndex - b.orderIndex)
     .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [richParagraphs(b.text).text] : []));
   const overview = joinBlocks(paragraphs.filter(Boolean)).body || undefined;
+
+  // Resources: the section that lists lab_and_facilities cards, found by its
+  // content type, never by its title (12 of 31 records on 15 Dec 2026). The
+  // other records send a SPECIFIC "Resources" holding only the editors'
+  // "Content need to be provided or added by NID": not shown, like every
+  // section this page does not read, and logged.
+  const labSection = record.sections.find(
+    (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "lab_and_facilities",
+  );
+  const unused = record.sections.filter((s) => s !== about && s !== labSection);
+  if (unused.length) log.push(`unused sections: ${unused.map((s) => `"${s.title ?? ""}" (${s.type})`).join(", ")}`);
+  const resources = (labSection?.items ?? []).map((card): DisciplineLab => {
+    const photo = toMediaAsset(card.thumbnail);
+    if ("rejected" in photo) log.push(`lab ${card.slug}: photo dropped (${photo.rejected})`);
+    const body = textOf(card);
+    return {
+      slug: card.slug,
+      title: card.title,
+      ...(body ? { body: joinBlocks([richParagraphs(body).text]).body } : {}),
+      ...("asset" in photo ? { image: photo.asset } : {}),
+    };
+  });
+  const resourcesTitle = labSection?.title?.trim();
 
   const [people, works] = await Promise.all([
     Promise.all(
@@ -229,6 +273,8 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     hero,
     ...(overview ? { overview } : {}),
     people,
+    ...(resourcesTitle ? { resourcesTitle } : {}),
+    resources,
     studentWork: { works: shown, ...(prose ? { prose } : {}) },
     ...(record.seo?.metaTitle ? { seoTitle: record.seo.metaTitle } : {}),
     ...(record.seo?.metaDescription ? { seoDescription: record.seo.metaDescription } : {}),
@@ -238,26 +284,26 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
 
 /** A discipline page, or null when it is not one this build makes. */
 export async function getDiscipline(level: ProgrammeLevel, base: string): Promise<PageData | null> {
-  // The faculty index registers the member pages, so the Faculty rail's cards
-  // link exactly those that build (§83).
-  const [cards] = await Promise.all([disciplineIndex(level), facultyIndex()]);
+  // The faculty and lab indexes register the member and lab pages, so the
+  // Faculty rail's cards and the Resources' labs link exactly those that build
+  // (§83, §183).
+  const [cards, , labs] = await Promise.all([disciplineIndex(level), facultyIndex(), labIndex()]);
   const card = cards.find((c) => disciplineBase(c.slug, level) === base);
   if (!card) return null;
   const log: string[] = [];
   const live = await fromCms(card.slug, log);
-  const isDemo = card.slug === DEMO_DISCIPLINE.slug;
-  // LIVE: the record; the demo adds the board's Resources, which nothing in the
-  // CMS ties to a discipline. Without the CMS: the demo fixture, whole.
-  // TODO(review): the demo's Resources is a fixture supplement on this one page
-  // in LIVE — never a template for the other 26.
-  const source: DisciplineSource | null = live
-    ? isDemo
-      ? { ...live, resources: DEMO_RESOURCES }
-      : live
-    : isDemo
-      ? DEMO_DISCIPLINE
-      : null;
+  // LIVE: the record, whole. Without the CMS: the demo fixture, whole.
+  const source: DisciplineSource | null = live ?? (card.slug === DEMO_DISCIPLINE.slug ? DEMO_DISCIPLINE : null);
   if (!source) return null;
+  // A lab whose page does not build (WITHHELD_LABS, or one the list lacks) is
+  // not shown: its card would name a page that does not exist.
+  const built = new Set(labs.map((lab) => lab.slug));
+  const shownLabs = source.resources.filter((lab) => {
+    if (!built.has(lab.slug)) log.push(`lab ${lab.slug} not shown (no lab page)`);
+    else if (!lab.body && !lab.image) log.push(`lab ${lab.slug} not shown (no text, no photo)`);
+    else return true;
+    return false;
+  });
 
   const [tKey, tSection] = await Promise.all([getTranslations("KeyInfo"), getTranslations("Discipline")]);
   // No await for the locale or the campus names in an English-only build
@@ -290,21 +336,25 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
       contacts: [],
     });
   }
-  if (source.resources) {
+  // One split section per lab, in the record's order; the section title once,
+  // on the first.
+  shownLabs.forEach((lab, i) => {
+    const href = builtHref(labPath(lab.slug));
     sections.push({
-      id: "section-discipline-resources",
+      id: `${RESOURCES_ID}-${lab.slug}`,
       page: pageId,
       order: 2,
       type: "text",
-      title: tSection("resources"),
-      subtitle: source.resources.subtitle,
-      body: source.resources.body,
-      ...(source.resources.image ? { image: source.resources.image } : {}),
+      title: i === 0 ? (source.resourcesTitle ?? "") : "",
+      subtitle: lab.title,
+      ...(href ? { subtitleHref: href } : {}),
+      ...(lab.body ? { body: lab.body } : {}),
+      ...(lab.image ? { image: lab.image } : {}),
       items: [],
       links: [],
       contacts: [],
     });
-  }
+  });
   if (source.studentWork.works.length || source.studentWork.prose) {
     sections.push({
       id: "section-discipline-student-work",
@@ -354,12 +404,12 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   const { response: gated, audit } = gatePage(response);
   const path = `${programmePath}/${base}`;
   logDetail(
-    `[cms] ${path}: ${live ? "record" : "fixture"}${live && isDemo ? " + demo Resources" : ""} · ` +
-      `rail ${keyInfo.length} · faculty ${source.people.length} · works ${source.studentWork.works.length}` +
+    `[cms] ${path}: ${live ? "record" : "fixture"} · ` +
+      `rail ${keyInfo.length} · faculty ${source.people.length} · labs ${shownLabs.length} · works ${source.studentWork.works.length}` +
       (log.length ? ` · ${log.join(" · ")}` : "") +
       ` · ${auditSummary(audit)}`,
   );
   logMissingRoutes(path, audit);
-  // staticSlots: LIVE, the record plus the demo's Resources section; FIXTURE, the demo whole.
-  return { ...gated, ...hasTranslationOf(source), staticSlots: staticSlotsOf(path, live ? (isDemo ? { "section:section-discipline-resources": "fixture" } : {}) : { "*": "fixture" }, gated) };
+  // staticSlots: LIVE, none (the record is the whole page); FIXTURE, the demo whole.
+  return { ...gated, ...hasTranslationOf(source), staticSlots: staticSlotsOf(path, live ? {} : { "*": "fixture" }, gated) };
 }
