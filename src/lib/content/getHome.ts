@@ -7,7 +7,8 @@
 // and film, the news rows, the KMC shelf, the two portraits, the academic
 // calendar, the Director's quote, Research & Publications, Campuses and the
 // two workshop cards. The statement stays static until the CMS sends one that
-// fits the tile (60 characters): it is Home's <h1>. National Importance has a
+// fits the tile (60 characters across all its blocks, one block a line, §181):
+// it is Home's <h1>. National Importance has a
 // source (the nid-act document) whose title and heroText overflow the disc,
 // and stays static (§141). Study, Faculty and Young Designers have no CMS
 // source yet. The static tiles are marked.
