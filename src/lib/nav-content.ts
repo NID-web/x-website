@@ -149,7 +149,7 @@ export const MENU_SECTIONS: NavSection[] = [
     title: "Industry Connect",
     links: [
       { label: "Industry MoUs", href: "/industry/mous" },
-      { label: "Placements", href: "/placements" },
+      { label: "Placements", href: "/industry/placements" },
       { label: "Shifting Paradigms", href: "/about/news-events/shifting-paradigms" },
     ],
   },

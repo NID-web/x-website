@@ -67,6 +67,9 @@ import { PEOPLE_SENATE } from "@/lib/content/fixtures/people-senate";
 import { PEOPLE_STAFF } from "@/lib/content/fixtures/people-staff";
 import { PEOPLE_ALUMNI } from "@/lib/content/fixtures/people-alumni";
 import { CAREERS } from "@/lib/content/fixtures/careers";
+import { INDUSTRY_PLACEMENTS } from "@/lib/content/fixtures/industry-placements";
+import { PRIVACY } from "@/lib/content/fixtures/privacy";
+import { TERMS } from "@/lib/content/fixtures/terms";
 import { TENDERS } from "@/lib/content/fixtures/tenders";
 import { SITEMAP } from "@/lib/content/fixtures/sitemap";
 import { PEOPLE } from "@/lib/content/fixtures/people";
@@ -130,6 +133,9 @@ const FIXTURES: Record<string, PageResponse> = {
   "/people/alumni": PEOPLE_ALUMNI,
   "/careers": CAREERS,
   "/tenders": TENDERS,
+  "/privacy": PRIVACY,
+  "/terms": TERMS,
+  "/industry/placements": INDUSTRY_PLACEMENTS,
   "/sitemap": SITEMAP,
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
