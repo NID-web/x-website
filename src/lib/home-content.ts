@@ -80,7 +80,8 @@ export interface HomeVideo {
 }
 
 export type HomeTile =
-  | (Base & { kind: "statement"; textKey: CopyKey })
+  // One key per line: the CMS sends the statement a block per line (§181).
+  | (Base & { kind: "statement"; lineKeys: CopyKey[] })
   // `media` is the still; LIVE has none when the CMS sends none (§127).
   | (Base & { kind: "hero"; media?: MediaAsset; video?: HomeVideo })
   | (Base & {
@@ -163,7 +164,7 @@ const img = (file: string, alt: string, w = 800, h = 800) =>
 // Only the hero spans 2 columns; everything else is one square cell.
 export const HOME_TILES: HomeTile[] = [
   // ── row 1 ──────────────────────────────────────────────────────────────
-  { id: "statement", kind: "statement", textKey: "statement" },
+  { id: "statement", kind: "statement", lineKeys: ["statement"] },
   {
     id: "hero",
     kind: "hero",

@@ -1,4 +1,4 @@
-// Placements, under Industry Connect, on the secondary template (STAGE-0-NOTES §181).
+// Placements, under Industry Connect, on the secondary template (STAGE-0-NOTES §182).
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/industry/placements";

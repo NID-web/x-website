@@ -1,5 +1,5 @@
 // /industry/placements — Placements, under Industry Connect (sitemap.json §10;
-// STAGE-0-NOTES §181). There is no /industry landing, so no parent and no band:
+// STAGE-0-NOTES §182). There is no /industry landing, so no parent and no band:
 // the back link follows the visitor, else Home.
 //
 // The skeleton only, with no content of its own: the title is sitemap.json's,
