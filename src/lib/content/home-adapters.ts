@@ -41,6 +41,11 @@ export type TileFill<K extends HomeTile["kind"]> =
 // 1024) and drags the hero's row with it. The boards' copy is 55. Over the limit
 // the static line stays: truncating an editor's sentence is worse than not
 // showing it.
+//
+// The limit is the tile's, so it is the whole statement's: the CMS sends one
+// TEXT block per line (STAGE-0-NOTES §181), and a per-block 60 would let four
+// 60-character lines through. Counted on the blocks joined by a space, which
+// is how the boards' 55 was counted.
 export const STATEMENT_MAX = 60;
 
 const NEWS_ROWS = 3;
@@ -68,15 +73,25 @@ function bag(id: number | string) {
 const blocksOf = (section: Section, type: string) =>
   (section.blocks ?? []).filter((b) => b.blockType === type);
 
+/** Home's position statement: every non-empty TEXT block, in the CMS's order,
+ *  one line each (§181). */
 export function statementAdapter(section: Section, tile: Tile<"statement">): AdapterResult {
-  const block = blocksOf(section, "TEXT").find((b) => b.text?.trim());
-  const text = block?.text ? plainText(block.text).text : "";
-  if (!text) return { keep: "no TEXT block" };
-  if (text.length > STATEMENT_MAX) {
-    return { keep: `text is ${text.length} chars, max ${STATEMENT_MAX}` };
+  const lines = blocksOf(section, "TEXT")
+    .map((b) => (b.text ? plainText(b.text).text : ""))
+    .filter(Boolean);
+  if (!lines.length) return { keep: "no TEXT block" };
+  const long = lines.find((line) => line.length > STATEMENT_MAX);
+  if (long) return { keep: `a block is ${long.length} chars, max ${STATEMENT_MAX}` };
+  const length = lines.join(" ").length;
+  if (length > STATEMENT_MAX) {
+    return { keep: `${lines.length} blocks are ${length} chars, max ${STATEMENT_MAX}` };
   }
   const { copy, put } = bag(section.id);
-  return { tile: { ...tile, textKey: put("text", text) }, copy, notes: [] };
+  return {
+    tile: { ...tile, lineKeys: lines.map((line, i) => put(`line.${i}`, line)) },
+    copy,
+    notes: [`${lines.length} ${lines.length === 1 ? "block" : "blocks"}, ${length} chars`],
+  };
 }
 
 /** Home's news rows from the content-items lists, not the home document: since

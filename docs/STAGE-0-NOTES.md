@@ -9138,7 +9138,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings), the archive title | static modules | **B** |
-| 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer (it is Home's `<h1>`) |
+| 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
 | Director's Message pull quotes, AFD demo Resources | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
@@ -9192,7 +9192,7 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
   shifting-paradigms until §141), and the statement until the CMS sends one of 60 characters or
-  fewer.
+  fewer, counted across all its blocks (§181).
 - Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
@@ -12371,3 +12371,60 @@ The first build's results stand where the layout did not change: the frame
 dark); Universal Design (M.Des), one work, as the stage alone; and `npm run verify:a11y` (FIXTURE
 build): 27 passed, 0 failed, with one `<h1>` a page and no heading skipping a level on 96 pages.
 The headings are the same in this build (the section's `h2`, the work's `h3`).
+
+## 181. Home's statement is every block of "Position Statement", one block a line
+
+**Asked 15 Dec 2026** by the backend (Sharmila): the position statement arrives as one TEXT block
+per line ("Curiosity.", "Craft.", "Purpose.", "Design that shapes tomorrow."), and the site should
+read all of them. Until now `statementAdapter` took the first non-empty block only, so the new
+shape would have shown "Curiosity." alone.
+
+**What it reads.** Every TEXT block of the section, in the CMS's order, each through `plainText`;
+empty ones are skipped. No blocks, and the static line stays.
+
+**The limit is the tile's, not a block's.** `STATEMENT_MAX` (60) was measured for the whole
+statement: 60 characters fill the tile's six lines at 1024–1440, and more grows the tile and drags
+the hero's row (the comment above it in `home-adapters.ts`). A per-block 60 would let four
+60-character lines through. So the blocks joined by a space (how the boards' 55 was counted) must
+be 60 or fewer, and so must each block. Over the limit, the static line stays and the reason goes
+in the `[cms] home:` line: `statement(a block is 288 chars, max 60)` while the CMS still sends the
+old single paragraph, `statement(4 blocks are 72 chars, max 60)` for a long set. A statement that
+fits is logged as `api=statement(4 blocks, 55 chars)`.
+
+**How it shows.** One `<h1>`, with a `<br>` between blocks. Each block starts a line and a long one
+still wraps within it. Not an element per block: it is one heading, and a screen reader reads one
+sentence. Chromium's accessible name is "Curiosity. Craft. Purpose. Design that shapes tomorrow."
+The tile carries `lineKeys` (one copy key a line); the static tile is `["statement"]`, the
+flowing sentence it always was. `StatementHeading`'s zoom fit (§128) measures the widest line, so
+breaks don't change it. Squeezed to 160px wide, it scaled the statement to 0.65 (English) and
+0.80 (Hindi), and let go when the width came back.
+
+### Measured (15 Dec 2026)
+
+The live CMS still sent one 288-character block that day, so this was measured on a scratch
+proxy of it that split Home's section into the four lines (and their Hindi), built LIVE with the
+markers on and served by `next start` (Playwright):
+
+| width | tile | statement | lines, flowing (static) | lines, four blocks |
+|---|---|---|---|---|
+| 390 | 358 | 59.7 / 59.7 | 6 | 6 |
+| 1024 | 309.3 | 51.6 / 51.6 | 6 | 6 |
+| 1280 | 290 | 48.3 / 48.3 | 6 | 6 |
+| 1440 | 330 | 55 / 55 | 6 | 6 |
+
+At every width the four blocks fill the square exactly, as the flowing sentence did ("Design
+that / shapes tomorrow." takes the last two lines). Fit 1, no `data-static` on the tile, one `<h1>`.
+
+**Hindi.** The same rule, on the `lang=hi` blocks. "जिज्ञासा। / शिल्प। / उद्देश्य। / आने वाले
+कल को आकार देता डिज़ाइन।" is **60** by `String.length`, which counts each vowel sign and virama, so
+it is exactly at the limit. Four blocks are six lines at all four widths (the flowing Hindi line
+is five). This was measured in the device's own Devanagari face (§136; macOS, headless Chromium);
+a wider system face could take a seventh line.
+
+**What 60 does not catch.** Every block takes at least one line, so more than six blocks overflow
+however short they are: seven one-word blocks (43 characters) were seven lines at all four widths,
+385px in the 330 square at 1440, and grew the tile. Six short blocks with one that wraps would do
+the same. No editor has sent such a statement; if one does, the rule to add is "at most six
+blocks", beside the 60. It is not added yet: it is a guess at what editors will send, and it still
+misses six blocks with one long one.
+
