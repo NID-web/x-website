@@ -36,6 +36,7 @@ import { renderMemo } from "@/lib/content/render-memo";
 import { disciplineBase } from "@/lib/content/discipline-route";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { routeTitle } from "@/lib/nav-content";
+import { parentLink } from "@/lib/content/parent";
 import { labPath } from "@/lib/content/resources";
 import { DEMO_DISCIPLINE } from "@/lib/content/fixtures/discipline-afd";
 import { PROGRAMME_BDES } from "@/lib/content/fixtures/programme-bdes";
@@ -292,6 +293,8 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   if (!card) return null;
   const log: string[] = [];
   const live = await fromCms(card.slug, log);
+  // The back link's parent (§186): the record's, the same request fromCms made.
+  const parent = live ? await parentLink(await cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse)) : null;
   // LIVE: the record, whole. Without the CMS: the demo fixture, whole.
   const source: DisciplineSource | null = live ?? (card.slug === DEMO_DISCIPLINE.slug ? DEMO_DISCIPLINE : null);
   if (!source) return null;
@@ -404,12 +407,18 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   const { response: gated, audit } = gatePage(response);
   const path = `${programmePath}/${base}`;
   logDetail(
-    `[cms] ${path}: ${live ? "record" : "fixture"} · ` +
+    `[cms] ${path}: ${live ? "record" : "fixture"} · ${parent ? "backNav←parent" : "backNav static"} · ` +
       `rail ${keyInfo.length} · faculty ${source.people.length} · labs ${shownLabs.length} · works ${source.studentWork.works.length}` +
       (log.length ? ` · ${log.join(" · ")}` : "") +
       ` · ${auditSummary(audit)}`,
   );
   logMissingRoutes(path, audit);
-  // staticSlots: LIVE, none (the record is the whole page); FIXTURE, the demo whole.
-  return { ...gated, ...hasTranslationOf(source), staticSlots: staticSlotsOf(path, live ? {} : { "*": "fixture" }, gated) };
+  // staticSlots: LIVE, none (the record is the whole page) but a back link with
+  // no usable parent; FIXTURE, the demo whole.
+  return {
+    ...gated,
+    ...hasTranslationOf(source),
+    ...(parent ? { parent } : {}),
+    staticSlots: staticSlotsOf(path, live ? {} : { "*": "fixture" }, { ...gated, parent }),
+  };
 }

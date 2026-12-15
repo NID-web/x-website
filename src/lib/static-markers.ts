@@ -42,8 +42,9 @@ export type StaticMark = { "data-static"?: string };
 const NAV_SLOTS = new Set(["backNav", "derived.subPageLinks", "derived.siblingBand"]);
 const isNav = (slot: string, source: string) => NAV_SLOTS.has(slot) || source.startsWith("structure");
 
-/** Every back link names its destination from nav-content.ts's route table
- *  (BackNav's routeTitle), never from the CMS: there is no page tree to read. */
+/** A back link is hard-coded when it shows a route's `backFallback`, or a trail
+ *  label from nav-content.ts's route table (BackNav's routeTitle). The
+ *  document's `parent` and a label the CMS menus give are the CMS's (§186). */
 const BACK_NAV_SOURCE = "static:nav-content.ts";
 
 /** Record slot(s) as static, with their source; `null` records that a later
@@ -95,9 +96,9 @@ function keptByReference(slots: StaticSlots, fixture: PageResponse, merged: Page
   }
 }
 
-/** A page as a template renders it: the model's response, its groups and its
- *  rail buttons. */
-type Rendered = Pick<PageResponse, "page" | "derived"> & { railLinks?: readonly unknown[] };
+/** A page as a template renders it: the model's response, its groups, its
+ *  rail buttons and its usable `parent` (parent.ts). */
+type Rendered = Pick<PageResponse, "page" | "derived"> & { railLinks?: readonly unknown[]; parent?: unknown };
 
 const hasContent = (s: Section) =>
   Boolean(s.body?.trim()) || Boolean(s.image) || s.links.length > 0 || s.items.length > 0;
@@ -132,7 +133,7 @@ export function staticSlotsOf(path: string, slots: StaticSlots, response?: Rende
   return out;
 }
 
-function rendered(path: string, slots: StaticSlots, { page, derived, railLinks }: Rendered): StaticSlots {
+function rendered(path: string, slots: StaticSlots, { page, derived, railLinks, parent }: Rendered): StaticSlots {
   const whole = cmsMode() === "fixture" || "*" in slots;
   const out: StaticSlots = {};
   const take = (slot: string, renders: unknown) => {
@@ -147,8 +148,10 @@ function rendered(path: string, slots: StaticSlots, { page, derived, railLinks }
   take("contacts", page.contacts.length);
   take("railLinks", railLinks?.length);
   // A route that draws a back link with no `derived.backNav` (an event's
-  // session-trail link) records the slot itself.
-  if (derived.backNav || slots.backNav) out.backNav = BACK_NAV_SOURCE;
+  // session-trail link) records the slot itself. With a usable `parent` the
+  // link a direct visit shows is the CMS's; only BackNav can tell whether a
+  // trail label is hard-coded, so the count leaves it out (§186).
+  if (!parent && (derived.backNav || slots.backNav)) out.backNav = BACK_NAV_SOURCE;
   take("derived.subPageLinks", derived.subPageLinks.length);
   take("derived.siblingBand", derived.siblingBand.length);
   for (const s of page.sections) {
@@ -221,6 +224,13 @@ function fixtureFile(path: string): string {
  *  element the component already renders, never a wrapper. */
 export function staticMark(source?: string): StaticMark {
   return STATIC_MARKERS && source ? { "data-static": source } : {};
+}
+
+/** BackNav's mark, on every back link: BackNav spreads it only when what it
+ *  shows is hard-coded (§186). The page's `backNav` slot is the build's count,
+ *  not this. */
+export function backNavMarkProp(): { staticMark?: StaticMark } {
+  return staticMarkProp(BACK_NAV_SOURCE);
 }
 
 /** The same, as a `staticMark` prop for a CLIENT component (BackNav, Header):

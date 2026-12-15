@@ -17,7 +17,7 @@ import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getConvocationNumbers } from "@/lib/content/getConvocations";
 import { getPage } from "@/lib/content/getPage";
-import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { backNavMarkProp, staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/history";
@@ -89,7 +89,7 @@ export default async function HistoryPage() {
         <GridItem as={Main} span={4} subgrid>
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav {...staticMarkProp(slots.backNav)} />
+          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
 
           <Spacer />
 

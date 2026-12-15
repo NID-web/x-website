@@ -24,6 +24,7 @@ import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-ga
 import { ARCHIVE_SECTION, NEWS_ARCHIVE } from "@/lib/content/fixtures/news-archive";
 import { NEWS_EVENTS } from "@/lib/content/fixtures/news-events";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
+import { menuTitleOf } from "@/lib/content/getSiteChrome";
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
@@ -96,6 +97,7 @@ function groupByYear(rows: Page[]): ArchiveGroup[] {
 async function loadArchive(): Promise<ArchiveResponse> {
   // publishedIndex(): the archive's links skip unpublished pages (§127).
   const [feed, listed, , t] = await Promise.all([articleFeed(), listedItems(), publishedIndex(), getTranslations("Archive")]);
+  const backLabel = await menuTitleOf(PARENT);
   const live = listed.ok;
 
   const noDate: string[] = [];
@@ -181,7 +183,7 @@ async function loadArchive(): Promise<ArchiveResponse> {
       // The route's parent, named by its destination, as on the article page.
       // TODO(review): designer — the board labels it "Back to Latest"; CLAUDE.md
       // says a back link names its destination, which is News & Events.
-      backNav: { label: routeTitle(PARENT) ?? NEWS_EVENTS.page.title, href: PARENT },
+      backNav: { label: backLabel ?? routeTitle(PARENT) ?? NEWS_EVENTS.page.title, href: PARENT },
       // About's children, shared with the gallery (sibling-bands.ts).
       siblingBand: aboutChildrenBand(),
     },

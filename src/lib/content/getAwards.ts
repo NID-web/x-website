@@ -25,10 +25,12 @@ import { plainText } from "@/lib/content/format";
 import { PAGE_ID, pathOf } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { ABOUT_BAND_PARENT, aboutChildrenBand } from "@/lib/content/sibling-bands";
+import { menuTitleOf } from "@/lib/content/getSiteChrome";
 import { AWARDS_SECTION, STUDENT_AWARDS } from "@/lib/content/fixtures/student-awards";
 import { routeTitle } from "@/lib/nav-content";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { STUDENT_AWARDS_SLUG, pageDocument, publishedIndex } from "@/lib/content/published";
+import { parentLink } from "@/lib/content/parent";
 import { renderMemo } from "@/lib/content/render-memo";
 
 export { AWARDS_SECTION };
@@ -138,6 +140,8 @@ async function loadAwards(): Promise<AwardsResponse | null> {
   const [doc] = await Promise.all([pageDocument(STUDENT_AWARDS_SLUG), publishedIndex()]);
   if ("unpublished" in doc) return null;
   const api = doc.api;
+  // The back link: the document's parent (§186; null today), else About.
+  const parent = await parentLink(api);
   const log: Log = { dropped: [], standIn: 0, rejected: [], missing: 0 };
   const staticSlots: StaticSlots = { "derived.siblingBand": "static:sibling-bands.ts#aboutChildrenBand" };
 
@@ -175,7 +179,7 @@ async function loadAwards(): Promise<AwardsResponse | null> {
     },
     derived: {
       ...fixture.derived,
-      backNav: { label: routeTitle(ABOUT) ?? "About NID", href: ABOUT },
+      backNav: parent ?? { label: (await menuTitleOf(ABOUT)) ?? routeTitle(ABOUT) ?? "About NID", href: ABOUT },
       siblingBand: aboutChildrenBand(),
     },
   };
@@ -189,7 +193,8 @@ async function loadAwards(): Promise<AwardsResponse | null> {
           (log.rejected.length ? `, portrait rejected ${log.rejected.length} (${log.rejected.join("; ")})` : "") +
           ` · dropped ${log.dropped.length}${log.dropped.length ? ` (${log.dropped.join(", ")})` : ""}`
         : "") +
-      ` · static=backNav,siblingBand · fixture=${api ? "none" : "all rows"}` +
+      (parent ? " · backNav←parent" : "") +
+      ` · static=${parent ? "" : "backNav,"}siblingBand · fixture=${api ? "none" : "all rows"}` +
       ` · no row links (no award route) · ${auditSummary(gated.audit)}`,
   );
   report({ t: "awards", rows: rows.length, live: Boolean(api), standIn: log.standIn });
@@ -199,7 +204,7 @@ async function loadAwards(): Promise<AwardsResponse | null> {
     ...gated.response,
     groupedItems: { [AWARDS_SECTION]: groups },
     siblingBandParent: ABOUT_BAND_PARENT,
-    staticSlots: staticSlotsOf(PATH, staticSlots, gated.response),
+    staticSlots: staticSlotsOf(PATH, staticSlots, { ...gated.response, parent }),
   };
 }
 

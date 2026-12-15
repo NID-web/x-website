@@ -88,6 +88,7 @@ import { hasTranslationOf } from "@/lib/api/lang";
 import { cmsOnly, hasContent } from "@/lib/content/cms-only";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
+import { parentLink, type BackLink } from "@/lib/content/parent";
 
 const FIXTURES: Record<string, PageResponse> = {
   "/about": ABOUT,
@@ -243,9 +244,17 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
 /** What a page render gets: the model's response, plus the rail's filled
  *  buttons, which the model has no page-level slot for (editorial.ts). */
 /** `hasTranslation` is the CMS document's (§136): present only when one
- *  arrived, false when a Hindi page is English throughout. Beside the content
- *  model, not in it: content-model.ts is the backend contract. */
-export type PageData = PageResponse & { railLinks?: RailLink[]; staticSlots: StaticSlots; hasTranslation?: boolean; portrait?: MediaAsset };
+ *  arrived, false when a Hindi page is English throughout. `parent` is the
+ *  document's parent, the back link's second choice, only when the site can
+ *  use it (parent.ts, §186). Beside the content model, not in it:
+ *  content-model.ts is the backend contract. */
+export type PageData = PageResponse & {
+  railLinks?: RailLink[];
+  staticSlots: StaticSlots;
+  hasTranslation?: boolean;
+  portrait?: MediaAsset;
+  parent?: BackLink;
+};
 
 // Primary pages that keep an unbuilt link as an unlinked row, in the sub-page
 // rail AND in their sections' own links: a landing whose children are all
@@ -361,6 +370,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     // link there stays as an unlinked row (route-gate.ts, STAGE-0-NOTES §58).
     keepUnbuilt,
   });
+  // Only where the page draws a back link: a main landing shows none on a
+  // direct visit, whatever its parent (§186).
+  const parent = response.page.utility === "back" ? await parentLink(api) : null;
   const portrait = PORTRAIT.has(path) && api ? toMediaAsset(api.thumbnail) : undefined;
   if (merged && portrait) {
     if ("asset" in portrait) merged.sources.api.push("portrait←thumbnail");
@@ -368,6 +380,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   }
   if (merged) {
     const { sources } = merged;
+    // The back link (§186): the document's parent, or the route's fallback.
+    if (parent) sources.api.push("backNav←parent");
+    else if (response.page.utility === "back") sources.static.push(`backNav(${api?.parent ? `parent ${api.parent.slug} unusable` : "no parent"})`);
     for (const line of sources.lines ?? []) logDetail(`[cms] ${path}: ${line}`);
     logDetail(
       `[cms] ${path}: api=${sources.api.join(",") || "none"}` +
@@ -390,7 +405,8 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...(applyUrl ? { railLinks: [{ key: "apply" as const, url: applyUrl }] } : {}),
     ...hasTranslationOf(api),
     ...(portrait && "asset" in portrait ? { portrait: portrait.asset } : {}),
-    staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [] }),
+    ...(parent ? { parent } : {}),
+    staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [], parent }),
   };
 });
 

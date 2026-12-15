@@ -16,7 +16,7 @@ import { LinkStack } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
-import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { backNavMarkProp, staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/campuses";
@@ -71,7 +71,7 @@ export default async function CampusesPage() {
               new treatment. Left out, as on Charter (§52). */}
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav {...staticMarkProp(slots.backNav)} />
+          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
 
           <Spacer />
 

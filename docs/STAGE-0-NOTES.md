@@ -1939,6 +1939,9 @@ the new page first renders and the advancing effect has not run yet.
 cannot NAME is a route it will not link to. `routeTitle` in `nav-content.ts` is built from
 MENU_SECTIONS plus Home, so it cannot drift from the menu; anything outside it, and every
 external referrer, renders nothing rather than a nameless arrow.
+(**Since §186** the name is the CMS menus' first, in the page's language, and `routeTitle` only
+for a route they do not list; and a direct visit shows the document's `parent`, else the route's
+fallback, where the table below says "not rendered".)
 
 Verified end to end (no hydration warnings, all four routes still `○`/`●`):
 
@@ -2270,6 +2273,10 @@ still correctly renders nothing — there is no previous page in that tab.
 
 The general rule, now in CLAUDE.md § Rendering: anything keyed by route must
 strip the trailing slash, or it works locally and fails only on the deploy.
+
+**Since §186** a trail route is named first by the CMS menus' route → label map (NavTrail's
+`titles`), then by `routeTitle`. The map's keys are the menus' hrefs, which `pathOfCmsSlug` gives
+without a trailing slash, so the same normalised route looks both up.
 
 ## 50. The rail pattern was desktop-only on News, and the rail cell exists at 3 columns
 
@@ -12672,3 +12679,71 @@ answers 200 with one `<h1>`, one contentinfo and no horizontal overflow.
 0 failed: one `<h1>` on each of 197 pages, no heading skips a level (the demo's Resources `<h2>`
 over its lab `<h3>`, linked to `animation-film-design-lab`), one contentinfo on 194, no clamp
 hiding a line.
+
+## 186. Back links from the CMS `parent`
+
+`GET /public/content/{slug}` now sends `parent: { id, slug, title } | null`, in the language asked
+for (read 15 Dec 2026, 23:25): Charter, History, Director's Message, Campuses, News & Events and Our
+Themes say `about-nid` ("About NID"; Hindi "एनआईडी के बारे में"); Pride of NID `people`; a faculty
+member `faculty`; a discipline its programme (`master-of-design`); an article `news-events`; Careers,
+Tenders, Privacy, the Sitemap and the six main landings `home` ("NID Home"); `home` itself null.
+Until now every back link named its destination from nav-content.ts's route table (§45), so every
+one was hard-coded and counted under NAV.
+
+### Which link shows
+
+`BackNav` takes three choices, in order:
+
+1. **The page the visitor came from** (the per-tab trail, §45). Unchanged, except its label: the
+   CMS's name for the route, then a lab band's `titles` (§104), then `routeTitle`.
+2. **The document's `parent`**: href `pathOfCmsSlug(parent.slug)`, text `parent.title`.
+3. **The route's hard-coded `backFallback`**, when `parent` is null, missing, has no route here, is
+   not built or is not published (`publishedIndex()`). Its label is the CMS menus' name for the route
+   where they have one, else `routeTitle`.
+
+- **`types.ts`**: `ParentRef { id, slug, title }`; `parent?: ParentRef | null`. The guard accepts a
+  document without it, and refuses one whose `parent` is not an object with a string `slug`.
+- **`parentLink(api)`** (`src/lib/content/parent.ts`) is the one resolver. The server loaders call
+  it and hand the result down as a prop, `parent`, only when usable: getPage (every CMS-owned page,
+  the labs and the research centres), getDiscipline (the record), getFaculty (the directory document
+  and each person record), getArticle and getAwards. BackNav is a client component and fetches
+  nothing.
+- **Parent `home`** is `/` under our own interface label, `Page.home` ("Home"; Hindi "मुखपृष्ठ", the
+  word the header's home link already uses), never the CMS's "NID Home". No dot: an interface string
+  (§119).
+- **Pages with no fallback** (Campuses, Charter, History, Director's Message, News & Events, Our
+  Themes) now show their parent on a direct visit; before, nothing.
+- **The campus pages** pass `backFallback="/about/campuses"` (`CAMPUS_LAYOUT`): their `parent` is
+  null, and the expected fallback ("Campuses", with a dot) needs one. Before, a direct visit showed
+  nothing.
+- **The main landings** (`PrimaryTemplate`) and /kmc pass neither `parent` nor a fallback: a direct
+  visit still shows no back link, and no "Home" is added there.
+- **A news article** keeps the fixed link it always had (A5: the boards name the parent, not the
+  trail); its `derived.backNav` is now the document's parent, else News & Events as before.
+  That fallback, and the fixed links Student Awards and the archive draw on the server, are named
+  by the CMS menus too (`menuTitleOf`), so /hi/about/student-awards says "एनआईडी के बारे में". An event
+  keeps the trail link, now with the parent before its fallback.
+- **Step 3 today** (the CMS sends no usable parent): the three campuses, B.Des, the labs and Student
+  Awards (`parent` null); Placements, Drawing Dialogues and Shifting Paradigms (their parents are
+  `yet-to-confirm-*` sections, no route here); pages with no document (CTL, Resources, E-Resources,
+  the archive). No parent is invented for them.
+
+### The trail's label from the CMS menus
+
+The locale layout already loads the chrome (`getSiteChrome`). `routeTitlesOf(chrome)` turns its
+header menu (a section's own page under its title, each row under its label) and its footer rows
+into route → label, plus `/` → `Page.home`, and the layout hands the map to `NavTrail` once, which
+provides it to every `BackNav` through context. Not serialised again per page. A menu or footer
+column that came from the static modules (FIXTURE) adds nothing, so there BackNav names a route from
+`routeTitle`. On /hi the labels are the Hindi menu's.
+
+### Markers
+
+A back link has a dot only when what it shows is hard-coded: a step 3 fallback, or a trail label
+from `routeTitle`. Every BackNav call site passes the same mark (`backNavMarkProp()`), and BackNav
+spreads it only then: the dot is decided where the link is chosen, in the browser. The build's NAV
+count cannot see the trail, so it counts a page's `backNav` only where the page has no usable
+`parent` (`staticSlotsOf`'s `parent`). The `[cms]` line says `backNav←parent` under `api=`, or
+`backNav(no parent)` / `backNav(parent <slug> unusable)` under `static=`.
+
+Verification: §188.

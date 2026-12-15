@@ -9,7 +9,7 @@ import { PatternShimmer } from "@/components/home/PatternShimmer";
 import { FacultyMotifDefs } from "@/components/faculty/icons";
 import { NavTrail } from "@/components/spine/NavTrail";
 import { SkipLink } from "@/components/spine/SkipLink";
-import { getSiteChrome } from "@/lib/content/getSiteChrome";
+import { getSiteChrome, routeTitlesOf } from "@/lib/content/getSiteChrome";
 import { HeadShell } from "../head-shell";
 import "../globals.css";
 import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
@@ -51,9 +51,14 @@ export default async function LocaleLayout({
     ),
   );
   const t = await getTranslations("Accessibility");
+  const tPage = await getTranslations("Page");
   // A fetch in a layout is fine — every route stays static. cookies()/headers()
   // would not be (CLAUDE.md, Rendering).
-  const { menu, staticSlots } = await getSiteChrome(locale);
+  const chrome = await getSiteChrome(locale);
+  const { menu, staticSlots } = chrome;
+  // The back link's names for the routes the visitor came from: the CMS menus',
+  // and Home's interface label. Once, here, rather than on every page (§186).
+  const routeTitles = { "/": tPage("home"), ...routeTitlesOf(chrome) };
 
   return (
     <html lang={locale} suppressHydrationWarning {...(STATIC_MARKERS ? { "data-static-markers": "" } : {})}>
@@ -69,17 +74,19 @@ export default async function LocaleLayout({
           <ThemeProvider>
             {/* Records the route on EVERY page so the next page's BackNav can
                 name this one — including pages that show no back link
-                themselves (src/lib/nav-trail.ts). */}
-            <NavTrail />
-            {/* Lets a hovered craft sub-pattern finish its shimmer after the
-                pointer leaves. One delegated listener for every pattern tile
-                on the site (src/components/home/PatternShimmer.tsx). */}
-            <PatternShimmer />
-            {/* The streams' motifs as <symbol>s, which every pattern field tiles
-                (src/styles/faculty-fields.css). */}
-            <FacultyMotifDefs />
-            <Header menu={menu} {...staticMarkProp(staticSlots.menu)} />
-            {children}
+                themselves (src/lib/nav-trail.ts) — and gives BackNav the
+                CMS's names for those routes. */}
+            <NavTrail titles={routeTitles}>
+              {/* Lets a hovered craft sub-pattern finish its shimmer after the
+                  pointer leaves. One delegated listener for every pattern tile
+                  on the site (src/components/home/PatternShimmer.tsx). */}
+              <PatternShimmer />
+              {/* The streams' motifs as <symbol>s, which every pattern field tiles
+                  (src/styles/faculty-fields.css). */}
+              <FacultyMotifDefs />
+              <Header menu={menu} {...staticMarkProp(staticSlots.menu)} />
+              {children}
+            </NavTrail>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

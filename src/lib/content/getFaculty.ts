@@ -36,6 +36,7 @@ import {
 } from "@/lib/content/fixtures/faculty";
 import { disciplineList } from "@/lib/content/getDisciplines";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
+import { parentLink, type BackLink } from "@/lib/content/parent";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
@@ -273,6 +274,9 @@ const grouped = renderMemo(async (): Promise<Grouped> => {
  *  generateMetadata and the page both call it; one log line per render. */
 export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => {
   const [dir, t] = await Promise.all([facultyDirectory(), getTranslations("Faculty"), facultyIndex()]);
+  // The back link's parent (§186): the directory document's, the request
+  // facultyDirectory made.
+  const parent = dir.live ? await parentLink(await cmsFetch(DOCUMENT, isPublicContentResponse)) : null;
   const spec = FACULTY_VIEWS.find((v) => v.key === view)!;
   const sectionId = `section-faculty-${view}`;
   const groups = dir.views[view];
@@ -327,7 +331,12 @@ export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => 
       ` · ${auditSummary(audit)}`,
   );
   logMissingRoutes(path, audit);
-  return { ...response, groupedItems: { [sectionId]: groups }, staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
+  return {
+    ...response,
+    groupedItems: { [sectionId]: groups },
+    ...(parent ? { parent } : {}),
+    staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, { ...response, parent }),
+  };
 });
 
 // ── Member pages (/people/faculty/[slug], STAGE-0-NOTES §83) ──────────────
@@ -364,9 +373,12 @@ export const getFacultyMember = cache(
     let email: string | undefined;
     let responsibilities: string[] = [];
     let translated: { hasTranslation?: boolean } = {};
+    // The back link's parent (§186): the person record's.
+    let parent: BackLink | null = null;
     if (dir.live) {
       const record = await cmsFetch(`/public/content/${slug}`, isPublicContentResponse);
       translated = hasTranslationOf(record);
+      parent = await parentLink(record);
       const detail = record ? personDetail(record) : null;
       if (!record || !detail) notes.push(record ? "no person detail" : "record unavailable");
       bio = detail?.bio?.trim() || undefined;
@@ -471,10 +483,17 @@ export const getFacultyMember = cache(
     });
     logDetail(
       `[cms] ${path}: ${dir.live ? "person record" : "fixture"} · key info ${keyInfo.length}` +
+        ` · ${parent ? "backNav←parent" : "backNav static"}` +
         (notes.length ? ` · ${notes.join(" · ")}` : "") +
         ` · ${auditSummary(audit)}`,
     );
     logMissingRoutes(path, audit);
-    return { ...response, ...(person.photo ? { portrait: person.photo } : {}), ...translated, staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, response) };
+    return {
+      ...response,
+      ...(person.photo ? { portrait: person.photo } : {}),
+      ...translated,
+      ...(parent ? { parent } : {}),
+      staticSlots: staticSlotsOf(path, dir.live ? {} : { "*": "fixture" }, { ...response, parent }),
+    };
   },
 );

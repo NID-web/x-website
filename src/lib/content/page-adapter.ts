@@ -1141,10 +1141,9 @@ export function toPageResponse(
     } else log.static.push(contacts.length ? "contacts(none claimed by a section)" : "contacts(api empty)");
   }
 
-  // The back link names its destination from the route table (BackNav), never
-  // the document. The sibling band is the fixture's unless siblingBandFrom
-  // read the menu (§139).
-  if (derived.backNav) log.static.push("backNav");
+  // The back link is getPage's to log: it reads the document's parent there
+  // (§186). The sibling band is the fixture's unless siblingBandFrom read the
+  // menu (§139).
   if (derived.siblingBand.length && derived.siblingBand === fixture.derived.siblingBand) log.static.push("siblingBand");
 
   // Page order is the fixture's; the API's orderIndex never reorders a slot.

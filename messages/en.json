@@ -119,7 +119,8 @@
     "moreIn": "More in {section}",
     "otherCampuses": "Other campuses",
     "seats": "{count} seats",
-    "browseFacultyBy": "Browse faculty by"
+    "browseFacultyBy": "Browse faculty by",
+    "home": "Home"
   },
   "KeyInfo": {
     "duration": "Duration",

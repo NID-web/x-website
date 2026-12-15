@@ -119,7 +119,8 @@
     "moreIn": "{section}: अन्य पृष्ठ",
     "otherCampuses": "अन्य परिसर",
     "seats": "{count} सीटें",
-    "browseFacultyBy": "इस आधार पर संकाय सदस्य देखें"
+    "browseFacultyBy": "इस आधार पर संकाय सदस्य देखें",
+    "home": "मुखपृष्ठ"
   },
   "KeyInfo": {
     "duration": "अवधि",

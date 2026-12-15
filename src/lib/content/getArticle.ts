@@ -35,6 +35,8 @@ import { RAIL_LINK_ORDER, type RailLink } from "@/lib/content/editorial";
 import { ARTICLE_CMS_SLUG, ARTICLES, EVENT_ARTICLES, type ArticleFixture } from "@/lib/content/fixtures/articles";
 import { routeTitle } from "@/lib/nav-content";
 import { normalise } from "@/lib/nav-trail";
+import { parentLink, type BackLink } from "@/lib/content/parent";
+import { menuTitleOf } from "@/lib/content/getSiteChrome";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 
 export const NEWS_ROUTE = "/about/news-events/[slug]";
@@ -437,8 +439,9 @@ type ArticleKey =
   | "callForProposals" | "abstractSubmission" | "selectionAnnouncement" | "symposium";
 
 /** An article or event page: the PageResponse, plus the detail links the rail
- *  draws as buttons (the model has no slot for a page-level link, §33). */
-export type ArticleResponse = PageResponse & { railLinks: RailLink[]; staticSlots?: StaticSlots; hasTranslation?: boolean };
+ *  draws as buttons (the model has no slot for a page-level link, §33), and
+ *  the document's `parent` when the site can use it (parent.ts, §186). */
+export type ArticleResponse = PageResponse & { railLinks: RailLink[]; staticSlots?: StaticSlots; hasTranslation?: boolean; parent?: BackLink };
 
 function toArticle(
   api: PublicContentResponse,
@@ -624,7 +627,7 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
   // no document to fetch, and asking would print a 404 warning on every build.
   const api = card ? await cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse) : null;
 
-  const [locale, t] = await Promise.all([getLocale(), getTranslations("Article")]);
+  const [locale, t, parent] = await Promise.all([getLocale(), getTranslations("Article"), parentLink(api)]);
   const log: Log = { api: [], absent: [], notes: [], rejected: [] };
 
   let response: ArticleResponse;
@@ -669,12 +672,11 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
       ? [{ id: `article-${next.slug}`, title: next.title, href: itemPath(next.slug) }]
       : response.derived.siblingBand.map((s) => ({ ...s, href: canonical(s.href) }));
     const all = { id: PAGE_ID.newsEvents, title: t("allNews"), href: PARENT };
-    // A5: a document has no parent, so the back link is the route's own parent,
-    // named by its destination — never "Back".
-    const backLabel = routeTitle(PARENT) ?? "News & Events";
+    // A5: the back link is the article's parent, named by its destination —
+    // never "Back": the document's (§186), else the route's own.
     derived = {
       ...response.derived,
-      backNav: { label: backLabel, href: PARENT },
+      backNav: parent ?? { label: (await menuTitleOf(PARENT)) ?? routeTitle(PARENT) ?? "News & Events", href: PARENT },
       siblingBand: [...sibling.filter((s) => s.href !== path), all],
     };
   }
@@ -684,7 +686,8 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
     const reject = [...new Set(log.rejected)];
     logDetail(
       `[cms] ${path}: api=${log.api.join(",") || "none"}` +
-        (events ? " · static=none" : ` · static=backNav,${next ? "siblingLink(feed)" : "siblingLink(none)"},allNewsLink`) +
+        (parent ? " · backNav←parent" : "") +
+        ` · static=${[...(parent ? [] : ["backNav"]), ...(events ? [] : [next ? "siblingLink(feed)" : "siblingLink(none)", "allNewsLink"])].join(",") || "none"}` +
         (log.absent.length ? ` · absent=${log.absent.join(",")}` : "") +
         (reject.length ? ` · media rejected ${log.rejected.length} (${reject.join("; ")})` : "") +
         (log.notes.length ? ` · ${log.notes.join(" · ")}` : "") +
@@ -695,7 +698,14 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
   }
   logMissingRoutes(path, gated.audit);
   const staticSlots: StaticSlots = {};
-  // markStatic: a fixture article is its fixture, whole; an event's back link is BackNav's (§85).
-  markStatic(staticSlots, [...(api || !fixture ? [] : ["*"]), ...(events ? ["backNav"] : [])], "fixture");
-  return { ...gated.response, railLinks: response.railLinks, ...hasTranslationOf(api), staticSlots: staticSlotsOf(path, staticSlots, { ...gated.response, railLinks: response.railLinks }) };
+  // markStatic: a fixture article is its fixture, whole; an event's back link is
+  // BackNav's (§85), hard-coded only without a usable parent (§186).
+  markStatic(staticSlots, [...(api || !fixture ? [] : ["*"]), ...(events && !parent ? ["backNav"] : [])], "fixture");
+  return {
+    ...gated.response,
+    railLinks: response.railLinks,
+    ...hasTranslationOf(api),
+    ...(parent ? { parent } : {}),
+    staticSlots: staticSlotsOf(path, staticSlots, { ...gated.response, railLinks: response.railLinks, parent }),
+  };
 });

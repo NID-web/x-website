@@ -23,6 +23,7 @@
 // Footer renders `t(link.labelKey)`, so an API label is stored under an
 // `api.*` key that the page's translator resolves first. No component changes.
 import { cache } from "react";
+import { getLocale } from "next-intl/server";
 import { logDetail, report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import {
@@ -343,4 +344,33 @@ function safeJson(raw: string): unknown {
   } catch {
     return null;
   }
+}
+
+/** Route → the label the CMS's header and footer menus give it, for the back
+ *  link's trail (NavTrail, §186): a menu section's own page under its title,
+ *  each row under its label, then the footer's rows the header does not name.
+ *  Only what the CMS sent: a menu or footer column from the static modules
+ *  adds nothing, so BackNav names those routes from routeTitle, marked. */
+export function routeTitlesOf(chrome: SiteChrome): Record<string, string> {
+  const titles: Record<string, string> = {};
+  const add = (href: string, label: string | undefined) => {
+    if (label && !(href in titles)) titles[href] = label;
+  };
+  if (!chrome.staticSlots.menu) {
+    for (const section of chrome.menu) {
+      if (section.href) add(section.href, section.title);
+      for (const link of section.links) if (!link.external) add(link.href, link.label);
+    }
+  }
+  for (const link of [...chrome.footer.primaryLinks, ...chrome.footer.secondaryLinks]) {
+    add(link.href, chrome.copy[link.labelKey]);
+  }
+  return titles;
+}
+
+/** The CMS menus' name for `route` in the render's language, for a fixed back
+ *  link the server draws (Student Awards, the archive, a news article with no
+ *  usable parent). Still the route's fallback, so still marked (§186). */
+export async function menuTitleOf(route: string): Promise<string | undefined> {
+  return routeTitlesOf(await getSiteChrome(await getLocale()))[route];
 }

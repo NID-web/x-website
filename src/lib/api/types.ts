@@ -125,6 +125,14 @@ export interface Fact {
   value: string;
 }
 
+/** `parent` on a document: the page above it in the site's tree, in the
+ *  language asked for. `slug` is a CMS slug, not a URL (pathOfCmsSlug). */
+export interface ParentRef {
+  id: number;
+  slug: string;
+  title: string | null;
+}
+
 export interface PublicContentResponse {
   id: number;
   slug: string;
@@ -153,6 +161,9 @@ export interface PublicContentResponse {
   detail?: unknown;
   /** `footer` is ONE flat list; getSiteChrome splits it into two columns. */
   navigation: { header: NavItem[]; footer: NavItem[] } | null;
+  /** The page above this one; null at the top (home) and where the CMS has
+   *  none. Optional: a document without it still renders (§186). */
+  parent?: ParentRef | null;
 }
 
 /** GET /public/site-config. `value` is already-parsed JSON for a JSON setting. */
@@ -371,6 +382,8 @@ export function awardDetail(api: PublicContentResponse): AwardDetail | null {
   };
 }
 
+const isParentRef = (v: unknown): v is ParentRef => isObj(v) && isStr(v.slug) && isStrOrNull(v.title);
+
 export function isPublicContentResponse(v: unknown): v is PublicContentResponse {
   return (
     isObj(v) &&
@@ -384,6 +397,7 @@ export function isPublicContentResponse(v: unknown): v is PublicContentResponse 
     (v.language === undefined || v.language === "en" || v.language === "hi") &&
     (v.hasTranslation === undefined || typeof v.hasTranslation === "boolean") &&
     (v.facts === undefined || (Array.isArray(v.facts) && v.facts.every(isFact))) &&
+    (v.parent === undefined || v.parent === null || isParentRef(v.parent)) &&
     Array.isArray(v.sections) &&
     v.sections.every(isSection)
   );
