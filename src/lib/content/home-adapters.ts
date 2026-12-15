@@ -48,6 +48,11 @@ export type TileFill<K extends HomeTile["kind"]> =
 // is how the boards' 55 was counted.
 export const STATEMENT_MAX = 60;
 
+// The tile's six lines, as blocks: every block starts a line, so a seventh
+// overflows however short (seven one-word blocks, 43 characters, were seven
+// lines at all four widths, §181). Six with one that wraps still get through.
+export const STATEMENT_MAX_BLOCKS = 6;
+
 const NEWS_ROWS = 3;
 
 /** Lowercased, punctuation and whitespace collapsed: "NID  Film", "NID-Film"
@@ -80,6 +85,9 @@ export function statementAdapter(section: Section, tile: Tile<"statement">): Ada
     .map((b) => (b.text ? plainText(b.text).text : ""))
     .filter(Boolean);
   if (!lines.length) return { keep: "no TEXT block" };
+  if (lines.length > STATEMENT_MAX_BLOCKS) {
+    return { keep: `${lines.length} blocks, max ${STATEMENT_MAX_BLOCKS}` };
+  }
   const long = lines.find((line) => line.length > STATEMENT_MAX);
   if (long) return { keep: `a block is ${long.length} chars, max ${STATEMENT_MAX}` };
   const length = lines.join(" ").length;

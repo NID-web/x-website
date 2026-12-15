@@ -12421,10 +12421,11 @@ it is exactly at the limit. Four blocks are six lines at all four widths (the fl
 is five). This was measured in the device's own Devanagari face (§136; macOS, headless Chromium);
 a wider system face could take a seventh line.
 
-**What 60 does not catch.** Every block takes at least one line, so more than six blocks overflow
-however short they are: seven one-word blocks (43 characters) were seven lines at all four widths,
-385px in the 330 square at 1440, and grew the tile. Six short blocks with one that wraps would do
-the same. No editor has sent such a statement; if one does, the rule to add is "at most six
-blocks", beside the 60. It is not added yet: it is a guess at what editors will send, and it still
-misses six blocks with one long one.
+**At most six blocks.** Every block takes at least one line, so more than six overflow however
+short they are: seven one-word blocks (43 characters) were seven lines at all four widths, 385px
+in the 330 square at 1440, and grew the tile. So a statement of more than six blocks
+(`STATEMENT_MAX_BLOCKS`) keeps the static line too, logged as `statement(7 blocks, max 6)`.
+Added the same day, on the front-end lead's call. It still misses six blocks where one wraps,
+which would make seven lines: only measuring in the browser could catch that, and no editor has
+sent one.
 
