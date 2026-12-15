@@ -154,6 +154,10 @@
     "selectionAnnouncement": "Selection announcements",
     "symposium": "Symposium"
   },
+  "Archive": {
+    "title": "News & Events Archive",
+    "seoDescription": "Every news item, event and workshop from the National Institute of Design, by year."
+  },
   "Cards": {
     "latest": "Latest"
   },
