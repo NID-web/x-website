@@ -53,8 +53,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/ahmedabad": {
     slug: "ahmedabad-campus",
     intro: "heroText",
-    // The boards draw a photograph in both sections (§200).
-    sectionImages: true,
     sections: {
       "section-ahmedabad-about": { textTitle: "About the Campus" },
       // TODO(review): content — its one block is "Content need to be provided or
@@ -81,8 +79,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/gandhinagar": {
     slug: "gandhinagar-campus",
     intro: "heroText",
-    sectionImages: true,
-    rejectMedia: ["cmxdejdv000004do9lee50o13"], // placeholder-image-needed-from-nid.png
     sections: {
       "section-gandhinagar-about": { textTitle: "About the Campus" },
       "section-gandhinagar-workshops": { textTitle: "Workshops, Labs & Facilities" },
@@ -97,7 +93,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/bengaluru": {
     slug: "bengaluru-campus",
     intro: "heroText",
-    sectionImages: true,
     // The board draws the campus contacts in the key-info rail (4119:230974).
     contactsTo: "keyInfo",
     sections: {
@@ -128,9 +123,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     },
     // "Mission, Vision, Values" (§130).
     appendText: true,
-    // Both boards draw a section image, and the editors added them on 16 Dec
-    // 2026 (§197).
-    sectionImages: true,
   },
   "/about/directors-message": {
     slug: "directors-message",
@@ -372,9 +364,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // Study at NID's first child (STAGE-0-NOTES §74). Since December 2026 the CMS
   // sends the board's four sections under the board's titles, each whole; the
   // standfirst is heroText (§130). The board's dates and fake-website
-  // paragraphs are fixture-only and never mix into them. The section images are
-  // shown as sent: the CMS's "image needed" placeholders are the editors' to
-  // remove (§131), not refused here.
+  // paragraphs are fixture-only and never mix into them.
   // TODO(review): content — M.Des's one block is "Content need to be provided
   // or added by NID", and shows as sent. Backend — no handbook files, contacts
   // or admissions-status field.
@@ -382,7 +372,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     slug: "admission-process",
     siblingBandFrom: "menu",
     intro: "heroText",
-    sectionImages: true,
     sections: {
       "section-admission-how": { textTitle: "How to Apply", linkBlocks: true },
       "section-admission-bdes": { textTitle: "Bachelor of Design (B.Des)" },
@@ -410,7 +399,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     slug: "life-at-nid",
     siblingBandFrom: "menu",
     intro: "heroText",
-    sectionImages: true,
     sections: {
       "section-life-hostel": { textTitle: "Hostel" },
       "section-life-dining": { textTitle: "Dining" },
@@ -521,7 +509,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // A Consulting child from a `static` document (§184), Industry & Online's
   // shape: no heroText, so "About" block 1 is the standfirst and blocks 2–3
   // About's body. The hero is the CMS's placeholder ("Image needed to be added
-  // by NID"), shown as sent (§131) for the editors to replace.
+  // by NID"), so the page has none until an editor replaces it (§201).
   // The slug is temporary and cannot be edited in the CMS: a replacement
   // record means changing it here and in pages.ts's PATH_BY_CMS_SLUG.
   "/consulting/ndbi": {

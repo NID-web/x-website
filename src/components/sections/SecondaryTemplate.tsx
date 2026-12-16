@@ -140,9 +140,11 @@ export async function SecondaryTemplate({
   // Page contacts surface in column 4 of the first text section (the model's
   // placement; Campuses' precedent). Sections with nothing to show are skipped
   // here as well as in SectionRenderer (NID-CONTEXT §8.3).
+  // A photo alone (§201) is not that section: the contacts go beside the text.
+  const firstText = page.sections.findIndex((section) => section.title || section.body);
   const sections = page.sections
     .map((section, i) =>
-      i === 0 && section.type === "text" && page.contacts.length > 0
+      i === firstText && section.type === "text" && page.contacts.length > 0
         ? { ...section, contacts: [...section.contacts, ...page.contacts] }
         : section,
     )

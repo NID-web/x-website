@@ -70,6 +70,9 @@ export interface DisciplineSource {
   hero: MediaAsset[];
   /** Every paragraph of the record's "About" section. */
   overview?: string;
+  /** The photos in the record's written sections: the "About" section's open
+   *  the page, the others' close it (§201). */
+  photos?: { about: MediaAsset[]; other: MediaAsset[] };
   people: Person[];
   /** The record's Resources section's own title, shown once above its labs. */
   resourcesTitle?: string;
@@ -166,6 +169,12 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     .sort((a, b) => a.orderIndex - b.orderIndex)
     .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [richParagraphs(b.text).text] : []));
   const overview = joinBlocks(paragraphs.filter(Boolean)).body || undefined;
+  const photosIn = (from: typeof matched.sections) =>
+    from.flatMap((s) => s.blocks ?? []).flatMap((b) => {
+      const result = b.blockType === "IMAGE" ? toMediaAsset(b.media) : undefined;
+      return result && "asset" in result ? [result.asset] : [];
+    });
+  const photos = { about: photosIn(about ? [about] : []), other: photosIn(matched.sections.filter((s) => s !== about)) };
 
   // Resources: the section that lists lab_and_facilities cards, found by its
   // content type, never by its title (12 of 31 records on 15 Dec 2026). The
@@ -276,6 +285,7 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     campuses,
     hero,
     ...(overview ? { overview } : {}),
+    photos,
     people,
     ...(resourcesTitle ? { resourcesTitle } : {}),
     resources,
@@ -329,6 +339,11 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
 
   const pageId = `discipline-${source.slug}`;
   const sections: EditorialSection[] = [];
+  const addPhotos = (assets: MediaAsset[], at: string, order: number) =>
+    assets.forEach((image, i) =>
+      sections.push({ id: `section-discipline-${at}-photo-${i + 1}`, page: pageId, order, type: "text", title: "", image, items: [], links: [], contacts: [] }),
+    );
+  addPhotos(source.photos?.about ?? [], "about", 0);
   if (source.people.length) {
     sections.push({
       id: "section-discipline-faculty",
@@ -375,6 +390,7 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
       contacts: [],
     });
   }
+  addPhotos(source.photos?.other ?? [], "other", 4);
 
   const response: PageResponse = {
     page: {
