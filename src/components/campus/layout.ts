@@ -12,7 +12,7 @@ import type { SecondaryLayout } from "@/components/sections/SecondaryTemplate";
 // no "See more" on the board and gets none.
 //
 // `imaged`: the sections each board draws a photograph for (4141:246838/39,
-// 246905/06, 246952/53). None has an asset yet.
+// 246905/06, 246952/53): the CMS's IMAGE block (§200), else the flat box.
 //
 // Ahmedabad's Centre links run two-up across columns 2–3 (4132:246478).
 // The campus documents send no `parent`, so a direct visit falls back to

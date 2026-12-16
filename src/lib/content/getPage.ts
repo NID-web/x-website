@@ -343,6 +343,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     facultyIndex(),
     labIndex(),
     publishedIndex(),
+    // A campus page's discipline cards link the discipline pages (§200). The
+    // records are the faculty index's own requests.
+    ...(config?.detail?.lists?.disciplines ? [disciplineIndex("bdes"), disciplineIndex("mdes")] : []),
   ]);
   if ("unpublished" in doc) return null;
   // On /hi, by-title rules match the English twin of each section (§189): the

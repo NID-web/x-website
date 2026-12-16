@@ -53,6 +53,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/ahmedabad": {
     slug: "ahmedabad-campus",
     intro: "heroText",
+    // The boards draw a photograph in both sections (§200).
+    sectionImages: true,
     sections: {
       "section-ahmedabad-about": { textTitle: "About the Campus" },
       // TODO(review): content — its one block is "Content need to be provided or
@@ -79,6 +81,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/gandhinagar": {
     slug: "gandhinagar-campus",
     intro: "heroText",
+    sectionImages: true,
+    rejectMedia: ["cmxdejdv000004do9lee50o13"], // placeholder-image-needed-from-nid.png
     sections: {
       "section-gandhinagar-about": { textTitle: "About the Campus" },
       "section-gandhinagar-workshops": { textTitle: "Workshops, Labs & Facilities" },
@@ -93,6 +97,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   "/about/campuses/bengaluru": {
     slug: "bengaluru-campus",
     intro: "heroText",
+    sectionImages: true,
     // The board draws the campus contacts in the key-info rail (4119:230974).
     contactsTo: "keyInfo",
     sections: {

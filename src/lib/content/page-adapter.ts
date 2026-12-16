@@ -719,9 +719,9 @@ export function toPageResponse(
   /** A fixture text section's body from the SPECIFIC section titled
    *  `rule.textTitle`; the fixture's title, image (unless `sectionImages`)
    *  and links stay. */
-  /** Detail entries as cards. Every entry is kept — a discipline has no route
-   *  to drop it for — and hangs off a parent with no path, so the card renders
-   *  unlinked until the record has a route (T2) rather than guessing one. */
+  /** Detail entries as cards. Every entry is kept: a discipline links its page
+   *  when this build makes one (pagePath, §200), and is an unlinked card
+   *  otherwise. */
   const detailCards = (entries: CardRef[], name: string): Page[] => {
     const rejects: string[] = [];
     const items = entries.map((item): Page => {
