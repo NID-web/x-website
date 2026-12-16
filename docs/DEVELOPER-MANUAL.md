@@ -518,7 +518,7 @@ The People children (`/people/governing-council`, `/people/senate`, `/people/sta
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
 3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
-A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists. Pride of NID and Visitor were such children until §158.
+A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL was (§103, until §192), until the document exists. Pride of NID and Visitor were such children until §158.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
 
@@ -537,7 +537,7 @@ A list that expires (openings, tender notices) is never in the fixture: an empty
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
-A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NOTES §103) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
+A page the CMS has no document for (Centre for Teaching and Learning was the first, STAGE-0-NOTES §103, until §192; none is left) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
 
 1. **Probe first.** Try the obvious slugs at `/public/content/<slug>` and search every type at `/public/content-types`; the backend adds documents.
 2. **Fixture**: the source's words verbatim (nid.edu, when that is the source), its own markup deciding the paragraph breaks. A content pack is for words, not breaks. Build every body with the adapter's rules, `joinBlocks(paragraphs.map((p) => richParagraphs(p).text)).body`, so the day the CMS sends the same text nothing changes: a raw `&` is the byte that differs otherwise (§103). Say at the top of the file that it is not in the CMS, and name the backend ask.

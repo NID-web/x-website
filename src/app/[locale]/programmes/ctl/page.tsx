@@ -1,5 +1,5 @@
 // Centre for Teaching and Learning — a Programmes child on the secondary
-// template, the first page with no CMS document (STAGE-0-NOTES §103).
+// template, CMS-owned since §192 (STAGE-0-NOTES §103).
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 
 const PATH = "/programmes/ctl";

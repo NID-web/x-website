@@ -111,8 +111,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/programmes/mdes": PROGRAMME_MDES,
   "/programmes/phd": PROGRAMME_PHD,
   "/programmes/fdp": PROGRAMME_FDP,
-  // No PAGE_CONFIG entry: the CMS has no document yet (§103, CTL1). The page is
-  // this fixture in both modes, with no request.
+  // CMS-owned since §192 (centre-for-teaching-and-learning).
   "/programmes/ctl": PROGRAMME_CTL,
   "/programmes/industry-online": PROGRAMME_INDUSTRY_ONLINE,
   "/programmes/international": PROGRAMME_INTERNATIONAL,
@@ -261,7 +260,8 @@ export type PageData = PageResponse & {
   bandParent?: string;
 };
 
-// Pages with no document whose band is a header-menu section's rows (§187).
+// Pages not in the header menu themselves, whose band is a menu section's rows
+// (§187): their own document cannot place them in the menu.
 const MENU_BAND: Record<string, string> = {
   "/programmes/ctl": "programmes",
   [RESOURCES_PATH]: "programmes",
@@ -371,7 +371,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const records = new Map(slugs.map((slug, i) => [slug, fetched[i] ?? null]));
   const merged = api && config ? toPageResponse(api, fixture, config, records) : null;
   const staticSlots: StaticSlots = merged?.staticSlots ?? {};
-  // markStatic: a page with no document is its fixture, whole (CTL, §103).
+  // markStatic: a page with no document is its fixture, whole (§103).
   if (!merged) markStatic(staticSlots, "*", "fixture");
   const built = merged?.response ?? fixture;
   // The listing's Archive row names the archive's own years (getArchive.ts);
@@ -397,7 +397,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const band = await cmsBand(path);
   const withBand = band ? { ...assembled, derived: { ...assembled.derived, siblingBand: band.items } } : assembled;
   if (band) {
-    // FROM_CMS: a page with no document is marked whole ("*"); its band is not.
+    // FROM_CMS: a page with no document would be marked whole ("*"); its band is not.
     markStatic(staticSlots, "derived.siblingBand", merged ? null : FROM_CMS);
     if (merged) {
       merged.sources.api.push(band.note);

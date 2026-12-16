@@ -243,6 +243,7 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "gandhinagar-campus": "/about/campuses/gandhinagar",
   "bengaluru-campus": "/about/campuses/bengaluru",
   programmes: "/programmes",
+  "centre-for-teaching-and-learning": "/programmes/ctl",
   // The three degree pages are `programme` records under their own slugs; the
   // routes keep the short names (STAGE-0-NOTES §129). `bdes`, `mdes` and `phd`
   // are retired in the CMS and 404.

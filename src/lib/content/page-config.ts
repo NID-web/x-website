@@ -279,6 +279,19 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     contactsTo: "keyInfo",
     sections: { "section-fdp-about": { textTitle: "About", afterIntro: true } },
   },
+  // Centre for Teaching and Learning (§103, §192), CTL1's shape: heroText the
+  // standfirst (nid.edu's first paragraph, as the fixture's), "About" whole,
+  // its three paragraphs, clamped by the route; any other titled section in CMS
+  // order (appendText). The two contacts are the page's, in About's column 4.
+  // No hero, facts or `parent`: the back link is the route's fallback,
+  // Programmes. Not in the header menu yet, so the band is the Programmes menu
+  // section's rows (MENU_BAND, getPage.ts, §187), not `siblingBandFrom`.
+  "/programmes/ctl": {
+    slug: "centre-for-teaching-and-learning",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-ctl-about": { textTitle: "About" } },
+  },
   // "About" is the standfirst. The board's Collaboration Models is the CMS's
   // "How We Collaborate" by meaning (the forms engagement takes); the other
   // titled sections render in CMS order (appendText, §130). The STRUCTURED

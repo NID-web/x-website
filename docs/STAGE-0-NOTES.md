@@ -7089,6 +7089,10 @@ Known limitations: no notices until TN3 (the launch blocker); rows are not group
 
 ## 103. Centre for Teaching and Learning: the first fixture-only page, and how it becomes CMS-first
 
+> **CMS-owned since §192 (16 Dec 2026).** CTL1 landed in the heroText shape below: `intro:
+> "heroText"`, "About" whole, plus `appendText`. The fixture is the FIXTURE build's. CTL2 (the menu
+> item) is still open, so the band stays the Programmes menu section's (§187).
+
 `/programmes/ctl` is a Programmes child on the secondary template with **no CMS document**. It is
 the first page served by a `FIXTURES` entry with no `PAGE_CONFIG`: getPage makes no request, the
 page is its fixture in both modes, and no `[cms]` line is printed. Re-probed 23 Oct 2026: no
@@ -9195,9 +9199,10 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl` (`/kmc` was here
+- Fixture-only pages: none (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §191).
+  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §191;
+  `/programmes/ctl` until §192).
 - `/programmes/resources`: title, intro, the five group headings. (`/about/news-events/archive`'s
   title was here until §185: it is an interface label.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
@@ -13042,4 +13047,27 @@ the English one (`hasTranslation` false).
   not shown (`removed in LIVE — SEO title · SEO description`: none sent, so the metadata falls back
   to the CMS title).
 - The fixture's header no longer says fixture-only, nor does `/kmc`'s (CMS-owned since §130).
+
+## 192. Centre for Teaching and Learning from the CMS
+
+`/programmes/ctl` was the first fixture-only page (§103): three boxes static and marked (title,
+standfirst, About). The CMS now publishes `centre-for-teaching-and-learning` (CTL1, read 16 Dec
+2026, 16:10): title "Centre for Teaching and Learning", a heroText (nid.edu's first paragraph,
+the fixture's standfirst word for word), one SPECIFIC "About" of three TEXT blocks (¶2–¶4), the
+two contacts (EMAIL `teachinglearning@nid.edu`, PHONE `+91 79 2662 9500`), no hero, no `facts`,
+`parent` null. The Hindi document is the English one.
+
+- **`PATH_BY_CMS_SLUG`** maps the slug, and the **`PAGE_CONFIG`** entry is §103's heroText shape
+  plus `appendText`: `intro: "heroText"`, `sections: { "section-ctl-about": { textTitle: "About" } }`.
+  About is whole, clamped at eight lines by the route as before; a titled section the editors add
+  shows after it in CMS order. The contacts are the page's, in About's column 4, as before.
+- **The band** stays the Programmes menu section's rows (`MENU_BAND`, `menuBand("programmes")`,
+  §187): CTL is not in the header menu yet (CTL2), so its own document cannot place it. **The back
+  link** is the route's fallback, Programmes, until the document sends a `parent`.
+- **What LIVE no longer shows:** the fixture's SEO title (`removed in LIVE — SEO title`; the
+  metadata falls back to the CMS title and standfirst). The words are the fixture's, block for
+  block, so the fixture keeps its shape: FIXTURE and LIVE stay alike (§103).
+- The comments that called CTL fixture-only or "the first page with no CMS document" (the route,
+  the fixture, getPage, menu-band.ts, sibling-bands.ts) and the developer manual's R1j example are
+  updated. With E-Resources (§191) and CTL gone from it, §127's fixture-only list is empty.
 
