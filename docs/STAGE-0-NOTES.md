@@ -5971,6 +5971,9 @@ for no reason. And this page's files sit on hosts outside NID's control. Now:
   (`mediaHosts()`). On any other host, an answer that is neither 2xx nor 404/410 — a hang, a 5xx,
   a 403, a redirect loop — keeps the row, logged `unchecked`, and the summary's MEDIA line counts
   them. No deploy depends on a third party answering a HEAD.
+  **Since §190 only the CMS media hosts can fail a build.** www.nid.edu and nid.edu follow the
+  outside-host rule: a real 404/410 still drops the link, silence keeps it, unchecked. In the table
+  below, "first-party" now means the CMS media hosts.
 
 Measured, the real `fileServes` under build conditions against local stand-ins:
 
@@ -12808,6 +12811,8 @@ section titled "Apply" (`APPLY`, `linkBlockUrl`, §130). The Hindi document tran
 "आवेदन कैसे करें", so on /hi/programmes/bdes the section was never found and the button fell back to
 the static `ADMISSIONS_URL`, with its dot (one of STATIC's content boxes).
 
+- **Since §189** `applyUrlOf` is gone: `linkBlockUrl` finds the Apply section by its match title,
+  in the page's own document, whose LINK block carries the same URL in both languages.
 - **`applyUrlOf`** (`getPage.ts`) reads the section in the **English** document whatever the
   page's language: the URL is the same in both. On /en that is the page's own document; on /hi it is
   `pageDocument(slug, "en")`, the request the published index already makes, so it is cached and
@@ -12823,7 +12828,8 @@ finds nothing on /hi. What happens then depends on the rule: an `appendText` pag
 section, under its Hindi title and in CMS order (§158); otherwise the fixture slot stays static
 (English, marked) or `cms-only` removes it. Found by comparing each page's `[cms]` lines in the
 English and Hindi halves of a LIVE build, and each document's section titles in both languages
-(16 Dec 2026). **Listed, not fixed here.**
+(16 Dec 2026). **Fixed in §189**: every rule below, and the "still English" list after it, now
+matches the section's English twin by id.
 
 | Page | Rule (`page-config.ts` unless named) | English title | Hindi document's title |
 |---|---|---|---|
@@ -12880,3 +12886,118 @@ and an event "News & Events"; a faculty member "Faculty"; Graphic Design "Master
 list is the CMS menu's (or the campus list), in its order and under its labels in both languages,
 with no dot except Regulatory's; all 74 links answer 200. /hi/programmes/bdes: Apply goes to the
 CMS's URL, no dot. `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
+
+## 189. By-title rules match a Hindi section through its English twin
+
+§188's table: a rule that names a section by its English title ("Apply", "Hostel") found nothing
+on /hi, because the Hindi documents translate section titles. On Life at NID all six sections,
+B.Des's Apply and NID Act's Documents were removed; Outreach, Visitor, KMC and International showed
+theirs through `appendText` (§130), in CMS order under the board's slots rather than in them.
+
+**A section keeps its `id` in every language** (checked 16 Dec 2026 on nine documents: KMC,
+Consulting, B.Des, a faculty record, two discipline records and others). So on a non-English page
+each section carries the title of its English twin as a **match title**, and every by-title lookup
+reads that; everything shown reads the section's own title.
+
+- **One place.** `withMatchTitles(api, english, where)` (`match-titles.ts`) returns the document
+  with `matchTitle` set on each section from the English document, by id (a new object: the
+  cached response is never written to). `matchTitle(s)` / `hasMatchTitle(s, wanted)` are the only
+  ways a rule reads a title. `matchTitle` is a front-end field on types.ts's `Section`, never sent
+  by the API.
+- **What reads it**: in page-adapter.ts `textTitle`, `introTitle` and the intro's "claimed" set,
+  `bodyTitle`, `referencesTitle` (and `referencedSlugs`), `requireTitle`, the afterIntro check;
+  `contactsTo: "sections"`; `linkBlockUrl` (the Apply button); Home's `SECTION_SOURCES` ("Position
+  Statement", "NID Film"); the KMC shelf's "Books List" and "Recommended Books"
+  (`home-adapters.ts`); a discipline record's "About"/"Overview" (`getDiscipline.ts`); a faculty
+  record's "Responsibilities" (`getFaculty.ts`). The site menu's "lacks" diagnostic
+  (`getSiteChrome.ts`) compares menu labels, not sections, and is left as it is.
+- **`contactsTo: "sections"`** compares a contact's label with a section title, and the CMS
+  translates labels with titles (KMC's are Hindi on /hi). A label now matches the section's shown
+  title or its English match title, so either side in either language finds its section.
+- **No new requests.** The English document is one the build already makes: `pageDocument(slug,
+  "en")` (the published index's) for a CMS-owned page; the English page's own `cmsFetch` for a lab,
+  Home's document, a discipline or a faculty record (shared through the build's cache).
+  DOCUMENTS: 626 before and after. On /en `withMatchTitles` returns the document untouched and
+  never asks for a second one.
+- **A Hindi section with no English twin** keeps its own title for matching, logged
+  `[cms] <page>: no English twin for section <id> "<title>"`; with no English document at all, every
+  section does (`no English document`). Neither happened on 16 Dec.
+- **No English heading over Hindi text.** A section a rule feeds is titled by the document
+  (`cmsTitle`), so /hi shows the Hindi title. The one rule that shows the board's heading instead
+  (`keepTitle`, /research's centre list) now does so only where the section is not translated (its
+  match title equals its own); over a translated section the document's title shows. Today
+  /research's Hindi titles are English, so nothing changes there.
+- `applyUrlOf` (§188) is gone: the Apply section is found by match title in the page's own
+  document, and its LINK block's URL is the same in both languages.
+
+### What changed on /hi (16 Dec, `[cms]` lines of the /hi renders before and after)
+
+| Page | Before | After |
+|---|---|---|
+| /study/life-at-nid | the six sections removed | Hostel, Dining, Guest House, Health Care, Counselling, Extracurricular in their slots, Hindi titles, images; the Hostel section's two links are left out exactly as on /en |
+| /programmes/bdes | "Apply" removed, the Hindi section unused | the Apply section, Hindi title, its button |
+| /regulatory/nid-act | "Documents" removed, the Hindi section unused | Documents, 8 links, Hindi title |
+| /kmc | six sections appended in CMS order after About | the six in their board slots, as /en |
+| /consulting/outreach | two sections appended | the two in their slots |
+| /people/visitor | "Smt. Droupadi Murmu" appended | in the Life slot |
+| /programmes/international | "How We Collaborate" appended | in the Collaboration Models slot |
+
+REMOVED 51 → 40 units, on 24 → 20 pages (a summary that keeps one language per page, §188: the
+`[cms]` lines above are the per-language record).
+
+## 190. A slow nid.edu no longer fails the build
+
+`fileServes` (media.ts) HEADs every linked file once per build. Since §89 a "first-party" host
+(www.nid.edu, nid.edu and the CMS media hosts) that gave no usable answer failed a LIVE build.
+On 16 Dec 2026 www.nid.edu took 13–30 s to answer a HEAD, past the 10 s timeout, and three builds
+in a row failed on a different nid.edu PDF each time. Vercel's deploys run the same check.
+
+- **Only the CMS media hosts are strict** (`strictHost`, `mediaHosts()`): the CMS serves the
+  images and files its documents name, and an image that exists must never be quietly dropped
+  (§70). A hang, a 5xx or a 429 left after the retries there still fails the build, naming the URL.
+- **www.nid.edu and nid.edu follow the outside-host rule** (§89): no answer, a 5xx, a 403, a 429
+  keeps the link, logged `[cms] HEAD <url>: unchecked (<reason>) — not a CMS media host, the link
+  is kept`, and the summary's MEDIA line counts them: `n unchecked (no usable answer from a host
+  outside the CMS, kept)`. A real 404 or 410 still drops the link and lists it as missing.
+- **The 10 s timeout and the three attempts stay**: a hang costs about 36 s per file (once per
+  build, shared by every page that links it), never a wrong answer.
+- §89 and the developer manual's troubleshooting table say so.
+
+### Verification (16 Dec 2026)
+
+The real check under real LIVE builds, with a preload (scratch, not committed) that sent the media
+HEADs for chosen hosts to a local server that never answers, except a 404 for one path:
+
+| Stand-in | Build | Result |
+|---|---|---|
+| www.nid.edu and nid.edu never answer; one nid.edu PDF answers 404 | exit 0 | 38 nid.edu files asked; 37 kept, `unchecked (no response in 10s, 3 attempts)`; MEDIA `74 files checked, 1 missing, 38 unchecked` (the 38th unchecked is admissions.nid.edu's FAQ, as before); the 404 PDF is gone from /regulatory/annual-reports and listed as missing, a hung PDF on the same page is still linked |
+| the CMS media host (nidapi.smartdiner.co) never answers | exit 1 | `MEDIA CHECK FAILED — https://nidapi.smartdiner.co/media/ids-clients-list.pdf: no response in 10s, 3 attempts`, on /en/consulting |
+
+The CMS's API requests use `fetch`, not `node:https`, so the stand-in only ever touched the file
+checks.
+
+
+### Verification of §189 and §190 together (16 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds with Hindi on, 13:45 (`origin/main`,
+03da71e) and 14:01 (this branch): both exit 0, every `[locale]` route `●`, `/api/revalidate` the one
+`ƒ`.
+
+| | before | after |
+|---|---|---|
+| PAGES · DOCUMENTS | 376 · 626 | 376 · 626 (no request added) |
+| STATIC | 38 on 19 pages | 38 on 19 |
+| NAV | 49 on 38 pages | 49 on 38 |
+| GATE | 85 on 184 pages | 85 on 184 |
+| REMOVED | 51 on 24 pages | 40 on 20 (the /hi sections of §189's table) |
+| MEDIA | 74 checked, 1 missing, 1 unchecked | the same (nid.edu answered in time) |
+
+- **/en did not change.** All 188 English pages of the two builds compared with scripts removed:
+  every `<body>` (elements, attributes, text) and every `<head>`'s title, meta and alternate links
+  identical. The raw files differ only in what differs between any two builds: chunk hashes, the
+  `crossorigin` attribute on script tags, `<head>` order and where the RSC payload is split into
+  chunks. The English `[cms]` log lines are identical; only /hi lines changed (§189's table).
+- **/hi, §188's seven pages** (Playwright, 1440): /en and /hi show the same section headings in
+  the same order and in the same grid cells (same tag, left edge and width), the Hindi titles on
+  /hi. Home on /hi: the statement (the `<h1>`) and the film (`home-nid-film.mp4`) still show.
+- `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.

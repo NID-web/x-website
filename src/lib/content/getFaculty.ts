@@ -42,6 +42,7 @@ import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { staticSlotsOf } from "@/lib/static-markers";
 import { publishedIndex } from "@/lib/content/published";
+import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
 const DOCUMENT = "/public/content/faculty";
 
@@ -385,9 +386,11 @@ export const getFacultyMember = cache(
       email = detail?.email?.trim() || undefined;
       // "Responsibilities" is one post per TEXT block; any other section
       // ("Profile (Hindi)") waits for a `hi` locale, logged.
-      for (const section of record?.sections ?? []) {
+      // Found through its English twin on /hi (§189): the English page's request.
+      const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), path);
+      for (const section of matched?.sections ?? []) {
         const title = (section.title ?? "").trim();
-        if (title === "Responsibilities") {
+        if (matchTitle(section) === "Responsibilities") {
           responsibilities = [...(section.blocks ?? [])]
             .sort((a, b) => a.orderIndex - b.orderIndex)
             .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [b.text.trim()] : []));

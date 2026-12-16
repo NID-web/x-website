@@ -8,7 +8,7 @@
 // no CMS source yet and is its fixture in both modes. Nothing outside
 // src/lib/content/ may import a fixture (scripts/lint-fixtures.mjs).
 import { cache } from "react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { fileServes, toMediaAsset } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
@@ -92,6 +92,7 @@ import { cmsOnly, hasContent } from "@/lib/content/cms-only";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { pageDocument, publishedIndex } from "@/lib/content/published";
 import { parentLink, type BackLink } from "@/lib/content/parent";
+import { hasMatchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
 const FIXTURES: Record<string, PageResponse> = {
   "/about": ABOUT,
@@ -235,23 +236,12 @@ const PORTRAIT = new Set(["/people/visitor"]);
 /** The first absolute LINK block in the SPECIFIC section titled `title`. LINK
  *  is served but not in types.ts's block union (§59), so it is read loosely. */
 function linkBlockUrl(api: PublicContentResponse, title: string): string | undefined {
-  const wanted = title.trim().toLowerCase();
-  const section = api.sections.find((s) => s.type === "SPECIFIC" && (s.title ?? "").trim().toLowerCase() === wanted);
+  const section = api.sections.find((s) => s.type === "SPECIFIC" && hasMatchTitle(s, title));
   for (const block of section?.blocks ?? []) {
     const url = (block as unknown as { url?: unknown }).url;
     if ((block.blockType as string) === "LINK" && typeof url === "string" && /^https?:\/\//.test(url)) return url;
   }
   return undefined;
-}
-
-/** The Apply URL, from the English document whatever the page's language: the
- *  URL is the same in both, the section's title is not ("आवेदन कैसे करें" on
- *  /hi), so the Hindi document's Apply section is never found by title (§188).
- *  The English document is the one the published index already reads. */
-async function applyUrlOf(slug: string, api: PublicContentResponse, title: string): Promise<string | undefined> {
-  if ((await getLocale()) === "en") return linkBlockUrl(api, title);
-  const english = await pageDocument(slug, "en");
-  return "api" in english && english.api ? linkBlockUrl(english.api, title) : undefined;
 }
 
 /** What a page render gets: the model's response, plus the rail's filled
@@ -357,7 +347,19 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     publishedIndex(),
   ]);
   if ("unpublished" in doc) return null;
-  const { api } = doc;
+  // On /hi, by-title rules match the English twin of each section (§189): the
+  // English document is the published index's request, or for a lab the
+  // English page's own.
+  const api = await withMatchTitles(
+    doc.api,
+    async () => {
+      if (!config) return null;
+      if (!PAGE_CONFIG[path]) return cmsFetch(`/public/content/${config.slug}`, isPublicContentResponse, "en");
+      const english = await pageDocument(config.slug, "en");
+      return "api" in english ? english.api : null;
+    },
+    path,
+  );
 
   // Referenced records (a person's designation is only on the record), fetched
   // here so the merge stays synchronous. One request each, memoised like the
@@ -456,7 +458,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // The gate returns page + derived only; the grouped cards and the rail's
   // buttons ride beside them.
   const apply = APPLY[path];
-  const cmsApply = apply?.linkIn && api && config ? await applyUrlOf(config.slug, api, apply.linkIn) : undefined;
+  const cmsApply = apply?.linkIn && api ? linkBlockUrl(api, apply.linkIn) : undefined;
   const applyUrl = cmsApply ?? apply?.href;
   if (apply?.href && !cmsApply) markStatic(staticSlots, "railLinks", "static:programme-parts.ts#ADMISSIONS_URL");
   return {

@@ -162,7 +162,7 @@ if (mode === "live") {
   const unchecked = [...heads.values()].filter((h) => h.unchecked);
   line(
     `MEDIA      ${heads.size} files checked (HEAD), ${missing.length} missing` +
-      (unchecked.length ? `, ${unchecked.length} unchecked (not a first-party host, kept)` : ""),
+      (unchecked.length ? `, ${unchecked.length} unchecked (no usable answer from a host outside the CMS, kept)` : ""),
   );
   for (const h of missing) line(`   ✗ ${h.url.slice(0, 60)} ${h.status || "no response"}`);
   // getArticle.ts: the list endpoints' pages against their own pagination.total.

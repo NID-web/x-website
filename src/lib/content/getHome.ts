@@ -72,6 +72,7 @@ import { builtHref } from "@/lib/content/links";
 import { auditSummary, gateHome, logMissingRoutes } from "@/lib/content/route-gate";
 import { markStatic, staticSlotsOf, type StaticSlots } from "@/lib/static-markers";
 import { pageDocument, publishedIndex, type PageDocument } from "@/lib/content/published";
+import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
 import { KMC } from "@/lib/kmc";
 
@@ -110,7 +111,7 @@ function findSection(sections: Section[], source: (typeof SECTION_SOURCES)[numbe
   }
   const titles = (source.titles ?? []).map(normaliseTitle);
   return sections.find(
-    (s) => s.type === "SPECIFIC" && titles.includes(normaliseTitle(s.title ?? "")),
+    (s) => s.type === "SPECIFIC" && titles.includes(normaliseTitle(matchTitle(s))),
   );
 }
 
@@ -186,9 +187,21 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     cmsFetch(WORKSHOP_LIST, isContentItems, locale),
   ]);
 
+  // On /hi, Home's sections and the KMC shelf's are found through their
+  // English twins (§189): the English Home render's request and the published
+  // index's, so no request of their own.
+  const [matched, kmcMatched] = await Promise.all([
+    withMatchTitles(api, () => cmsFetch("/public/content/home", isPublicContentResponse, "en"), "home"),
+    "api" in kmcDoc
+      ? withMatchTitles(kmcDoc.api, async () => {
+          const english = await pageDocument(KMC_SLUG, "en");
+          return "api" in english ? english.api : null;
+        }, "home: kmc")
+      : null,
+  ]);
   const bySource = new Map<string, Section>();
   for (const source of SECTION_SOURCES) {
-    const section = findSection(api.sections, source);
+    const section = findSection(matched.sections, source);
     if (section) bySource.set(source.staticId, section);
   }
 
@@ -348,11 +361,11 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
         fromApi.push(`kmc(not published: ${kmcDoc.unpublished}, empty shelf)`);
         return { ...tile, books: [], count: 0 };
       }
-      if (!kmcDoc.api) {
+      if (!kmcMatched) {
         fromStatic.push("kmc(document unavailable)");
         return tile;
       }
-      const shelf = kmcBooksFrom(kmcDoc.api.sections);
+      const shelf = kmcBooksFrom(kmcMatched.sections);
       fromApi.push(`kmc(${shelf.notes.join("; ")})`);
       return { ...tile, books: shelf.books, count: shelf.count };
     }

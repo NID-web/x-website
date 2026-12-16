@@ -11,6 +11,7 @@
 // translator resolves before next-intl ever sees them — the tiles keep taking
 // keys, exactly as they do for messages/en.json. That indirection is why the
 // tile components have not changed across three shapes of this API.
+import { matchTitle } from "@/lib/content/match-titles";
 import { MAX_SPINES, type CopyKey, type HomeTile, type HomeVideo, type NewsRow, type SpineBook } from "@/lib/home-content";
 import { ACADEMIC_CALENDAR_ANCHOR, calendarFromItems } from "@/lib/content/academic-calendar";
 import type { MediaAsset } from "@/lib/content-model";
@@ -214,7 +215,7 @@ export function kmcBooksFrom(sections: Section[]): { books: SpineBook[]; count: 
       (s) =>
         s.type === "STRUCTURED" &&
         s.structuredContentType?.key === "book" &&
-        normaliseTitle(s.title ?? "") === normaliseTitle(title),
+        normaliseTitle(matchTitle(s)) === normaliseTitle(title),
     );
   const list = find("Books List");
   const recommended = find("Recommended Books");

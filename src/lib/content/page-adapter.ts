@@ -6,6 +6,7 @@
 // CMS-owned page shows only what the CMS sends (STAGE-0-NOTES §127). This
 // function runs only when a document arrived, so it never touches a FIXTURE
 // build. The only per-page knowledge is the PageMergeConfig in page-config.ts.
+import { hasMatchTitle, matchTitle } from "@/lib/content/match-titles";
 import type { LabelValue, Link, MediaAsset, Page, PageResponse, Person, Section } from "@/lib/content-model";
 import {
   campusDetail,
@@ -127,7 +128,7 @@ export function referencedSlugs(api: PublicContentResponse, config: PageMergeCon
 
 function referenceSection(api: PublicContentResponse, rule: ReferenceMergeRule) {
   const wanted = rule.referencesTitle.trim().toLowerCase();
-  return api.sections.find((s) => s.type === "SPECIFIC" && (s.title ?? "").trim().toLowerCase() === wanted);
+  return api.sections.find((s) => s.type === "SPECIFIC" && hasMatchTitle(s, wanted));
 }
 
 function personRefs(as: ApiSection | undefined): CardRef[] {
@@ -438,8 +439,8 @@ export function toPageResponse(
       s.type !== "SPECIFIC"
         ? false
         : introTitle
-          ? (s.title ?? "").trim().toLowerCase() === introTitle
-          : !claimed.has((s.title ?? "").trim().toLowerCase()),
+          ? hasMatchTitle(s, introTitle)
+          : !claimed.has(matchTitle(s).toLowerCase()),
     );
     const blocks = introSection?.blocks ?? [];
     const introBlock = blocks.find((b) => b.blockType === "TEXT" && b.text?.trim());
@@ -455,7 +456,7 @@ export function toPageResponse(
         (rule) =>
           "textTitle" in rule &&
           rule.afterIntro &&
-          rule.textTitle.trim().toLowerCase() === (introSection.title ?? "").trim().toLowerCase(),
+          hasMatchTitle(introSection, rule.textTitle),
       );
       // appendText shows them as a section of their own (below), and logs it.
       if (rest.length && !restRuled && !config.appendText) {
@@ -724,12 +725,17 @@ export function toPageResponse(
    *  sections no rule claims in CMS order. */
   const fedBy = new Map<ApiSection, string>();
   const cmsTitle = (as: ApiSection) => as.title?.trim() ?? "";
+  /** keepTitle shows the board's (English) heading; over a section the
+   *  document translates (its match title, §189, differs) it would sit over
+   *  Hindi text, so there the document's own title shows. */
+  const boardTitle = (fs: Section, as: ApiSection) =>
+    as.matchTitle != null && matchTitle(as) !== cmsTitle(as) ? cmsTitle(as) : fs.title;
   /** `found`: the API section, already chosen (appendText); otherwise the
    *  SPECIFIC section titled `rule.textTitle`. */
   const textBody = (fs: Section, rule: TextMergeRule, name: string, found?: ApiSection): Section => {
     const wanted = rule.textTitle.trim().toLowerCase();
     const as =
-      found ?? api.sections.find((s) => s.type === "SPECIFIC" && (s.title ?? "").trim().toLowerCase() === wanted);
+      found ?? api.sections.find((s) => s.type === "SPECIFIC" && hasMatchTitle(s, wanted));
     if (!as) {
       log.static.push(`${name}(no api section titled "${rule.textTitle}")`);
       return fs;
@@ -875,7 +881,7 @@ export function toPageResponse(
       log.static.push(`${name}(api section has no items)`);
       return fs;
     }
-    const title = keepTitle ? fs.title : cmsTitle(as);
+    const title = keepTitle ? boardTitle(fs, as) : cmsTitle(as);
     log.api.push(`${name}${title === fs.title ? "" : `→"${title}"`}(${items.length})`);
     return { ...fs, title, items };
   };
@@ -961,7 +967,7 @@ export function toPageResponse(
     const found = structured(api, rule, consumed);
     const wanted = rule.requireTitle;
     const as =
-      typeof found !== "string" && wanted && (found.title ?? "").trim().toLowerCase() !== wanted.toLowerCase()
+      typeof found !== "string" && wanted && !hasMatchTitle(found, wanted)
         ? `no api section key=${rule.structuredKey} titled "${wanted}"`
         : found;
     if (typeof as === "string") {
@@ -995,7 +1001,7 @@ export function toPageResponse(
     // fixture's. The fixture's links stay: the API has no link model for a
     // section. A text slot's body rides along as a lead-in, which getPage
     // removes in LIVE like any other (cms-only.ts).
-    const title = rule.keepTitle ? fs.title : cmsTitle(as);
+    const title = rule.keepTitle ? boardTitle(fs, as) : cmsTitle(as);
     log.api.push(`${name}${title === fs.title ? "" : `→"${title}"`}(${items.length})`);
     return fs.type === "cards"
       ? { ...fs, title, items }
@@ -1137,8 +1143,13 @@ export function toPageResponse(
   }
 
   if (contactsTo === "sections") {
+    // A contact's label names its section in the document's language, and the
+    // CMS translates labels with titles (KMC's are Hindi on /hi), so a label
+    // may equal the section's shown title or its English match title (§189).
+    const matchOf = new Map([...fedBy].map(([as, id]) => [id, matchTitle(as)]));
+    const names = (s: Section) => [s.title, matchOf.get(s.id)].filter((t): t is string => Boolean(t));
     const owner = (label: string) =>
-      page.sections.find((s) => s.title && (label === s.title || label.startsWith(`${s.title} (`)));
+      page.sections.find((s) => names(s).some((title) => label === title || label.startsWith(`${title} (`)));
     const claimed = new Map<string, LabelValue[]>();
     for (const { label, value } of contacts) {
       const section = owner(label.trim());
