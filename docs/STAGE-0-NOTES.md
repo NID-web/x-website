@@ -3266,7 +3266,8 @@ records' copy.
 
 Grid areas, not a subgrid: `portrait story arrow` at 2–4 columns (portrait 120, then 80 at 4), and
 `[portrait ··· arrow] / story` on the phone. The portrait is decorative (the name is beside it) and
-draws in the photo's own colours, no backer (the board's luminosity blend went 16 Dec 2026, §82). The detail is clamped to 2 lines on purpose (a summary); award, name and project are
+`mix-blend-luminosity` over the page surface, no backer — legible in light, dark, Terracotta and
+Indigo dark. The detail is clamped to 2 lines on purpose (a summary); award, name and project are
 never clamped — a 90-character award wraps to 3 lines at 390.
 
 **The overline is cap-trimmed.** Its 12px line box on an ~8px cap made every row 4px taller than
@@ -5039,9 +5040,7 @@ mock is deleted. Deviation from sitemap.json, recorded.
   group leaves its last cells empty. Below three columns the cell is a full row above its cards,
   which keep the rail's two-up, at 390 too (NID-CONTEXT §5.3: portraits stay two).
 - **Card style.** PersonCard with the role-line overline (`wrapOverline`), unlinked, no hover
-  arrow. **The photo is in its own colours** (16 Dec 2026, asked for by NID, Navin Parikh). The
-  boards blend it with `mix-blend-luminosity`, a greyscale in the theme's tint; NID's word overrides
-  them, so the blend is gone from `Portrait` and from Student Awards' rows, its only two uses. The
+  arrow, the portrait in its existing `mix-blend-luminosity` (the board's own treatment). The
   first three portraits are eager, the rest lazy.
 - **The view switcher** (`ViewSwitcher`) is a `<details>`:
   - The summary is a Call-to-actions row naming the current view, read as "View faculty by:
@@ -5184,7 +5183,7 @@ So the page never reads it. TODO(review); backend ask: one vocabulary.
   never fill would read as missing.
 - **The portrait** sits at the top of column 1, above the key info. `SecondaryTemplate portrait`,
   default off, uses PersonCard's own `Portrait` (extracted, identical output): 144px, the board's
-  luminosity blend dropped (§82), eager. No name beside it; the title has it. Never upscaled. Without a
+  `mix-blend-luminosity`, eager. No name beside it; the title has it. Never upscaled. Without a
   photo the key info rises into its place. TODO(designer): the board draws a landscape hero and
   no portrait.
 - **Bio:** a text section, the record's paragraphs through `richParagraphs` (`<em>` kept),

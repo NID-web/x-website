@@ -11,14 +11,14 @@ import { facultyMemberPath } from "@/lib/content/faculty-views";
 import { builtHref } from "@/lib/content/links";
 
 /** The circular portrait, 144px at every width (the board's size, 330 and 171
- *  wide alike), in the photo's own colours: NID asked for the board's theme
- *  tint to go (§82). Also a faculty member page's portrait above its key
- *  info (§83), never upscaled. */
+ *  wide alike). `mix-blend-luminosity` is the board's own treatment, which
+ *  renders it in the theme's tint rather than full colour. Also a faculty
+ *  member page's portrait above its key info (§83), never upscaled. */
 export function Portrait({ photo, name, priority = false }: { photo: MediaAsset; name: string; priority?: boolean }) {
   return (
     <TileImage
       media={{ ...photo, alt: photo.alt || name }}
-      className="relative size-36 shrink-0 rounded-full"
+      className="relative size-36 shrink-0 rounded-full mix-blend-luminosity"
       sizes="144px"
       priority={priority}
     />
@@ -104,7 +104,9 @@ export function PersonCard({
   );
   return (
     <article className={href ? "group/person relative flex flex-col gap-4 py-3" : "flex flex-col gap-4 py-3"}>
-      {/* 144px on the board at every width (330 and 171 wide alike). The
+      {/* 144px on the board at every width (330 and 171 wide alike).
+          `mix-blend-luminosity` is the board's own treatment of the portrait,
+          which renders it in the theme's tint rather than full colour. The
           model's alt rule is the person's name (NID-CONTEXT §12). */}
       {person.photo ? (
         <Portrait photo={person.photo} name={person.name} priority={priority} />
