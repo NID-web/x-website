@@ -35,6 +35,7 @@ import {
 } from "@/lib/api/types";
 import { toMediaAsset } from "@/lib/api/media";
 import { pathOfCmsSlug } from "@/lib/content/pages";
+import { externalOfCmsSlug } from "@/lib/external-sites";
 import { MENU_SECTIONS, type NavSection } from "@/lib/nav-content";
 import {
   FOOTER,
@@ -82,17 +83,21 @@ const FOOTER_SECONDARY_SLUGS = new Set([
 
 const byOrder = (a: NavItem, b: NavItem) => a.orderIndex - b.orderIndex;
 
-type RouteOf = (item: NavItem) => string | undefined;
+type RouteOf = (item: NavItem) => { href: string; external?: true } | undefined;
 
 /** A nav item's route; none for a page that is not published (§127), so it
  *  drops like an item with no route — and says why. Built per call from this
  *  render's published index: a server regenerates pages one at a time, and a
- *  module-level copy would be the first one it ever read (§133). */
+ *  module-level copy would be the first one it ever read (§133). A record that
+ *  stands for another site (Young Designers, §192) is that site's address,
+ *  opened in a new tab. */
 const routesExcept =
   (unpublished: ReadonlyMap<string, string>): RouteOf =>
   (item) => {
+    const external = externalOfCmsSlug(item.slug);
+    if (external) return { href: external, external: true };
     const route = item.path ?? pathOfCmsSlug(item.slug);
-    return route && unpublished.has(route) ? undefined : route;
+    return route && !unpublished.has(route) ? { href: route } : undefined;
   };
 
 /** A nav item with no route and no children is neither a link nor a disclosure
@@ -103,14 +108,14 @@ const routesExcept =
 function toNavSection(item: NavItem, routeOf: RouteOf, dropped: string[], deeper: string[]): NavSection | null {
   const links = [...(item.children ?? [])].sort(byOrder).flatMap((child) => {
     if (child.children?.length) deeper.push(`${item.slug}/${child.slug}(${child.children.length})`);
-    const href = routeOf(child);
-    if (!href) {
+    const route = routeOf(child);
+    if (!route) {
       dropped.push(`${item.slug}/${child.slug}`);
       return [];
     }
-    return [{ label: child.label, href }];
+    return [{ label: child.label, ...route }];
   });
-  const href = routeOf(item);
+  const href = routeOf(item)?.href;
   if (!links.length && !href) {
     dropped.push(item.slug);
     return null;
@@ -194,12 +199,12 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   const footerDropped: string[] = [];
   const column = (items: NavItem[], name: string) => {
     const links = [...items].sort(byOrder).flatMap((item) => {
-      const href = routeOf(item);
-      if (!href) {
+      const route = routeOf(item);
+      if (!route) {
         footerDropped.push(item.slug);
         return [];
       }
-      return [{ labelKey: label(`${name}.${item.id}`, item.label), href }];
+      return [{ labelKey: label(`${name}.${item.id}`, item.label), ...route }];
     });
     return links.length ? links : null;
   };
@@ -363,7 +368,7 @@ export function routeTitlesOf(chrome: SiteChrome): Record<string, string> {
     }
   }
   for (const link of [...chrome.footer.primaryLinks, ...chrome.footer.secondaryLinks]) {
-    add(link.href, chrome.copy[link.labelKey]);
+    if (!link.external) add(link.href, chrome.copy[link.labelKey]);
   }
   return titles;
 }

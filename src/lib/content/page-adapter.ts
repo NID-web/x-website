@@ -24,6 +24,7 @@ import type { CmsFileLink } from "@/lib/content/documents";
 import { contactCta } from "@/lib/content/links";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { externalOfCmsSlug } from "@/lib/external-sites";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
 export interface SectionMergeRule {
@@ -162,9 +163,12 @@ function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: numb
       const link: CmsFileLink = { id: `link-cms-${b.id}`, label, targetType: "document", document: b.media.id, file };
       links.push(link);
     } else {
+      // A record that stands for another site opens it (Young Designers, §192).
+      const external = b.referencedItem ? externalOfCmsSlug(b.referencedItem.slug) : undefined;
       const path = b.referencedItem ? pathOfCmsSlug(b.referencedItem.slug) : undefined;
       const page = path ? pageIdOf(path) : undefined;
-      if (label && page) links.push({ id: `link-cms-${b.id}`, label, targetType: "page", page });
+      if (label && external) links.push({ id: `link-cms-${b.id}`, label, targetType: "external", url: external });
+      else if (label && page) links.push({ id: `link-cms-${b.id}`, label, targetType: "page", page });
       else unusable++;
     }
   }
@@ -330,11 +334,12 @@ function menuNode(api: PublicContentResponse, slug: string) {
 
 /** A menu node's children as links, by orderIndex (the API sends them in
  *  order; sorted anyway, stably). A child with no route is dropped, one note
- *  each, never rendered with a guessed href. */
+ *  each, never rendered with a guessed href. A child that stands for another
+ *  site is its absolute address, which LinkStack opens in a new tab (§192). */
 function menuLinks(node: NavItem, unit: string, notes: string[]) {
   const links: Array<{ slug: string; label: string; href: string }> = [];
   for (const child of [...(node.children ?? [])].sort((a, b) => a.orderIndex - b.orderIndex)) {
-    const href = pathOfCmsSlug(child.slug);
+    const href = externalOfCmsSlug(child.slug) ?? pathOfCmsSlug(child.slug);
     if (href) links.push({ slug: child.slug, label: child.label, href });
     else notes.push(`${unit}: dropped slug ${child.slug} (no path)`);
   }
@@ -711,7 +716,9 @@ export function toPageResponse(
   /** Detail entries as links — only those whose slug has a route the site
    *  knows a page id for. */
   const detailLinks = (entries: CardRef[]): Link[] =>
-    entries.flatMap((item) => {
+    entries.flatMap((item): Link[] => {
+      const url = externalOfCmsSlug(item.slug);
+      if (url) return [{ id: `link-${item.slug}`, label: item.title, targetType: "external" as const, url }];
       const path = pathOfCmsSlug(item.slug);
       const page = path ? pageIdOf(path) : undefined;
       return page

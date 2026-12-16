@@ -367,7 +367,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     intro: "heroText",
     sections: { "section-pmv-about": { textTitle: "About", linkBlocks: true } },
   },
-  // The last three Study at NID children (STAGE-0-NOTES §76), the same pattern.
+  // The last two Study at NID children (STAGE-0-NOTES §76), the same pattern.
   // Life at NID: each board section is its same-titled CMS section, whole. The
   // standfirst is heroText: every section is claimed, so there is no first
   // unclaimed section to take it from (with "Extracurricular Activities"
@@ -395,21 +395,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-notifications-downloads": { textTitle: "Notifications", linkBlocks: true } },
-  },
-  // Young Designers: the standfirst is heroText. The images show as sent
-  // (§132): the hero is a 1298 × 337 banner with its text baked in, which the
-  // hero crop cuts, and About's and Convocation Messages' are square portraits
-  // the 684:330 row crops (§76). The editors replace them; no refusal by id.
-  "/study/young-designers": {
-    slug: "young-designers",
-    siblingBandFrom: "menu",
-    intro: "heroText",
-    sectionImages: true,
-    sections: {
-      "section-yd-about": { textTitle: "About", linkBlocks: true },
-      "section-yd-disciplines": { textTitle: "Disciplines" },
-      "section-yd-convocation": { textTitle: "Convocation Messages" },
-    },
   },
   // The fourth primary page (STAGE-0-NOTES §78). Research at NID is two CMS
   // sections merged by meaning under the board's title: "About" as the body,
