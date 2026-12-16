@@ -3,12 +3,12 @@
 // its board's layout while the photos are pending (STAGE-0-NOTES §77, §79). A
 // real image always wins over its box.
 //
-// LAUNCH: turn this off, or replace every placeholder with a real photo. Off,
+// Off since the launch, 17 Dec 2026 (§201). Off,
 // every one of those pages closes up — the Study pages exactly to their §76
 // output, the centres to sections with no photo row. A constant, not
 // an env value, so turning it off is a reviewed commit rather than a deploy
 // setting that can silently put empty boxes on the live site.
-export const SHOW_IMAGE_PLACEHOLDERS: boolean = true;
+export const SHOW_IMAGE_PLACEHOLDERS: boolean = false;
 
 /** A route's `heroPlaceholder`: the stand-in box, or today's no-hero rule. */
 export const HERO_STAND_IN = SHOW_IMAGE_PLACEHOLDERS ? "stand-in" : false;

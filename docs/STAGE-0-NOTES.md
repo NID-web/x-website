@@ -13305,3 +13305,24 @@ disciplines were not clickable.
   they were written (§57); the pages came with §72. `pagePath` derives the route from the record's slug
   (`textile-design-mdes` is `/programmes/mdes/textile-design`), and the gate still decides: a record with
   no `-bdes`/`-mdes` suffix, or whose page is not built, is an unlinked card.
+
+## 201. Every section photo an editor adds shows, on every page
+
+Asked for by NID (16 Dec 2026): after the charter (§197) and the three campus pages (§200), the Campuses
+page's photos did not show either. Section images were opted in page by page (§77), so each new one
+vanished with only a log line.
+
+- **`sectionImages` is on by default** (`false` turns it off for a page). A text section draws its first
+  IMAGE block, and no fixture image stands in for a missing one.
+- **Every other photo follows the section it came in**, as an untitled section of its own: a second photo,
+  and one in a cards, links or sliced section. A photo in the standfirst's own section (Programmes, B.Des,
+  M.Des) opens the page, under the standfirst. One in a section the page does not show is logged.
+- **Discipline pages** (getDiscipline.ts) do the same: "About"'s photos open the page, others close it.
+- **"Image needed to be added by NID" is never shown** (`toMediaAsset`, by file name or alt text). It is a
+  note to editors, and was public on Admission, Life at NID and NDBI. This reverses §131's "shown as sent".
+- **`SHOW_IMAGE_PLACEHOLDERS` is off**, as its comment asked for at launch: the Study pages and the research
+  centres have no empty boxes.
+
+A scan of 128 documents found real photos missing on Campuses (3), Programmes, B.Des, M.Des, Natural
+Fiber, Handloom and Railway (2). Still refused: an image with no alt text (the September documents' stand-ins).
+Still not shown: a hero's second and later images, since the slider is not built.

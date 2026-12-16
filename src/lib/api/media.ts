@@ -31,6 +31,12 @@ export function mediaHosts(): string[] {
   return [...new Set([...declared, ...(base ? [base] : [])])];
 }
 
+/** The CMS's own "Image needed to be added by NID" picture: a note to its
+ *  editors, never shown to visitors (STAGE-0-NOTES §201). By its file name, or
+ *  by its alt text should it be uploaded again. */
+const isEditorsNote = (ref: MediaRef) =>
+  /\/placeholder-image-needed-from-nid\.\w+$/i.test(ref.url) || /^image needed to be added by nid$/i.test(ref.altText?.trim() ?? "");
+
 export function toMediaAsset(
   ref: MediaRef | null | undefined,
   opts: {
@@ -42,6 +48,7 @@ export function toMediaAsset(
   } = {},
 ): MediaResult {
   if (!ref) return { rejected: "no media" };
+  if (isEditorsNote(ref)) return { rejected: "the CMS's \"image needed\" placeholder" };
 
   let url: URL;
   try {

@@ -13,6 +13,7 @@ import { Footer } from "@/components/spine/Footer";
 import { Title } from "@/components/spine/Title";
 import { Spacer } from "@/components/spine/Spacer";
 import { SectionBody } from "@/components/sections/parts";
+import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { pullQuoteOf } from "@/lib/content/editorial";
 import { getPage } from "@/lib/content/getPage";
@@ -53,7 +54,8 @@ export default async function DirectorsMessagePage() {
   // The Person card: the rail section's one person, from the CMS's person
   // record when it arrives (getPage.ts), the fixture's otherwise.
   const director = page.sections.find((s) => s.type === "rail")?.items[0];
-  const sections = page.sections.filter((s) => s.body?.trim());
+  // The essay's slices, and any photo the CMS sends with them (§201).
+  const sections = page.sections.filter((s) => s.body?.trim() || (s.type === "text" && s.image));
 
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
@@ -88,6 +90,7 @@ export default async function DirectorsMessagePage() {
             )}
 
             {sections.map((section) => {
+              if (!section.body?.trim()) return <SectionRenderer key={section.id} section={section} pattern={false} />;
               const quote = pullQuoteOf(section);
               return (
                 <Fragment key={section.id}>

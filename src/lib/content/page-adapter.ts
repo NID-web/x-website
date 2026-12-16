@@ -218,12 +218,12 @@ export interface PageMergeConfig {
    *  shows with no code change (§77). A refused hero leaves the page with none
    *  in LIVE (§127). */
   rejectMedia?: readonly string[];
-  /** A whole-section text rule's first IMAGE block that passes media.ts (alt
-   *  text, an allowed host) and `rejectMedia` becomes the section's image, in
-   *  place of the fixture's. Opt-in per page, and only on a page whose boards
-   *  draw a photograph in every section its rules feed — anywhere else it would
-   *  add photos the designer never drew (§77). */
-  sectionImages?: true;
+  /** Every IMAGE block of the document's sections is shown (§201): the first in
+   *  a text section as its image, any other as a photo of its own after the
+   *  section it came in. `false` turns that off for a page. On by default since
+   *  16 Dec 2026: opted in page by page (§77), each photo NID added to another
+   *  page vanished with only a log line. */
+  sectionImages?: false;
   /** The page field the document's `contacts` feed. `contacts` by default;
    *  `keyInfo` for a page whose rail block beside the hero is the model's
    *  key info rather than a first section's contacts. `sections`: each contact
@@ -761,6 +761,9 @@ export function toPageResponse(
     });
 
   const sliced = new Set<ApiSection>();
+  const photos = config.sectionImages !== false;
+  /** The IMAGE blocks a section drew as its own; the rest follow it (below). */
+  const drawn = new Set<SectionBlock>();
   const titled = new Set<ApiSection>();
   /** Which page section each API section fed, so appendText can place the
    *  sections no rule claims in CMS order. */
@@ -832,7 +835,19 @@ export function toPageResponse(
     // A section of links alone is still the CMS's section (People's "Explore"):
     // it renders its title and links, and no fixture body.
     const body = joinBlocks(texts.map((t) => t.text).filter(Boolean)).body || undefined;
-    if (!body && !linked.length) {
+    // Not for a slice: several rules share its section, and each would take the
+    // same photo. Refusals are logged where the other photos are placed.
+    let image: MediaAsset | undefined;
+    if (photos && !rule.blocks && fs.type === "text") {
+      for (const b of blocks) {
+        const result = b.blockType === "IMAGE" ? media(b.media) : undefined;
+        if (!result || !("asset" in result)) continue;
+        image = result.asset;
+        drawn.add(b);
+        break;
+      }
+    }
+    if (!body && !linked.length && !image) {
       log.static.push(`${name}(api section "${rule.textTitle}" has no TEXT)`);
       return fs;
     }
@@ -844,27 +859,8 @@ export function toPageResponse(
     // paragraphs or markup (richParagraphs).
     const tags = [...new Set(texts.flatMap((t) => t.tags))].filter((t) => !/^(p|strong|em|ul|ol|li)$/.test(t));
     if (tags.length) log.notes.push(`${name}: stripped <${tags.join(">, <")}>`);
-    // Not for a slice: several rules share its section, and each would take
-    // the same photo. An IMAGE block looked at here is logged here, taken or
-    // refused, and not again as dropped below.
-    let image: MediaAsset | undefined;
-    const seen = new Set<SectionBlock>();
-    if (config.sectionImages && !rule.blocks) {
-      const refusals: string[] = [];
-      for (const b of blocks) {
-        if (b.blockType !== "IMAGE") continue;
-        seen.add(b);
-        const result = media(b.media);
-        if ("asset" in result) {
-          image = result.asset;
-          break;
-        }
-        refusals.push(result.rejected);
-      }
-      if (refusals.length) log.notes.push(`${name}: image rejected (${refusals.join("; ")})`);
-    }
     const rest = blocks.filter(
-      (b) => b.blockType !== "TEXT" && !seen.has(b) && !(rule.linkBlocks && (b.blockType as string) === "LINK"),
+      (b) => b.blockType !== "TEXT" && !(photos && b.blockType === "IMAGE") && !(rule.linkBlocks && (b.blockType as string) === "LINK"),
     );
     if (rest.length && !rule.blocks) {
       const types = [...new Set(rest.map((b) => b.blockType))].join("/");
@@ -889,7 +885,8 @@ export function toPageResponse(
     const merged = linked.length
       ? { ...fs, title, body, links: [...linked, ...fs.links.filter((l) => l.targetType !== "external" && l.targetType !== "document")] }
       : { ...fs, title, body };
-    return image ? { ...merged, image } : merged;
+    // The CMS's photo or none, never the fixture's (§127).
+    return photos && !rule.blocks && fs.type === "text" ? { ...merged, image } : merged;
   };
 
   /** A fixture rail section's people from a STRUCTURED section: each item's
@@ -1225,6 +1222,52 @@ export function toPageResponse(
       if (section !== fs) made.push(section);
     }
     page.sections = made;
+  }
+
+  if (photos) {
+    // The photos no text section drew as its own: a second one, or one in a
+    // section that is cards, links or slices. Each follows the section it came
+    // in, untitled. Those of the standfirst's section, when it has no section
+    // of its own, open the page.
+    const follow = new Map<string, Section[]>();
+    const opening: Section[] = [];
+    const onPage = new Set(page.sections.map((s) => s.id));
+    for (const as of [...api.sections].sort((a, b) => a.orderIndex - b.orderIndex)) {
+      const assets: MediaAsset[] = [];
+      const refusals: string[] = [];
+      for (const b of as.blocks ?? []) {
+        if (b.blockType !== "IMAGE" || drawn.has(b)) continue;
+        const result = media(b.media);
+        if ("asset" in result) assets.push(result.asset);
+        else refusals.push(result.rejected);
+      }
+      const name = `"${cmsTitle(as) || as.id}"`;
+      if (refusals.length) log.notes.push(`${name}: image rejected (${refusals.join("; ")})`);
+      if (!assets.length) continue;
+      const at = fedBy.get(as);
+      const placed = at !== undefined && onPage.has(at);
+      if (!placed && as !== introPick?.section) {
+        log.notes.push(`${name}: ${assets.length} image${assets.length === 1 ? "" : "s"} not shown, the section is not on the page`);
+        continue;
+      }
+      const made = assets.map((image, i): Section => ({
+        id: `section-cms-${as.id}-photo-${i + 1}`,
+        page: fixture.page.id,
+        order: 0,
+        type: "text",
+        title: "",
+        image,
+        items: [],
+        links: [],
+        contacts: [],
+      }));
+      log.api.push(`${name}: ${made.length} photo${made.length === 1 ? "" : "s"}`);
+      if (placed) follow.set(at, made);
+      else opening.push(...made);
+    }
+    if (follow.size || opening.length) {
+      page.sections = [...opening, ...page.sections.flatMap((s) => [s, ...(follow.get(s.id) ?? [])])];
+    }
   }
 
   if (contactsTo === "sections") {
