@@ -102,7 +102,7 @@ function head(url: URL): Promise<{ status: number; retryAfter?: string; location
 }
 
 /** Redirects a file check follows before judging the answer (§89): a host
- *  moving a file (nid.edu → www.nid.edu) must not fail a deploy. */
+ *  moving a file (nid.edu → www.nid.edu) must not be read as a missing file. */
 const MAX_HOPS = 3;
 
 /** HEAD with up to MAX_HOPS redirects, each hop through the same retry. The
@@ -121,12 +121,15 @@ async function headFollowing(url: URL, key: string) {
   }
 }
 
-/** Hosts whose answer may fail a LIVE build: NID's own and the CMS's (§89). A
- *  file on any other host (admissions.nid.edu, industryinterface.nid.edu) is
+/** Hosts whose silence may fail a LIVE build: the CMS's media hosts only
+ *  (§89, §190). A file anywhere else — www.nid.edu and nid.edu included — is
  *  still checked and still dropped on a real 404/410, but an answer that says
- *  nothing — a hang, a 5xx, a 403 — keeps the row, logged as unchecked: no
- *  deploy depends on a third party answering a HEAD. */
-const firstParty = (url: URL) => ["www.nid.edu", "nid.edu", ...mediaHosts()].includes(url.host);
+ *  nothing (a hang, a 5xx, a 403, a 429 after the retries) keeps the link,
+ *  logged as unchecked. www.nid.edu took 13–30 s to answer a HEAD on 16 Dec
+ *  2026, past the 10 s timeout, and failed three builds: a deploy must not
+ *  depend on NID's old site answering quickly. The CMS's own files stay
+ *  strict, so an image the CMS serves is never quietly dropped (§70). */
+const strictHost = (url: URL) => mediaHosts().includes(url.host);
 
 /** No answer, as status 0 and the reason: never evidence the file is gone. */
 const unanswered = (err: unknown) => ({
@@ -203,9 +206,9 @@ function headOnce(url: URL, key: string): Promise<boolean> {
       const reason =
         res.error ??
         `HTTP ${res.status}${res.status === 429 ? ` after ${res.attempt ?? 1} attempts, ${(res.waited ?? 0) / 1000}s waited` : ""}`;
-      if (!firstParty(url)) {
+      if (!strictHost(url)) {
         report({ t: "head", url: key, ok: true, unchecked: true, status: res.status, reason });
-        logDetail(`[cms] HEAD ${key}: unchecked (${reason}) — not a first-party host, the link is kept`);
+        logDetail(`[cms] HEAD ${key}: unchecked (${reason}) — not a CMS media host, the link is kept`);
         return true;
       }
       report({ t: "head", url: key, ok: false, status: res.status, reason });

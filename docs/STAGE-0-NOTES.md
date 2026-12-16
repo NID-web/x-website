@@ -5971,6 +5971,9 @@ for no reason. And this page's files sit on hosts outside NID's control. Now:
   (`mediaHosts()`). On any other host, an answer that is neither 2xx nor 404/410 — a hang, a 5xx,
   a 403, a redirect loop — keeps the row, logged `unchecked`, and the summary's MEDIA line counts
   them. No deploy depends on a third party answering a HEAD.
+  **Since §190 only the CMS media hosts can fail a build.** www.nid.edu and nid.edu follow the
+  outside-host rule: a real 404/410 still drops the link, silence keeps it, unchecked. In the table
+  below, "first-party" now means the CMS media hosts.
 
 Measured, the real `fileServes` under build conditions against local stand-ins:
 
@@ -12941,3 +12944,60 @@ reads that; everything shown reads the section's own title.
 
 REMOVED 51 → 40 units, on 24 → 20 pages (a summary that keeps one language per page, §188: the
 `[cms]` lines above are the per-language record).
+
+## 190. A slow nid.edu no longer fails the build
+
+`fileServes` (media.ts) HEADs every linked file once per build. Since §89 a "first-party" host
+(www.nid.edu, nid.edu and the CMS media hosts) that gave no usable answer failed a LIVE build.
+On 16 Dec 2026 www.nid.edu took 13–30 s to answer a HEAD, past the 10 s timeout, and three builds
+in a row failed on a different nid.edu PDF each time. Vercel's deploys run the same check.
+
+- **Only the CMS media hosts are strict** (`strictHost`, `mediaHosts()`): the CMS serves the
+  images and files its documents name, and an image that exists must never be quietly dropped
+  (§70). A hang, a 5xx or a 429 left after the retries there still fails the build, naming the URL.
+- **www.nid.edu and nid.edu follow the outside-host rule** (§89): no answer, a 5xx, a 403, a 429
+  keeps the link, logged `[cms] HEAD <url>: unchecked (<reason>) — not a CMS media host, the link
+  is kept`, and the summary's MEDIA line counts them: `n unchecked (no usable answer from a host
+  outside the CMS, kept)`. A real 404 or 410 still drops the link and lists it as missing.
+- **The 10 s timeout and the three attempts stay**: a hang costs about 36 s per file (once per
+  build, shared by every page that links it), never a wrong answer.
+- §89 and the developer manual's troubleshooting table say so.
+
+### Verification (16 Dec 2026)
+
+The real check under real LIVE builds, with a preload (scratch, not committed) that sent the media
+HEADs for chosen hosts to a local server that never answers, except a 404 for one path:
+
+| Stand-in | Build | Result |
+|---|---|---|
+| www.nid.edu and nid.edu never answer; one nid.edu PDF answers 404 | exit 0 | 38 nid.edu files asked; 37 kept, `unchecked (no response in 10s, 3 attempts)`; MEDIA `74 files checked, 1 missing, 38 unchecked` (the 38th unchecked is admissions.nid.edu's FAQ, as before); the 404 PDF is gone from /regulatory/annual-reports and listed as missing, a hung PDF on the same page is still linked |
+| the CMS media host (nidapi.smartdiner.co) never answers | exit 1 | `MEDIA CHECK FAILED — https://nidapi.smartdiner.co/media/ids-clients-list.pdf: no response in 10s, 3 attempts`, on /en/consulting |
+
+The CMS's API requests use `fetch`, not `node:https`, so the stand-in only ever touched the file
+checks.
+
+
+### Verification of §189 and §190 together (16 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds with Hindi on, 13:45 (`origin/main`,
+03da71e) and 14:01 (this branch): both exit 0, every `[locale]` route `●`, `/api/revalidate` the one
+`ƒ`.
+
+| | before | after |
+|---|---|---|
+| PAGES · DOCUMENTS | 376 · 626 | 376 · 626 (no request added) |
+| STATIC | 38 on 19 pages | 38 on 19 |
+| NAV | 49 on 38 pages | 49 on 38 |
+| GATE | 85 on 184 pages | 85 on 184 |
+| REMOVED | 51 on 24 pages | 40 on 20 (the /hi sections of §189's table) |
+| MEDIA | 74 checked, 1 missing, 1 unchecked | the same (nid.edu answered in time) |
+
+- **/en did not change.** All 188 English pages of the two builds compared with scripts removed:
+  every `<body>` (elements, attributes, text) and every `<head>`'s title, meta and alternate links
+  identical. The raw files differ only in what differs between any two builds: chunk hashes, the
+  `crossorigin` attribute on script tags, `<head>` order and where the RSC payload is split into
+  chunks. The English `[cms]` log lines are identical; only /hi lines changed (§189's table).
+- **/hi, §188's seven pages** (Playwright, 1440): /en and /hi show the same section headings in
+  the same order and in the same grid cells (same tag, left edge and width), the Hindi titles on
+  /hi. Home on /hi: the statement (the `<h1>`) and the film (`home-nid-film.mp4`) still show.
+- `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
