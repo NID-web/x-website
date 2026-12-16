@@ -5,13 +5,13 @@
 //
 // LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
 // and film, the news rows, the KMC shelf, the two portraits, the academic
-// calendar, the Director's quote, Research & Publications, Campuses and the
-// two workshop cards. The statement stays static until the CMS sends one that
+// calendar, the Director's quote, Research & Publications, Campuses, Study at
+// NID and the two workshop cards. The statement stays static until the CMS sends one that
 // fits the tile (60 characters across all its blocks, one block a line, §181):
 // it is Home's <h1>. National Importance has a
 // source (the nid-act document) whose title and heroText overflow the disc,
-// and stays static (§141). Study, Faculty and Young Designers have no CMS
-// source yet. The static tiles are marked.
+// and stays static (§141). Faculty and Young Designers have no CMS source
+// yet. The static tiles are marked.
 //
 // The backend's Home recipe (§138): the home document carries only the hero,
 // the Position Statement, the NID Film and SEO; every other tile is its own
@@ -25,7 +25,8 @@
 // The Director's quote reads the /about/directors-message page's document
 // through pageDocument(), as the KMC shelf reads /kmc's (below): the same
 // request and cache entry as that page. Research & Publications and Campuses
-// read /research's and /about/campuses' the same way (§141).
+// read /research's and /about/campuses' the same way (§141); Study at NID reads
+// /programmes', and each listed programme's own document for its facts (§197).
 //
 // The KMC shelf reads the /kmc page's own document, through the same
 // pageDocument() call and cache entry as that page (§134): no request or cache
@@ -50,7 +51,7 @@ import { cache } from "react";
 import { HOME_TILES, type HomeTile } from "@/lib/home-content";
 import { cmsFetch } from "@/lib/api/client";
 import { mediaExists } from "@/lib/api/media";
-import { isContentItems, isPublicContentResponse, type Section } from "@/lib/api/types";
+import { isContentItems, isPublicContentResponse, type PublicContentResponse, type Section } from "@/lib/api/types";
 import {
   academicFrom,
   directorFrom,
@@ -62,9 +63,10 @@ import {
   pageCardFrom,
   portraitFrom,
   statementAdapter,
+  studyFrom,
+  workshopCardFrom,
   type Copy,
   type TileFill,
-  workshopCardFrom,
 } from "@/lib/content/home-adapters";
 import { ACADEMIC_CALENDAR_LIST } from "@/lib/content/academic-calendar";
 import { articleFeed, listedItems } from "@/lib/content/getArticle";
@@ -136,6 +138,9 @@ const PAGE_CARDS: Record<string, string> = {
   campuses: PAGE_CONFIG["/about/campuses"]!.slug,
 };
 
+/** The Study at NID tile's document is the /programmes page's (§197). */
+const PROGRAMMES_SLUG = PAGE_CONFIG["/programmes"]!.slug;
+
 /** The workshop cards' list (§141): card n is record n, in the API's order. */
 const WORKSHOP_LIST = "/public/content-items?contentType=workshop&isFeatured=true&limit=2";
 /** The flip cards, in page order: the first is the list's first record. */
@@ -153,7 +158,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // The KMC document is the /kmc page's request in the same language, so no
   // request of its own (§134). The Director's document likewise (§138), and
   // the page cards' (§141).
-  const [api, , , kmcDoc, directorDoc, researchDoc, campusesDoc] = await Promise.all([
+  const [api, , , kmcDoc, directorDoc, researchDoc, campusesDoc, programmesDoc] = await Promise.all([
     cmsFetch("/public/content/home", isPublicContentResponse, locale),
     articleFeed(),
     publishedIndex(),
@@ -161,6 +166,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     pageDocument(DIRECTOR_SLUG, locale),
     pageDocument(PAGE_CARDS.research!, locale),
     pageDocument(PAGE_CARDS.campuses!, locale),
+    pageDocument(PROGRAMMES_SLUG, locale),
   ]);
   if (!api) {
     // The route gate runs on the static page too; see route-gate.ts.
@@ -236,7 +242,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // The tiles one CMS source fills whole (§138), by tile id. `keep`: the
   // source did not arrive (a LIVE build has already failed), so the static
   // tile stays.
-  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | TileFill<"mediaCard"> | { keep: string };
+  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | TileFill<"mediaCard"> | TileFill<"linkList"> | { keep: string };
   const lists: Record<string, typeof alumniList> = { alumni: alumniList, pride: prideList };
   const pageDocs: Record<string, PageDocument> = { research: researchDoc, campuses: campusesDoc };
   // A media card's photo that does not serve is a refused photo: the card has
@@ -245,6 +251,20 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     "tile" in fill && fill.tile.media && !(await mediaExists(fill.tile.media))
       ? { omit: "photo does not serve" }
       : fill;
+  // Each programme's record, for its facts: the programme pages' own requests
+  // and cache entries, so none of their own (§197).
+  const programmeRecords = new Map<string, PublicContentResponse>();
+  if ("api" in programmesDoc && programmesDoc.api) {
+    const slugs = programmesDoc.api.sections.flatMap((s) =>
+      (s.items ?? []).filter((item) => item.contentType.key === "programme").map((item) => item.slug),
+    );
+    await Promise.all(
+      slugs.map(async (slug) => {
+        const doc = await pageDocument(slug, locale);
+        if ("api" in doc && doc.api) programmeRecords.set(slug, doc.api);
+      }),
+    );
+  }
   const fills = new Map<string, Fill>(
     await Promise.all(
       HOME_TILES.map(async (tile): Promise<[string, Fill] | null> => {
@@ -261,6 +281,11 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
         }
         if (tile.kind === "calendar") {
           return [tile.id, calendarList ? academicFrom(calendarList.items, tile) : { keep: "list unavailable" }];
+        }
+        if (tile.kind === "linkList" && tile.id === "study") {
+          if ("unpublished" in programmesDoc) return [tile.id, { omit: `not published: ${programmesDoc.unpublished}` }];
+          if (!programmesDoc.api) return [tile.id, { keep: "document unavailable" }];
+          return [tile.id, studyFrom(programmesDoc.api, programmeRecords, tile)];
         }
         if (tile.kind === "quote" && tile.id === "director") {
           if ("unpublished" in directorDoc) return [tile.id, { omit: `not published: ${directorDoc.unpublished}` }];

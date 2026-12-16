@@ -18,7 +18,7 @@ import type { MediaAsset } from "@/lib/content-model";
 import type { CardRef, PublicContentResponse, Section } from "@/lib/api/types";
 import { mediaHosts, toMediaAsset } from "@/lib/api/media";
 import { formatArchiveDate, plainText } from "@/lib/content/format";
-import { itemPath } from "@/lib/content/pages";
+import { itemPath, pathOfCmsSlug } from "@/lib/content/pages";
 
 export type Copy = Record<CopyKey, string>;
 
@@ -101,6 +101,43 @@ export function statementAdapter(section: Section, tile: Tile<"statement">): Ada
     copy,
     notes: [`${lines.length} ${lines.length === 1 ? "block" : "blocks"}, ${length} chars`],
   };
+}
+
+/** The editors' own placeholder in a fact nobody has filled in yet. */
+const UNFILLED = /^content needs? to be/i;
+
+/** "Study at NID" (§197): the degree programmes of the Programmes page's own
+ *  list, in its order, so editors add, remove, rename and reorder the rows
+ *  there. Its other cards (Faculty Development, Industry & Online…) are static
+ *  pages, not degrees. Under each name, the values of its record's first two
+ *  facts (Duration, Campus): a fact still holding the editors' placeholder is
+ *  left out, and the line with it when neither is filled. */
+export function studyFrom(
+  programmes: PublicContentResponse,
+  records: ReadonlyMap<string, PublicContentResponse>,
+  tile: Tile<"linkList">,
+): TileFill<"linkList"> {
+  const items = programmes.sections
+    .filter((s) => s.type === "STRUCTURED")
+    .flatMap((s) => s.items ?? [])
+    .filter((item) => item.contentType.key === "programme" && item.title.trim());
+  const { copy, put } = bag(tile.id);
+  const notes: string[] = [];
+  const links = items.flatMap((item) => {
+    const href = pathOfCmsSlug(item.slug);
+    if (!href) {
+      notes.push(`${item.slug} has no route`);
+      return [];
+    }
+    const meta = (records.get(item.slug)?.facts ?? [])
+      .slice(0, 2)
+      .map((fact) => fact.value.trim())
+      .filter((value) => value && !UNFILLED.test(value))
+      .join(" · ");
+    return [{ labelKey: put(`${item.slug}.title`, item.title), href, ...(meta ? { metaKey: put(`${item.slug}.meta`, meta) } : {}) }];
+  });
+  if (!links.length) return { omit: "no programme in the Programmes list" };
+  return { tile: { ...tile, links }, copy, notes: [`${links.length} programmes`, ...notes] };
 }
 
 /** Home's news rows from the content-items lists, not the home document: since

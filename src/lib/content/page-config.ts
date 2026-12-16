@@ -123,6 +123,9 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     },
     // "Mission, Vision, Values" (§130).
     appendText: true,
+    // Both boards draw a section image, and the editors added them on 16 Dec
+    // 2026 (§197).
+    sectionImages: true,
   },
   "/about/directors-message": {
     slug: "directors-message",
