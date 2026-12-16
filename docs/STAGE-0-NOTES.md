@@ -13249,3 +13249,27 @@ always went through that rule (`namedContacts: "nameRow"`: key info is `[...fact
   list are not degrees and are not shown, as NID asked.
 - **The Charter's "Mandate" and "Mission, Vision, Values"** draw the IMAGE block the CMS sends
   (`sectionImages`, §77). They were logged and dropped. Both boards draw one.
+
+## 198. A LIVE server goes easy on a CMS that is not answering
+
+On 16 Dec 2026, 20:06, NID had replaced about 45 portraits in an hour and the last three did not
+reach the Faculty page. The CMS took 7-15s to answer anything, and the production log was one line
+over and over: `no response in 10s; serving the last good page`, for the published index's documents,
+on every page being refreshed. Some refreshes ran into Vercel's 300s limit. The site was not the only
+load, but it kept the CMS down:
+
+- The published index asks for all 60 page documents, went stale every 300s, and every page waits on
+  it. Until one refresh succeeded, **each** page refreshing started its own 60 requests.
+- A failed refresh is not stored, so the next visit asked for everything again.
+
+Now, in `client.ts` on a LIVE server only (a build still asks until it has every answer):
+
+- **The published index stays fresh for 30 minutes** (`INDEX_SECONDS`). The webhook's `status` event
+  still refreshes it at once. This also takes 60 requests out of the first load after a save.
+- **One request per URL** for pages refreshing within 2s of each other. Not longer: an older request
+  may have been answered before the save.
+- **After 3 timeouts in a row, no request for 30s.** Pages keep their stored copies, and a queue built
+  up before the rest empties at once. State is per server process.
+
+A save made while the CMS is not answering shows once it answers again, on the first visit after
+`CMS_REVALIDATE_SECONDS`, as before.
