@@ -6,6 +6,7 @@ import { Cta } from "@/components/spine/Cta";
 import { Overline } from "@/components/home/parts";
 import type { LabelValue, Link } from "@/lib/content-model";
 import { builtHref, contactCta, ctaProps } from "@/lib/content/links";
+import { isOffSite } from "@/lib/external-sites";
 import { staticMark as staticMarkOf, type StaticMark, type StaticSlots } from "@/lib/static-markers";
 
 // Column 1 is the rail wherever there is one, and no card may land in it. Where
@@ -93,7 +94,9 @@ export function LinkStack({
   return (
     <ul className={clsx("flex flex-col gap-6", twoUp && TWO_UP[twoUp])}>
       {links.map((link, i) => {
-        const cta = "href" in link ? link : ctaProps(link);
+        // A resolved href may be another site's (Young Designers in the Study
+        // rail and band, §192): it opens in a new tab, as an external Link does.
+        const cta = "href" in link ? { ...link, external: isOffSite(link.href) } : ctaProps(link);
         return (
           cta && (
             // By position, not href: two resolved links can share a

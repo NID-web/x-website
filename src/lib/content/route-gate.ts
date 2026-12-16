@@ -50,8 +50,10 @@ const keepContentLink = (audit: RouteAudit) => (link: Link) =>
 const keepContact = (audit: RouteAudit) => (contact: LabelValue) =>
   keepLink(audit, internalRoute(contactCta(contact)));
 
+// A resolved href may be another site's (Young Designers in a rail or band,
+// §192): internalRoute passes it, as it does an external Link.
 const keepResolved = (audit: RouteAudit) => (link: { href: string }) =>
-  keepLink(audit, link.href);
+  keepLink(audit, internalRoute(link));
 
 /** The exemption: an unbuilt link stays, counted as an unlinked row and logged
  *  with the backlog, and LinkStack draws it as plain text. */
@@ -67,7 +69,7 @@ const keepAsRow = (audit: RouteAudit) => (link: Link) =>
   keepRoute(audit, internalRoute(ctaProps(link)));
 
 const keepResolvedAsRow = (audit: RouteAudit) => (link: { href: string }) =>
-  keepRoute(audit, link.href);
+  keepRoute(audit, internalRoute(link));
 
 /** Names the page's sub-page rail in `keepUnbuilt`, beside section ids. Not a
  *  section id, so it cannot collide with one. */
@@ -191,7 +193,7 @@ export function gateHome(tiles: HomeTile[]): { tiles: HomeTile[]; audit: RouteAu
       case "mediaCard":
         return {
           ...tile,
-          href: unlink(tile.href, false),
+          href: unlink(tile.href, tile.external),
           ...(tile.flip ? { flip: { ...tile.flip, cta: cta(tile.flip.cta) } } : {}),
         };
       case "quote":

@@ -5,6 +5,7 @@
  */
 import type { MediaAsset } from "@/lib/content-model";
 import { mediaAsset } from "@/lib/media";
+import { YOUNG_DESIGNERS_URL } from "@/lib/external-sites";
 
 /** A dotted key into the "Footer" message namespace. */
 export type FooterKey = string;
@@ -12,6 +13,8 @@ export type FooterKey = string;
 export interface FooterLink {
   labelKey: FooterKey;
   href: string;
+  /** An absolute URL on another site: opens in a new tab (§192). */
+  external?: boolean;
 }
 
 export type SocialPlatform = "x" | "facebook" | "instagram" | "youtube";
@@ -51,7 +54,7 @@ export const FOOTER: FooterContent = {
     { labelKey: "careers", href: "/careers" },
     { labelKey: "ids", href: "/integrated-design-services" },
     { labelKey: "placements", href: "/industry/placements" },
-    { labelKey: "youngDesigners", href: "/young-designers" },
+    { labelKey: "youngDesigners", href: YOUNG_DESIGNERS_URL, external: true },
     { labelKey: "alumniReg", href: "/people/alumni" },
     { labelKey: "tenders", href: "/tenders" },
     { labelKey: "pmVidyalaxmi", href: "/pm-vidyalaxmi" },

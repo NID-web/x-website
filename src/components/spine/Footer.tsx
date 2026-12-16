@@ -5,7 +5,7 @@ import { GridItem } from "@/components/layout/GridItem";
 import { Spacer } from "@/components/spine/Spacer";
 import { Overline } from "@/components/home/parts";
 import { Icon } from "@/components/spine/Icon";
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/spine/SiteLink";
 import { type FooterLink } from "@/lib/footer-content";
 import { getSiteChrome } from "@/lib/content/getSiteChrome";
 import { staticMark } from "@/lib/static-markers";
@@ -34,8 +34,10 @@ function LinkColumn({
     <ul className="flex flex-col">
       {links.map((link) => (
         <li key={link.labelKey}>
-          <Link
+          <SiteLink
             href={link.href}
+            // Young Designers is another site: a new tab, as in the menu (§192).
+            external={link.external}
             // Sitemap run-ahead, like the menu: shown, never prefetched.
             prefetch={false}
             className={clsx(
@@ -44,7 +46,7 @@ function LinkColumn({
             )}
           >
             {t(link.labelKey)}
-          </Link>
+          </SiteLink>
         </li>
       ))}
     </ul>

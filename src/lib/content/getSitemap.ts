@@ -24,6 +24,7 @@ import { getSiteChrome } from "@/lib/content/getSiteChrome";
 import { builtHref } from "@/lib/content/links";
 import { labPageId, pageIdOf, routePageId } from "@/lib/content/pages";
 import { labPath } from "@/lib/content/resources";
+import { isOffSite as external } from "@/lib/external-sites";
 import { MENU_SECTIONS, UNLISTED_PAGES } from "@/lib/nav-content";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
@@ -39,8 +40,6 @@ export function sitemapSectionIds(): string[] {
 }
 
 const sectionId = (id: string) => `section-sitemap-${id}`;
-
-const external = (href: string) => /^https?:\/\//.test(href);
 
 type Row = { label: string; href: string };
 

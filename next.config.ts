@@ -5,6 +5,7 @@ import { PAGE_TIMEOUT_S, onceAcrossBuild } from "./src/lib/api/build-cache";
 import { cmsRevalidateSeconds } from "./src/lib/api/build-mode";
 import { routing } from "./src/i18n/routing";
 import { academicsRedirects } from "./src/lib/legacy-redirects";
+import { offSiteRedirects } from "./src/lib/external-sites";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -131,11 +132,15 @@ function announceMode(phase: string) {
   );
 }
 
-// The only redirects are nid.edu's old Academics URLs, KMC's among them
-// (src/lib/legacy-redirects.ts, §105, §125). /kmc is a page here since
+// nid.edu's old Academics URLs, KMC's among them (src/lib/legacy-redirects.ts,
+// §105, §125), and this site's old Young Designers page, which is the
+// microsite's now (src/lib/external-sites.ts, §192). /kmc is a page here since
 // 4 Dec 2026; the 307s that sent it to nid.edu went with §85 (§125). /events is
 // not a route at all, and event articles live at /about/news-events/[slug].
-const REDIRECTS = academicsRedirects(routing.locales, routing.defaultLocale);
+const REDIRECTS = [
+  ...academicsRedirects(routing.locales, routing.defaultLocale),
+  ...offSiteRedirects(routing.locales),
+];
 
 // An async default export rather than a top-level `await`: Next loads
 // next.config.ts through require() on some of its own paths, and a

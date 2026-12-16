@@ -4,7 +4,7 @@ import { FlipMediaCard } from "@/components/home/tiles/FlipMediaCard";
 import { Overline, TileHeading, type HeadingLevel } from "@/components/home/parts";
 import { TileArrowRow } from "@/components/home/TileArrowRow";
 import { PHOTO_TEXT, PhotoScrim, TileImage } from "@/components/home/TileImage";
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/spine/SiteLink";
 import type { HomeTile, Translate } from "@/lib/home-content";
 
 type MediaCardTileData = Extract<HomeTile, { kind: "mediaCard" }>;
@@ -76,19 +76,20 @@ export function MediaCardTile({
             arrow, while the click target stays the entire card — PortraitTile
             and ListTile's reasoning. The arrow below is its redundant twin. */}
         {isOverlay && tile.href ? (
-          <Link
+          <SiteLink
             href={tile.href}
+            external={tile.external}
             className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
           >
             {t(tile.titleKey)}
-          </Link>
+          </SiteLink>
         ) : (
           t(tile.titleKey)
         )}
       </TileHeading>
       {isOverlay && (
         // The arrow row every linked tile shares (TileArrowRow, §152).
-        <TileArrowRow href={tile.href} redundant onPhoto={Boolean(onPhoto)} />
+        <TileArrowRow href={tile.href} external={tile.external} redundant onPhoto={Boolean(onPhoto)} />
       )}
       {tile.date && (
         <p
@@ -180,14 +181,16 @@ export function MediaCardTile({
                   )}
                 >
                   {/* Title is the link, `after:inset-0` makes the whole tile
-                      the target, as on the portrait tiles. */}
+                      the target, as on the portrait tiles. Young Designers'
+                      is the microsite, in a new tab (§192). */}
                   {tile.href ? (
-                    <Link
+                    <SiteLink
                       href={tile.href}
+                      external={tile.external}
                       className="text-inherit no-underline after:absolute after:inset-0 after:content-['']"
                     >
                       {t(tile.titleKey)}
-                    </Link>
+                    </SiteLink>
                   ) : (
                     t(tile.titleKey)
                   )}
@@ -209,7 +212,7 @@ export function MediaCardTile({
                 />
               )}
             </div>
-            <TileArrowRow href={tile.href} redundant touchOnly />
+            <TileArrowRow href={tile.href} external={tile.external} redundant touchOnly />
           </div>
         </div>
         {/* 8px over the line, as on every card. The avatar card's was 32px,

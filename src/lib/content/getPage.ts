@@ -53,7 +53,6 @@ import { STUDY_ADMISSION } from "@/lib/content/fixtures/study-admission";
 import { STUDY_PM_VIDYALAXMI } from "@/lib/content/fixtures/study-pm-vidyalaxmi";
 import { STUDY_LIFE_AT_NID } from "@/lib/content/fixtures/study-life-at-nid";
 import { STUDY_NOTIFICATIONS } from "@/lib/content/fixtures/study-notifications";
-import { STUDY_YOUNG_DESIGNERS } from "@/lib/content/fixtures/study-young-designers";
 import { RESEARCH } from "@/lib/content/fixtures/research";
 import { CONSULTING } from "@/lib/content/fixtures/consulting";
 import { CONSULTING_IDS } from "@/lib/content/fixtures/consulting-ids";
@@ -122,7 +121,6 @@ const FIXTURES: Record<string, PageResponse> = {
   "/study/pm-vidyalaxmi": STUDY_PM_VIDYALAXMI,
   "/study/life-at-nid": STUDY_LIFE_AT_NID,
   "/study/notifications": STUDY_NOTIFICATIONS,
-  "/study/young-designers": STUDY_YOUNG_DESIGNERS,
   "/research": RESEARCH,
   "/consulting": CONSULTING,
   "/consulting/ids": CONSULTING_IDS,

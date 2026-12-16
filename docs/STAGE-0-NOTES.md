@@ -13050,3 +13050,46 @@ only because the test CMS answered at once: **test this with a slow CMS.**
   so the first load of the Faculty page after it takes longer than the others.
 - A changed title reaches menus and links on other pages with the 300s timer.
 - `npm run verify:a11y` was not run for this change: no markup changed.
+
+## 192. Young Designers is the microsite
+
+**Decided 16 Dec 2026 (Sohrab).** Young Designers is published at `https://youngdesigners.nid.edu/`,
+so this site's page `/study/young-designers` (§74, §76) is gone, in both languages, and every link
+to it opens the microsite in a new tab. The address is declared once, `YOUNG_DESIGNERS_URL` in
+`src/lib/external-sites.ts`.
+
+**Other branches:** `feat/resources-ctl-eresources` and anything else written before this lands must
+renumber its STAGE-0-NOTES sections from §193.
+
+- **Removed:** the route, its fixture, its `PAGE_CONFIG` entry, `PAGE_ID.youngDesigners` and its
+  `PATH`, the `young-designers` row of `PATH_BY_CMS_SLUG`, and the `BUILT_ROUTES` entry.
+- **Redirects:** `/study/young-designers` and `/:locale/study/young-designers` (every built locale)
+  307 to the microsite, from `offSiteRedirects` in next.config.ts. Temporary, so no browser keeps it.
+  `verify-redirects.mjs` used to skip an off-site destination unseen; it now fails the build on one,
+  except a destination it names, read from external-sites.ts's text: only this address.
+- **The CMS menu and footer.** A NavItem has no URL field, so the `young-designers` record is mapped
+  to the address by slug (`EXTERNAL_BY_CMS_SLUG`), read ahead of `pathOfCmsSlug()` by `getSiteChrome`
+  (header menu, footer), page-adapter's `menuLinks` (the Study at NID rail, "More in Study at NID"),
+  a LINK block naming the record, and a detail entry. **The record must stay published**: the menu's
+  and footer's items point at it. Its document is never fetched. Nothing else in the CMS references
+  it today (checked 16 Dec: every document `PATH_BY_CMS_SLUG` and `PAGE_CONFIG` name).
+- **The external-link treatment the site already has:** `SiteLink external`, a plain `<a>` with
+  `target="_blank" rel="noopener noreferrer"`, the Alpavirama row's. The menu row and footer row carry
+  `external`; a rail or band row (`{label, href}`, the content model's shape, with no such field) is
+  external when its href is absolute (`isOffSite`, LinkStack). The route gate passes an absolute href
+  in a rail or band, as it does an external Link; a back link's trail never names it.
+- **Home's card** keeps its look, hover and whole-card target: the title is a `SiteLink external`
+  stretched over the tile, and the touch-only arrow (`TileArrowRow`) is the same link. `gateHome`
+  passes an external `href`.
+- **Fixtures:** the FIXTURE menu and footer rows, `/study`'s rail (so every Study child's band), and
+  the convocation article's "Young Designers 2026" link (`targetType: "external"`).
+- **Not changed:** `design/tokens/sitemap.json` still lists `/study/young-designers` (the design's
+  architecture; no code reads its paths). There is no `sitemap.xml` route, so there is nothing to
+  remove from one. A CMS **card** (a Page stub in a cards section) has no field for an off-site
+  address; none lists the record, and one that did would drop with a `no path` note.
+- **Checked 16 Dec** on a LIVE build with Hindi (exit 0, every `[locale]` route ● or ○), `next start`,
+  1440 and 390, `/en` and `/hi`: a click on the card's photo or its corner, and Tab + Enter on its
+  title, open the microsite in a new tab and leave the page where it was; the arrow shows on a phone.
+  The header menu, the footer, `/study`, `/study/admission` and the Sitemap each carry one new-tab
+  link to it; the three old addresses answer 307 to it; no built HTML links `/study/young-designers`.
+  `verify:a11y` not run: no heading or layout changed.

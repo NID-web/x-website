@@ -75,7 +75,6 @@ export const BUILT_ROUTES = [
   "/study/life-at-nid",
   "/study/notifications",
   "/study/pm-vidyalaxmi",
-  "/study/young-designers",
   "/swatch",
 ] as const;
 

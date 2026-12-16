@@ -7,8 +7,10 @@
 //
 // LIVE: a missing destination fails the build, naming the rule. FIXTURE: listed
 // only — a FIXTURE build makes few of the CMS-driven pages (the disciplines),
-// and is not deployable. A redirect off-site would not be checked; there is
-// none since KMC's went (§125).
+// and is not deployable. A redirect off-site fails in either mode unless its
+// destination is one this file names: today only Young Designers' microsite
+// (src/lib/external-sites.ts, §192), read from that file's text so the address
+// stays declared once.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,12 +41,29 @@ if (!locales.length) {
   process.exit(1);
 }
 
+// The off-site destinations a redirect may have, by constant name. Not "any
+// absolute URL": a typo'd or stray off-site rule would otherwise pass unseen.
+const externalSites = readFileSync(path.join(ROOT, "src", "lib", "external-sites.ts"), "utf8");
+const OFF_SITE = new Set(
+  ["YOUNG_DESIGNERS_URL"].map((name) => {
+    const url = new RegExp(`export const ${name} = "([^"]+)"`).exec(externalSites)?.[1];
+    if (!url) {
+      console.error(`verify-redirects: ${name} not found in src/lib/external-sites.ts`);
+      process.exit(1);
+    }
+    return url;
+  }),
+);
+
 const problems = [];
 const unbuilt = [];
 let checked = 0;
 
 for (const [i, rule] of redirects.entries()) {
-  if (!rule.destination.startsWith("/")) continue;
+  if (!rule.destination.startsWith("/")) {
+    if (!OFF_SITE.has(rule.destination)) problems.push(`${rule.source} → ${rule.destination}: an off-site destination this script does not allow`);
+    continue;
+  }
   // A destination with a :locale names one page per locale the source accepts:
   // check it in every locale the build made.
   const targets = rule.destination.includes(":locale")
