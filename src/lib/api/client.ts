@@ -29,7 +29,7 @@ import {
   strictBuild,
 } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { CMS_TAG, nowTags, tagsFor } from "@/lib/api/cms-tags";
+import { CMS_TAG, PAGES_TAG, nowTags, tagsFor } from "@/lib/api/cms-tags";
 import { cmsLang, withLang } from "@/lib/api/lang";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
@@ -132,6 +132,10 @@ function get(url: URL): Promise<{ status: number; body: string; retryAfter?: str
 // together do not return together. Only a success is cached (build-cache.ts),
 // and the last failure still ends a LIVE build.
 const MAX_IN_FLIGHT = 4;
+/** On a LIVE server a visitor waits on the render after a save (§191), and the
+ *  Faculty page reads about 45 documents: 14.5s at four at a time, measured on
+ *  production. The API's limit is 1000 a minute since December 2026. */
+const RUNTIME_MAX_IN_FLIGHT = 12;
 const MAX_ATTEMPTS = 5;
 const TRANSIENT_ATTEMPTS = 3;
 const TRANSIENT_BACKOFF_MS = 2000;
@@ -146,7 +150,7 @@ const waiting: Array<() => void> = [];
  *  past the limit. */
 export async function withCmsSlot<T>(task: () => Promise<T>): Promise<T> {
   if (!IS_BUILD && !liveRuntime()) return task();
-  if (inFlight < MAX_IN_FLIGHT) inFlight++;
+  if (inFlight < (IS_BUILD ? MAX_IN_FLIGHT : RUNTIME_MAX_IN_FLIGHT)) inFlight++;
   else await new Promise<void>((resolve) => waiting.push(resolve));
   try {
     return await task();
@@ -368,7 +372,7 @@ const fetchPageCached = cache(async function fetchPageCached<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
 ): Promise<T | typeof NOT_PUBLISHED | null> {
-  return cmsCached(["page", path], tagsFor(path), () =>
+  return cmsCached(["page", path], [...tagsFor(path), PAGES_TAG], () =>
     memoised(`page:${path}`, () => fetchDocument(path, guard, true)),
   );
 });

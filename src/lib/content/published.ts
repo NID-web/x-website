@@ -27,8 +27,8 @@
 // slugs would make it one request (DEVELOPER-MANUAL, backend asks).
 import { routing } from "@/i18n/routing";
 import { logDetail, report } from "@/lib/api/build-mode";
-import { PUBLISHED_TAG, type CardIndex } from "@/lib/api/cms-tags";
-import { NOT_PUBLISHED, cmsCached, cmsFetch, cmsFetchPage } from "@/lib/api/client";
+import { PUBLISHED_TAG } from "@/lib/api/cms-tags";
+import { NOT_PUBLISHED, cmsCached, cmsFetchPage } from "@/lib/api/client";
 import { isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
 import { registerUnpublished } from "@/lib/content/links";
 import { PAGE_CONFIG } from "@/lib/content/page-config";
@@ -38,11 +38,6 @@ import { renderMemo } from "@/lib/content/render-memo";
  *  PAGE_CONFIG; it is CMS-owned all the same. */
 export const STUDENT_AWARDS_PATH = "/about/student-awards";
 export const STUDENT_AWARDS_SLUG = "student-awards";
-
-/** The faculty directory's document (getFaculty.ts): not a page document (it
- *  renders /people/faculty's four views and every member page), but it holds
- *  every person's card, so the card index reads it too. */
-export const FACULTY_SLUG = "faculty";
 
 /** Route → the CMS document it renders, for every CMS-owned page. */
 const CMS_PAGES: Record<string, string> = {
@@ -66,78 +61,31 @@ export async function pageDocument(slug: string, lang?: string): Promise<PageDoc
   return { api: doc };
 }
 
-/** The cards a document holds: every record it shows as a card (a STRUCTURED
- *  list's items, a CONTENT_REFERENCE block's record, the cards in its typed
- *  `detail`, a campus's disciplines and labs) and the content types of its
- *  lists and cards. Not `parent` or `navigation`: a changed title reaches
- *  those with the timer (STAGE-0-NOTES §191). */
-function cardsIn(doc: PublicContentResponse): CardIndex[number] {
-  const cards = new Set<string>();
-  const types = new Set<string>();
-  const add = (card: { slug: string; contentType?: { key?: string } | null }) => {
-    cards.add(card.slug);
-    if (typeof card.contentType?.key === "string") types.add(card.contentType.key);
-  };
-  for (const section of doc.sections) {
-    if (section.structuredContentType?.key) types.add(section.structuredContentType.key);
-    for (const item of section.items ?? []) add(item);
-    for (const block of section.blocks ?? []) if (block.referencedItem) add(block.referencedItem);
-  }
-  // `detail` is typed per template and unvalidated (types.ts); any object in it
-  // with a slug and a content type is a card.
-  const walk = (value: unknown): void => {
-    if (Array.isArray(value)) return value.forEach(walk);
-    if (typeof value !== "object" || value === null) return;
-    const v = value as Record<string, unknown>;
-    if (typeof v.slug === "string" && typeof v.contentType === "object" && v.contentType !== null) {
-      add(v as { slug: string; contentType: { key?: string } });
-    }
-    Object.values(v).forEach(walk);
-  };
-  walk(doc.detail);
-  return { doc: doc.slug, cards: [...cards], types: [...types] };
-}
-
-/** What the index stores: plain JSON, one cache entry. */
-interface IndexEntry {
-  /** [route, why it is not published] for every CMS-owned page that is not.
-   *  An array, not a Map: it is stored in the cache as JSON. */
-  unpublished: Array<[string, string]>;
-  /** Which documents show which records: the webhook reads it (readCardIndex). */
-  cards: CardIndex;
-}
-
-/** English only, whatever the page's language (§136): publication is per page,
+/** [route, why it is not published] for every CMS-owned page that is not.
+ *  An array, not a Map: it is stored in the cache as JSON.
+ *
+ *  English only, whatever the page's language (§136): publication is per page,
  *  not per language, and a Hindi document with no Hindi text comes back in
  *  English, title included, so it 404s or lacks a title exactly when the English
- *  one does; and a card's slug is the same in both. The language is explicit
- *  because this runs inside a cmsCached load, where the render's root param
- *  cannot be read (lang.ts). */
-async function loadIndex(): Promise<IndexEntry> {
+ *  one does. The language is explicit because this runs inside a cmsCached load,
+ *  where the render's root param cannot be read (lang.ts). */
+async function loadIndex(): Promise<Array<[string, string]>> {
   const entries = Object.entries(CMS_PAGES);
-  const [docs, faculty] = await Promise.all([
-    Promise.all(entries.map(([, slug]) => pageDocument(slug, routing.defaultLocale))),
-    cmsFetch(`/public/content/${FACULTY_SLUG}`, isPublicContentResponse, routing.defaultLocale),
-  ]);
+  const docs = await Promise.all(entries.map(([, slug]) => pageDocument(slug, routing.defaultLocale)));
   const unpublished: Array<[string, string]> = [];
-  const cards: CardIndex = [];
   entries.forEach(([path, slug], i) => {
     const doc = docs[i]!;
-    if ("unpublished" in doc) {
-      unpublished.push([path, doc.unpublished]);
-      report({ t: "unpublished", path, slug, reason: doc.unpublished });
-    } else if (doc.api) cards.push(cardsIn(doc.api));
+    if (!("unpublished" in doc)) return;
+    unpublished.push([path, doc.unpublished]);
+    report({ t: "unpublished", path, slug, reason: doc.unpublished });
   });
-  if (faculty) cards.push(cardsIn(faculty));
   if (unpublished.length) {
     logDetail(`[cms] not published, a 404 and linked from nowhere: ${unpublished.map(([p, why]) => `${p} (${why})`).join(", ")}`);
   }
-  return { unpublished, cards };
+  return unpublished;
 }
 
-const INDEX_KEY = ["published-index"];
-const readIndex = () => cmsCached(INDEX_KEY, [PUBLISHED_TAG], loadIndex);
-const index = renderMemo(async () => new Map((await readIndex()).unpublished));
+const index = renderMemo(async () => new Map(await cmsCached(["published-index"], [PUBLISHED_TAG], loadIndex)));
 
 /** Route → why it is not published, for every CMS-owned page that is not;
  *  registered with this render's route gate before it resolves. */
@@ -145,26 +93,4 @@ export async function publishedIndex(): Promise<ReadonlyMap<string, string>> {
   const unpublished = await index();
   registerUnpublished(unpublished.keys());
   return unpublished;
-}
-
-/** The card index, for the webhook (src/app/api/revalidate/route.ts): the
- *  stored entry, or null when it cannot be had within `ms`. A missing or
- *  expired entry would mean refetching every page document (~60 requests),
- *  which the webhook must not wait for: the load goes on in the background
- *  and fills the entry for the next event. */
-export async function readCardIndex(ms: number): Promise<CardIndex | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), ms)));
-  const read = readIndex().then(
-    (entry) => entry.cards,
-    (err: unknown) => {
-      console.warn(`[cms] revalidate: card index unavailable (${err instanceof Error ? err.message : String(err)})`);
-      return null;
-    },
-  );
-  try {
-    return await Promise.race([read, late]);
-  } finally {
-    clearTimeout(timer);
-  }
 }

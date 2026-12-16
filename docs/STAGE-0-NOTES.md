@@ -13018,9 +13018,9 @@ accepted (11 calls in 30 minutes), so the fault was here, twice:
 
 ### What changed
 
-- **The card index.** `loadIndex()` (published.ts) already reads every page document; it now also
-  stores which records each one shows and which types it lists. The webhook reads that entry and adds
-  those documents' tags. Record documents outside it (disciplines, awards) carry `cms:cards:<type>`.
+- **One tag on every page document, `cms:pages`** (and on the `faculty` document). Any page can show
+  another record's card, so every `update` and `status` refreshes them all: one small request per page,
+  on its next visit. Record documents (disciplines, awards) carry `cms:cards:<type>` instead.
 - **Marker entries (`nowTags`, cms-tags.ts).** Content tags are still only marked stale. Beside each
   response `cmsCached` reads an empty entry tagged `cms:now:…`, and the webhook expires that. The page
   renders again on its next visit, the stale response is refetched, and **if that fails the stored copy
@@ -13037,10 +13037,16 @@ accepted (11 calls in 30 minutes), so the fault was here, twice:
 
 With `dynamicParams = false`, an expired page answers **404** (`NoFallbackError`) instead of rendering.
 
+**Also rejected: a lookup of which page shows which record.** The first version, live for an hour on
+16 Dec, kept that in the published index and had the webhook read it. On Vercel the webhook never found
+the stored entry (`unstable_cache`'s key holds the function's source, which probably differs between
+bundles), refetched 60 documents, gave up after 1.5s and skipped Faculty and Senate. It passed locally
+only because the test CMS answered at once: **test this with a slow CMS.**
+
 ### Known
 
 - Markers for documents share 32 buckets, so a save may re-render a few unrelated pages once.
-- A person's event refetches every discipline record, four at a time (MAX_IN_FLIGHT), so the first load
-  of the Faculty page after it takes longer than the others.
+- A person's event refetches every discipline record, 12 at a time (RUNTIME_MAX_IN_FLIGHT; 4 took 14.5s),
+  so the first load of the Faculty page after it takes longer than the others.
 - A changed title reaches menus and links on other pages with the 300s timer.
 - `npm run verify:a11y` was not run for this change: no markup changed.
