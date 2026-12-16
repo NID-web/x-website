@@ -12808,6 +12808,8 @@ section titled "Apply" (`APPLY`, `linkBlockUrl`, §130). The Hindi document tran
 "आवेदन कैसे करें", so on /hi/programmes/bdes the section was never found and the button fell back to
 the static `ADMISSIONS_URL`, with its dot (one of STATIC's content boxes).
 
+- **Since §189** `applyUrlOf` is gone: `linkBlockUrl` finds the Apply section by its match title,
+  in the page's own document, whose LINK block carries the same URL in both languages.
 - **`applyUrlOf`** (`getPage.ts`) reads the section in the **English** document whatever the
   page's language: the URL is the same in both. On /en that is the page's own document; on /hi it is
   `pageDocument(slug, "en")`, the request the published index already makes, so it is cached and
@@ -12823,7 +12825,8 @@ finds nothing on /hi. What happens then depends on the rule: an `appendText` pag
 section, under its Hindi title and in CMS order (§158); otherwise the fixture slot stays static
 (English, marked) or `cms-only` removes it. Found by comparing each page's `[cms]` lines in the
 English and Hindi halves of a LIVE build, and each document's section titles in both languages
-(16 Dec 2026). **Listed, not fixed here.**
+(16 Dec 2026). **Fixed in §189**: every rule below, and the "still English" list after it, now
+matches the section's English twin by id.
 
 | Page | Rule (`page-config.ts` unless named) | English title | Hindi document's title |
 |---|---|---|---|
@@ -12880,3 +12883,61 @@ and an event "News & Events"; a faculty member "Faculty"; Graphic Design "Master
 list is the CMS menu's (or the campus list), in its order and under its labels in both languages,
 with no dot except Regulatory's; all 74 links answer 200. /hi/programmes/bdes: Apply goes to the
 CMS's URL, no dot. `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
+
+## 189. By-title rules match a Hindi section through its English twin
+
+§188's table: a rule that names a section by its English title ("Apply", "Hostel") found nothing
+on /hi, because the Hindi documents translate section titles. On Life at NID all six sections,
+B.Des's Apply and NID Act's Documents were removed; Outreach, Visitor, KMC and International showed
+theirs through `appendText` (§130), in CMS order under the board's slots rather than in them.
+
+**A section keeps its `id` in every language** (checked 16 Dec 2026 on nine documents: KMC,
+Consulting, B.Des, a faculty record, two discipline records and others). So on a non-English page
+each section carries the title of its English twin as a **match title**, and every by-title lookup
+reads that; everything shown reads the section's own title.
+
+- **One place.** `withMatchTitles(api, english, where)` (`match-titles.ts`) returns the document
+  with `matchTitle` set on each section from the English document, by id (a new object: the
+  cached response is never written to). `matchTitle(s)` / `hasMatchTitle(s, wanted)` are the only
+  ways a rule reads a title. `matchTitle` is a front-end field on types.ts's `Section`, never sent
+  by the API.
+- **What reads it**: in page-adapter.ts `textTitle`, `introTitle` and the intro's "claimed" set,
+  `bodyTitle`, `referencesTitle` (and `referencedSlugs`), `requireTitle`, the afterIntro check;
+  `contactsTo: "sections"`; `linkBlockUrl` (the Apply button); Home's `SECTION_SOURCES` ("Position
+  Statement", "NID Film"); the KMC shelf's "Books List" and "Recommended Books"
+  (`home-adapters.ts`); a discipline record's "About"/"Overview" (`getDiscipline.ts`); a faculty
+  record's "Responsibilities" (`getFaculty.ts`). The site menu's "lacks" diagnostic
+  (`getSiteChrome.ts`) compares menu labels, not sections, and is left as it is.
+- **`contactsTo: "sections"`** compares a contact's label with a section title, and the CMS
+  translates labels with titles (KMC's are Hindi on /hi). A label now matches the section's shown
+  title or its English match title, so either side in either language finds its section.
+- **No new requests.** The English document is one the build already makes: `pageDocument(slug,
+  "en")` (the published index's) for a CMS-owned page; the English page's own `cmsFetch` for a lab,
+  Home's document, a discipline or a faculty record (shared through the build's cache).
+  DOCUMENTS: 626 before and after. On /en `withMatchTitles` returns the document untouched and
+  never asks for a second one.
+- **A Hindi section with no English twin** keeps its own title for matching, logged
+  `[cms] <page>: no English twin for section <id> "<title>"`; with no English document at all, every
+  section does (`no English document`). Neither happened on 16 Dec.
+- **No English heading over Hindi text.** A section a rule feeds is titled by the document
+  (`cmsTitle`), so /hi shows the Hindi title. The one rule that shows the board's heading instead
+  (`keepTitle`, /research's centre list) now does so only where the section is not translated (its
+  match title equals its own); over a translated section the document's title shows. Today
+  /research's Hindi titles are English, so nothing changes there.
+- `applyUrlOf` (§188) is gone: the Apply section is found by match title in the page's own
+  document, and its LINK block's URL is the same in both languages.
+
+### What changed on /hi (16 Dec, `[cms]` lines of the /hi renders before and after)
+
+| Page | Before | After |
+|---|---|---|
+| /study/life-at-nid | the six sections removed | Hostel, Dining, Guest House, Health Care, Counselling, Extracurricular in their slots, Hindi titles, images; the Hostel section's two links are left out exactly as on /en |
+| /programmes/bdes | "Apply" removed, the Hindi section unused | the Apply section, Hindi title, its button |
+| /regulatory/nid-act | "Documents" removed, the Hindi section unused | Documents, 8 links, Hindi title |
+| /kmc | six sections appended in CMS order after About | the six in their board slots, as /en |
+| /consulting/outreach | two sections appended | the two in their slots |
+| /people/visitor | "Smt. Droupadi Murmu" appended | in the Life slot |
+| /programmes/international | "How We Collaborate" appended | in the Collaboration Models slot |
+
+REMOVED 51 → 40 units, on 24 → 20 pages (a summary that keeps one language per page, §188: the
+`[cms]` lines above are the per-language record).

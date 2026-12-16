@@ -41,6 +41,7 @@ import { labPath } from "@/lib/content/resources";
 import { DEMO_DISCIPLINE } from "@/lib/content/fixtures/discipline-afd";
 import { PROGRAMME_BDES } from "@/lib/content/fixtures/programme-bdes";
 import { staticSlotsOf } from "@/lib/static-markers";
+import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
 // TODO(review): backend — no record ties social links to a discipline, and
 // works carry no film URL; 4 people have no role line (their designation
@@ -156,8 +157,10 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
   if (!record || !detail) return null;
   const title = detail.shortName?.trim() || record.title?.trim() || slug;
 
-  const about = record.sections.find(
-    (s) => s.type === "SPECIFIC" && ["about", "overview"].includes((s.title ?? "").trim().toLowerCase()),
+  // Found through its English twin on /hi (§189): the English page's request.
+  const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), slug);
+  const about = matched.sections.find(
+    (s) => s.type === "SPECIFIC" && ["about", "overview"].includes(matchTitle(s).toLowerCase()),
   );
   const paragraphs = [...(about?.blocks ?? [])]
     .sort((a, b) => a.orderIndex - b.orderIndex)
@@ -169,10 +172,10 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
   // other records send a SPECIFIC "Resources" holding only the editors'
   // "Content need to be provided or added by NID": not shown, like every
   // section this page does not read, and logged.
-  const labSection = record.sections.find(
+  const labSection = matched.sections.find(
     (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "lab_and_facilities",
   );
-  const unused = record.sections.filter((s) => s !== about && s !== labSection);
+  const unused = matched.sections.filter((s) => s !== about && s !== labSection);
   if (unused.length) log.push(`unused sections: ${unused.map((s) => `"${s.title ?? ""}" (${s.type})`).join(", ")}`);
   const resources = (labSection?.items ?? []).map((card): DisciplineLab => {
     const photo = toMediaAsset(card.thumbnail);

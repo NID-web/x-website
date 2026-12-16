@@ -74,6 +74,10 @@ export interface Section {
   structuredContentType: ContentTypeRef | null;
   structuredMode: "CURATED" | "DYNAMIC" | null;
   items: CardRef[] | null;
+  /** Never sent by the API: on a non-English page, the English title of the
+   *  section with the same id, which by-title rules match on (match-titles.ts,
+   *  STAGE-0-NOTES §189). */
+  matchTitle?: string | null;
 }
 
 export interface Seo {
