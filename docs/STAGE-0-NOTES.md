@@ -9209,7 +9209,8 @@ Each is static in LIVE and marked, a backend ask, not an exception:
 - Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
   §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
   content box. (Every other band and side menu reads the menu since §187.)
-- The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
+- The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130, on /hi too since
+  §188).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
 five-block "About" into "About", "The Three Campuses" and "Visiting NID", and renamed each campus
@@ -12799,3 +12800,83 @@ covers the rest. The mechanisms are §139's, reused.
   still serve the FIXTURE build's fixture bands and Regulatory's static band.
 
 Verification: §188.
+
+## 188. The B.Des Apply button in Hindi, and the by-title rules that miss there
+
+The B.Des rail's Apply button reads its URL from the first LINK block in the document's SPECIFIC
+section titled "Apply" (`APPLY`, `linkBlockUrl`, §130). The Hindi document translates the title,
+"आवेदन कैसे करें", so on /hi/programmes/bdes the section was never found and the button fell back to
+the static `ADMISSIONS_URL`, with its dot (one of STATIC's content boxes).
+
+- **`applyUrlOf`** (`getPage.ts`) reads the section in the **English** document whatever the
+  page's language: the URL is the same in both. On /en that is the page's own document; on /hi it is
+  `pageDocument(slug, "en")`, the request the published index already makes, so it is cached and
+  costs nothing. Every `APPLY` row reads it this way, so a Hindi title for M.Des's or PhD's "Apply"
+  will not break theirs either.
+- Only the button. B.Des's `apply` **section** is claimed by `textTitle: "Apply"` and still misses on
+  /hi (below).
+
+### Rules that match a section by its English title
+
+The Hindi documents translate section titles, so a rule that names a section by its English title
+finds nothing on /hi. What happens then depends on the rule: an `appendText` page still shows the
+section, under its Hindi title and in CMS order (§158); otherwise the fixture slot stays static
+(English, marked) or `cms-only` removes it. Found by comparing each page's `[cms]` lines in the
+English and Hindi halves of a LIVE build, and each document's section titles in both languages
+(16 Dec 2026). **Listed, not fixed here.**
+
+| Page | Rule (`page-config.ts` unless named) | English title | Hindi document's title |
+|---|---|---|---|
+| /programmes/bdes | `section-bdes-apply` `textTitle` | Apply | आवेदन कैसे करें |
+| /consulting/outreach | two `textTitle` | About Outreach Programmes · Design Intervention Areas | विस्तार कार्यक्रमों के बारे में · डिज़ाइन हस्तक्षेप के प्रमुख क्षेत्र |
+| /people/visitor | `textTitle` | Smt. Droupadi Murmu | श्रीमती द्रौपदी मुर्मु |
+| /kmc | six `textTitle` | Quick Links · Design Classic Collection · Services · KMC Database · E-Resources · Guidelines | क्विक लिंक · डिज़ाइन क्लासिक संग्रह · सेवाएँ · केएमसी डेटाबेस · ई-संसाधन · दिशा-निर्देश |
+| /study/life-at-nid | six `textTitle` | Hostel · Dining · Guest House · Health Care · Counselling · Extracurricular Activities | छात्रावास · भोजन व्यवस्था · अतिथि गृह · स्वास्थ्य देखभाल · परामर्श सेवाएँ · पाठ्येतर गतिविधियाँ |
+| /programmes/international | `textTitle` | How We Collaborate | सहयोग के स्वरूप |
+| /regulatory/nid-act | `textTitle` | Documents | संबंधित अधिनियम एवं दस्तावेज |
+
+**Still English in the Hindi document, so they match today and break the day it is translated:**
+Home's `SECTION_SOURCES` ("Position Statement", "NID Film", `getHome.ts`); KMC's "Books List" and
+"Recommended Books" (`home-adapters.ts`, §134); People's `introTitle` "About"; Research's
+`bodyTitle` "About"; Consulting's `contactsTo: "sections"` (a contact's label must equal a section
+title); Director's Message's `referencesTitle` "Director"; Alumni's `requireTitle` "Notable Alumni".
+A stable key on sections (AL4) would retire all of them; until then the English document is the
+fallback this section uses.
+
+### Verification of §186–§188 (16 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds on this Mac (Hindi on) against the CMS of
+the hour; every `[locale]` route `●`, `/api/revalidate` the one `ƒ`. Three LIVE builds before these
+failed on www.nid.edu, not on code: a media HEAD that took 13–30 s against the 10 s timeout
+(`MEDIA CHECK FAILED`, a different PDF each time). The build was rerun once nid.edu answered in
+under 5 s, and the timeout was left alone.
+
+| | `main` (d649b5d) | this branch |
+|---|---|---|
+| STATIC | 39 content boxes on 20 pages | **38 on 19** (/hi/programmes/bdes's Apply button, §188) |
+| NAV | 228 on 182 pages | **48 on 37** |
+| GATE | 97 links on 185 pages | **85** (Consulting's "Ongoing Projects" ×5 and People's "Faculty Stalwarts" ×7 left with the fixture lists) |
+| REMOVED | 55 units on 24 pages | 55 on 24 |
+
+The summary keeps the **last** report per path, so a page whose English and Hindi differ (/kmc,
+Visitor, Life at NID) counts whichever language a worker finished last: a rebuild of the same tree
+read REMOVED 51 and NAV 49, with identical `removed in LIVE` log lines. That is `build-summary.mjs`'s
+behaviour, not a change in content.
+
+**What NAV still counts** (a page's hard-coded navigation, server side): the back link where the
+page has no usable `parent` (the three campuses, B.Des, Placements, the 18 labs, Resources, CTL,
+E-Resources, the archive, Student Awards, Drawing Dialogues, Shifting Paradigms); Regulatory's
+band (NID Act, Annual Reports, RTI); and unchanged, the structure links on the Sitemap, RTI, News &
+Events' archive row, and the column links on Programmes, FDP, Gandhinagar and Life at NID.
+
+**Browser** (`NEXT_PUBLIC_STATIC_MARKERS=on`, `next start`, Playwright, a fresh context per case,
+/en and /hi, 1440 and 390). Back links: Charter direct "About NID" (/hi "एनआईडी के बारे में"), from
+History "History" (/hi "एनआईडी का इतिहास"), from Home "Home" (/hi "मुखपृष्ठ"), from Careers
+"Careers"; Director's Message "About NID"; Pride of NID "People"; Careers "Home"; a news article
+and an event "News & Events"; a faculty member "Faculty"; Graphic Design "Master of Design
+(M.Des.)"; Campuses "About NID"; all without a dot. With a dot (step 3): Ahmedabad "Campuses"
+(/hi "परिसर"), B.Des "Programmes", Placements "Home", Student Awards "About NID" (/hi "एनआईडी के बारे
+में"), the archive "News & Events". /about and /kmc: no back link. Every page in §187's table: the
+list is the CMS menu's (or the campus list), in its order and under its labels in both languages,
+with no dot except Regulatory's; all 74 links answer 200. /hi/programmes/bdes: Apply goes to the
+CMS's URL, no dot. `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.

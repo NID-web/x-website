@@ -8,7 +8,7 @@
 // no CMS source yet and is its fixture in both modes. Nothing outside
 // src/lib/content/ may import a fixture (scripts/lint-fixtures.mjs).
 import { cache } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { fileServes, toMediaAsset } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
@@ -244,6 +244,16 @@ function linkBlockUrl(api: PublicContentResponse, title: string): string | undef
   return undefined;
 }
 
+/** The Apply URL, from the English document whatever the page's language: the
+ *  URL is the same in both, the section's title is not ("आवेदन कैसे करें" on
+ *  /hi), so the Hindi document's Apply section is never found by title (§188).
+ *  The English document is the one the published index already reads. */
+async function applyUrlOf(slug: string, api: PublicContentResponse, title: string): Promise<string | undefined> {
+  if ((await getLocale()) === "en") return linkBlockUrl(api, title);
+  const english = await pageDocument(slug, "en");
+  return "api" in english && english.api ? linkBlockUrl(english.api, title) : undefined;
+}
+
 /** What a page render gets: the model's response, plus the rail's filled
  *  buttons, which the model has no page-level slot for (editorial.ts). */
 /** `hasTranslation` is the CMS document's (§136): present only when one
@@ -446,7 +456,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   // The gate returns page + derived only; the grouped cards and the rail's
   // buttons ride beside them.
   const apply = APPLY[path];
-  const cmsApply = apply?.linkIn && api ? linkBlockUrl(api, apply.linkIn) : undefined;
+  const cmsApply = apply?.linkIn && api && config ? await applyUrlOf(config.slug, api, apply.linkIn) : undefined;
   const applyUrl = cmsApply ?? apply?.href;
   if (apply?.href && !cmsApply) markStatic(staticSlots, "railLinks", "static:programme-parts.ts#ADMISSIONS_URL");
   return {
