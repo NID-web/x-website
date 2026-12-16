@@ -727,6 +727,20 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-kmc-guidelines": { textTitle: "Guidelines" },
     },
   },
+  // KMC's e-Resources (§191). The KMC staff add and rename its sections, so no
+  // rule names one: every section shows in CMS order under its own title, LINK
+  // blocks alone as a links section, anything else as text (`body: "cms"`).
+  // No standfirst: the default would take the copyright section's first
+  // paragraph. No heroText, hero or contacts are sent; the back link is the
+  // document's `parent`, KMC.
+  // The slug is temporary and cannot be edited in the CMS: a replacement
+  // record means changing it here and in pages.ts's PATH_BY_CMS_SLUG.
+  "/kmc/e-resources": {
+    slug: "yet-to-confirm-kmc-e-resources",
+    intro: "static",
+    body: "cms",
+    sections: {},
+  },
 };
 
 /** A research centre (§79): heroText the standfirst, one rule per CMS section

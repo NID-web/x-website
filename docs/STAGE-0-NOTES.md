@@ -8885,7 +8885,7 @@ nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new 
 ### The pages
 
 Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. (`/kmc` is CMS-owned
-since §130; `/kmc/e-resources` still fixture-only.) FIXTURE and LIVE
+since §130, `/kmc/e-resources` since §191; their fixtures are the FIXTURE build's.) FIXTURE and LIVE
 render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
 nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
 grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
@@ -9195,9 +9195,9 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/kmc/e-resources` (`/kmc` was here
+- Fixture-only pages: `/programmes/ctl` (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158; `/consulting/ndbi` until §184).
+  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §191).
 - `/programmes/resources`: title, intro, the five group headings. (`/about/news-events/archive`'s
   title was here until §185: it is an interface label.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
@@ -13001,3 +13001,45 @@ checks.
   the same order and in the same grid cells (same tag, left edge and width), the Hindi titles on
   /hi. Home on /hi: the statement (the `<h1>`) and the film (`home-nid-film.mp4`) still show.
 - `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
+
+
+## 191. KMC's e-Resources from the CMS
+
+`/kmc/e-resources` was fixture-only (§125): eight boxes static and marked, on §127's "Waiting for a
+CMS source". The CMS now publishes it as a `static` document under a **temporary slug**,
+`yet-to-confirm-kmc-e-resources` (read 16 Dec 2026, 16:10): title "e-Resources", no heroText, no
+hero, no contacts, no `facts`, `parent` Knowledge Management Centre, and eight SPECIFIC sections:
+E - Databases 9 LINK blocks, E - Books (Access Available) 12, E-Journals (Individual Subscribed
+Title) 56, Free E-Books 5, Free E-Journals 5, Free Thesis 1, "Copyright and Licensing
+Restrictions" 3 TEXT blocks, and Guides, 2 LINK blocks to PDFs in CMS media. The Hindi document is
+the English one (`hasTranslation` false).
+
+- **`PATH_BY_CMS_SLUG`** maps the slug to `/kmc/e-resources` and a **`PAGE_CONFIG`** entry makes the
+  page CMS-owned. Slugs cannot be edited in the CMS, so when NID publishes the record under a final
+  slug both places change; the comment on each says so, as NDBI's (§184).
+- **No rule names a section.** The KMC staff will add and rename sections in the CMS, so the page
+  is shaped by what each section holds, not by its title: **`body: "cms"`**, new on
+  `PageMergeConfig` (page-adapter.ts). The page body is the document's sections, every one, in CMS
+  order under its own title, and nothing of the fixture's board, which is the FIXTURE build's only.
+  A SPECIFIC section of LINK blocks alone is a `links` section, its blocks the rows (the documents
+  rule's `linkBlocks`, §76); any other SPECIFIC section is a `text` section, TEXT the body and LINK
+  blocks its links (appendText's rule, §130). Ids are `section-cms-<api section id>`; a section with
+  no title is logged and left out (its title is column 1 of its first row). Nothing of the board
+  being drawn, `cms-only.ts` has nothing to remove, so REMOVED does not count the fixture's
+  sections the document replaced.
+- **Every links section is two-up.** The route's six hard-coded ids are gone: `twoUpLinks` now also
+  takes `true`, every links section on the page (SecondaryTemplate). The copyright text shows
+  whole: no clamp is named.
+- **No standfirst** (`intro: "static"`). The default, the first TEXT block of the first SPECIFIC
+  section, would be the copyright section's first paragraph.
+- **The back link** is the document's `parent`, KMC (§186): no dot. **The header menu** (LIVE, the
+  CMS's) now lists e-Resources under Knowledge Management Centre, after Services: its item had been
+  dropped for want of a route for its slug. Design Classics Collection, KMC Database and Services
+  are still `yet-to-confirm-*` slugs with no route here, and stay dropped (§129).
+- **What changes against the fixture**, all the CMS's: the title "e-Resources" (was "E-Resources");
+  the Guides section, whose two files serve from CMS media (the fixture holds nid.edu's two dead
+  PDFs back, `KMC_E_RESOURCES_AWAITING_FILES`, §125); the fixture's SEO title and description are
+  not shown (`removed in LIVE — SEO title · SEO description`: none sent, so the metadata falls back
+  to the CMS title).
+- The fixture's header no longer says fixture-only, nor does `/kmc`'s (CMS-owned since §130).
+

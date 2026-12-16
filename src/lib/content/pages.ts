@@ -297,6 +297,10 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "terms-and-conditions": "/terms",
   sitemap: "/sitemap",
   "knowledge-management-centre": "/kmc",
+  // A temporary slug (§191), as NDBI's. Slugs cannot be edited in the CMS, so
+  // when NID publishes a replacement record, change its slug here and in
+  // page-config.ts.
+  "yet-to-confirm-kmc-e-resources": "/kmc/e-resources",
   // The two events sitemap.json names by a short path (09 Events), stated
   // rather than matched on title (STAGE-0-NOTES §68). Under News & Events, as
   // every event is: there is no /events route (§85).

@@ -145,7 +145,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
   "/regulatory/rti": REGULATORY_RTI,
-  // CMS-owned since §130; E-Resources is still fixture-only, as CTL (§125).
+  // Both CMS-owned: /kmc since §130, e-Resources since §191.
   "/kmc": KMC_PAGE,
   "/kmc/e-resources": KMC_E_RESOURCES,
   ...Object.fromEntries(
