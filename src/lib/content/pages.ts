@@ -7,6 +7,7 @@
 // derived `path` on every Page in a response (the way MenuNode and breadcrumb
 // entries carry one) so this table can go.
 import type { Page, UUID } from "@/lib/content-model";
+import { disciplineBase } from "@/lib/content/discipline-route";
 import { labPath } from "@/lib/content/resources";
 
 export const PAGE_ID = {
@@ -178,9 +179,14 @@ export function pageIdOf(path: string): UUID | undefined {
   return Object.keys(PATH).find((id) => PATH[id] === path);
 }
 
-/** A page's route: its parent's path plus its own slug. */
+/** A page's route: its parent's path plus its own slug. A discipline RECORD's
+ *  (a campus page's card, §200) is under the programme its slug ends in. */
 export function pagePath(page: Pick<Page, "slug" | "parent">): string | undefined {
   if (page.parent === null) return `/${page.slug}`;
+  if (page.parent === PAGE_ID.disciplines) {
+    const level = (["bdes", "mdes"] as const).find((l) => page.slug.endsWith(`-${l}`));
+    return level && `${PATH[level === "bdes" ? PAGE_ID.programmeBdes : PAGE_ID.programmeMdes]}/${disciplineBase(page.slug, level)}`;
+  }
   const parent = PATH[page.parent];
   return parent ? `${parent}/${page.slug}` : undefined;
 }

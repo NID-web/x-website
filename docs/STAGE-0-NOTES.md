@@ -13291,3 +13291,17 @@ ignored it. Asked for by NID (Navin Parikh).
   The 2.2:1 desktop crop cuts their heads at the centre, so the editor sets the photo's position in
   the CMS; `TileImage` follows the focal point (§140).
 - Only the person's own page changes. Cards, Staff and Senate read the thumbnail.
+
+## 200. The campus pages' section photos and discipline links
+
+Asked for by NID (Ravi, 16 Dec 2026): photos added to the campus pages' sections did not show, and the
+disciplines were not clickable.
+
+- **`sectionImages: true` on the three campus pages.** Their boards draw a photograph in both text
+  sections, and the flat boxes stood in while the CMS had none. It now sends one per section.
+  Gandhinagar's Workshops still carries `placeholder-image-needed-from-nid.png`, refused by id
+  (`rejectMedia`), so the box stays until NID uploads a photo.
+- **A discipline card links its page.** The cards were unlinked because no discipline had a page when
+  they were written (§57); the pages came with §72. `pagePath` derives the route from the record's slug
+  (`textile-design-mdes` is `/programmes/mdes/textile-design`), and the gate still decides: a record with
+  no `-bdes`/`-mdes` suffix, or whose page is not built, is an unlinked card.

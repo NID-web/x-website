@@ -15,8 +15,7 @@ export function ThumbCard({
    *  line, whatever the record's intro says (Research's centres, §78). */
   meta?: boolean;
 }) {
-  // Unlinked, not dropped, when the record has no built route (links.ts) —
-  // which is every discipline today.
+  // Unlinked, not dropped, when the record has no built route (links.ts).
   return (
     <ThumbCardView title={item.title} meta={meta ? item.intro : undefined} image={item.hero[0]} href={cardHref(item)} />
   );
