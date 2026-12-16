@@ -9159,7 +9159,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only articles | `articles.ts` | **A**: added only when the feed document did not arrive (`next dev`) |
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings); the archive title (an interface label since §185) | static modules | **B** |
-| 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
+| 3 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141; 4 until Study, §197); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
 | Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** (the document's `facts` since §137; lab Faculty since §196) |
 | Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
@@ -9211,10 +9211,10 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   `/programmes/ctl` until §194).
 - (`/about/news-events/archive`'s title was here until §185: it is an interface label;
   `/programmes/resources`' title, intro and five group headings until §195.)
-- Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
+- Home: the 3 tiles with no CMS source that fits (faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
-  alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
-  shifting-paradigms until §141), and the statement until the CMS sends one of 60 characters or
+  alumni, pride, academic and director until §138, research, campuses, drawing-dialogues and
+  shifting-paradigms until §141, and study until §197), and the statement until the CMS sends one of 60 characters or
   fewer, counted across all its blocks (§181).
 - Key-info fact rows: none. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
@@ -13236,3 +13236,16 @@ always went through that rule (`namedContacts: "nameRow"`: key info is `[...fact
   Add-a-lab recipe are updated. With E-Resources (§193), CTL (§194), Resources (§195) and the
   Faculty rows gone from §127's list, STATIC in a LIVE build is Home's four tiles and the Director's
   Message's two pull quotes: 6.
+
+## 197. Home's "Study at NID" and the Charter's images from the CMS
+
+**Decided 16 Dec 2026 (Sohrab)**, from NID's editors the day before launch.
+
+- **The "Study at NID" tile** was four fixed rows (B.DES, M.DES, PH.D, FDP), which no CMS edit could
+  change: NID had renamed B.Des to "Integrated Masters" and Home still said B.DES. Its rows are now the
+  `programme` records in the Programmes page's "Programmes" list, in that list's order (`studyFrom`,
+  home-adapters.ts). Name: the record's title. Line under it: its first two facts (Duration, Campus),
+  leaving out "Content need to be provided or added by NID". FDP and the other static pages in the
+  list are not degrees and are not shown, as NID asked.
+- **The Charter's "Mandate" and "Mission, Vision, Values"** draw the IMAGE block the CMS sends
+  (`sectionImages`, §77). They were logged and dropped. Both boards draw one.
