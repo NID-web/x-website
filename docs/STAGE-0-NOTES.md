@@ -13246,7 +13246,8 @@ always went through that rule (`namedContacts: "nameRow"`: key info is `[...fact
   `programme` records in the Programmes page's "Programmes" list, in that list's order (`studyFrom`,
   home-adapters.ts). Name: the record's title. Line under it: its first two facts (Duration, Campus),
   leaving out "Content need to be provided or added by NID". FDP and the other static pages in the
-  list are not degrees and are not shown, as NID asked.
+  list are not degrees and are not shown, as NID asked. **Since §202** the rows' names and order come
+  from Home's own "Study at NID" section when it has one; this list is the fallback.
 - **The Charter's "Mandate" and "Mission, Vision, Values"** draw the IMAGE block the CMS sends
   (`sectionImages`, §77). They were logged and dropped. Both boards draw one.
 
@@ -13326,3 +13327,25 @@ vanished with only a log line.
 A scan of 128 documents found real photos missing on Campuses (3), Programmes, B.Des, M.Des, Natural
 Fiber, Handloom and Railway (2). Still refused: an image with no alt text (the September documents' stand-ins).
 Still not shown: a hero's second and later images, since the slider is not built.
+
+## 202. Home's "Study at NID" rows are named in the Home document
+
+**Decided 16 Dec 2026 (Sohrab)**, from NID (Ravi): the tile reads **Integrated Masters**, **M.Des**,
+**PhD in Design**, while the programme pages, the Programmes list and the menu keep the full titles
+("Professional Education Master of Design (Integrated Pathway)"…). §197's rows were the record
+titles, so the tile needed names of its own, and an editor sets them.
+
+- **Source:** a SPECIFIC section titled "Study at NID" on the CMS Home document (`SECTION_SOURCES`,
+  getHome.ts), added 16 Dec 2026 with three LINK blocks. Each block's `text` is the row's name and
+  its `referencedItem` the programme; the rows follow the blocks' order (`studyRowsFromSection`,
+  home-adapters.ts). On /hi the section is found through its English title (§189) and the names are
+  its Hindi labels; a label with no Hindi comes back in English, as the CMS sends it.
+- **The line under each name** is unchanged: the linked programme's first two facts, Duration and
+  Campus, without the editors' placeholder (§197). Each shown programme's record is fetched once,
+  through `pageDocument`, the programme page's own request.
+- **A block with no label, or whose page has no route,** is skipped with a note in Home's log line,
+  never an empty row. A section with no usable block, or no such section, leaves the rows to the
+  Programmes page's list (§197), logged as `Programmes list`. The route gate still withholds a link
+  to a page that does not build.
+- The section is a source now, so it is no longer logged as unused. No fixture or static name stands
+  in, in LIVE: the tile stays CMS-fed and unmarked (STATIC unchanged).

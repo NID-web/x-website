@@ -106,37 +106,71 @@ export function statementAdapter(section: Section, tile: Tile<"statement">): Ada
 /** The editors' own placeholder in a fact nobody has filled in yet. */
 const UNFILLED = /^content needs? to be/i;
 
-/** "Study at NID" (§197): the degree programmes of the Programmes page's own
- *  list, in its order, so editors add, remove, rename and reorder the rows
- *  there. Its other cards (Faculty Development, Industry & Online…) are static
- *  pages, not degrees. Under each name, the values of its record's first two
- *  facts (Duration, Campus): a fact still holding the editors' placeholder is
- *  left out, and the line with it when neither is filled. */
-export function studyFrom(
-  programmes: PublicContentResponse,
-  records: ReadonlyMap<string, PublicContentResponse>,
-  tile: Tile<"linkList">,
-): TileFill<"linkList"> {
+/** A "Study at NID" row before its line: the name, and the programme it opens. */
+export type StudyRow = { slug: string; label: string; href: string };
+
+/** "Study at NID" from Home's own section of that title (§202): its LINK
+ *  blocks, in CMS order, so NID names the rows on the tile ("M.Des") while the
+ *  programme pages, the Programmes list and the menu keep the full titles. The
+ *  block's `text` is the name and its `referencedItem` the page. A block with
+ *  no label, or whose page has no route, is skipped with a note: never an
+ *  empty row. */
+export function studyRowsFromSection(section: Section): { rows: StudyRow[]; notes: string[] } {
+  const rows: StudyRow[] = [];
+  const notes: string[] = [];
+  for (const [i, b] of (section.blocks ?? []).entries()) {
+    if ((b.blockType as string) !== "LINK") continue;
+    const label = b.text?.trim();
+    const slug = b.referencedItem?.slug;
+    const href = slug ? pathOfCmsSlug(slug) : undefined;
+    if (!label) notes.push(`block ${i + 1} has no label`);
+    else if (!slug) notes.push(`"${label}" links no page`);
+    else if (!href) notes.push(`${slug} has no route`);
+    else rows.push({ slug, label, href });
+  }
+  return { rows, notes };
+}
+
+/** "Study at NID" when Home has no usable section of that title (§197): the
+ *  degree programmes of the Programmes page's own list, in its order, under
+ *  their record titles. Its other cards (Faculty Development, Industry &
+ *  Online…) are static pages, not degrees. */
+export function studyRowsFromProgrammes(programmes: PublicContentResponse): { rows: StudyRow[]; notes: string[] } {
+  const rows: StudyRow[] = [];
+  const notes: string[] = [];
   const items = programmes.sections
     .filter((s) => s.type === "STRUCTURED")
     .flatMap((s) => s.items ?? [])
     .filter((item) => item.contentType.key === "programme" && item.title.trim());
-  const { copy, put } = bag(tile.id);
-  const notes: string[] = [];
-  const links = items.flatMap((item) => {
+  for (const item of items) {
     const href = pathOfCmsSlug(item.slug);
-    if (!href) {
-      notes.push(`${item.slug} has no route`);
-      return [];
-    }
-    const meta = (records.get(item.slug)?.facts ?? [])
+    if (href) rows.push({ slug: item.slug, label: item.title, href });
+    else notes.push(`${item.slug} has no route`);
+  }
+  return { rows, notes };
+}
+
+/** The tile from its rows (§197, §202). Under each name, the values of its
+ *  programme record's first two facts (Duration, Campus): a fact still holding
+ *  the editors' placeholder is left out, and the line with it when neither is
+ *  filled. */
+export function studyFrom(
+  rows: readonly StudyRow[],
+  records: ReadonlyMap<string, PublicContentResponse>,
+  tile: Tile<"linkList">,
+  notes: readonly string[],
+): TileFill<"linkList"> {
+  if (!rows.length) return { omit: ["no programme to show", ...notes].join("; ") };
+  const { copy, put } = bag(tile.id);
+  const links = rows.map(({ slug, label, href }, i) => {
+    const meta = (records.get(slug)?.facts ?? [])
       .slice(0, 2)
       .map((fact) => fact.value.trim())
       .filter((value) => value && !UNFILLED.test(value))
       .join(" · ");
-    return [{ labelKey: put(`${item.slug}.title`, item.title), href, ...(meta ? { metaKey: put(`${item.slug}.meta`, meta) } : {}) }];
+    // Keyed by position too: a section may link one programme twice.
+    return { labelKey: put(`${i}.${slug}.title`, label), href, ...(meta ? { metaKey: put(`${i}.${slug}.meta`, meta) } : {}) };
   });
-  if (!links.length) return { omit: "no programme in the Programmes list" };
   return { tile: { ...tile, links }, copy, notes: [`${links.length} programmes`, ...notes] };
 }
 
