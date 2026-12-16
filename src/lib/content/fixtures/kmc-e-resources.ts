@@ -1,7 +1,7 @@
 // /kmc/e-resources — E-Resources, KMC's one child page (STAGE-0-NOTES §125). No
 // board: the secondary template by its own rules.
 //
-// The FIXTURE build's page. CMS-owned since §191: in LIVE the page is the
+// The FIXTURE build's page. CMS-owned since §193: in LIVE the page is the
 // document `yet-to-confirm-kmc-e-resources`, whole and in its order (its title
 // "e-Resources", and a Guides section of two CMS PDFs this file holds back),
 // and nothing here stands in. The words and links are nid.edu's

@@ -2,7 +2,7 @@
 // The labs are the CMS's `lab_and_facilities` documents; this file is their
 // fixture, a copy of each document as sent (23 Oct 2026: the same words as
 // nid.edu's lab pages). The landing is the CMS's `resources` document since
-// §193: its standfirst and its lab lists. LAB_GROUPS below is nid.edu's
+// §195: its standfirst and its lab lists. LAB_GROUPS below is nid.edu's
 // grouping, which those lists copy, for the FIXTURE build only: nothing in a
 // LIVE build reads it (getResources.ts).
 import type { LabelValue, PageResponse, Section } from "@/lib/content-model";
@@ -169,7 +169,7 @@ export function resourcesLanding(groups: ReadonlyArray<{ id: string; title: stri
       keyInfo: [],
       hero: [],
       // nid.edu's intro, verbatim, its names as it writes them: the
-      // `resources` document's heroText is the same words (§193).
+      // `resources` document's heroText is the same words (§195).
       intro:
         "Academic resources such as Animation Film Design Lab, Exhibition Design Studio and Lab, Film and Video Communication Design Labs, Design Vision Centre, Ceramic Glass Design Labs, Toy and Game Design Studio, Clay Studio, Cintiq Lab & Studio, Skill Development Lab, Physical Computing Lab, AV-Lab, Apparel Design Workshop, Textile Design Weaving Labs, Lifestyle Accessory Design Workshop and Studio, IT Centre, Photography Lab and Dyeing and Printing Studio and Lab in all three NID campuses facilitate students towards achieving academic potential.",
       sections,

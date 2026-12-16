@@ -8,6 +8,7 @@
 // programme reads only its own records.
 import type { UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
+import { cardsTag } from "@/lib/api/cms-tags";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isContentItems, isPublicContentResponse, type CardRef } from "@/lib/api/types";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
@@ -17,6 +18,19 @@ import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 export type ProgrammeLevel = "bdes" | "mdes";
 
 const LIST = "/public/content-items?contentType=discipline&limit=50";
+
+/** The card types a discipline record holds whose cards a page draws: the
+ *  discipline page's faculty members, student works and labs, and every
+ *  reader's faculty name (types probed 16 Dec 2026; campuses and programme are
+ *  read by slug only). Their events expire every discipline record
+ *  (STAGE-0-NOTES §191). */
+const DISCIPLINE_CARD_TAGS = ["person", "student_work", "lab_and_facilities", "academic_faculty"].map(cardsTag);
+
+/** A discipline record. Every reader fetches it through here, so every request
+ *  for the path carries the same tags (cmsFetch's `extraTags`). */
+export function disciplineRecord(slug: string, lang?: string) {
+  return cmsFetch(`/public/content/${slug}`, isPublicContentResponse, lang, DISCIPLINE_CARD_TAGS);
+}
 
 // sitemap.json's disciplineSlugPattern, `{discipline-slug}-{bdes|mdes}`: the
 // record carries no programme field, and this suffix is the stated contract.
@@ -66,7 +80,7 @@ export async function programmeDisciplines(
   if (excluded.length) notes.push(`excluded ${excluded.map((e) => e.slug).join(",")}`);
 
   const records = await Promise.all(
-    mine.map((item) => cmsFetch(`/public/content/${item.slug}`, isPublicContentResponse)),
+    mine.map((item) => disciplineRecord(item.slug)),
   );
   const byFaculty = new Map<string, DisciplineCard[]>();
   const noImage: string[] = [];

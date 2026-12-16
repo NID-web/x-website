@@ -40,7 +40,7 @@ export interface SecondaryLayout {
   imaged?: ReadonlySet<string>;
   /** Links sections laid two-up across columns 2–3. `true`: every links
    *  section on the page, for one whose sections the CMS names and orders,
-   *  so no id is known here (KMC's e-Resources, STAGE-0-NOTES §191). */
+   *  so no id is known here (KMC's e-Resources, STAGE-0-NOTES §193). */
   twoUpLinks?: ReadonlySet<string> | true;
   /** Links sections that are lists of documents: one row each across columns
    *  2–3, contacts in column 4 (§76). */

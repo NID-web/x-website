@@ -8,6 +8,7 @@
 // state — so those slots are empty here and render nothing.
 import type { Page, PageResponse, Section } from "@/lib/content-model";
 import { PAGE_ID } from "@/lib/content/pages";
+import { YOUNG_DESIGNERS_URL } from "@/lib/external-sites";
 import type { RailLink } from "@/lib/content/editorial";
 import { mediaAsset } from "@/lib/media";
 
@@ -102,7 +103,7 @@ const CONVOCATION = article({
       // TODO(review): the board's second link, "Annual Design Show", has no
       // route in sitemap.json and no URL, so it is not authored.
       links: [
-        { id: "link-convocation-young-designers", label: "Young Designers 2026", targetType: "page", page: PAGE_ID.youngDesigners },
+        { id: "link-convocation-young-designers", label: "Young Designers 2026", targetType: "external", url: YOUNG_DESIGNERS_URL },
       ],
     },
   ],

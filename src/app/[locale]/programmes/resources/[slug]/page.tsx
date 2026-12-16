@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** A lab on the secondary template: one route for all of them, one layout rule
  *  from the data, never a branch on which lab this is (§79's pattern). About
  *  clamps at eight lines; the band is the other labs of its list in the
- *  `resources` document, under that list's title (getPage's `bandParent`, §193). */
+ *  `resources` document, under that list's title (getPage's `bandParent`, §195). */
 export default async function LabPage({ params }: Params) {
   const { slug } = await params;
   const path = labPath(slug);

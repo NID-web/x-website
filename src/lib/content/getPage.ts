@@ -53,7 +53,6 @@ import { STUDY_ADMISSION } from "@/lib/content/fixtures/study-admission";
 import { STUDY_PM_VIDYALAXMI } from "@/lib/content/fixtures/study-pm-vidyalaxmi";
 import { STUDY_LIFE_AT_NID } from "@/lib/content/fixtures/study-life-at-nid";
 import { STUDY_NOTIFICATIONS } from "@/lib/content/fixtures/study-notifications";
-import { STUDY_YOUNG_DESIGNERS } from "@/lib/content/fixtures/study-young-designers";
 import { RESEARCH } from "@/lib/content/fixtures/research";
 import { CONSULTING } from "@/lib/content/fixtures/consulting";
 import { CONSULTING_IDS } from "@/lib/content/fixtures/consulting-ids";
@@ -111,7 +110,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/programmes/mdes": PROGRAMME_MDES,
   "/programmes/phd": PROGRAMME_PHD,
   "/programmes/fdp": PROGRAMME_FDP,
-  // CMS-owned since §192 (centre-for-teaching-and-learning).
+  // CMS-owned since §194 (centre-for-teaching-and-learning).
   "/programmes/ctl": PROGRAMME_CTL,
   "/programmes/industry-online": PROGRAMME_INDUSTRY_ONLINE,
   "/programmes/international": PROGRAMME_INTERNATIONAL,
@@ -121,7 +120,6 @@ const FIXTURES: Record<string, PageResponse> = {
   "/study/pm-vidyalaxmi": STUDY_PM_VIDYALAXMI,
   "/study/life-at-nid": STUDY_LIFE_AT_NID,
   "/study/notifications": STUDY_NOTIFICATIONS,
-  "/study/young-designers": STUDY_YOUNG_DESIGNERS,
   "/research": RESEARCH,
   "/consulting": CONSULTING,
   "/consulting/ids": CONSULTING_IDS,
@@ -144,7 +142,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
   "/regulatory/rti": REGULATORY_RTI,
-  // Both CMS-owned: /kmc since §130, e-Resources since §191.
+  // Both CMS-owned: /kmc since §130, e-Resources since §193.
   "/kmc": KMC_PAGE,
   "/kmc/e-resources": KMC_E_RESOURCES,
   ...Object.fromEntries(
@@ -385,7 +383,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
           ? await withAcademicCalendar(built, staticSlots, merged.sources)
           : built;
   const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
-  // A lab's band and its heading, from the `resources` document's lists (§193).
+  // A lab's band and its heading, from the `resources` document's lists (§195).
   const lab = await withLabParts(path, served, staticSlots);
   const parts = lab.response;
   // The Sitemap's sections, generated from the site's navigation; a landing's

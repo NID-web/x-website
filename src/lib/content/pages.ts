@@ -68,7 +68,6 @@ export const PAGE_ID = {
   studyLifeAtNid: "page-study-life-at-nid",
   studyNotifications: "page-study-notifications",
   studyPmVidyalaxmi: "page-study-pm-vidyalaxmi",
-  youngDesigners: "page-study-young-designers",
   regulatoryNidAct: "page-regulatory-nid-act",
   regulatoryAnnualReports: "page-regulatory-annual-reports",
   regulatoryRti: "page-regulatory-rti",
@@ -139,7 +138,6 @@ const PATH: Record<UUID, string> = {
   [PAGE_ID.studyLifeAtNid]: "/study/life-at-nid",
   [PAGE_ID.studyNotifications]: "/study/notifications",
   [PAGE_ID.studyPmVidyalaxmi]: "/study/pm-vidyalaxmi",
-  [PAGE_ID.youngDesigners]: "/study/young-designers",
   [PAGE_ID.regulatoryNidAct]: "/regulatory/nid-act",
   [PAGE_ID.regulatoryAnnualReports]: "/regulatory/annual-reports",
   [PAGE_ID.regulatoryRti]: "/regulatory/rti",
@@ -262,7 +260,6 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "life-at-nid": "/study/life-at-nid",
   "academic-notifications": "/study/notifications",
   "pm-vidyalaxmi-scheme": "/study/pm-vidyalaxmi",
-  "young-designers": "/study/young-designers",
   people: "/people",
   faculty: "/people/faculty",
   "governing-council": "/people/governing-council",
@@ -299,7 +296,7 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "terms-and-conditions": "/terms",
   sitemap: "/sitemap",
   "knowledge-management-centre": "/kmc",
-  // A temporary slug (§191), as NDBI's. Slugs cannot be edited in the CMS, so
+  // A temporary slug (§193), as NDBI's. Slugs cannot be edited in the CMS, so
   // when NID publishes a replacement record, change its slug here and in
   // page-config.ts.
   "yet-to-confirm-kmc-e-resources": "/kmc/e-resources",

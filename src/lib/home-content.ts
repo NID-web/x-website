@@ -12,6 +12,7 @@ import type { MediaAsset } from "@/lib/content-model";
 import { mediaAsset } from "@/lib/media";
 import { ACADEMIC_CALENDAR, ACADEMIC_CALENDAR_ANCHOR } from "@/lib/content/academic-calendar";
 import { KMC } from "@/lib/kmc";
+import { YOUNG_DESIGNERS_URL } from "@/lib/external-sites";
 
 /** A dotted key into the "Home" message namespace, e.g. "study.heading". */
 export type CopyKey = string;
@@ -126,6 +127,8 @@ export type HomeTile =
       bylineKey?: CopyKey;
       bylineAvatar?: MediaAsset;
       href?: string;
+      /** `href` is another site's: the card opens it in a new tab (§192). */
+      external?: boolean;
       /** Turns the card into the two-faced workshop card (Figma 257:12880).
        *  Its presence is what adds the hover arrows and the flip; a media card
        *  without it is unchanged. The `cta` is the SAME destination the front's
@@ -348,10 +351,10 @@ export const HOME_TILES: HomeTile[] = [
     bylineKey: "youngDesigners.byline",
     bylineAvatar: img("young-designer-yadav.jpg", "Portrait of Manish Yadav.", 120, 120),
     labelPlacement: "below",
-    // /study/young-designers — "Young Designers" in sitemap.json, which is what
-    // the overline says. There is no per-project detail route yet, and
-    // /young-designers/hybrid-board-game was in neither the sitemap nor the menu.
-    href: "/study/young-designers",
+    // The Young Designers microsite, which is what the overline says; this site
+    // has no page for it (§192). There is no per-project address.
+    href: YOUNG_DESIGNERS_URL,
+    external: true,
   },
   {
     id: "kmc",

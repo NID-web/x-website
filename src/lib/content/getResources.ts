@@ -4,7 +4,7 @@
 // these; the pages themselves still come from getPage, CMS first, like every
 // page.
 //
-// The groups are the CMS's since §193: the STRUCTURED lab lists of the
+// The groups are the CMS's since §195: the STRUCTURED lab lists of the
 // `resources` document, in its order, under its titles. In a LIVE build nothing
 // here reads the fixture's LAB_GROUPS, which is the FIXTURE build's copy.
 import { cmsMode, logDetail } from "@/lib/api/build-mode";
@@ -62,7 +62,7 @@ export async function labIndex(): Promise<LabListing[]> {
   return labs;
 }
 
-/** The lab lists, every one, in CMS order (§193): the `resources` document's
+/** The lab lists, every one, in CMS order (§195): the `resources` document's
  *  STRUCTURED sections of labs. Unpublished, none: every lab still builds, with
  *  no band. FIXTURE: the fixture's LAB_GROUPS. A list's labs are as sent,
  *  withheld ones included; the callers keep the labs that build. One document
@@ -143,7 +143,7 @@ export function labConfig(path: string): PageMergeConfig | undefined {
  *  (`bandParent`). A lab in no list gets no band, logged: no group is
  *  invented. In the FIXTURE build only, the Faculty row (none for Other
  *  Resources) ahead of the key info. In LIVE a lab's key info is its
- *  document's `facts` and named contacts (§137, §194): an editor adds
+ *  document's `facts` and named contacts (§137, §196): an editor adds
  *  "Faculty" as a fact, and nothing here stands in while none is sent. */
 export async function withLabParts(
   path: string,

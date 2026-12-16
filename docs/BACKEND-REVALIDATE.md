@@ -103,16 +103,17 @@ void revalidate({ event: "update", slug: "about-nid" });
 | `503 {"error":"revalidation is not configured on this server"}` | The website server has no `CMS_REVALIDATE_SECRET` set. Tell the front-end team. |
 | `405` | Not a POST. |
 
-## Tell the editors: a change shows on the second load
+## Tell the editors: save, then reload once
 
-After a save, **the first visit to the page still shows the old version**, and starts rebuilding
-it in the background. **The visit after that shows the change.** This is deliberate: no visitor
-ever waits for the CMS, and if the CMS is slow or down, visitors keep getting the last good page
-instead of an error.
+After a save, **the first visit to a page shows the change** (STAGE-0-NOTES §191). That visit waits
+while the page renders, a few seconds at most for the big lists; later visits are instant. An
+`update` for a record (a person, a lab…) also refreshes the pages that show its card, so no extra
+call is needed for them.
 
-So an editor checking their edit should **reload the page twice**. Without the webhook (or if the
-call failed), the change shows within 300 seconds plus one visit. Please put this in the editors'
-guide, or it will be reported as a bug.
+If the CMS fails before the page renders, visitors keep the last good page, and it refreshes within
+300 seconds of the CMS coming back. A changed **title** reaches menus and links on other pages
+within 300 seconds, unless `status` is sent. Without the webhook a change shows within about 10
+minutes, on the second load.
 
 ---
 

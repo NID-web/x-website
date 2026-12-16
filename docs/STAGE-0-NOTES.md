@@ -7089,7 +7089,7 @@ Known limitations: no notices until TN3 (the launch blocker); rows are not group
 
 ## 103. Centre for Teaching and Learning: the first fixture-only page, and how it becomes CMS-first
 
-> **CMS-owned since §192 (16 Dec 2026).** CTL1 landed in the heroText shape below: `intro:
+> **CMS-owned since §194 (16 Dec 2026).** CTL1 landed in the heroText shape below: `intro:
 > "heroText"`, "About" whole, plus `appendText`. The fixture is the FIXTURE build's. CTL2 (the menu
 > item) is still open, so the band stays the Programmes menu section's (§187).
 
@@ -7236,10 +7236,10 @@ footer adds its own `tel:+917926629500`, the LIVE footer none (§80).
 
 ## 104. Resources and its 18 labs: CMS-first lab pages, nid.edu's groups, one route
 
-> **Since §193 (16 Dec 2026) the landing is CMS-owned and the groups are the CMS's**: the
+> **Since §195 (16 Dec 2026) the landing is CMS-owned and the groups are the CMS's**: the
 > `resources` document's lab lists replace `LAB_GROUPS` in LIVE (the landing, every lab's band and
 > its heading, the Sitemap's lab order), and `LAB_GROUPS` is the FIXTURE build's, in
-> `fixtures/resources.ts`. Since §194 a lab's Faculty row is its document's `facts` in LIVE. What
+> `fixtures/resources.ts`. Since §196 a lab's Faculty row is its document's `facts` in LIVE. What
 > follows on grouping and the Faculty row describes the FIXTURE build, and LIVE before then.
 
 `/programmes/resources` and `/programmes/resources/[slug]` (18 pages) are Programmes children on
@@ -8895,7 +8895,7 @@ nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new 
 ### The pages
 
 Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. (`/kmc` is CMS-owned
-since §130, `/kmc/e-resources` since §191; their fixtures are the FIXTURE build's.) FIXTURE and LIVE
+since §130, `/kmc/e-resources` since §193; their fixtures are the FIXTURE build's.) FIXTURE and LIVE
 render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
 nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
 grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
@@ -9160,7 +9160,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings); the archive title (an interface label since §185) | static modules | **B** |
 | 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
-| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** (the document's `facts` since §137; lab Faculty since §194) |
+| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** (the document's `facts` since §137; lab Faculty since §196) |
 | Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
 | A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
@@ -9207,10 +9207,10 @@ Each is static in LIVE and marked, a backend ask, not an exception:
 
 - Fixture-only pages: none (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §191;
-  `/programmes/ctl` until §192).
+  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §193;
+  `/programmes/ctl` until §194).
 - (`/about/news-events/archive`'s title was here until §185: it is an interface label;
-  `/programmes/resources`' title, intro and five group headings until §193.)
+  `/programmes/resources`' title, intro and five group headings until §195.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
@@ -9218,7 +9218,7 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   fewer, counted across all its blocks (§181).
 - Key-info fact rows: none. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
-  §137: a CMS-owned page's fact rows are its document's `facts`. The 14 labs' Faculty until §194.)
+  §137: a CMS-owned page's fact rows are its document's `facts`. The 14 labs' Faculty until §196.)
 - Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
 - Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
   §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
@@ -9526,6 +9526,8 @@ FIXTURE build (scratch, no `.env.local`): exit 0, 94 pages; M.Des and Ph.D rende
 sections and rail buttons, one `<h1>` each. `npm run verify:a11y` (scratch): 27 passed, 0 failed.
 
 ## 133. CMS content refreshes without a build: prerendered pages, refreshed by ISR
+
+**Changed by §191 (16 Dec 2026):** after the webhook, a change shows on the first load, not the second.
 
 **Decided 9 Dec 2026 (Sohrab).** Until now the site was static on purpose: `client.ts` made a plain
 Node request so Next never cached CMS data, and an edit appeared at the next build. Now every route
@@ -13013,8 +13015,97 @@ checks.
   /hi. Home on /hi: the statement (the `<h1>`) and the film (`home-nid-film.mp4`) still show.
 - `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
 
+## 191. An editor's save shows on the first load
 
-## 191. KMC's e-Resources from the CMS
+**Decided 16 Dec 2026 (Sohrab)**, the day before launch: NID's editors changed the Director's photo
+and the Faculty page kept the old one. The production log shows the backend's webhook arriving and
+accepted (11 calls in 30 minutes), so the fault was here, twice:
+
+1. **The pages that show a record's card were not refreshed.** `{"event":"update","slug":"rajiv-jassal",
+   "contentType":"person"}` revalidated `cms:doc:rajiv-jassal` and `cms:type:person`. The Faculty page
+   reads the photo from the `faculty` document, which carries neither. So do Senate, Staff, Director's
+   Message, the discipline pages and the person's own page (its portrait is the directory's).
+2. **`"max"` serves the old page once more** (§133 chose it, so that no visitor waits on a failing CMS).
+
+### What changed
+
+- **One tag on every page document, `cms:pages`** (and on the `faculty` document). Any page can show
+  another record's card, so every `update` and `status` refreshes them all: one small request per page,
+  on its next visit. Record documents (disciplines, awards) carry `cms:cards:<type>` instead.
+- **Marker entries (`nowTags`, cms-tags.ts).** Content tags are still only marked stale. Beside each
+  response `cmsCached` reads an empty entry tagged `cms:now:…`, and the webhook expires that. The page
+  renders again on its next visit, the stale response is refetched, and **if that fails the stored copy
+  is used**.
+- `dynamicParams = true` on `/people/faculty/by/[view]` and `/research/[slug]`, with the 404 in the page.
+
+### Rejected, measured on Next 16.3.2
+
+| | First load after the event | CMS fails before that load |
+|---|---|---|
+| `revalidateTag(tag, "max")` (§133) | old | the last good page |
+| `revalidateTag(tag, { expire: 0 })` on the content | new | **500 until the CMS is back** |
+| content `"max"`, marker `{ expire: 0 }` (shipped) | new | the last good page |
+
+With `dynamicParams = false`, an expired page answers **404** (`NoFallbackError`) instead of rendering.
+
+**Also rejected: a lookup of which page shows which record.** The first version, live for an hour on
+16 Dec, kept that in the published index and had the webhook read it. On Vercel the webhook never found
+the stored entry (`unstable_cache`'s key holds the function's source, which probably differs between
+bundles), refetched 60 documents, gave up after 1.5s and skipped Faculty and Senate. It passed locally
+only because the test CMS answered at once: **test this with a slow CMS.**
+
+### Known
+
+- Markers for documents share 32 buckets, so a save may re-render a few unrelated pages once.
+- A person's event refetches every discipline record, 12 at a time (RUNTIME_MAX_IN_FLIGHT; 4 took 14.5s),
+  so the first load of the Faculty page after it takes longer than the others.
+- A changed title reaches menus and links on other pages with the 300s timer.
+- `npm run verify:a11y` was not run for this change: no markup changed.
+
+## 192. Young Designers is the microsite
+
+**Decided 16 Dec 2026 (Sohrab).** Young Designers is published at `https://youngdesigners.nid.edu/`,
+so this site's page `/study/young-designers` (§74, §76) is gone, in both languages, and every link
+to it opens the microsite in a new tab. The address is declared once, `YOUNG_DESIGNERS_URL` in
+`src/lib/external-sites.ts`.
+
+**Other branches:** `feat/resources-ctl-eresources` and anything else written before this lands must
+renumber its STAGE-0-NOTES sections from §193.
+
+- **Removed:** the route, its fixture, its `PAGE_CONFIG` entry, `PAGE_ID.youngDesigners` and its
+  `PATH`, the `young-designers` row of `PATH_BY_CMS_SLUG`, and the `BUILT_ROUTES` entry.
+- **Redirects:** `/study/young-designers` and `/:locale/study/young-designers` (every built locale)
+  307 to the microsite, from `offSiteRedirects` in next.config.ts. Temporary, so no browser keeps it.
+  `verify-redirects.mjs` used to skip an off-site destination unseen; it now fails the build on one,
+  except a destination it names, read from external-sites.ts's text: only this address.
+- **The CMS menu and footer.** A NavItem has no URL field, so the `young-designers` record is mapped
+  to the address by slug (`EXTERNAL_BY_CMS_SLUG`), read ahead of `pathOfCmsSlug()` by `getSiteChrome`
+  (header menu, footer), page-adapter's `menuLinks` (the Study at NID rail, "More in Study at NID"),
+  a LINK block naming the record, and a detail entry. **The record must stay published**: the menu's
+  and footer's items point at it. Its document is never fetched. Nothing else in the CMS references
+  it today (checked 16 Dec: every document `PATH_BY_CMS_SLUG` and `PAGE_CONFIG` name).
+- **The external-link treatment the site already has:** `SiteLink external`, a plain `<a>` with
+  `target="_blank" rel="noopener noreferrer"`, the Alpavirama row's. The menu row and footer row carry
+  `external`; a rail or band row (`{label, href}`, the content model's shape, with no such field) is
+  external when its href is absolute (`isOffSite`, LinkStack). The route gate passes an absolute href
+  in a rail or band, as it does an external Link; a back link's trail never names it.
+- **Home's card** keeps its look, hover and whole-card target: the title is a `SiteLink external`
+  stretched over the tile, and the touch-only arrow (`TileArrowRow`) is the same link. `gateHome`
+  passes an external `href`.
+- **Fixtures:** the FIXTURE menu and footer rows, `/study`'s rail (so every Study child's band), and
+  the convocation article's "Young Designers 2026" link (`targetType: "external"`).
+- **Not changed:** `design/tokens/sitemap.json` still lists `/study/young-designers` (the design's
+  architecture; no code reads its paths). There is no `sitemap.xml` route, so there is nothing to
+  remove from one. A CMS **card** (a Page stub in a cards section) has no field for an off-site
+  address; none lists the record, and one that did would drop with a `no path` note.
+- **Checked 16 Dec** on a LIVE build with Hindi (exit 0, every `[locale]` route ● or ○), `next start`,
+  1440 and 390, `/en` and `/hi`: a click on the card's photo or its corner, and Tab + Enter on its
+  title, open the microsite in a new tab and leave the page where it was; the arrow shows on a phone.
+  The header menu, the footer, `/study`, `/study/admission` and the Sitemap each carry one new-tab
+  link to it; the three old addresses answer 307 to it; no built HTML links `/study/young-designers`.
+  `verify:a11y` not run: no heading or layout changed.
+
+## 193. KMC's e-Resources from the CMS
 
 `/kmc/e-resources` was fixture-only (§125): eight boxes static and marked, on §127's "Waiting for a
 CMS source". The CMS now publishes it as a `static` document under a **temporary slug**,
@@ -13054,7 +13145,7 @@ the English one (`hasTranslation` false).
   to the CMS title).
 - The fixture's header no longer says fixture-only, nor does `/kmc`'s (CMS-owned since §130).
 
-## 192. Centre for Teaching and Learning from the CMS
+## 194. Centre for Teaching and Learning from the CMS
 
 `/programmes/ctl` was the first fixture-only page (§103): three boxes static and marked (title,
 standfirst, About). The CMS now publishes `centre-for-teaching-and-learning` (CTL1, read 16 Dec
@@ -13075,9 +13166,9 @@ two contacts (EMAIL `teachinglearning@nid.edu`, PHONE `+91 79 2662 9500`), no he
   block, so the fixture keeps its shape: FIXTURE and LIVE stay alike (§103).
 - The comments that called CTL fixture-only or "the first page with no CMS document" (the route,
   the fixture, getPage, menu-band.ts, sibling-bands.ts) and the developer manual's R1j example are
-  updated. With E-Resources (§191) and CTL gone from it, §127's fixture-only list is empty.
+  updated. With E-Resources (§193) and CTL gone from it, §127's fixture-only list is empty.
 
-## 193. Resources from the CMS: its lab lists are the groups, everywhere
+## 195. Resources from the CMS: its lab lists are the groups, everywhere
 
 `/programmes/resources` had no document (§104): its title, standfirst and five group headings were
 static and marked (seven boxes), and nid.edu's grouping was `LAB_GROUPS` in `resources.ts`, read by
@@ -13090,7 +13181,7 @@ order exactly. Neither withheld seed (`photography-studio`, `wood-workshop`) is 
 document is the English one.
 
 - **The landing** (`PATH_BY_CMS_SLUG`, `PAGE_CONFIG`): `intro: "heroText"` and `body: "cms"`
-  (§191), which now also takes a STRUCTURED section: a `links` section of its items that route,
+  (§193), which now also takes a STRUCTURED section: a `links` section of its items that route,
   each under its CMS title (`cmsItemLinks`, page-adapter.ts). A lab item links by its slug
   (`labPageId`), any other item by its route in `PATH_BY_CMS_SLUG`; an item with neither is dropped
   and logged. Any number of lists, in CMS order under the CMS's titles: no title or id is named in
@@ -13119,7 +13210,7 @@ document is the English one.
 - The band of Resources itself stays the Programmes menu section's rows (`MENU_BAND`, §187): the
   page is not in the header menu (RS7).
 
-## 194. The labs' Faculty row is the document's `facts` in LIVE
+## 196. The labs' Faculty row is the document's `facts` in LIVE
 
 Fourteen labs (every one in a design faculty's group; Other Resources has none) showed a key-info
 row "Faculty" with the faculty's name, added by `withLabParts` from `LAB_GROUPS` and marked static
@@ -13142,7 +13233,6 @@ always went through that rule (`namedContacts: "nameRow"`: key info is `[...fact
   facts, showed no Faculty row. The proxy is gone; it was a scratch file.
 - The comments that called the Faculty row static or "the CMS does not send" (cms-only.ts,
   page-adapter.ts's `namedContacts`, getResources.ts) and the developer manual's STATIC list and
-  Add-a-lab recipe are updated. With E-Resources (§191), CTL (§192), Resources (§193) and the
+  Add-a-lab recipe are updated. With E-Resources (§193), CTL (§194), Resources (§195) and the
   Faculty rows gone from §127's list, STATIC in a LIVE build is Home's four tiles and the Director's
   Message's two pull quotes: 6.
-

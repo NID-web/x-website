@@ -16,7 +16,7 @@
 // What stays, by category (§127's table):
 //   B — no CMS source yet, kept and still marked static: pull quotes and the
 //       Apply button. Key info's fact rows are the document's `facts` (§137;
-//       the labs' Faculty too since §194) and its contact rows its `contacts`.
+//       the labs' Faculty too since §196) and its contact rows its `contacts`.
 //   C — front-end structure: links to pages this site builds (a section's
 //       page links, RTI's "On this website", News & Events' "Older"),
 //       re-marked "structure" so they count with the navigation, not as

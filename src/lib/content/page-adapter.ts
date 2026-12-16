@@ -25,6 +25,7 @@ import { contactCta } from "@/lib/content/links";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import { PAGE_ID, labPageId, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { LAB_CONTENT_TYPE } from "@/lib/content/resources";
+import { externalOfCmsSlug } from "@/lib/external-sites";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
 export interface SectionMergeRule {
@@ -163,23 +164,32 @@ function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: numb
       const link: CmsFileLink = { id: `link-cms-${b.id}`, label, targetType: "document", document: b.media.id, file };
       links.push(link);
     } else {
+      // A record that stands for another site opens it (Young Designers, §192).
+      const external = b.referencedItem ? externalOfCmsSlug(b.referencedItem.slug) : undefined;
       const path = b.referencedItem ? pathOfCmsSlug(b.referencedItem.slug) : undefined;
       const page = path ? pageIdOf(path) : undefined;
-      if (label && page) links.push({ id: `link-cms-${b.id}`, label, targetType: "page", page });
+      if (label && external) links.push({ id: `link-cms-${b.id}`, label, targetType: "external", url: external });
+      else if (label && page) links.push({ id: `link-cms-${b.id}`, label, targetType: "page", page });
       else unusable++;
     }
   }
   return { links, unusable };
 }
 
-/** A STRUCTURED section's items as page links, in CMS order under their CMS
- *  titles (`body: "cms"`): a lab by its slug (labPageId, §104), any other item
- *  by its route in PATH_BY_CMS_SLUG. An item with neither is dropped, one note
- *  each; the route gate then withholds a link to a page that does not build. */
+/** A STRUCTURED section's items as links, in CMS order under their CMS titles
+ *  (`body: "cms"`): a lab by its slug (labPageId, §104), a microsite by its
+ *  address (externalOfCmsSlug, as detailLinks), any other item by its route in
+ *  PATH_BY_CMS_SLUG. An item with none is dropped, one note each; the route
+ *  gate then withholds a link to a page that does not build. */
 function cmsItemLinks(as: ApiSection, name: string, notes: string[]): Link[] {
   const links: Link[] = [];
   for (const item of as.items ?? []) {
     const label = item.title?.trim();
+    const url = externalOfCmsSlug(item.slug);
+    if (label && url) {
+      links.push({ id: `link-cms-item-${item.id}`, label, targetType: "external", url });
+      continue;
+    }
     const path = pathOfCmsSlug(item.slug);
     const page = item.contentType.key === LAB_CONTENT_TYPE ? labPageId(item.slug) : path ? pageIdOf(path) : undefined;
     if (label && page) links.push({ id: `link-cms-item-${item.id}`, label, targetType: "page", page });
@@ -231,7 +241,7 @@ export interface PageMergeConfig {
    *  never moves into a label. `nameRow`: only the name goes to key info, one
    *  row per person (label the CMS's, value the name), and every contact stays
    *  the page's; both lists are the CMS's whole, empty included — the labs,
-   *  whose Faculty row is a `facts` row, ahead of the names (§194). Off by default:
+   *  whose Faculty row is a `facts` row, ahead of the names (§196). Off by default:
    *  `personName` is dropped (§81). */
   namedContacts?: "keyInfo" | "nameRow";
   /** A template's typed `detail` record ("Campus Detail"), turned into
@@ -278,7 +288,7 @@ export interface PageMergeConfig {
    *  `links` section of its items that route (cmsItemLinks). Ids
    *  `section-cms-<api section id>`. For a page whose editors add, rename and
    *  remove sections, so no rule may name one (KMC's e-Resources, Resources,
-   *  STAGE-0-NOTES §191, §193). `sections` stays empty, and appendSections and
+   *  STAGE-0-NOTES §193, §195). `sections` stays empty, and appendSections and
    *  appendText have nothing left to place. */
   body?: "cms";
 }
@@ -358,11 +368,12 @@ function menuNode(api: PublicContentResponse, slug: string) {
 
 /** A menu node's children as links, by orderIndex (the API sends them in
  *  order; sorted anyway, stably). A child with no route is dropped, one note
- *  each, never rendered with a guessed href. */
+ *  each, never rendered with a guessed href. A child that stands for another
+ *  site is its absolute address, which LinkStack opens in a new tab (§192). */
 function menuLinks(node: NavItem, unit: string, notes: string[]) {
   const links: Array<{ slug: string; label: string; href: string }> = [];
   for (const child of [...(node.children ?? [])].sort((a, b) => a.orderIndex - b.orderIndex)) {
-    const href = pathOfCmsSlug(child.slug);
+    const href = externalOfCmsSlug(child.slug) ?? pathOfCmsSlug(child.slug);
     if (href) links.push({ slug: child.slug, label: child.label, href });
     else notes.push(`${unit}: dropped slug ${child.slug} (no path)`);
   }
@@ -739,7 +750,9 @@ export function toPageResponse(
   /** Detail entries as links — only those whose slug has a route the site
    *  knows a page id for. */
   const detailLinks = (entries: CardRef[]): Link[] =>
-    entries.flatMap((item) => {
+    entries.flatMap((item): Link[] => {
+      const url = externalOfCmsSlug(item.slug);
+      if (url) return [{ id: `link-${item.slug}`, label: item.title, targetType: "external" as const, url }];
       const path = pathOfCmsSlug(item.slug);
       const page = path ? pageIdOf(path) : undefined;
       return page

@@ -279,7 +279,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     contactsTo: "keyInfo",
     sections: { "section-fdp-about": { textTitle: "About", afterIntro: true } },
   },
-  // Centre for Teaching and Learning (§103, §192), CTL1's shape: heroText the
+  // Centre for Teaching and Learning (§103, §194), CTL1's shape: heroText the
   // standfirst (nid.edu's first paragraph, as the fixture's), "About" whole,
   // its three paragraphs, clamped by the route; any other titled section in CMS
   // order (appendText). The two contacts are the page's, in About's column 4.
@@ -292,7 +292,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     appendText: true,
     sections: { "section-ctl-about": { textTitle: "About" } },
   },
-  // Resources (§193): heroText the standfirst, then the document's lab lists,
+  // Resources (§195): heroText the standfirst, then the document's lab lists,
   // every one, in CMS order under its own title (`body: "cms"`): the editors
   // add, rename and reorder them, so no rule names one. Each is a links section
   // of its labs, the route gate keeping the ones that build (labIndex). The
@@ -393,7 +393,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     intro: "heroText",
     sections: { "section-pmv-about": { textTitle: "About", linkBlocks: true } },
   },
-  // The last three Study at NID children (STAGE-0-NOTES §76), the same pattern.
+  // The last two Study at NID children (STAGE-0-NOTES §76), the same pattern.
   // Life at NID: each board section is its same-titled CMS section, whole. The
   // standfirst is heroText: every section is claimed, so there is no first
   // unclaimed section to take it from (with "Extracurricular Activities"
@@ -421,21 +421,6 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-notifications-downloads": { textTitle: "Notifications", linkBlocks: true } },
-  },
-  // Young Designers: the standfirst is heroText. The images show as sent
-  // (§132): the hero is a 1298 × 337 banner with its text baked in, which the
-  // hero crop cuts, and About's and Convocation Messages' are square portraits
-  // the 684:330 row crops (§76). The editors replace them; no refusal by id.
-  "/study/young-designers": {
-    slug: "young-designers",
-    siblingBandFrom: "menu",
-    intro: "heroText",
-    sectionImages: true,
-    sections: {
-      "section-yd-about": { textTitle: "About", linkBlocks: true },
-      "section-yd-disciplines": { textTitle: "Disciplines" },
-      "section-yd-convocation": { textTitle: "Convocation Messages" },
-    },
   },
   // The fourth primary page (STAGE-0-NOTES §78). Research at NID is two CMS
   // sections merged by meaning under the board's title: "About" as the body,
@@ -753,7 +738,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-kmc-guidelines": { textTitle: "Guidelines" },
     },
   },
-  // KMC's e-Resources (§191). The KMC staff add and rename its sections, so no
+  // KMC's e-Resources (§193). The KMC staff add and rename its sections, so no
   // rule names one: every section shows in CMS order under its own title, LINK
   // blocks alone as a links section, anything else as text (`body: "cms"`).
   // No standfirst: the default would take the copyright section's first

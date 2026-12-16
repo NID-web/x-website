@@ -1,7 +1,7 @@
 // Resources and its labs (STAGE-0-NOTES §104): the routes, the build set's
 // exclusions and the legacy ids. Data only; the list and the pages are
 // getResources.ts's. The labs' grouping and order are the CMS's, the lists in
-// the `resources` document (§193); the FIXTURE build's copy is
+// the `resources` document (§195); the FIXTURE build's copy is
 // fixtures/resources.ts's LAB_GROUPS.
 
 export const RESOURCES_PATH = "/programmes/resources";

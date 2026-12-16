@@ -262,7 +262,7 @@ Content-Type: application/json
 
 Answers: `200 {"revalidated": [tags]}`; `400` with the reason for a body that is not one of these; `401` for a wrong or missing secret; `503` if the server has no secret configured.
 
-**A change shows on the second load, not the first.** The webhook marks the pages stale; the next visit is still served the old page while the new one renders in the background, and the visit after that shows the change. That is how it is meant to work (stale-while-revalidate: no visitor ever waits on the CMS). **Editors must be told this**, or it will be reported as a bug. Without the webhook a change shows within 300s plus one visit.
+**A change shows on the first load after the webhook** (STAGE-0-NOTES §191). The webhook marks the content stale and expires the pages that show it, record cards included; the next visit waits while the page renders. If the CMS fails during that render, the last stored copy is served. Without the webhook a change shows within about 10 minutes, on the second load.
 
 **Backend asks:**
 
@@ -291,7 +291,7 @@ STATIC     101 content boxes on 40 pages (markers off)
 NAV        239 navigation boxes (back links, sibling bands, sub-page rails, page links) on 181 pages
 ```
 
-Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — Home's tiles with no CMS section, pull quotes, the Apply button (a CMS-owned page's key-info fact rows are its document's `facts`, §137; the labs' Faculty too since §194) — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
+Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — Home's tiles with no CMS section, pull quotes, the Apply button (a CMS-owned page's key-info fact rows are its document's `facts`, §137; the labs' Faculty too since §196) — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
 
 **A static unit marks itself, and only one with no CMS source may exist.** A loader that keeps a fixture or static value in LIVE records it with `markStatic(staticSlots, slot, source)`, or the dot count lies (CLAUDE.md) — and it is allowed only for a unit the CMS has no field or document for, added to §127's "waiting for a CMS source" list. A unit the CMS owns never falls back: `cms-only.ts` removes it.
 
@@ -518,7 +518,7 @@ The People children (`/people/governing-council`, `/people/senate`, `/people/sta
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
 3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
-A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL was (§103, until §192), until the document exists. Pride of NID and Visitor were such children until §158.
+A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL was (§103, until §194), until the document exists. Pride of NID and Visitor were such children until §158.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
 
@@ -537,7 +537,7 @@ A list that expires (openings, tender notices) is never in the fixture: an empty
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
-A page the CMS has no document for (Centre for Teaching and Learning was the first, STAGE-0-NOTES §103, until §192; none is left) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
+A page the CMS has no document for (Centre for Teaching and Learning was the first, STAGE-0-NOTES §103, until §194; none is left) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
 
 1. **Probe first.** Try the obvious slugs at `/public/content/<slug>` and search every type at `/public/content-types`; the backend adds documents.
 2. **Fixture**: the source's words verbatim (nid.edu, when that is the source), its own markup deciding the paragraph breaks. A content pack is for words, not breaks. Build every body with the adapter's rules, `joinBlocks(paragraphs.map((p) => richParagraphs(p).text)).body`, so the day the CMS sends the same text nothing changes: a raw `&` is the byte that differs otherwise (§103). Say at the top of the file that it is not in the CMS, and name the backend ask.
@@ -550,7 +550,7 @@ A page the CMS has no document for (Centre for Teaching and Learning was the fir
 
 A lab is a CMS `lab_and_facilities` item (STAGE-0-NOTES §104). Publishing one builds its page at `/programmes/resources/<its CMS slug>` with no code change: `labIndex()` reads the list, registers the slug, and `generateStaticParams` makes the page; its document is merged by the one lab rule (`labConfig`), and the landing lists it.
 
-Where it sits is the CMS's, with no code change: an editor adds it to a lab list of the `resources` document (STAGE-0-NOTES §193). The lists are the landing's sections, every lab's band and its heading, and the Sitemap's order. A lab in no list builds with no band, logged. Its Faculty row is a `facts` row of its own document, added in the CMS (§194); none is shown while none is sent. Optionally add a fixture copy to `FIXTURE_LABS` and its slug to `LAB_GROUPS` (both `fixtures/resources.ts`, the FIXTURE build's) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
+Where it sits is the CMS's, with no code change: an editor adds it to a lab list of the `resources` document (STAGE-0-NOTES §195). The lists are the landing's sections, every lab's band and its heading, and the Sitemap's order. A lab in no list builds with no band, logged. Its Faculty row is a `facts` row of its own document, added in the CMS (§196); none is shown while none is sent. Optionally add a fixture copy to `FIXTURE_LABS` and its slug to `LAB_GROUPS` (both `fixtures/resources.ts`, the FIXTURE build's) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
 
 ### The Sitemap is generated: never edit it by hand
 
@@ -1283,7 +1283,7 @@ Plus, depending on what you touched:
 |---|---|
 | `Literal hex colours found outside src/styles/themes.css` | You wrote a `#hex` in a component. Use a layer-2 token (§C1). |
 | Route shows `ƒ` in the build output, or the summary says `renders on every request (ƒ)` | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of prerendering. `/api/revalidate` is the one route that is meant to be `ƒ`. |
-| I edited a page in the CMS and the site still shows the old version | Load it **twice**: the first visit after the webhook gets the old page while the new one renders (§133). Without the webhook, wait up to `CMS_REVALIDATE_SECONDS` (300s), then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
+| I edited a page in the CMS and the site still shows the old version | Reload once: the first visit after the webhook renders the change (§191). Without the webhook, wait about 10 minutes, then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
 | `[cms] runtime: <path>: <reason>; serving the last good page` in the server log | A refresh could not read the CMS (down, slow, 429, malformed response). Visitors still get the last good page; the next refresh tries again. Many lines with `HTTP 429` right after a `status`, `chrome` or `all` webhook are the rate limit on the regeneration burst: expected, they catch up. |
 | `[cms] BUILD REFUSED — NID_CMS_CACHE_KEY is not set` | A LIVE build ran as bare `next build`. Use `npm run build`, which gives every build its own cache key (§133). |
 | The summary box says `✗ <page> never refreshes: it read the CMS outside cmsCached (client.ts)` | A page read CMS data without going through `client.ts`'s `cmsCached`, or behind a memo that sits outside it, so the server would never refresh it. The rule is in §133: every render calls `cmsCached` itself; memos go inside its `load`. |

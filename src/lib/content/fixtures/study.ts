@@ -12,6 +12,7 @@ import type { PageResponse, Section } from "@/lib/content-model";
 import { ACADEMIC_CALENDAR } from "@/lib/content/academic-calendar";
 import type { NoticeEntry } from "@/lib/content/editorial";
 import { PAGE_ID } from "@/lib/content/pages";
+import { YOUNG_DESIGNERS_URL } from "@/lib/external-sites";
 import { mediaAsset } from "@/lib/media";
 
 const PUBLISHED = "2026-10-01T00:00:00+05:30";
@@ -103,8 +104,8 @@ export const STUDY: PageResponse = {
     menuTree: [],
     breadcrumb: [{ id: PAGE_ID.study, title: "Study at NID", path: "/study" }],
     backNav: null,
-    // sitemap.json's five children, in its order. All are designed but unbuilt:
-    // unlinked rows until each route ships (KEEP_UNBUILT, §69, §73).
+    // sitemap.json's five children, in its order. Young Designers is its
+    // microsite, opened in a new tab (§192).
     // TODO(review): content — the menu says "Admission Notifications", the
     // sitemap's children and the board "Academic Notifications".
     subPageLinks: [
@@ -112,7 +113,7 @@ export const STUDY: PageResponse = {
       { label: "Life at NID", href: "/study/life-at-nid" },
       { label: "Academic Notifications", href: "/study/notifications" },
       { label: "PM Vidyalaxmi Scheme", href: "/study/pm-vidyalaxmi" },
-      { label: "Young Designers", href: "/study/young-designers" },
+      { label: "Young Designers", href: YOUNG_DESIGNERS_URL },
     ],
     siblingBand: [],
   },

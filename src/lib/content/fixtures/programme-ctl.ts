@@ -1,7 +1,7 @@
 // /programmes/ctl — Centre for Teaching and Learning, a Programmes child
 // (STAGE-0-NOTES §103). No board: the secondary template by its own rules.
 //
-// The FIXTURE build's page. CMS-owned since §192: in LIVE the page is the
+// The FIXTURE build's page. CMS-owned since §194: in LIVE the page is the
 // document `centre-for-teaching-and-learning` (heroText the standfirst, "About"
 // three TEXT blocks, the two contacts), and nothing here stands in; its words
 // are this file's, block for block. The words are nid.edu's as served on 23 Oct

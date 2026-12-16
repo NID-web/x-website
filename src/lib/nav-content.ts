@@ -3,6 +3,7 @@
  */
 import { FACULTY_BY_THEME, THEMES, VISIBLE_THEMES, type Theme } from "@/lib/theme-constants";
 import { KMC } from "@/lib/kmc";
+import { YOUNG_DESIGNERS_URL } from "@/lib/external-sites";
 
 export interface NavLink {
   label: string;
@@ -80,7 +81,7 @@ export const MENU_SECTIONS: NavSection[] = [
       { label: "Life at NID", href: "/study/life-at-nid" },
       { label: "Admission Notifications", href: "/study/notifications" },
       { label: "PM Vidyalaxmi Scheme", href: "/study/pm-vidyalaxmi" },
-      { label: "Young Designers", href: "/study/young-designers" },
+      { label: "Young Designers", href: YOUNG_DESIGNERS_URL, external: true },
     ],
   },
   {

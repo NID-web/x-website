@@ -7,9 +7,12 @@ type Params = { params: Promise<{ view: string }> };
 
 // The directory's other views as paths, not sitemap.json's `?by=` — a query
 // string can only select a view at request time (STAGE-0-NOTES §82). Exactly
-// these three; anything else is a 404 at the edge. A static `by` segment
+// these three; anything else is a 404 (viewOf). A static `by` segment
 // leaves /people/faculty/[slug] free for the member template.
-export const dynamicParams = false;
+//
+// true, never false: with false, a page the webhook expires answers 404 on its
+// next visit instead of rendering again (measured, STAGE-0-NOTES §191).
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return FACULTY_VIEW_PARAMS.map((view) => ({ view }));
