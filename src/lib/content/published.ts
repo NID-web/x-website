@@ -15,7 +15,8 @@
 // When the CMS reports a status change (published, unpublished, deleted,
 // expired, renamed, retitled), the webhook revalidates the tag and every page
 // regenerates on its next visit, withdrawing or restoring its links. Between
-// webhooks the index refreshes after CMS_REVALIDATE_SECONDS like any entry.
+// webhooks the index refreshes after INDEX_SECONDS, not CMS_REVALIDATE_SECONDS:
+// every page waits on it, and it is the most expensive entry (§198).
 //
 // The documents inside are fetched through cmsFetchPage, nested in the index's
 // cached load: Next then skips their cached copy, and their tags stay off the
@@ -85,7 +86,13 @@ async function loadIndex(): Promise<Array<[string, string]>> {
   return unpublished;
 }
 
-const index = renderMemo(async () => new Map(await cmsCached(["published-index"], [PUBLISHED_TAG], loadIndex)));
+/** A missed webhook leaves a withdrawn page's links up for at most this long;
+ *  the page itself still 404s after CMS_REVALIDATE_SECONDS. */
+const INDEX_SECONDS = 1800;
+
+const index = renderMemo(
+  async () => new Map(await cmsCached(["published-index"], [PUBLISHED_TAG], loadIndex, INDEX_SECONDS)),
+);
 
 /** Route → why it is not published, for every CMS-owned page that is not;
  *  registered with this render's route gate before it resolves. */

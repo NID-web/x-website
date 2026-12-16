@@ -107,6 +107,54 @@ function get(url: URL): Promise<{ status: number; body: string; retryAfter?: str
   });
 }
 
+// ── A LIVE server goes easy on a CMS that is not answering (STAGE-0-NOTES §198)
+// On 16 Dec 2026 the CMS slowed down during an hour of saves, and every page
+// being refreshed kept asking it for the same documents, 10s at a time, so it
+// never caught up. On a LIVE server only (a build must ask until it has every
+// answer):
+// - pages refreshing together share one request per URL. Only a request sent in
+//   the last SHARE_MS is shared: an older one may have been answered before the
+//   save this page is refreshing for, and would be stored as the new content;
+// - after REST_AFTER timeouts in a row this process asks nothing for REST_MS,
+//   and the pages keep their stored copies. Then one more timeout rests again.
+const SHARE_MS = 2000;
+const REST_AFTER = 3;
+const REST_MS = 30_000;
+const sent = new Map<string, { at: number; answer: Promise<unknown> }>();
+let timeouts = 0;
+let restUntil = 0;
+
+function shared<R>(url: string, send: () => Promise<R>): Promise<R> {
+  if (!liveRuntime()) return send();
+  const recent = sent.get(url);
+  if (recent && Date.now() - recent.at < SHARE_MS) return recent.answer as Promise<R>;
+  const entry = { at: Date.now(), answer: send() };
+  sent.set(url, entry);
+  const forget = () => {
+    if (sent.get(url) === entry) sent.delete(url);
+  };
+  entry.answer.then(forget, forget);
+  return entry.answer;
+}
+
+async function getUnlessResting(url: URL): ReturnType<typeof get> {
+  if (!liveRuntime()) return get(url);
+  // Asked here, inside the limiter's slot, so a queue built up before the rest
+  // empties at once instead of being sent.
+  if (Date.now() < restUntil) throw new Error("not asked, the CMS stopped answering less than 30s ago");
+  try {
+    const res = await get(url);
+    timeouts = 0;
+    return res;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError" && ++timeouts >= REST_AFTER) {
+      timeouts = REST_AFTER - 1;
+      restUntil = Date.now() + REST_MS;
+    }
+    throw err;
+  }
+}
+
 // ── One limiter, 429s waited out, transient failures retried ─────────────────
 // The per-worker memo below still leaves a build over the API's 100 requests a
 // minute once a page reads records one request each (the programme pages'
@@ -273,10 +321,13 @@ let isrReported = false;
  *  pages, and a page that got its value from a memo instead of from here
  *  records neither the tags nor the revalidate time, so it is never refreshed.
  *
+ *  `atLeast`: a longer time to stay fresh, for an entry that the webhook keeps
+ *  right and that is expensive to refresh (the published index).
+ *
  *  Nested inside another cmsCached `load`, Next skips the inner read and the
  *  inner tags do not reach the outer entry (measured, §133): the published
  *  index relies on it. */
-export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<T>): Promise<T> {
+export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<T>, atLeast = 0): Promise<T> {
   const seconds = cmsRevalidateSeconds();
   if (!isrReported) {
     isrReported = true;
@@ -285,7 +336,7 @@ export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<
   if (!cmsCacheOn() || seconds === null) return load();
   const value = unstable_cache(load, ["cms", CACHE_KEY, ...key], {
     tags: [CMS_TAG, ...tags.filter((tag) => tag !== CMS_TAG)],
-    revalidate: seconds,
+    revalidate: Math.max(seconds, atLeast),
   })();
   const now = nowTags(tags);
   if (!now.length) return value;
@@ -409,7 +460,9 @@ async function fetchDocument<T>(
   // 429 retry belong to the process that fetches, not to those that wait.
   let res: { status: number; body: string; attempt?: number; waited?: number };
   try {
-    res = await onceAcrossBuild(`GET ${url.href}`, () => withCmsSlot(() => retrying(() => get(url), path)));
+    res = await shared(url.href, () =>
+      onceAcrossBuild(`GET ${url.href}`, () => withCmsSlot(() => retrying(() => getUnlessResting(url), path))),
+    );
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
       return fail(path, `no response in ${CMS_TIMEOUT_MS / 1000}s`);

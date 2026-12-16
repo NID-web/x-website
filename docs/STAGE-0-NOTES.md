@@ -5179,7 +5179,7 @@ So the page never reads it. TODO(review); backend ask: one vocabulary.
   - Contact is the email alone, a mailto row without its label (ContactList's convention for a
     link value, TODO(designer)). No phone.
   - Shilpa Das: no Faculty or Campus row, logged.
-- **No hero, and no stand-in boxes.** No record has a usable landscape photo; 65 boxes that may
+- **No stand-in boxes.** (A person's own hero shows since 16 Dec 2026, §199.) No record had a usable landscape photo; 65 boxes that may
   never fill would read as missing.
 - **The portrait** sits at the top of column 1, above the key info. `SecondaryTemplate portrait`,
   default off, uses PersonCard's own `Portrait` (extracted, identical output): 144px, the board's
@@ -13249,3 +13249,45 @@ always went through that rule (`namedContacts: "nameRow"`: key info is `[...fact
   list are not degrees and are not shown, as NID asked.
 - **The Charter's "Mandate" and "Mission, Vision, Values"** draw the IMAGE block the CMS sends
   (`sectionImages`, §77). They were logged and dropped. Both boards draw one.
+
+## 198. A LIVE server goes easy on a CMS that is not answering
+
+On 16 Dec 2026, 20:06, NID had replaced about 45 portraits in an hour and the last three did not
+reach the Faculty page. The CMS took 7-15s to answer anything, and the production log was one line
+over and over: `no response in 10s; serving the last good page`, for the published index's documents,
+on every page being refreshed. Some refreshes ran into Vercel's 300s limit. The site was not the only
+load, but it kept the CMS down:
+
+- The published index asks for all 60 page documents, went stale every 300s, and every page waits on
+  it. Until one refresh succeeded, **each** page refreshing started its own 60 requests.
+- A failed refresh is not stored, so the next visit asked for everything again.
+
+Now, in `client.ts` on a LIVE server only (a build still asks until it has every answer):
+
+- **The published index stays fresh for 30 minutes** (`INDEX_SECONDS`). The webhook's `status` event
+  still refreshes it at once. This also takes 60 requests out of the first load after a save.
+- **One request per URL** for pages refreshing within 2s of each other. Not longer: an older request
+  may have been answered before the save.
+- **After 3 timeouts in a row, no request for 30s.** Pages keep their stored copies, and a queue built
+  up before the rest empties at once. State is per server process.
+
+A save made while the CMS is not answering shows once it answers again, on the first visit after
+`CMS_REVALIDATE_SECONDS`, as before.
+
+## 199. A faculty member's own hero shows on their page
+
+§83 left the member pages with no hero because no record had a usable one, though the 1440 board
+draws one. On 16 Dec 2026 NID added a campus photo to Jitendra Singh Rajput's record, and the site
+ignored it. Asked for by NID (Navin Parikh).
+
+- **`getFacultyMember` reads the person record's `hero`** (the request it already made), and
+  `PageHero` draws the first image in columns 2-4, beside the portrait and key info, at every other
+  secondary page's crop.
+- **Skipped, and logged:** a video, and an image with no alt text. There is no fallback to the
+  person's name: the photo may be a place. That also keeps out the Director's
+  `director-placeholder-hero.jpg` (§83).
+- **No hero, no box:** `heroPlaceholder` stays `false`, so a member without one is the page it was.
+- **Two of the four usable heroes are photos of the person** (Anju Pawar, P. Rama Krishna Rao, 3:2).
+  The 2.2:1 desktop crop cuts their heads at the centre, so the editor sets the photo's position in
+  the CMS; `TileImage` follows the focal point (§140).
+- Only the person's own page changes. Cards, Staff and Senate read the thumbnail.

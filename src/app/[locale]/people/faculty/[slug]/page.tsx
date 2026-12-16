@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /** A faculty member on the secondary template: their portrait and key info in
- *  column 1 (no landscape hero exists, §83), the CMS's bio clamped at eight
- *  lines, no band. */
+ *  column 1, their own hero beside it when the CMS has one (§199), the CMS's
+ *  bio clamped at eight lines, no band. */
 export default async function FacultyMemberPage({ params }: Params) {
   const { slug } = await params;
   const response = await getFacultyMember(slug);
