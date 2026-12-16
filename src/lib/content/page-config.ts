@@ -292,6 +292,19 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     appendText: true,
     sections: { "section-ctl-about": { textTitle: "About" } },
   },
+  // Resources (§193): heroText the standfirst, then the document's lab lists,
+  // every one, in CMS order under its own title (`body: "cms"`): the editors
+  // add, rename and reorder them, so no rule names one. Each is a links section
+  // of its labs, the route gate keeping the ones that build (labIndex). The
+  // same lists are every lab's band and the Sitemap's lab order
+  // (getResources.ts). Not in the header menu yet, so the band is the
+  // Programmes menu section's rows (MENU_BAND, §187).
+  "/programmes/resources": {
+    slug: "resources",
+    intro: "heroText",
+    body: "cms",
+    sections: {},
+  },
   // "About" is the standfirst. The board's Collaboration Models is the CMS's
   // "How We Collaborate" by meaning (the forms engagement takes); the other
   // titled sections render in CMS order (appendText, §130). The STRUCTURED

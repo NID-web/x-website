@@ -23,7 +23,8 @@ import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import type { CmsFileLink } from "@/lib/content/documents";
 import { contactCta } from "@/lib/content/links";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
-import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { PAGE_ID, labPageId, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { LAB_CONTENT_TYPE } from "@/lib/content/resources";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
 export interface SectionMergeRule {
@@ -171,6 +172,22 @@ function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: numb
   return { links, unusable };
 }
 
+/** A STRUCTURED section's items as page links, in CMS order under their CMS
+ *  titles (`body: "cms"`): a lab by its slug (labPageId, §104), any other item
+ *  by its route in PATH_BY_CMS_SLUG. An item with neither is dropped, one note
+ *  each; the route gate then withholds a link to a page that does not build. */
+function cmsItemLinks(as: ApiSection, name: string, notes: string[]): Link[] {
+  const links: Link[] = [];
+  for (const item of as.items ?? []) {
+    const label = item.title?.trim();
+    const path = pathOfCmsSlug(item.slug);
+    const page = item.contentType.key === LAB_CONTENT_TYPE ? labPageId(item.slug) : path ? pageIdOf(path) : undefined;
+    if (label && page) links.push({ id: `link-cms-item-${item.id}`, label, targetType: "page", page });
+    else notes.push(`${name}: dropped item ${item.slug} (${label ? "no route" : "no title"})`);
+  }
+  return links;
+}
+
 export interface PageMergeConfig {
   /** The document at /public/content/{slug}. */
   slug: string;
@@ -257,11 +274,12 @@ export interface PageMergeConfig {
    *  under its own title, and nothing of the fixture's board, which is the
    *  FIXTURE build's only. A SPECIFIC section of LINK blocks alone is a
    *  `links` section, its blocks the rows; any other SPECIFIC section a `text`
-   *  section (TEXT the body, LINK blocks its links). Ids `section-cms-<api
-   *  section id>`. For a page whose editors add, rename and remove sections,
-   *  so no rule may name one (KMC's e-Resources, STAGE-0-NOTES §191).
-   *  `sections` stays empty, and appendSections and appendText have nothing
-   *  left to place. */
+   *  section (TEXT the body, LINK blocks its links); a STRUCTURED section a
+   *  `links` section of its items that route (cmsItemLinks). Ids
+   *  `section-cms-<api section id>`. For a page whose editors add, rename and
+   *  remove sections, so no rule may name one (KMC's e-Resources, Resources,
+   *  STAGE-0-NOTES §191, §193). `sections` stays empty, and appendSections and
+   *  appendText have nothing left to place. */
   body?: "cms";
 }
 
@@ -1173,6 +1191,18 @@ export function toPageResponse(
       }
       const id = `section-cms-${as.id}`;
       const blank: Section = { id, page: fixture.page.id, order: 0, type: "text", title: "", items: [], links: [], contacts: [] };
+      if (as.type === "STRUCTURED") {
+        consumed.add(as);
+        const items = cmsItemLinks(as, name, log.notes);
+        if (!items.length) {
+          log.static.push(`${name}(no item with a route)`);
+          continue;
+        }
+        fedBy.set(as, id);
+        log.api.push(`${name}(${items.length} item${items.length === 1 ? "" : "s"})`);
+        made.push({ ...blank, type: "links", title, items });
+        continue;
+      }
       if (as.type !== "SPECIFIC") continue;
       const blocks = (as.blocks ?? []).filter((b) => b !== introPick?.block);
       const linksOnly = blocks.length > 0 && blocks.every((b) => (b.blockType as string) === "LINK");

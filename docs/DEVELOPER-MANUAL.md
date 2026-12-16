@@ -284,7 +284,7 @@ A red dot in the top-right corner of every box whose content did not come from t
 
 `npm run screenshot`, `screenshot:live` and `verify:a11y` force it off. Off, the built pages are the pages without markers (R, §119).
 
-**Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `static:resources.ts#LAB_GROUPS` a named list in one (the labs' group headings on the Resources landing); `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
+**Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `static:programme-parts.ts#ADMISSIONS_URL` a named value in one (the programme pages' Apply link); `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
 
 ```
 STATIC     101 content boxes on 40 pages (markers off)
@@ -550,7 +550,7 @@ A page the CMS has no document for (Centre for Teaching and Learning was the fir
 
 A lab is a CMS `lab_and_facilities` item (STAGE-0-NOTES §104). Publishing one builds its page at `/programmes/resources/<its CMS slug>` with no code change: `labIndex()` reads the list, registers the slug, and `generateStaticParams` makes the page; its document is merged by the one lab rule (`labConfig`), and the landing lists it.
 
-The only edit is where it sits: add its slug to its group in `LAB_GROUPS` (`src/lib/content/resources.ts`), in nid.edu's order. Without that it builds under Other Resources, logged, with no Faculty row. Optionally add a fixture copy to `FIXTURE_LABS` (`fixtures/resources.ts`) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
+Where it sits is the CMS's, with no code change: an editor adds it to a lab list of the `resources` document (STAGE-0-NOTES §193). The lists are the landing's sections, every lab's band and its heading, and the Sitemap's order. A lab in no list builds with no band, logged. Optionally add a fixture copy to `FIXTURE_LABS` and its slug to `LAB_GROUPS` (both `fixtures/resources.ts`, the FIXTURE build's) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
 
 ### The Sitemap is generated: never edit it by hand
 

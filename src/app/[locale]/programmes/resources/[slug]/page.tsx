@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SecondaryTemplate, secondaryMetadata } from "@/components/sections/SecondaryTemplate";
 import { getPage } from "@/lib/content/getPage";
 import { labIndex } from "@/lib/content/getResources";
-import { RESOURCES_PATH, labGroupOf, labPath } from "@/lib/content/resources";
+import { RESOURCES_PATH, labPath } from "@/lib/content/resources";
 import { withCmsLang } from "@/lib/api/lang";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /** A lab on the secondary template: one route for all of them, one layout rule
  *  from the data, never a branch on which lab this is (§79's pattern). About
- *  clamps at eight lines; the band is the lab's group, named after it. */
+ *  clamps at eight lines; the band is the other labs of its list in the
+ *  `resources` document, under that list's title (getPage's `bandParent`, §193). */
 export default async function LabPage({ params }: Params) {
   const { slug } = await params;
   const path = labPath(slug);
@@ -38,7 +39,6 @@ export default async function LabPage({ params }: Params) {
       backFallback={RESOURCES_PATH}
       heroPlaceholder={false}
       clamp={{ "section-lab-about": 8 }}
-      siblingParent={labGroupOf(slug).title}
       backTitles
     />
   );

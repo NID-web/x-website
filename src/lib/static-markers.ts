@@ -22,7 +22,7 @@ import { cmsMode, report } from "@/lib/api/build-mode";
 export const STATIC_MARKERS: boolean = process.env.NEXT_PUBLIC_STATIC_MARKERS === "on";
 
 /** Slot id → where its content comes from ("fixture:history.ts#…",
- *  "static:home-content.ts#pride", "static:resources.ts#LAB_GROUPS", "public:/…").
+ *  "static:home-content.ts#pride", "static:programme-parts.ts#ADMISSIONS_URL", "public:/…").
  *  A source starting "structure" is front-end structure — links to pages this
  *  site builds, kept in LIVE (STAGE-0-NOTES §127) — and counts with NAV.
  *

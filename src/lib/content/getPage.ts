@@ -385,7 +385,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
           ? await withAcademicCalendar(built, staticSlots, merged.sources)
           : built;
   const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
-  const parts = await withLabParts(path, served, staticSlots);
+  // A lab's band and its heading, from the `resources` document's lists (§193).
+  const lab = await withLabParts(path, served, staticSlots);
+  const parts = lab.response;
   // The Sitemap's sections, generated from the site's navigation; a landing's
   // rail as it renders, read through this function (§106).
   const assembled =
@@ -468,7 +470,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...hasTranslationOf(api),
     ...(portrait && "asset" in portrait ? { portrait: portrait.asset } : {}),
     ...(parent ? { parent } : {}),
-    ...(band?.parent || merged?.bandParent ? { bandParent: band?.parent || merged?.bandParent } : {}),
+    ...(band?.parent || lab.bandParent || merged?.bandParent
+      ? { bandParent: band?.parent || lab.bandParent || merged?.bandParent }
+      : {}),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [], parent }),
   };
 });

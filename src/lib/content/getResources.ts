@@ -1,36 +1,47 @@
 // Resources and its labs (STAGE-0-NOTES §104): the lab list, and the parts of
-// their pages that come from it rather than from one document — the landing's
-// groups, a lab's band and its Faculty row. getPage calls these; the pages
-// themselves still come from getPage, CMS first, like every page.
+// their pages that come from it rather than from one document — a lab's band,
+// its heading and its Faculty row, and the Sitemap's lab order. getPage calls
+// these; the pages themselves still come from getPage, CMS first, like every
+// page.
+//
+// The groups are the CMS's since §193: the STRUCTURED lab lists of the
+// `resources` document, in its order, under its titles. In a LIVE build nothing
+// here reads the fixture's LAB_GROUPS, which is the FIXTURE build's copy.
 import { logDetail } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems } from "@/lib/api/types";
 import type { PageResponse } from "@/lib/content-model";
-import { FIXTURE_LABS, labPage, resourcesLanding } from "@/lib/content/fixtures/resources";
+import { FACULTY_LABEL, FIXTURE_LABS, LAB_GROUPS, labPage, resourcesLanding } from "@/lib/content/fixtures/resources";
 import { registerBuiltParams } from "@/lib/content/links";
 import { renderMemo } from "@/lib/content/render-memo";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 import type { PageMergeConfig } from "@/lib/content/page-adapter";
 import { labPageId } from "@/lib/content/pages";
+import { pageDocument } from "@/lib/content/published";
 import {
-  DEFAULT_LAB_GROUP,
-  FACULTY_LABEL,
-  LAB_GROUPS,
+  LAB_CONTENT_TYPE,
   LAB_ROUTE,
   REFUSED_LAB_HEROES,
   RESOURCES_PATH,
+  RESOURCES_SLUG,
   WITHHELD_LABS,
-  labGroupOf,
   labPath,
   labSlugOf,
-  type LabGroup,
 } from "@/lib/content/resources";
 
-const LIST = "/public/content-items?contentType=lab_and_facilities&limit=50";
+const LIST = `/public/content-items?contentType=${LAB_CONTENT_TYPE}&limit=50`;
 
 export interface LabListing {
   slug: string;
   title: string;
+}
+
+/** A list of labs as the `resources` document sends it: its section id, its
+ *  title, its labs in its order under their item titles. */
+export interface LabGroupListing {
+  id: string;
+  title: string;
+  labs: LabListing[];
 }
 
 /** The labs that build: the CMS list minus WITHHELD_LABS, in the list's order
@@ -51,40 +62,57 @@ export async function labIndex(): Promise<LabListing[]> {
   return labs;
 }
 
-/** The labs by nid.edu's groups, in its order. A lab no group names goes last
- *  under Other Resources, logged once per build process. */
-let logged = false;
-function grouped(labs: readonly LabListing[]): Array<{ group: LabGroup; labs: LabListing[] }> {
-  const bySlug = new Map(labs.map((lab) => [lab.slug, lab]));
-  const named = new Set(LAB_GROUPS.flatMap((g) => g.slugs));
-  const unnamed = labs.filter((lab) => !named.has(lab.slug));
-  if (!logged) {
-    logged = true;
-    for (const lab of unnamed) {
-      logDetail(`[cms] ${RESOURCES_PATH}: ${lab.slug} has no group, listed under ${DEFAULT_LAB_GROUP.title}`);
-    }
+/** The lab lists, every one, in CMS order (§193): the `resources` document's
+ *  STRUCTURED sections of labs. Unpublished, none: every lab still builds, with
+ *  no band. FIXTURE: the fixture's LAB_GROUPS. A list's labs are as sent,
+ *  withheld ones included; the callers keep the labs that build. One document
+ *  read per render (pageDocument is client.ts's cached fetch), every render
+ *  calling it itself. */
+const groups = renderMemo(async (): Promise<LabGroupListing[]> => {
+  const doc = await pageDocument(RESOURCES_SLUG);
+  if ("unpublished" in doc) return [];
+  if (!doc.api) {
+    const titles = new Map(FIXTURE_LABS.map((lab) => [lab.slug, lab.title]));
+    return LAB_GROUPS.map((group) => ({
+      id: group.id,
+      title: group.title,
+      labs: group.slugs.map((slug) => ({ slug, title: titles.get(slug) ?? slug })),
+    }));
   }
-  return LAB_GROUPS.map((group) => ({
-    group,
-    labs: [
-      ...group.slugs.flatMap((slug) => bySlug.get(slug) ?? []),
-      ...(group === DEFAULT_LAB_GROUP ? unnamed : []),
-    ],
-  }));
+  return [...doc.api.sections]
+    .filter((s) => s.type === "STRUCTURED" && s.structuredContentType?.key === LAB_CONTENT_TYPE && s.title?.trim())
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .map((s) => ({
+      id: String(s.id),
+      title: s.title!.trim(),
+      labs: (s.items ?? []).map((item) => ({ slug: item.slug, title: item.title?.trim() || item.slug })),
+    }));
+});
+
+/** The lab lists, each keeping only the labs that build. */
+async function builtGroups(): Promise<LabGroupListing[]> {
+  const built = new Set((await labIndex()).map((lab) => lab.slug));
+  return (await groups()).map((group) => ({ ...group, labs: group.labs.filter((lab) => built.has(lab.slug)) }));
 }
 
-/** The labs that build, flat, in nid.edu's group order (the landing's order):
- *  the Sitemap's Resources section (§106). */
+/** The labs that build, flat, in the lists' order (the landing's order), each
+ *  once: the Sitemap's Resources section (§106). A lab in no list follows, in
+ *  the lab list's order: it has a page, so the Sitemap names it. */
 export async function labsInGroupOrder(): Promise<LabListing[]> {
-  return grouped(await labIndex()).flatMap((g) => g.labs);
+  const listed = new Map<string, LabListing>();
+  for (const lab of (await builtGroups()).flatMap((group) => group.labs)) {
+    if (!listed.has(lab.slug)) listed.set(lab.slug, lab);
+  }
+  return [...listed.values(), ...(await labIndex()).filter((lab) => !listed.has(lab.slug))];
 }
 
 /** The fixture for a Resources path not in FIXTURES: the landing, built from
- *  the list, or a lab — its fixture copy, or for a lab the CMS added since, an
+ *  the lists (its board; in LIVE the document's sections replace it, `body:
+ *  "cms"`), or a lab — its fixture copy, or for a lab the CMS added since, an
  *  empty page its document fills. Undefined for any other path, and for a lab
  *  that does not build. */
 export async function resourcesFixture(path: string): Promise<PageResponse | undefined> {
-  if (path === RESOURCES_PATH) return resourcesLanding(grouped(await labIndex()));
+  if (path === RESOURCES_PATH) return resourcesLanding(await builtGroups());
   const slug = labSlugOf(path);
   if (!slug) return undefined;
   const listing = (await labIndex()).find((lab) => lab.slug === slug);
@@ -110,24 +138,30 @@ export function labConfig(path: string): PageMergeConfig | undefined {
   };
 }
 
-/** A lab's parts from the list: its Faculty row (none for Other Resources)
- *  ahead of the CMS's key info, and its band, the other labs of its group. */
-export async function withLabParts(path: string, response: PageResponse, staticSlots: StaticSlots): Promise<PageResponse> {
-  // markStatic: the landing's rows are the CMS's lab list; its words and group headings are resources.ts's.
-  if (path === RESOURCES_PATH) markStatic(staticSlots, "*", null);
-  if (path === RESOURCES_PATH) markStatic(staticSlots, ["title", "intro", "derived.siblingBand", ...response.page.sections.map((s) => `title:${s.id}`)], "static:resources.ts");
+/** A lab's parts from the lists: its band, the other labs of the first list
+ *  that names it, in CMS order, and that list's title, the band's heading
+ *  (`bandParent`); and its Faculty row (none for Other Resources) ahead of the
+ *  CMS's key info. A lab in no list gets no band, logged: no group is
+ *  invented. */
+export async function withLabParts(
+  path: string,
+  response: PageResponse,
+  staticSlots: StaticSlots,
+): Promise<{ response: PageResponse; bandParent?: string }> {
   const slug = labSlugOf(path);
-  if (!slug) return response;
-  const group = labGroupOf(slug);
-  const peers = grouped(await labIndex()).find((g) => g.group === group)?.labs ?? [];
-  const siblingBand = peers
+  if (!slug) return { response };
+  const group = (await builtGroups()).find((g) => g.labs.some((lab) => lab.slug === slug));
+  if (!group) logDetail(`[cms] ${path}: in no lab list of the ${RESOURCES_SLUG} document, so no band`);
+  const siblingBand = (group?.labs ?? [])
     .filter((lab) => lab.slug !== slug)
     .map((lab) => ({ id: labPageId(lab.slug), title: lab.title, href: labPath(lab.slug) }));
-  const keyInfo = group.faculty
-    ? [{ label: FACULTY_LABEL, value: group.faculty }, ...response.page.keyInfo]
-    : response.page.keyInfo;
-  // markStatic: the Faculty row is resources.ts's; the band is the CMS's lab list.
-  markStatic(staticSlots, group.faculty ? `keyInfo:${FACULTY_LABEL}` : [], "static:resources.ts#LAB_GROUPS");
+  const faculty = LAB_GROUPS.find((g) => g.slugs.includes(slug))?.faculty;
+  const keyInfo = faculty ? [{ label: FACULTY_LABEL, value: faculty }, ...response.page.keyInfo] : response.page.keyInfo;
+  // markStatic: the Faculty row is the fixture's LAB_GROUPS; the band is the CMS's lists.
+  markStatic(staticSlots, faculty ? `keyInfo:${FACULTY_LABEL}` : [], "static:fixtures/resources.ts#LAB_GROUPS");
   markStatic(staticSlots, "derived.siblingBand", null);
-  return { ...response, page: { ...response.page, keyInfo }, derived: { ...response.derived, siblingBand } };
+  return {
+    response: { ...response, page: { ...response.page, keyInfo }, derived: { ...response.derived, siblingBand } },
+    ...(group ? { bandParent: group.title } : {}),
+  };
 }

@@ -7236,6 +7236,12 @@ footer adds its own `tel:+917926629500`, the LIVE footer none (§80).
 
 ## 104. Resources and its 18 labs: CMS-first lab pages, nid.edu's groups, one route
 
+> **Since §193 (16 Dec 2026) the landing is CMS-owned and the groups are the CMS's**: the
+> `resources` document's lab lists replace `LAB_GROUPS` in LIVE (the landing, every lab's band and
+> its heading, the Sitemap's lab order), and `LAB_GROUPS` is the FIXTURE build's, in
+> `fixtures/resources.ts`. What follows on grouping describes the FIXTURE build, and LIVE before
+> then.
+
 `/programmes/resources` and `/programmes/resources/[slug]` (18 pages) are Programmes children on
 the secondary template. **Placement (decided 7 Oct 2026, the user):** under Programmes, in the
 Programmes menu after Centre for Teaching and Learning, with all 18 lab pages built here (not
@@ -9203,8 +9209,8 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
   `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §191;
   `/programmes/ctl` until §192).
-- `/programmes/resources`: title, intro, the five group headings. (`/about/news-events/archive`'s
-  title was here until §185: it is an interface label.)
+- (`/about/news-events/archive`'s title was here until §185: it is an interface label;
+  `/programmes/resources`' title, intro and five group headings until §193.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
@@ -13070,4 +13076,46 @@ two contacts (EMAIL `teachinglearning@nid.edu`, PHONE `+91 79 2662 9500`), no he
 - The comments that called CTL fixture-only or "the first page with no CMS document" (the route,
   the fixture, getPage, menu-band.ts, sibling-bands.ts) and the developer manual's R1j example are
   updated. With E-Resources (§191) and CTL gone from it, §127's fixture-only list is empty.
+
+## 193. Resources from the CMS: its lab lists are the groups, everywhere
+
+`/programmes/resources` had no document (§104): its title, standfirst and five group headings were
+static and marked (seven boxes), and nid.edu's grouping was `LAB_GROUPS` in `resources.ts`, read by
+the landing, every lab's band and heading, and the Sitemap. The CMS now publishes `resources` (RS3,
+read 16 Dec 2026, 16:10): title "Resources", a heroText (nid.edu's intro, the fixture's word for
+word), no hero, no contacts, no `facts`, `parent` null, and five STRUCTURED CURATED sections of
+`lab_and_facilities` items: Communication Design 3, Industrial Design 6, IT Integrated 2, "Textile,
+Apparel, Lifestyle & Accessory Design" 3, Other Resources 4. They are `LAB_GROUPS`' groups, labs and
+order exactly. Neither withheld seed (`photography-studio`, `wood-workshop`) is in a list. The Hindi
+document is the English one.
+
+- **The landing** (`PATH_BY_CMS_SLUG`, `PAGE_CONFIG`): `intro: "heroText"` and `body: "cms"`
+  (§191), which now also takes a STRUCTURED section: a `links` section of its items that route,
+  each under its CMS title (`cmsItemLinks`, page-adapter.ts). A lab item links by its slug
+  (`labPageId`), any other item by its route in `PATH_BY_CMS_SLUG`; an item with neither is dropped
+  and logged. Any number of lists, in CMS order under the CMS's titles: no title or id is named in
+  code. The route passes `twoUpLinks` (every links section two-up) for the six hard-coded ids it
+  had. The route gate applies as before: `labIndex()` registers the labs that build (the CMS list
+  less `WITHHELD_LABS`), and a row to any other lab is withheld.
+- **The groups everywhere else** come from the same document, read once per render through
+  `pageDocument` (`groups` in getResources.ts, a `renderMemo` over client.ts's cached fetch, so
+  every render records the document's tag and its webhook refreshes the landing, every lab and the
+  Sitemap together). A lab's band is the other labs of the first list that names it, in CMS order,
+  and its heading ("More in Industrial Design") that list's title, returned as getPage's
+  `bandParent`; the lab route's `siblingParent={labGroupOf(slug).title}` is gone. The Sitemap's lab
+  order (`labsInGroupOrder`) is the lists' order, each lab once.
+- **A lab in no list** still builds (the lab list decides that, not the document), gets **no
+  band**, and is logged: `[cms] <path>: in no lab list of the resources document, so no band`. No
+  group is invented, and Other Resources is no longer a catch-all. The Sitemap still names it,
+  after the listed labs, in the lab list's order: it has a page. An unpublished `resources` means
+  no lists: the landing is a 404 (§127) and every lab builds with no band.
+- **`LAB_GROUPS` moved to `fixtures/resources.ts`** with its `LabGroup` type, `FACULTY_LABEL`, and
+  the faculty names, and serves the FIXTURE build only (`groups` returns it when there is no CMS);
+  `DEFAULT_LAB_GROUP` and `labGroupOf` are gone. `resources.ts` keeps the routes, `WITHHELD_LABS`,
+  `LEGACY_LAB_IDS`, `REFUSED_LAB_HEROES`, and gains `RESOURCES_SLUG` and `LAB_CONTENT_TYPE`. The
+  labs' Faculty row still reads the fixture's list, by slug, in both builds: it is the next task.
+- **What LIVE no longer shows:** the fixture's SEO title (`removed in LIVE — SEO title`). The words,
+  lists and labs are the fixture's, in its order.
+- The band of Resources itself stays the Programmes menu section's rows (`MENU_BAND`, §187): the
+  page is not in the header menu (RS7).
 
