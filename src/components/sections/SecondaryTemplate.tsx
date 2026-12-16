@@ -38,8 +38,10 @@ export interface SecondaryLayout {
   clamp?: Record<string, Clamp>;
   /** Sections whose board draws a photograph: the flat placeholder until one lands. */
   imaged?: ReadonlySet<string>;
-  /** Links sections laid two-up across columns 2–3. */
-  twoUpLinks?: ReadonlySet<string>;
+  /** Links sections laid two-up across columns 2–3. `true`: every links
+   *  section on the page, for one whose sections the CMS names and orders,
+   *  so no id is known here (KMC's e-Resources, STAGE-0-NOTES §193). */
+  twoUpLinks?: ReadonlySet<string> | true;
   /** Links sections that are lists of documents: one row each across columns
    *  2–3, contacts in column 4 (§76). */
   documentLists?: ReadonlySet<string>;
@@ -250,7 +252,11 @@ export async function SecondaryTemplate({
                 imagePlaceholder={imaged?.has(section.id) ?? false}
                 pattern={false}
                 linksLayout={
-                  documentLists?.has(section.id) ? "documents" : twoUpLinks?.has(section.id) ? "two-up" : undefined
+                  documentLists?.has(section.id)
+                    ? "documents"
+                    : twoUpLinks === true || twoUpLinks?.has(section.id)
+                      ? "two-up"
+                      : undefined
                 }
                 groups={response.groupedItems?.[section.id]}
                 filledLinks={section.id === filledLinks}

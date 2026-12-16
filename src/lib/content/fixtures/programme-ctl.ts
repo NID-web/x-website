@@ -1,10 +1,11 @@
 // /programmes/ctl — Centre for Teaching and Learning, a Programmes child
 // (STAGE-0-NOTES §103). No board: the secondary template by its own rules.
 //
-// nid.edu, not in the CMS (backend ask: document centre-for-teaching-and-learning,
-// CTL1). The first page with no CMS document: no PAGE_CONFIG, so FIXTURE and LIVE
-// render this file alike. The words are nid.edu's as served on 23 Oct 2026,
-// verbatim, in its four paragraphs (its <p> elements decide the breaks, not the
+// The FIXTURE build's page. CMS-owned since §194: in LIVE the page is the
+// document `centre-for-teaching-and-learning` (heroText the standfirst, "About"
+// three TEXT blocks, the two contacts), and nothing here stands in; its words
+// are this file's, block for block. The words are nid.edu's as served on 23 Oct
+// 2026, verbatim, in its four paragraphs (its <p> elements decide the breaks, not the
 // content pack): ¶1 the standfirst, ¶2–¶4 About. Its sidebar's NID Press book
 // excerpt is not CTL's and is left out.
 // TODO(review): editor — the source's spellings, kept as written: "Bangalore"

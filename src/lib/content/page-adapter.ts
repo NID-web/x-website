@@ -23,7 +23,8 @@ import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import type { CmsFileLink } from "@/lib/content/documents";
 import { contactCta } from "@/lib/content/links";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
-import { PAGE_ID, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { PAGE_ID, labPageId, pageIdOf, pathOf, pathOfCmsSlug } from "@/lib/content/pages";
+import { LAB_CONTENT_TYPE } from "@/lib/content/resources";
 import { externalOfCmsSlug } from "@/lib/external-sites";
 import { markStatic, type StaticSlots } from "@/lib/static-markers";
 
@@ -175,6 +176,28 @@ function linkBlockLinks(blocks: SectionBlock[]): { links: Link[]; unusable: numb
   return { links, unusable };
 }
 
+/** A STRUCTURED section's items as links, in CMS order under their CMS titles
+ *  (`body: "cms"`): a lab by its slug (labPageId, §104), a microsite by its
+ *  address (externalOfCmsSlug, as detailLinks), any other item by its route in
+ *  PATH_BY_CMS_SLUG. An item with none is dropped, one note each; the route
+ *  gate then withholds a link to a page that does not build. */
+function cmsItemLinks(as: ApiSection, name: string, notes: string[]): Link[] {
+  const links: Link[] = [];
+  for (const item of as.items ?? []) {
+    const label = item.title?.trim();
+    const url = externalOfCmsSlug(item.slug);
+    if (label && url) {
+      links.push({ id: `link-cms-item-${item.id}`, label, targetType: "external", url });
+      continue;
+    }
+    const path = pathOfCmsSlug(item.slug);
+    const page = item.contentType.key === LAB_CONTENT_TYPE ? labPageId(item.slug) : path ? pageIdOf(path) : undefined;
+    if (label && page) links.push({ id: `link-cms-item-${item.id}`, label, targetType: "page", page });
+    else notes.push(`${name}: dropped item ${item.slug} (${label ? "no route" : "no title"})`);
+  }
+  return links;
+}
+
 export interface PageMergeConfig {
   /** The document at /public/content/{slug}. */
   slug: string;
@@ -218,7 +241,7 @@ export interface PageMergeConfig {
    *  never moves into a label. `nameRow`: only the name goes to key info, one
    *  row per person (label the CMS's, value the name), and every contact stays
    *  the page's; both lists are the CMS's whole, empty included — the labs,
-   *  whose rail has a Faculty row the CMS does not send (§104). Off by default:
+   *  whose Faculty row is a `facts` row, ahead of the names (§196). Off by default:
    *  `personName` is dropped (§81). */
   namedContacts?: "keyInfo" | "nameRow";
   /** A template's typed `detail` record ("Campus Detail"), turned into
@@ -257,6 +280,17 @@ export interface PageMergeConfig {
    *  rule takes its blocks after the standfirst, opens the page with them
    *  (§132). Opt-in, as appendSections. */
   appendText?: true;
+  /** `cms`: the page body is the document's sections, every one, in CMS order
+   *  under its own title, and nothing of the fixture's board, which is the
+   *  FIXTURE build's only. A SPECIFIC section of LINK blocks alone is a
+   *  `links` section, its blocks the rows; any other SPECIFIC section a `text`
+   *  section (TEXT the body, LINK blocks its links); a STRUCTURED section a
+   *  `links` section of its items that route (cmsItemLinks). Ids
+   *  `section-cms-<api section id>`. For a page whose editors add, rename and
+   *  remove sections, so no rule may name one (KMC's e-Resources, Resources,
+   *  STAGE-0-NOTES §193, §195). `sections` stays empty, and appendSections and
+   *  appendText have nothing left to place. */
+  body?: "cms";
 }
 
 export interface AppendRule extends SectionMergeRule {
@@ -955,7 +989,10 @@ export function toPageResponse(
 
   // A section a detail list feeds is logged by the detail block below, once.
   const detailTargets = detailSections(config.detail);
-  const sections: Section[] = fixture.page.sections.map((fs): Section => {
+  // `body: "cms"`: the board's sections are the FIXTURE build's; the document's
+  // own are placed below.
+  const board = config.body === "cms" ? [] : fixture.page.sections;
+  const sections: Section[] = board.map((fs): Section => {
     const name = sectionName(fs.id);
     const rule = config.sections[fs.id];
     if (!rule && detailTargets.has(fs.id) && detail) return fs;
@@ -1147,6 +1184,47 @@ export function toPageResponse(
         ...waiting,
       ];
     }
+  }
+
+  if (config.body === "cms") {
+    // Every section in CMS order, shaped by what it holds, never by its title:
+    // the editors rename them. A section the standfirst consumed contributes
+    // only the blocks after the one it took.
+    const made: Section[] = [];
+    for (const as of [...api.sections].sort((a, b) => a.orderIndex - b.orderIndex)) {
+      const isIntro = as === introPick?.section;
+      if (consumed.has(as) && !isIntro) continue;
+      if (isIntro && !(as.blocks ?? []).some((b) => b !== introPick!.block)) continue;
+      const title = cmsTitle(as);
+      const name = `cms:"${title || as.id}"`;
+      if (!title) {
+        // A section title is column 1 of the section's first row; none to show.
+        log.static.push(`${name}(api section has no title)`);
+        continue;
+      }
+      const id = `section-cms-${as.id}`;
+      const blank: Section = { id, page: fixture.page.id, order: 0, type: "text", title: "", items: [], links: [], contacts: [] };
+      if (as.type === "STRUCTURED") {
+        consumed.add(as);
+        const items = cmsItemLinks(as, name, log.notes);
+        if (!items.length) {
+          log.static.push(`${name}(no item with a route)`);
+          continue;
+        }
+        fedBy.set(as, id);
+        log.api.push(`${name}(${items.length} item${items.length === 1 ? "" : "s"})`);
+        made.push({ ...blank, type: "links", title, items });
+        continue;
+      }
+      if (as.type !== "SPECIFIC") continue;
+      const blocks = (as.blocks ?? []).filter((b) => b !== introPick?.block);
+      const linksOnly = blocks.length > 0 && blocks.every((b) => (b.blockType as string) === "LINK");
+      const rule: TextMergeRule = isIntro ? { textTitle: title, linkBlocks: true, afterIntro: true } : { textTitle: title, linkBlocks: true };
+      const fs: Section = linksOnly && !isIntro ? { ...blank, type: "links" } : blank;
+      const section = textBody(fs, rule, name, as);
+      if (section !== fs) made.push(section);
+    }
+    page.sections = made;
   }
 
   if (contactsTo === "sections") {

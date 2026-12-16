@@ -279,6 +279,32 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     contactsTo: "keyInfo",
     sections: { "section-fdp-about": { textTitle: "About", afterIntro: true } },
   },
+  // Centre for Teaching and Learning (§103, §194), CTL1's shape: heroText the
+  // standfirst (nid.edu's first paragraph, as the fixture's), "About" whole,
+  // its three paragraphs, clamped by the route; any other titled section in CMS
+  // order (appendText). The two contacts are the page's, in About's column 4.
+  // No hero, facts or `parent`: the back link is the route's fallback,
+  // Programmes. Not in the header menu yet, so the band is the Programmes menu
+  // section's rows (MENU_BAND, getPage.ts, §187), not `siblingBandFrom`.
+  "/programmes/ctl": {
+    slug: "centre-for-teaching-and-learning",
+    intro: "heroText",
+    appendText: true,
+    sections: { "section-ctl-about": { textTitle: "About" } },
+  },
+  // Resources (§195): heroText the standfirst, then the document's lab lists,
+  // every one, in CMS order under its own title (`body: "cms"`): the editors
+  // add, rename and reorder them, so no rule names one. Each is a links section
+  // of its labs, the route gate keeping the ones that build (labIndex). The
+  // same lists are every lab's band and the Sitemap's lab order
+  // (getResources.ts). Not in the header menu yet, so the band is the
+  // Programmes menu section's rows (MENU_BAND, §187).
+  "/programmes/resources": {
+    slug: "resources",
+    intro: "heroText",
+    body: "cms",
+    sections: {},
+  },
   // "About" is the standfirst. The board's Collaboration Models is the CMS's
   // "How We Collaborate" by meaning (the forms engagement takes); the other
   // titled sections render in CMS order (appendText, §130). The STRUCTURED
@@ -711,6 +737,20 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       "section-kmc-e-resources": { textTitle: "E-Resources", linkBlocks: true },
       "section-kmc-guidelines": { textTitle: "Guidelines" },
     },
+  },
+  // KMC's e-Resources (§193). The KMC staff add and rename its sections, so no
+  // rule names one: every section shows in CMS order under its own title, LINK
+  // blocks alone as a links section, anything else as text (`body: "cms"`).
+  // No standfirst: the default would take the copyright section's first
+  // paragraph. No heroText, hero or contacts are sent; the back link is the
+  // document's `parent`, KMC.
+  // The slug is temporary and cannot be edited in the CMS: a replacement
+  // record means changing it here and in pages.ts's PATH_BY_CMS_SLUG.
+  "/kmc/e-resources": {
+    slug: "yet-to-confirm-kmc-e-resources",
+    intro: "static",
+    body: "cms",
+    sections: {},
   },
 };
 

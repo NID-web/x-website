@@ -1,14 +1,76 @@
-// /programmes/resources and its labs (STAGE-0-NOTES §104). The labs are the
-// CMS's `lab_and_facilities` documents; this file is their fixture, a copy of
-// each document as sent (23 Oct 2026: the same words as nid.edu's lab pages),
-// so FIXTURE and LIVE render the same 18 pages. The landing has no CMS document:
-// its standfirst is nid.edu's, held here (RS3).
+// /programmes/resources and its labs (STAGE-0-NOTES §104), the FIXTURE build's.
+// The labs are the CMS's `lab_and_facilities` documents; this file is their
+// fixture, a copy of each document as sent (23 Oct 2026: the same words as
+// nid.edu's lab pages). The landing is the CMS's `resources` document since
+// §195: its standfirst and its lab lists. LAB_GROUPS below is nid.edu's
+// grouping, which those lists copy, for the FIXTURE build only: nothing in a
+// LIVE build reads it (getResources.ts).
 import type { LabelValue, PageResponse, Section } from "@/lib/content-model";
 import { joinBlocks, richParagraphs } from "@/lib/content/format";
 import { PAGE_ID, labPageId } from "@/lib/content/pages";
 import { programmeDerived } from "@/lib/content/fixtures/programme-parts";
-import { RESOURCES_PATH, labPath, type LabGroup } from "@/lib/content/resources";
+import { RESOURCES_PATH, labPath } from "@/lib/content/resources";
 import { mediaAsset } from "@/lib/media";
+
+/** The key-info row a lab in a design faculty carries in the FIXTURE build:
+ *  "Faculty" and the faculty's name. Other Resources is not a faculty. */
+export const FACULTY_LABEL = "Faculty";
+
+export interface LabGroup {
+  id: string;
+  title: string;
+  /** The Faculty key-info row's value; none for Other Resources. */
+  faculty?: string;
+  /** The group's labs by CMS slug, in nid.edu's order. */
+  slugs: readonly string[];
+}
+
+/** nid.edu's Resources page: five groups, by design faculty, in its order
+ *  (academics/resource.html, 23 Oct 2026). The `resources` document's five lab
+ *  lists are the same groups in the same order (16 Dec 2026). */
+export const LAB_GROUPS: readonly LabGroup[] = [
+  {
+    id: "communication",
+    title: "Communication Design",
+    faculty: "Communication Design",
+    slugs: ["animation-film-design-lab", "exhibition-design-studio-and-lab", "film-and-video-communication-fvc-labs"],
+  },
+  {
+    id: "industrial",
+    title: "Industrial Design",
+    faculty: "Industrial Design",
+    slugs: [
+      "design-vision-centre",
+      "ceramic-and-glass-design-labs",
+      "user-centered-design-lab",
+      "toy-and-game-design-studio",
+      "clay-studio-cintiq-lab-studio",
+      "skill-development-lab-nid-bangalore",
+    ],
+  },
+  {
+    id: "it-integrated",
+    title: "IT Integrated",
+    faculty: "IT Integrated",
+    slugs: ["physical-computing-lab", "av-lab-nid-bengaluru"],
+  },
+  {
+    id: "textile",
+    title: "Textile, Apparel, Lifestyle & Accessory Design",
+    faculty: "Textile, Apparel, Lifestyle & Accessory Design",
+    slugs: ["apparel-design-workshop", "textile-design-weaving-labs", "lifestyle-accessory-design-workshop-studio"],
+  },
+  {
+    id: "other",
+    title: "Other Resources",
+    slugs: [
+      "information-technology-it-centre",
+      "skill-development-lab-ahmedabad",
+      "photography-lab-ahmedabad",
+      "dyeing-and-printing-studio-and-lab",
+    ],
+  },
+];
 
 /** A lab as the CMS document holds it. `blocks` are its About section's TEXT
  *  blocks, verbatim (HTML); `people` the key-info rows `namedContacts:
@@ -78,15 +140,15 @@ export function labPage(lab: LabSource): PageResponse {
 
 /** The landing: nid.edu's intro, then one links section per group, in its
  *  order, each lab a row to its page labelled with its title. */
-export function resourcesLanding(groups: ReadonlyArray<{ group: LabGroup; labs: ReadonlyArray<{ slug: string; title: string }> }>): PageResponse {
+export function resourcesLanding(groups: ReadonlyArray<{ id: string; title: string; labs: ReadonlyArray<{ slug: string; title: string }> }>): PageResponse {
   const sections: Section[] = groups
     .filter(({ labs }) => labs.length > 0)
-    .map(({ group, labs }, i) => ({
-      id: `section-resources-${group.id}`,
+    .map(({ id, title, labs }, i) => ({
+      id: `section-resources-${id}`,
       page: PAGE_ID.programmesResources,
       order: i + 1,
       type: "links",
-      title: group.title,
+      title,
       items: labs.map((lab) => ({
         id: `link-lab-${lab.slug}`,
         label: lab.title,
@@ -106,14 +168,13 @@ export function resourcesLanding(groups: ReadonlyArray<{ group: LabGroup; labs: 
       utility: "back",
       keyInfo: [],
       hero: [],
-      // TODO(review): nid.edu, not in the CMS (backend ask RS3: a `resources`
-      // document). nid.edu's intro, verbatim, its names as it writes them.
+      // nid.edu's intro, verbatim, its names as it writes them: the
+      // `resources` document's heroText is the same words (§195).
       intro:
         "Academic resources such as Animation Film Design Lab, Exhibition Design Studio and Lab, Film and Video Communication Design Labs, Design Vision Centre, Ceramic Glass Design Labs, Toy and Game Design Studio, Clay Studio, Cintiq Lab & Studio, Skill Development Lab, Physical Computing Lab, AV-Lab, Apparel Design Workshop, Textile Design Weaving Labs, Lifestyle Accessory Design Workshop and Studio, IT Centre, Photography Lab and Dyeing and Printing Studio and Lab in all three NID campuses facilitate students towards achieving academic potential.",
       sections,
       contacts: [],
       seoTitle: "Resources | National Institute of Design",
-      // No document, so no publish date.
       publishedAt: null,
     },
     derived: programmeDerived(PAGE_ID.programmesResources, "Resources"),

@@ -1,8 +1,10 @@
 // /kmc/e-resources — E-Resources, KMC's one child page (STAGE-0-NOTES §125). No
 // board: the secondary template by its own rules.
 //
-// Fixture-only, as /kmc: no CMS document yet, and the KMC department will edit
-// these links in the CMS later. The words and links are nid.edu's
+// The FIXTURE build's page. CMS-owned since §193: in LIVE the page is the
+// document `yet-to-confirm-kmc-e-resources`, whole and in its order (its title
+// "e-Resources", and a Guides section of two CMS PDFs this file holds back),
+// and nothing here stands in. The words and links are nid.edu's
 // /academics/kmc/e-resources (read 5 Dec 2026) in its order, labels as written,
 // a stray "(No. of Titles: 120" included: nid.edu closes that bracket outside
 // its link. One link is left out (see E-Journals), and the free resources take

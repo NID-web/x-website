@@ -110,8 +110,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/programmes/mdes": PROGRAMME_MDES,
   "/programmes/phd": PROGRAMME_PHD,
   "/programmes/fdp": PROGRAMME_FDP,
-  // No PAGE_CONFIG entry: the CMS has no document yet (§103, CTL1). The page is
-  // this fixture in both modes, with no request.
+  // CMS-owned since §194 (centre-for-teaching-and-learning).
   "/programmes/ctl": PROGRAMME_CTL,
   "/programmes/industry-online": PROGRAMME_INDUSTRY_ONLINE,
   "/programmes/international": PROGRAMME_INTERNATIONAL,
@@ -143,7 +142,7 @@ const FIXTURES: Record<string, PageResponse> = {
   "/regulatory/nid-act": REGULATORY_NID_ACT,
   "/regulatory/annual-reports": REGULATORY_ANNUAL_REPORTS,
   "/regulatory/rti": REGULATORY_RTI,
-  // CMS-owned since §130; E-Resources is still fixture-only, as CTL (§125).
+  // Both CMS-owned: /kmc since §130, e-Resources since §193.
   "/kmc": KMC_PAGE,
   "/kmc/e-resources": KMC_E_RESOURCES,
   ...Object.fromEntries(
@@ -259,7 +258,8 @@ export type PageData = PageResponse & {
   bandParent?: string;
 };
 
-// Pages with no document whose band is a header-menu section's rows (§187).
+// Pages not in the header menu themselves, whose band is a menu section's rows
+// (§187): their own document cannot place them in the menu.
 const MENU_BAND: Record<string, string> = {
   "/programmes/ctl": "programmes",
   [RESOURCES_PATH]: "programmes",
@@ -369,7 +369,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const records = new Map(slugs.map((slug, i) => [slug, fetched[i] ?? null]));
   const merged = api && config ? toPageResponse(api, fixture, config, records) : null;
   const staticSlots: StaticSlots = merged?.staticSlots ?? {};
-  // markStatic: a page with no document is its fixture, whole (CTL, §103).
+  // markStatic: a page with no document is its fixture, whole (§103).
   if (!merged) markStatic(staticSlots, "*", "fixture");
   const built = merged?.response ?? fixture;
   // The listing's Archive row names the archive's own years (getArchive.ts);
@@ -383,7 +383,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
           ? await withAcademicCalendar(built, staticSlots, merged.sources)
           : built;
   const served = await withServedFiles(path, await withProgrammeParts(path, withRecords, api, staticSlots));
-  const parts = await withLabParts(path, served, staticSlots);
+  // A lab's band and its heading, from the `resources` document's lists (§195).
+  const lab = await withLabParts(path, served, staticSlots);
+  const parts = lab.response;
   // The Sitemap's sections, generated from the site's navigation; a landing's
   // rail as it renders, read through this function (§106).
   const assembled =
@@ -395,7 +397,7 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
   const band = await cmsBand(path);
   const withBand = band ? { ...assembled, derived: { ...assembled.derived, siblingBand: band.items } } : assembled;
   if (band) {
-    // FROM_CMS: a page with no document is marked whole ("*"); its band is not.
+    // FROM_CMS: a page with no document would be marked whole ("*"); its band is not.
     markStatic(staticSlots, "derived.siblingBand", merged ? null : FROM_CMS);
     if (merged) {
       merged.sources.api.push(band.note);
@@ -466,7 +468,9 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     ...hasTranslationOf(api),
     ...(portrait && "asset" in portrait ? { portrait: portrait.asset } : {}),
     ...(parent ? { parent } : {}),
-    ...(band?.parent || merged?.bandParent ? { bandParent: band?.parent || merged?.bandParent } : {}),
+    ...(band?.parent || lab.bandParent || merged?.bandParent
+      ? { bandParent: band?.parent || lab.bandParent || merged?.bandParent }
+      : {}),
     staticSlots: staticSlotsOf(path, staticSlots, { ...response, railLinks: applyUrl ? [applyUrl] : [], parent }),
   };
 });

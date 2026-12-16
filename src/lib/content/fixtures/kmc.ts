@@ -1,9 +1,9 @@
 // /kmc — Knowledge Management Centre, sitemap.json §07's primary landing
 // (STAGE-0-NOTES §125). No board: the primary template by its own rules.
 //
-// Fixture-only, as CTL (§103): no CMS document yet, so no PAGE_CONFIG, and
-// FIXTURE and LIVE render this file alike. The KMC department will edit these
-// links in the CMS later. The words are nid.edu's /academics/kmc (read 5 Dec
+// The FIXTURE build's page: CMS-owned since §130, so in LIVE the page is the
+// document `knowledge-management-centre` and nothing here stands in. The
+// words are nid.edu's /academics/kmc (read 5 Dec
 // 2026) as written, NID's own grammar included, with the paragraph breaks of its
 // markup. Two deliberate changes: "kmc[at]nid[dot]edu" and its two siblings are
 // real addresses, and the relative hrefs are absolute.

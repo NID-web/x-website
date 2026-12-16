@@ -7089,6 +7089,10 @@ Known limitations: no notices until TN3 (the launch blocker); rows are not group
 
 ## 103. Centre for Teaching and Learning: the first fixture-only page, and how it becomes CMS-first
 
+> **CMS-owned since §194 (16 Dec 2026).** CTL1 landed in the heroText shape below: `intro:
+> "heroText"`, "About" whole, plus `appendText`. The fixture is the FIXTURE build's. CTL2 (the menu
+> item) is still open, so the band stays the Programmes menu section's (§187).
+
 `/programmes/ctl` is a Programmes child on the secondary template with **no CMS document**. It is
 the first page served by a `FIXTURES` entry with no `PAGE_CONFIG`: getPage makes no request, the
 page is its fixture in both modes, and no `[cms]` line is printed. Re-probed 23 Oct 2026: no
@@ -7231,6 +7235,12 @@ footer adds its own `tel:+917926629500`, the LIVE footer none (§80).
 - **CTL3** (editor) The source's spellings above, and "Bangalore", once the document exists.
 
 ## 104. Resources and its 18 labs: CMS-first lab pages, nid.edu's groups, one route
+
+> **Since §195 (16 Dec 2026) the landing is CMS-owned and the groups are the CMS's**: the
+> `resources` document's lab lists replace `LAB_GROUPS` in LIVE (the landing, every lab's band and
+> its heading, the Sitemap's lab order), and `LAB_GROUPS` is the FIXTURE build's, in
+> `fixtures/resources.ts`. Since §196 a lab's Faculty row is its document's `facts` in LIVE. What
+> follows on grouping and the Faculty row describes the FIXTURE build, and LIVE before then.
 
 `/programmes/resources` and `/programmes/resources/[slug]` (18 pages) are Programmes children on
 the secondary template. **Placement (decided 7 Oct 2026, the user):** under Programmes, in the
@@ -8885,7 +8895,7 @@ nid.edu's own fragments `#kmc_database` and `#e_resources` do not match the new 
 ### The pages
 
 Both are fixture-only, as CTL (§103): a `FIXTURES` entry and no `PAGE_CONFIG`. (`/kmc` is CMS-owned
-since §130; `/kmc/e-resources` still fixture-only.) FIXTURE and LIVE
+since §130, `/kmc/e-resources` since §193; their fixtures are the FIXTURE build's.) FIXTURE and LIVE
 render the same file, and `markStatic(staticSlots, "*", "fixture")` marks them whole. The words are
 nid.edu's `/academics/kmc.html` and `/academics/kmc/e-resources.html` as read on 5 Dec 2026, NID's
 grammar included. Paragraph breaks come from nid.edu's markup, and bodies are built through
@@ -9150,7 +9160,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings); the archive title (an interface label since §185) | static modules | **B** |
 | 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
-| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
+| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** (the document's `facts` since §137; lab Faculty since §196) |
 | Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
 | A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
@@ -9195,19 +9205,20 @@ render its `<h1>`.
 
 Each is static in LIVE and marked, a backend ask, not an exception:
 
-- Fixture-only pages: `/programmes/ctl`, `/kmc/e-resources` (`/kmc` was here
+- Fixture-only pages: none (`/kmc` was here
   until §130; `/programmes/industry-online`, `/consulting/outreach`, `/people/pride-of-nid` and
-  `/people/visitor` until §158; `/consulting/ndbi` until §184).
-- `/programmes/resources`: title, intro, the five group headings. (`/about/news-events/archive`'s
-  title was here until §185: it is an interface label.)
+  `/people/visitor` until §158; `/consulting/ndbi` until §184; `/kmc/e-resources` until §193;
+  `/programmes/ctl` until §194).
+- (`/about/news-events/archive`'s title was here until §185: it is an interface label;
+  `/programmes/resources`' title, intro and five group headings until §195.)
 - Home: the 4 tiles with no CMS source that fits (study, faculty and young-designers have none;
   national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
   shifting-paradigms until §141), and the statement until the CMS sends one of 60 characters or
   fewer, counted across all its blocks (§181).
-- Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
+- Key-info fact rows: none. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
-  §137: a CMS-owned page's fact rows are its document's `facts`.)
+  §137: a CMS-owned page's fact rows are its document's `facts`. The 14 labs' Faculty until §196.)
 - Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
 - Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
   §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
@@ -13093,3 +13104,135 @@ renumber its STAGE-0-NOTES sections from §193.
   The header menu, the footer, `/study`, `/study/admission` and the Sitemap each carry one new-tab
   link to it; the three old addresses answer 307 to it; no built HTML links `/study/young-designers`.
   `verify:a11y` not run: no heading or layout changed.
+
+## 193. KMC's e-Resources from the CMS
+
+`/kmc/e-resources` was fixture-only (§125): eight boxes static and marked, on §127's "Waiting for a
+CMS source". The CMS now publishes it as a `static` document under a **temporary slug**,
+`yet-to-confirm-kmc-e-resources` (read 16 Dec 2026, 16:10): title "e-Resources", no heroText, no
+hero, no contacts, no `facts`, `parent` Knowledge Management Centre, and eight SPECIFIC sections:
+E - Databases 9 LINK blocks, E - Books (Access Available) 12, E-Journals (Individual Subscribed
+Title) 56, Free E-Books 5, Free E-Journals 5, Free Thesis 1, "Copyright and Licensing
+Restrictions" 3 TEXT blocks, and Guides, 2 LINK blocks to PDFs in CMS media. The Hindi document is
+the English one (`hasTranslation` false).
+
+- **`PATH_BY_CMS_SLUG`** maps the slug to `/kmc/e-resources` and a **`PAGE_CONFIG`** entry makes the
+  page CMS-owned. Slugs cannot be edited in the CMS, so when NID publishes the record under a final
+  slug both places change; the comment on each says so, as NDBI's (§184).
+- **No rule names a section.** The KMC staff will add and rename sections in the CMS, so the page
+  is shaped by what each section holds, not by its title: **`body: "cms"`**, new on
+  `PageMergeConfig` (page-adapter.ts). The page body is the document's sections, every one, in CMS
+  order under its own title, and nothing of the fixture's board, which is the FIXTURE build's only.
+  A SPECIFIC section of LINK blocks alone is a `links` section, its blocks the rows (the documents
+  rule's `linkBlocks`, §76); any other SPECIFIC section is a `text` section, TEXT the body and LINK
+  blocks its links (appendText's rule, §130). Ids are `section-cms-<api section id>`; a section with
+  no title is logged and left out (its title is column 1 of its first row). Nothing of the board
+  being drawn, `cms-only.ts` has nothing to remove, so REMOVED does not count the fixture's
+  sections the document replaced.
+- **Every links section is two-up.** The route's six hard-coded ids are gone: `twoUpLinks` now also
+  takes `true`, every links section on the page (SecondaryTemplate). The copyright text shows
+  whole: no clamp is named.
+- **No standfirst** (`intro: "static"`). The default, the first TEXT block of the first SPECIFIC
+  section, would be the copyright section's first paragraph.
+- **The back link** is the document's `parent`, KMC (§186): no dot. **The header menu** (LIVE, the
+  CMS's) now lists e-Resources under Knowledge Management Centre, after Services: its item had been
+  dropped for want of a route for its slug. Design Classics Collection, KMC Database and Services
+  are still `yet-to-confirm-*` slugs with no route here, and stay dropped (§129).
+- **What changes against the fixture**, all the CMS's: the title "e-Resources" (was "E-Resources");
+  the Guides section, whose two files serve from CMS media (the fixture holds nid.edu's two dead
+  PDFs back, `KMC_E_RESOURCES_AWAITING_FILES`, §125); the fixture's SEO title and description are
+  not shown (`removed in LIVE — SEO title · SEO description`: none sent, so the metadata falls back
+  to the CMS title).
+- The fixture's header no longer says fixture-only, nor does `/kmc`'s (CMS-owned since §130).
+
+## 194. Centre for Teaching and Learning from the CMS
+
+`/programmes/ctl` was the first fixture-only page (§103): three boxes static and marked (title,
+standfirst, About). The CMS now publishes `centre-for-teaching-and-learning` (CTL1, read 16 Dec
+2026, 16:10): title "Centre for Teaching and Learning", a heroText (nid.edu's first paragraph,
+the fixture's standfirst word for word), one SPECIFIC "About" of three TEXT blocks (¶2–¶4), the
+two contacts (EMAIL `teachinglearning@nid.edu`, PHONE `+91 79 2662 9500`), no hero, no `facts`,
+`parent` null. The Hindi document is the English one.
+
+- **`PATH_BY_CMS_SLUG`** maps the slug, and the **`PAGE_CONFIG`** entry is §103's heroText shape
+  plus `appendText`: `intro: "heroText"`, `sections: { "section-ctl-about": { textTitle: "About" } }`.
+  About is whole, clamped at eight lines by the route as before; a titled section the editors add
+  shows after it in CMS order. The contacts are the page's, in About's column 4, as before.
+- **The band** stays the Programmes menu section's rows (`MENU_BAND`, `menuBand("programmes")`,
+  §187): CTL is not in the header menu yet (CTL2), so its own document cannot place it. **The back
+  link** is the route's fallback, Programmes, until the document sends a `parent`.
+- **What LIVE no longer shows:** the fixture's SEO title (`removed in LIVE — SEO title`; the
+  metadata falls back to the CMS title and standfirst). The words are the fixture's, block for
+  block, so the fixture keeps its shape: FIXTURE and LIVE stay alike (§103).
+- The comments that called CTL fixture-only or "the first page with no CMS document" (the route,
+  the fixture, getPage, menu-band.ts, sibling-bands.ts) and the developer manual's R1j example are
+  updated. With E-Resources (§193) and CTL gone from it, §127's fixture-only list is empty.
+
+## 195. Resources from the CMS: its lab lists are the groups, everywhere
+
+`/programmes/resources` had no document (§104): its title, standfirst and five group headings were
+static and marked (seven boxes), and nid.edu's grouping was `LAB_GROUPS` in `resources.ts`, read by
+the landing, every lab's band and heading, and the Sitemap. The CMS now publishes `resources` (RS3,
+read 16 Dec 2026, 16:10): title "Resources", a heroText (nid.edu's intro, the fixture's word for
+word), no hero, no contacts, no `facts`, `parent` null, and five STRUCTURED CURATED sections of
+`lab_and_facilities` items: Communication Design 3, Industrial Design 6, IT Integrated 2, "Textile,
+Apparel, Lifestyle & Accessory Design" 3, Other Resources 4. They are `LAB_GROUPS`' groups, labs and
+order exactly. Neither withheld seed (`photography-studio`, `wood-workshop`) is in a list. The Hindi
+document is the English one.
+
+- **The landing** (`PATH_BY_CMS_SLUG`, `PAGE_CONFIG`): `intro: "heroText"` and `body: "cms"`
+  (§193), which now also takes a STRUCTURED section: a `links` section of its items that route,
+  each under its CMS title (`cmsItemLinks`, page-adapter.ts). A lab item links by its slug
+  (`labPageId`), any other item by its route in `PATH_BY_CMS_SLUG`; an item with neither is dropped
+  and logged. Any number of lists, in CMS order under the CMS's titles: no title or id is named in
+  code. The route passes `twoUpLinks` (every links section two-up) for the six hard-coded ids it
+  had. The route gate applies as before: `labIndex()` registers the labs that build (the CMS list
+  less `WITHHELD_LABS`), and a row to any other lab is withheld.
+- **The groups everywhere else** come from the same document, read once per render through
+  `pageDocument` (`groups` in getResources.ts, a `renderMemo` over client.ts's cached fetch, so
+  every render records the document's tag and its webhook refreshes the landing, every lab and the
+  Sitemap together). A lab's band is the other labs of the first list that names it, in CMS order,
+  and its heading ("More in Industrial Design") that list's title, returned as getPage's
+  `bandParent`; the lab route's `siblingParent={labGroupOf(slug).title}` is gone. The Sitemap's lab
+  order (`labsInGroupOrder`) is the lists' order, each lab once.
+- **A lab in no list** still builds (the lab list decides that, not the document), gets **no
+  band**, and is logged: `[cms] <path>: in no lab list of the resources document, so no band`. No
+  group is invented, and Other Resources is no longer a catch-all. The Sitemap still names it,
+  after the listed labs, in the lab list's order: it has a page. An unpublished `resources` means
+  no lists: the landing is a 404 (§127) and every lab builds with no band.
+- **`LAB_GROUPS` moved to `fixtures/resources.ts`** with its `LabGroup` type, `FACULTY_LABEL`, and
+  the faculty names, and serves the FIXTURE build only (`groups` returns it when there is no CMS);
+  `DEFAULT_LAB_GROUP` and `labGroupOf` are gone. `resources.ts` keeps the routes, `WITHHELD_LABS`,
+  `LEGACY_LAB_IDS`, `REFUSED_LAB_HEROES`, and gains `RESOURCES_SLUG` and `LAB_CONTENT_TYPE`. The
+  labs' Faculty row still reads the fixture's list, by slug, in both builds: it is the next task.
+- **What LIVE no longer shows:** the fixture's SEO title (`removed in LIVE — SEO title`). The words,
+  lists and labs are the fixture's, in its order.
+- The band of Resources itself stays the Programmes menu section's rows (`MENU_BAND`, §187): the
+  page is not in the header menu (RS7).
+
+## 196. The labs' Faculty row is the document's `facts` in LIVE
+
+Fourteen labs (every one in a design faculty's group; Other Resources has none) showed a key-info
+row "Faculty" with the faculty's name, added by `withLabParts` from `LAB_GROUPS` and marked static
+(`keyInfo:Faculty`, 14 boxes on §127's list). It was the last fact row with no CMS source: a
+CMS-owned page's fact rows have been its document's `facts` since §137, and the lab documents
+always went through that rule (`namedContacts: "nameRow"`: key info is `[...facts, ...names]`).
+
+- **LIVE adds no Faculty row.** A lab's key info is its document's `facts`, in CMS order, then its
+  named contacts' names (§104). An editor adds "Faculty" as a fact on each lab; until then a LIVE
+  lab shows **no Faculty row**, and nothing stands in for it: no fallback to the fixture's list,
+  the group's title, or anything else (§127). `facts` is `[]` on all 18 labs today (16 Dec 2026),
+  so every LIVE lab loses the row until the CMS sends it.
+- **FIXTURE keeps the row**, from the fixture's `LAB_GROUPS` (`cmsMode() === "fixture"`), marked
+  whole with the page as before. That is the last read of `LAB_GROUPS`, and it is the FIXTURE
+  build's: a LIVE build reads none.
+- **Checked with a stubbed response** (16 Dec 2026): a scratch proxy in front of the CMS gave
+  `design-vision-centre` the fact `{ label: "Faculty", value: "Industrial Design (stub)" }`, and a
+  `next dev` against it rendered "Faculty · Industrial Design (stub)" first in the key info, above
+  "Lab contact · Mr. Paresh Soni", logged `keyInfo←facts(1)`; Physical Computing Lab, with no
+  facts, showed no Faculty row. The proxy is gone; it was a scratch file.
+- The comments that called the Faculty row static or "the CMS does not send" (cms-only.ts,
+  page-adapter.ts's `namedContacts`, getResources.ts) and the developer manual's STATIC list and
+  Add-a-lab recipe are updated. With E-Resources (§193), CTL (§194), Resources (§195) and the
+  Faculty rows gone from §127's list, STATIC in a LIVE build is Home's four tiles and the Director's
+  Message's two pull quotes: 6.

@@ -1,9 +1,15 @@
 // Resources and its labs (STAGE-0-NOTES §104): the routes, the build set's
-// exclusions, nid.edu's grouping and order, and the legacy ids. Data only; the
-// list and the pages are getResources.ts's.
+// exclusions and the legacy ids. Data only; the list and the pages are
+// getResources.ts's. The labs' grouping and order are the CMS's, the lists in
+// the `resources` document (§195); the FIXTURE build's copy is
+// fixtures/resources.ts's LAB_GROUPS.
 
 export const RESOURCES_PATH = "/programmes/resources";
+/** The landing's CMS document: its STRUCTURED lab lists are the groups. */
+export const RESOURCES_SLUG = "resources";
 export const LAB_ROUTE = "/programmes/resources/[slug]";
+/** The labs' content type in the CMS. */
+export const LAB_CONTENT_TYPE = "lab_and_facilities";
 
 /** A lab's route is its CMS slug under /programmes/resources: one rule, no
  *  table, so a lab the CMS adds builds with no code change (the articles'
@@ -22,77 +28,6 @@ export function labSlugOf(path: string): string | undefined {
  *  so a seed un-withheld would build. TODO(review): backend — unpublish them
  *  (RS1). */
 export const WITHHELD_LABS: ReadonlySet<string> = new Set(["photography-studio", "wood-workshop"]);
-
-/** The key-info row a lab in a design faculty carries: "Faculty" and the
- *  faculty's name. Other Resources is not a faculty, so it has none. */
-export const FACULTY_LABEL = "Faculty";
-
-export interface LabGroup {
-  id: string;
-  title: string;
-  /** The Faculty key-info row's value; none for Other Resources. */
-  faculty?: string;
-  /** The group's labs by CMS slug, in nid.edu's order. */
-  slugs: readonly string[];
-}
-
-/** nid.edu's Resources page: five groups, by design faculty, in its order
- *  (academics/resource.html, 23 Oct 2026). The CMS has neither the grouping
- *  nor an order (its list has no orderIndex, and no lab references its
- *  `academic_faculty`), so this table is nid.edu's authored structure, held
- *  here. TODO(review): backend — relate each lab to its academic_faculty and
- *  order the list (RS2). A lab no group names is listed under Other Resources,
- *  last, and logged (getResources.ts). */
-export const LAB_GROUPS: readonly LabGroup[] = [
-  {
-    id: "communication",
-    title: "Communication Design",
-    faculty: "Communication Design",
-    slugs: ["animation-film-design-lab", "exhibition-design-studio-and-lab", "film-and-video-communication-fvc-labs"],
-  },
-  {
-    id: "industrial",
-    title: "Industrial Design",
-    faculty: "Industrial Design",
-    slugs: [
-      "design-vision-centre",
-      "ceramic-and-glass-design-labs",
-      "user-centered-design-lab",
-      "toy-and-game-design-studio",
-      "clay-studio-cintiq-lab-studio",
-      "skill-development-lab-nid-bangalore",
-    ],
-  },
-  {
-    id: "it-integrated",
-    title: "IT Integrated",
-    faculty: "IT Integrated",
-    slugs: ["physical-computing-lab", "av-lab-nid-bengaluru"],
-  },
-  {
-    id: "textile",
-    title: "Textile, Apparel, Lifestyle & Accessory Design",
-    faculty: "Textile, Apparel, Lifestyle & Accessory Design",
-    slugs: ["apparel-design-workshop", "textile-design-weaving-labs", "lifestyle-accessory-design-workshop-studio"],
-  },
-  {
-    id: "other",
-    title: "Other Resources",
-    slugs: [
-      "information-technology-it-centre",
-      "skill-development-lab-ahmedabad",
-      "photography-lab-ahmedabad",
-      "dyeing-and-printing-studio-and-lab",
-    ],
-  },
-];
-
-/** The group for unlisted labs. */
-export const DEFAULT_LAB_GROUP = LAB_GROUPS[LAB_GROUPS.length - 1]!;
-
-export function labGroupOf(slug: string): LabGroup {
-  return LAB_GROUPS.find((g) => g.slugs.includes(slug)) ?? DEFAULT_LAB_GROUP;
-}
 
 /** nid.edu's lab ids (academics/resource/<id>.html) → the lab's CMS slug, its
  *  route here. The Academics redirects read this table. */

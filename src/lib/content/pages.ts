@@ -241,6 +241,8 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "gandhinagar-campus": "/about/campuses/gandhinagar",
   "bengaluru-campus": "/about/campuses/bengaluru",
   programmes: "/programmes",
+  "centre-for-teaching-and-learning": "/programmes/ctl",
+  resources: "/programmes/resources",
   // The three degree pages are `programme` records under their own slugs; the
   // routes keep the short names (STAGE-0-NOTES §129). `bdes`, `mdes` and `phd`
   // are retired in the CMS and 404.
@@ -294,6 +296,10 @@ const PATH_BY_CMS_SLUG: Record<string, string> = {
   "terms-and-conditions": "/terms",
   sitemap: "/sitemap",
   "knowledge-management-centre": "/kmc",
+  // A temporary slug (§193), as NDBI's. Slugs cannot be edited in the CMS, so
+  // when NID publishes a replacement record, change its slug here and in
+  // page-config.ts.
+  "yet-to-confirm-kmc-e-resources": "/kmc/e-resources",
   // The two events sitemap.json names by a short path (09 Events), stated
   // rather than matched on title (STAGE-0-NOTES §68). Under News & Events, as
   // every event is: there is no /events route (§85).

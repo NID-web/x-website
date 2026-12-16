@@ -284,14 +284,14 @@ A red dot in the top-right corner of every box whose content did not come from t
 
 `npm run screenshot`, `screenshot:live` and `verify:a11y` force it off. Off, the built pages are the pages without markers (R, §119).
 
-**Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `static:resources.ts#LAB_GROUPS` a named list in one (the labs' group headings on the Resources landing); `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
+**Reading a dot.** Hover a marked box: the dot widens into its source. `fixture:history.ts#section-history-sarabhais` is a section from that fixture file; `static:home-content.ts#pride` a static module; `static:programme-parts.ts#ADMISSIONS_URL` a named value in one (the programme pages' Apply link); `public:/home/hero-forest.jpg` a file from `public/` in a CMS-fed slot; `static:nav-content.ts` a back link, whose label always comes from the route table. Every `npm run build` prints the counts, markers on or off:
 
 ```
 STATIC     101 content boxes on 40 pages (markers off)
 NAV        239 navigation boxes (back links, sibling bands, sub-page rails, page links) on 181 pages
 ```
 
-Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — fixture-only pages, Home's tiles with no CMS section, pull quotes, the Apply button, the labs' Faculty row (a CMS-owned page's other key-info fact rows are its document's `facts`, §137) — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
+Since §127, STATIC in LIVE counts only the units **waiting for a CMS source** — Home's tiles with no CMS section, pull quotes, the Apply button (a CMS-owned page's key-info fact rows are its document's `facts`, §137; the labs' Faculty too since §196) — each listed in STAGE-0-NOTES §127. Everything else static was removed from LIVE output. STATIC goes down as the backend gives those units a source. NAV reaches 0 only when the CMS sends the page tree (parent and children): until then every back link, sibling band, sub-page rail and section page link (source `structure:…`) is the front end's.
 
 **A static unit marks itself, and only one with no CMS source may exist.** A loader that keeps a fixture or static value in LIVE records it with `markStatic(staticSlots, slot, source)`, or the dot count lies (CLAUDE.md) — and it is allowed only for a unit the CMS has no field or document for, added to §127's "waiting for a CMS source" list. A unit the CMS owns never falls back: `cms-only.ts` removes it.
 
@@ -518,7 +518,7 @@ The People children (`/people/governing-council`, `/people/senate`, `/people/sta
 1. **Route file** `src/app/[locale]/people/<page>/page.tsx`, a copy of `governing-council/page.tsx`: `backFallback="/people"`, `heroPlaceholder={false}`, and no `clamp` on a list of people (the list is the page). The band is named by the fixture's `backNav`, "More in People". Add the path to `BUILT_ROUTES`.
 2. **Fixture** `src/lib/content/fixtures/people-<page>.ts`: the CMS's words as sent, `parent: PAGE_ID.people`, `backNav` People, `siblingBand: peopleBand(PATH)`. A body whose TEXT blocks carry `<strong>`/`<em>` is built with the adapter's own rules, `joinBlocks(blocks.map((html) => richParagraphs(html).text)).body`, so FIXTURE and LIVE cannot drift. A hero that is byte for byte the landing's reuses `/people/hero-entrance.jpg`.
 3. **`PAGE_CONFIG`** (`page-config.ts`): the CMS slug (map it in `PATH_BY_CMS_SLUG`), `intro: "heroText"` where it is a summary, `textTitle` for each text section.
-A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL (§103), until the document exists. Pride of NID and Visitor were such children until §158.
+A child with no CMS document yet skips step 3: a `FIXTURES` entry alone, as CTL was (§103, until §194), until the document exists. Pride of NID and Visitor were such children until §158.
 
 Members as text are a stopgap: when the CMS sends person records, the page takes Senate's person-card mapping (R1h). A name in prose is never matched to a faculty page. `peopleBand` and `KEEP_UNBUILT_BAND` already cover all eight children: a new one links in every sibling's band and the `/people` rail with no other change. The People menu row links in FIXTURE only: the LIVE menu is the CMS's, and its People section has no children yet.
 
@@ -537,7 +537,7 @@ A list that expires (openings, tender notices) is never in the fixture: an empty
 
 ### R1j — A fixture-only page, and how it becomes CMS-first
 
-A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NOTES §103) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
+A page the CMS has no document for (Centre for Teaching and Learning was the first, STAGE-0-NOTES §103, until §194; none is left) is a `FIXTURES` entry with **no** `PAGE_CONFIG`: getPage makes no request and serves the fixture in both modes, through the route gate as always. It is the one kind of page that stays static in LIVE: add it to §127's "waiting for a CMS source" list, so it is a backend ask.
 
 1. **Probe first.** Try the obvious slugs at `/public/content/<slug>` and search every type at `/public/content-types`; the backend adds documents.
 2. **Fixture**: the source's words verbatim (nid.edu, when that is the source), its own markup deciding the paragraph breaks. A content pack is for words, not breaks. Build every body with the adapter's rules, `joinBlocks(paragraphs.map((p) => richParagraphs(p).text)).body`, so the day the CMS sends the same text nothing changes: a raw `&` is the byte that differs otherwise (§103). Say at the top of the file that it is not in the CMS, and name the backend ask.
@@ -550,7 +550,7 @@ A page the CMS has no document for (Centre for Teaching and Learning, STAGE-0-NO
 
 A lab is a CMS `lab_and_facilities` item (STAGE-0-NOTES §104). Publishing one builds its page at `/programmes/resources/<its CMS slug>` with no code change: `labIndex()` reads the list, registers the slug, and `generateStaticParams` makes the page; its document is merged by the one lab rule (`labConfig`), and the landing lists it.
 
-The only edit is where it sits: add its slug to its group in `LAB_GROUPS` (`src/lib/content/resources.ts`), in nid.edu's order. Without that it builds under Other Resources, logged, with no Faculty row. Optionally add a fixture copy to `FIXTURE_LABS` (`fixtures/resources.ts`) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
+Where it sits is the CMS's, with no code change: an editor adds it to a lab list of the `resources` document (STAGE-0-NOTES §195). The lists are the landing's sections, every lab's band and its heading, and the Sitemap's order. A lab in no list builds with no band, logged. Its Faculty row is a `facts` row of its own document, added in the CMS (§196); none is shown while none is sent. Optionally add a fixture copy to `FIXTURE_LABS` and its slug to `LAB_GROUPS` (both `fixtures/resources.ts`, the FIXTURE build's) so FIXTURE shows it too, and its nid.edu id to `LEGACY_LAB_IDS` if it had one. A seed or a record that must not build goes in `WITHHELD_LABS`, by slug, never by date. A hero under 400px wide goes in `REFUSED_LAB_HEROES` by media id.
 
 ### The Sitemap is generated: never edit it by hand
 
