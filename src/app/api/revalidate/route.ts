@@ -20,15 +20,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { cmsBaseUrl } from "@/lib/api/client";
-import { documentsShowing, nowTags, parseEvent, tagsForEvent } from "@/lib/api/cms-tags";
-import { readCardIndex } from "@/lib/content/published";
+import { nowTags, parseEvent, tagsForEvent } from "@/lib/api/cms-tags";
 
 /** How long the CMS check may take. The backend gives this route
  *  5s (docs/BACKEND-REVALIDATE.md). */
 const CMS_CHECK_MS = 3000;
-/** How long the card index may take. Read from the cache it is milliseconds;
- *  longer means the entry is missing and would be refetched (published.ts). */
-const CARD_INDEX_MS = 1500;
 
 /** Constant-time, whatever the lengths: both sides hashed to 32 bytes first. */
 function sameSecret(given: string, expected: string): boolean {
@@ -73,16 +69,10 @@ export async function POST(request: Request) {
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
   const event = parsed.event;
 
-  // The record's slugs: a renamed one is still on pages under its old slug.
-  const slugs = [event.slug, event.previousSlug].filter((s): s is string => Boolean(s));
-  const [cards, cms] = await Promise.all([
-    slugs.length ? readCardIndex(CARD_INDEX_MS) : Promise.resolve([]),
-    event.event === "all" ? Promise.resolve({ ok: true } as const) : cmsAnswers(event.slug ?? "home"),
-  ]);
+  const cms: Awaited<ReturnType<typeof cmsAnswers>> =
+    event.event === "all" ? { ok: true } : await cmsAnswers(event.slug ?? "home");
   const notes: string[] = [];
-  if (cards === null) notes.push("card index unavailable: only the record's own tags");
-  const showing = cards ? documentsShowing(cards, slugs, event.contentType) : [];
-  const tags = tagsForEvent(event, showing);
+  const tags = tagsForEvent(event);
 
   const stale = [...tags.now, ...tags.background];
   const expired = cms.ok ? nowTags(tags.now) : [];

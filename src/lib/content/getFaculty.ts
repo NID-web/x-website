@@ -16,6 +16,7 @@ import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, Person, Section, UUID } from "@/lib/content-model";
 import { cmsFetch } from "@/lib/api/client";
 import { hasTranslationOf } from "@/lib/api/lang";
+import { PAGES_TAG } from "@/lib/api/cms-tags";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
 import { richParagraphs } from "@/lib/content/format";
@@ -41,10 +42,12 @@ import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { staticSlotsOf } from "@/lib/static-markers";
-import { FACULTY_SLUG, publishedIndex } from "@/lib/content/published";
+import { publishedIndex } from "@/lib/content/published";
 import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
-const DOCUMENT = `/public/content/${FACULTY_SLUG}` as const;
+const DOCUMENT = "/public/content/faculty";
+/** It holds every person's card, so it refreshes as the page documents do (§191). */
+const DOCUMENT_TAGS = [PAGES_TAG];
 
 /** A group as the rail renders it: the model's `{ label, items }` plus the
  *  discipline view's second line (its campus). Front-end only; still the
@@ -95,7 +98,7 @@ const directory = async () => (await Promise.all([directoryOnce(), publishedInde
 
 async function readDirectory(): Promise<Directory> {
   const notes: string[] = [];
-  const doc = await cmsFetch(DOCUMENT, isPublicContentResponse);
+  const doc = await cmsFetch(DOCUMENT, isPublicContentResponse, undefined, DOCUMENT_TAGS);
   if (!doc) {
     return {
       title: FACULTY_FIXTURE.title,
@@ -277,7 +280,7 @@ export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => 
   const [dir, t] = await Promise.all([facultyDirectory(), getTranslations("Faculty"), facultyIndex()]);
   // The back link's parent (§186): the directory document's, the request
   // facultyDirectory made.
-  const parent = dir.live ? await parentLink(await cmsFetch(DOCUMENT, isPublicContentResponse)) : null;
+  const parent = dir.live ? await parentLink(await cmsFetch(DOCUMENT, isPublicContentResponse, undefined, DOCUMENT_TAGS)) : null;
   const spec = FACULTY_VIEWS.find((v) => v.key === view)!;
   const sectionId = `section-faculty-${view}`;
   const groups = dir.views[view];

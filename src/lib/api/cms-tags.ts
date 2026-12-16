@@ -20,6 +20,13 @@ export const MEDIA_TAG = "cms:media";
 /** Every /public/content-items list, whatever its query. */
 export const LIST_TAG = "cms:list:content-items";
 
+/** On every page document and the faculty directory's (cmsFetchPage, getFaculty):
+ *  any of them can show another record's card, so every `update` and `status`
+ *  refreshes them all, about 60 single requests spread over the next visits.
+ *  Not a lookup of which page shows what: the webhook timed out building that on
+ *  Vercel, and skipped the pages (STAGE-0-NOTES §191). */
+export const PAGES_TAG = "cms:pages";
+
 export const docTag = (slug: string) => `cms:doc:${slug}`;
 export const typeTag = (contentType: string) => `cms:type:${contentType}`;
 
@@ -48,8 +55,7 @@ export function tagsFor(path: string): string[] {
  *  it (a discipline's faculty members, an award's recipient): an event for a
  *  record of that type expires every such record, since which record holds
  *  which card is only known after the fetch, and a cache entry's tags are given
- *  before it (STAGE-0-NOTES §191). Page documents need no such tag: the
- *  published index knows which of them show a record (CardIndex). */
+ *  before it (STAGE-0-NOTES §191). Page documents carry PAGES_TAG instead. */
 export const cardsTag = (contentType: string) => `cms:cards:${contentType}`;
 
 const NOW_BUCKETS = 32;
@@ -67,7 +73,8 @@ const NOW_BUCKETS = 32;
 export function nowTags(tags: readonly string[]): string[] {
   const now = new Set<string>();
   for (const tag of tags) {
-    if (tag === CHROME_TAG || tag === docTag("home")) now.add("cms:now:chrome");
+    if (tag === PAGES_TAG) now.add("cms:now:pages");
+    else if (tag === CHROME_TAG || tag === docTag("home")) now.add("cms:now:chrome");
     else if (tag.startsWith("cms:doc:")) {
       let hash = 0;
       for (const char of tag) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
@@ -92,20 +99,6 @@ export interface RevalidateEvent {
   contentType?: string;
 }
 
-/** Which CMS-owned page documents show which records, collected by the
- *  published index (published.ts) from the documents it already fetches, and
- *  stored in its cache entry as plain JSON: per document, the slugs of the
- *  cards it holds and the content types of its STRUCTURED lists and cards. */
-export type CardIndex = Array<{ doc: string; cards: string[]; types: string[] }>;
-
-/** The documents that show `slug`, or list `contentType`: the second rule
- *  covers a record just published, which no list holds yet. */
-export function documentsShowing(index: CardIndex, slugs: string[], contentType?: string): string[] {
-  return index
-    .filter((d) => slugs.some((s) => d.cards.includes(s)) || (contentType !== undefined && d.types.includes(contentType)))
-    .map((d) => d.doc);
-}
-
 /** What an event revalidates, in two groups (STAGE-0-NOTES §191):
  *  - `now`: marked stale, and their pages expired (nowTags), so the first visit
  *    after the event renders the change, waiting on the CMS;
@@ -113,8 +106,7 @@ export function documentsShowing(index: CardIndex, slugs: string[], contentType?
  *    page while the new one renders. `cms:published` stays here: it regenerates
  *    every page and re-asks for every page document, and no visitor should wait
  *    on that.
- *  `showing` is the documents that show the record (documentsShowing), when the
- *  index could be read. The route leaves the pages unexpired when the CMS is not
+ *  The route leaves the pages unexpired when the CMS is not
  *  answering, so a visitor does not wait on its timeouts. */
 export interface EventTags {
   now: string[];
@@ -150,15 +142,13 @@ export function parseEvent(body: unknown): { event: RevalidateEvent } | { error:
   }
 }
 
-/** The tags an event revalidates. `showing`: the documents that show the record. */
-export function tagsForEvent(e: RevalidateEvent, showing: string[] = []): EventTags {
-  const unique = (tags: string[]) => [...new Set(tags)];
-  const record = (slugs: string[]) =>
-    unique([
-      ...slugs.map(docTag),
-      ...(e.contentType ? [typeTag(e.contentType), cardsTag(e.contentType)] : []),
-      ...showing.map(docTag),
-    ]);
+/** The tags an event revalidates. */
+export function tagsForEvent(e: RevalidateEvent): EventTags {
+  const record = (slugs: string[]) => [
+    ...slugs.map(docTag),
+    PAGES_TAG,
+    ...(e.contentType ? [typeTag(e.contentType), cardsTag(e.contentType)] : []),
+  ];
   switch (e.event) {
     case "update":
       return { now: record([e.slug!]), background: [] };
