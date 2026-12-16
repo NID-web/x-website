@@ -355,7 +355,15 @@ export function toPageResponse(
   config: PageMergeConfig,
   /** Records referencedSlugs() asked for, by slug; null where the fetch failed. */
   records: ReadonlyMap<string, PublicContentResponse | null> = new Map(),
-): { response: PageResponse; sources: SourceLog; staticSlots: StaticSlots; cmsBodies: Set<string> } {
+): {
+  response: PageResponse;
+  sources: SourceLog;
+  staticSlots: StaticSlots;
+  cmsBodies: Set<string>;
+  /** The menu parent's label, the band's "More in {parent}", when the band was
+   *  read from the menu (§187). */
+  bandParent?: string;
+} {
   const log: SourceLog = { api: [], appended: [], static: [], notes: [] };
   /** Sections whose body is the document's. Any other body a fed section
    *  carries is the fixture's — a lead-in over a CMS list — and getPage removes
@@ -365,6 +373,7 @@ export function toPageResponse(
   const consumed = new Set<ApiSection>();
   const page: Page = { ...fixture.page };
   let derived = fixture.derived;
+  let bandParent: string | undefined;
 
   const title = api.title?.trim();
   if (title) {
@@ -586,6 +595,7 @@ export function toPageResponse(
       };
       log.api.push(`siblingBand←menu(${links.length})`);
       if (!found?.parent) log.notes.push(`siblingBand: ${config.slug} has no parent in the menu, band empty`);
+      else bandParent = found.parent.label;
     }
   }
 
@@ -1141,10 +1151,9 @@ export function toPageResponse(
     } else log.static.push(contacts.length ? "contacts(none claimed by a section)" : "contacts(api empty)");
   }
 
-  // The back link names its destination from the route table (BackNav), never
-  // the document. The sibling band is the fixture's unless siblingBandFrom
-  // read the menu (§139).
-  if (derived.backNav) log.static.push("backNav");
+  // The back link is getPage's to log: it reads the document's parent there
+  // (§186). The sibling band is the fixture's unless siblingBandFrom read the
+  // menu (§139).
   if (derived.siblingBand.length && derived.siblingBand === fixture.derived.siblingBand) log.static.push("siblingBand");
 
   // Page order is the fixture's; the API's orderIndex never reorders a slot.
@@ -1166,5 +1175,5 @@ export function toPageResponse(
     }`,
   );
 
-  return { response: { ...fixture, page, derived }, sources: log, staticSlots, cmsBodies };
+  return { response: { ...fixture, page, derived }, sources: log, staticSlots, cmsBodies, ...(bandParent ? { bandParent } : {}) };
 }

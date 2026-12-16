@@ -14,7 +14,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import type { ArticleResponse } from "@/lib/content/getArticle";
-import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { backNavMarkProp, staticMark } from "@/lib/static-markers";
 
 /**
  * The article template: a news article and an event, both at
@@ -73,11 +73,22 @@ export async function ArticleTemplate({
               label: the trail is per tab, so the link fills in after hydration.
               One child slot for both, so a page without it (every news article)
               keeps the exact tree — and useId values — it always had. */}
-          {trailBack ? [<BackNav key="back" fallback={trailBack} {...staticMarkProp(slots.backNav)} />, heading] : heading}
+          {trailBack
+            ? [
+                <BackNav
+                  key="back"
+                  {...(response.parent ? { parent: response.parent } : {})}
+                  fallback={trailBack}
+                  {...backNavMarkProp()}
+                />,
+                heading,
+              ]
+            : heading}
 
-          {/* Always the route's parent, not the session trail BackNav follows:
-              an article is reached from Home, About and its siblings as often as
-              from its listing, and the boards name the parent (A5). */}
+          {/* Always the page's parent (the document's, §186), not the session
+              trail BackNav follows: an article is reached from Home, About and
+              its siblings as often as from its listing, and the boards name the
+              parent (A5). */}
           {derived.backNav && (
             <GridItem span="full-then-1" place="page-utility" {...staticMark(slots.backNav)}>
               <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />

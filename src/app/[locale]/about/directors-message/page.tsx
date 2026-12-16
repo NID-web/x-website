@@ -16,7 +16,7 @@ import { SectionBody } from "@/components/sections/parts";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { pullQuoteOf } from "@/lib/content/editorial";
 import { getPage } from "@/lib/content/getPage";
-import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { backNavMarkProp, staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/directors-message";
@@ -66,7 +66,7 @@ export default async function DirectorsMessagePage() {
               in column 4 of row 1; this board draws nothing there. Rendered as on
               the siblings (the session back link, which only appears when the
               visitor arrived from another page) until the board says otherwise. */}
-          <BackNav {...staticMarkProp(slots.backNav)} />
+          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
 
           <Spacer />
 
@@ -109,7 +109,7 @@ export default async function DirectorsMessagePage() {
           <SiblingBand
             staticMark={staticMark(slots["derived.siblingBand"])}
             items={derived.siblingBand}
-            parentTitle={derived.backNav?.label ?? page.title}
+            parentTitle={response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
             pattern={false}
           />
         </GridItem>

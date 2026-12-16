@@ -1939,6 +1939,9 @@ the new page first renders and the advancing effect has not run yet.
 cannot NAME is a route it will not link to. `routeTitle` in `nav-content.ts` is built from
 MENU_SECTIONS plus Home, so it cannot drift from the menu; anything outside it, and every
 external referrer, renders nothing rather than a nameless arrow.
+(**Since §186** the name is the CMS menus' first, in the page's language, and `routeTitle` only
+for a route they do not list; and a direct visit shows the document's `parent`, else the route's
+fallback, where the table below says "not rendered".)
 
 Verified end to end (no hydration warnings, all four routes still `○`/`●`):
 
@@ -2270,6 +2273,10 @@ still correctly renders nothing — there is no previous page in that tab.
 
 The general rule, now in CLAUDE.md § Rendering: anything keyed by route must
 strip the trailing slash, or it works locally and fails only on the deploy.
+
+**Since §186** a trail route is named first by the CMS menus' route → label map (NavTrail's
+`titles`), then by `routeTitle`. The map's keys are the menus' hrefs, which `pathOfCmsSlug` gives
+without a trailing slash, so the same normalised route looks both up.
 
 ## 50. The rail pattern was desktop-only on News, and the rail cell exists at 3 columns
 
@@ -9199,7 +9206,11 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   Fiber and Railway, the five Study children and History's India Report row were here until
   §137: a CMS-owned page's fact rows are its document's `facts`.)
 - Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
-- The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130).
+- Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
+  §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
+  content box. (Every other band and side menu reads the menu since §187.)
+- The Apply rail button on M.Des (B.Des's reads the CMS's "Apply" since §130, on /hi too since
+  §188).
 
 **The CMS moved on the same day.** Between two verification builds the editors split campuses'
 five-block "About" into "About", "The Three Campuses" and "Visiting NID", and renamed each campus
@@ -10668,6 +10679,9 @@ slugs are CMS-owned pages.
   `siblingBand←menu(n)`; `siblingBand` leaves `static=`. Each still keeps an unbuilt sibling as an
   unlinked row (`KEEP_UNBUILT_BAND`, §74), now by its config rather than by `STUDY`'s fixture hrefs.
   `studyBand()` stays as the FIXTURE build's band.
+- **Since §187** About, Research & Publications, Consulting & Entrepreneurship and People read
+  their side menus from the menu too, and their children (and About's) their bands; the pages
+  with no document read a menu section's rows through `menuBand`.
 - **/study** uses `subPagesFrom: "menu"`; its `subPagesKey` is gone. **Nothing else changed**:
   Programmes' menu children (eight, Integrated Masters and Industry & Online among them) differ from
   its board's rail, and that was waiting on the backend. Sharmila's rule settled it: since §141
@@ -12672,3 +12686,197 @@ answers 200 with one `<h1>`, one contentinfo and no horizontal overflow.
 0 failed: one `<h1>` on each of 197 pages, no heading skips a level (the demo's Resources `<h2>`
 over its lab `<h3>`, linked to `animation-film-design-lab`), one contentinfo on 194, no clamp
 hiding a line.
+
+## 186. Back links from the CMS `parent`
+
+`GET /public/content/{slug}` now sends `parent: { id, slug, title } | null`, in the language asked
+for (read 15 Dec 2026, 23:25): Charter, History, Director's Message, Campuses, News & Events and Our
+Themes say `about-nid` ("About NID"; Hindi "एनआईडी के बारे में"); Pride of NID `people`; a faculty
+member `faculty`; a discipline its programme (`master-of-design`); an article `news-events`; Careers,
+Tenders, Privacy, the Sitemap and the six main landings `home` ("NID Home"); `home` itself null.
+Until now every back link named its destination from nav-content.ts's route table (§45), so every
+one was hard-coded and counted under NAV.
+
+### Which link shows
+
+`BackNav` takes three choices, in order:
+
+1. **The page the visitor came from** (the per-tab trail, §45). Unchanged, except its label: the
+   CMS's name for the route, then a lab band's `titles` (§104), then `routeTitle`.
+2. **The document's `parent`**: href `pathOfCmsSlug(parent.slug)`, text `parent.title`.
+3. **The route's hard-coded `backFallback`**, when `parent` is null, missing, has no route here, is
+   not built or is not published (`publishedIndex()`). Its label is the CMS menus' name for the route
+   where they have one, else `routeTitle`.
+
+- **`types.ts`**: `ParentRef { id, slug, title }`; `parent?: ParentRef | null`. The guard accepts a
+  document without it, and refuses one whose `parent` is not an object with a string `slug`.
+- **`parentLink(api)`** (`src/lib/content/parent.ts`) is the one resolver. The server loaders call
+  it and hand the result down as a prop, `parent`, only when usable: getPage (every CMS-owned page,
+  the labs and the research centres), getDiscipline (the record), getFaculty (the directory document
+  and each person record), getArticle and getAwards. BackNav is a client component and fetches
+  nothing.
+- **Parent `home`** is `/` under our own interface label, `Page.home` ("Home"; Hindi "मुखपृष्ठ", the
+  word the header's home link already uses), never the CMS's "NID Home". No dot: an interface string
+  (§119).
+- **Pages with no fallback** (Campuses, Charter, History, Director's Message, News & Events, Our
+  Themes) now show their parent on a direct visit; before, nothing.
+- **The campus pages** pass `backFallback="/about/campuses"` (`CAMPUS_LAYOUT`): their `parent` is
+  null, and the expected fallback ("Campuses", with a dot) needs one. Before, a direct visit showed
+  nothing.
+- **The main landings** (`PrimaryTemplate`) and /kmc pass neither `parent` nor a fallback: a direct
+  visit still shows no back link, and no "Home" is added there.
+- **A news article** keeps the fixed link it always had (A5: the boards name the parent, not the
+  trail); its `derived.backNav` is now the document's parent, else News & Events as before.
+  That fallback, and the fixed links Student Awards and the archive draw on the server, are named
+  by the CMS menus too (`menuTitleOf`), so /hi/about/student-awards says "एनआईडी के बारे में". An event
+  keeps the trail link, now with the parent before its fallback.
+- **Step 3 today** (the CMS sends no usable parent): the three campuses, B.Des, the labs and Student
+  Awards (`parent` null); Placements, Drawing Dialogues and Shifting Paradigms (their parents are
+  `yet-to-confirm-*` sections, no route here); pages with no document (CTL, Resources, E-Resources,
+  the archive). No parent is invented for them.
+
+### The trail's label from the CMS menus
+
+The locale layout already loads the chrome (`getSiteChrome`). `routeTitlesOf(chrome)` turns its
+header menu (a section's own page under its title, each row under its label) and its footer rows
+into route → label, plus `/` → `Page.home`, and the layout hands the map to `NavTrail` once, which
+provides it to every `BackNav` through context. Not serialised again per page. A menu or footer
+column that came from the static modules (FIXTURE) adds nothing, so there BackNav names a route from
+`routeTitle`. On /hi the labels are the Hindi menu's.
+
+### Markers
+
+A back link has a dot only when what it shows is hard-coded: a step 3 fallback, or a trail label
+from `routeTitle`. Every BackNav call site passes the same mark (`backNavMarkProp()`), and BackNav
+spreads it only then: the dot is decided where the link is chosen, in the browser. The build's NAV
+count cannot see the trail, so it counts a page's `backNav` only where the page has no usable
+`parent` (`staticSlotsOf`'s `parent`). The `[cms]` line says `backNav←parent` under `api=`, or
+`backNav(no parent)` / `backNav(parent <slug> unusable)` under `static=`.
+
+Verification: §188.
+
+## 187. "More in…" bands and side menus from the header menu
+
+§139 read /study's side menu and its children's bands from the header menu, and §141 did the same
+for /programmes and its children. Every other main landing's side menu and child page's band was
+still the fixture's (`subPagesKey: "static"`, which found no list), so each was hard-coded and
+counted under NAV. The rule (§139: a main page's side menu is its children in the header menu) now
+covers the rest. The mechanisms are §139's, reused.
+
+| Page | Side menu or band | Source |
+|---|---|---|
+| `/about`, `/research`, `/consulting`, `/people` | side menu | `subPagesFrom: "menu"` (replaces `subPagesKey: "static"`) |
+| Charter, History, Director's Message, Campuses, News & Events | band | `siblingBandFrom: "menu"` |
+| the research centres (`researchCentre()`) | band | `siblingBandFrom: "menu"` |
+| IDS, Continuing Education, Outreach, NDBI | band | `siblingBandFrom: "menu"` |
+| Governing Council, Senate, Staff, Alumni, Visitor, Pride of NID | band | `siblingBandFrom: "menu"` |
+| News archive, Student Awards | band | About NID's menu children (`menuBand("about-nid")`) |
+| CTL, Programmes › Resources | band | Programmes' menu children (`menuBand("programmes")`) |
+| the three campus pages ("Other campuses") | band | the `campus` list in the `campuses` document, minus the page |
+| NID Act, Annual Reports, RTI ("More in Regulatory") | band | **static**, with its dot: no menu section lists them |
+
+- **The menu is the whole list**, in menu order, under the menu's labels; never merged with the
+  fixture's. An item with no route here is dropped and logged (§139). Nothing is checked against
+  the fixture's list, so links the fixture had and the menu does not go: "Ongoing Projects"
+  (Consulting) and "Faculty Stalwarts" (People).
+- **`menuBand(slug, exclude)`** (`menu-band.ts`) is for a page whose own document cannot give its
+  band: one with no document (CTL, Resources, the archive), or one whose parent in the menu is not
+  the band it needs (Student Awards: `parent` null). It reads the header menu the layout already
+  loads (`getSiteChrome`, cached per render), so no request of its own; its routes are already
+  derived and its unpublished pages already dropped. Without a CMS menu (FIXTURE) it returns null
+  and the page keeps its fixture band.
+- **The campus band** is the CMS's `campus` list (Hindi titles on /hi), read from the `campuses`
+  document (`pageDocument`, cached), minus the page. The menu has two levels and cannot list them.
+  The heading stays "Other campuses".
+- **The heading** ("More in {parent}") is the CMS's name: the menu parent's label (`bandParent`,
+  from the adapter or `menuBand`), else the document's `parent.title` (§186), else, as before, the
+  back link's label. "Other campuses" and "More in Regulatory" are unchanged.
+- **Markers.** A band or side menu read from the CMS is a new array, so `keptByReference` marks
+  neither. A page marked whole (`"*"`, CTL) records its band as `FROM_CMS`, which `staticSlotsOf`
+  leaves unmarked.
+- **What stays.** The fixture bands (`sibling-bands.ts`, the fixtures' `siblingBand`) are the
+  FIXTURE build's. `KEEP_UNBUILT` and `KEEP_UNBUILT_BAND` stay: in LIVE the menu-sourced lists
+  already keep an unbuilt sibling as an unlinked row through `siblingBandFrom` (§139), and the sets
+  still serve the FIXTURE build's fixture bands and Regulatory's static band.
+
+Verification: §188.
+
+## 188. The B.Des Apply button in Hindi, and the by-title rules that miss there
+
+The B.Des rail's Apply button reads its URL from the first LINK block in the document's SPECIFIC
+section titled "Apply" (`APPLY`, `linkBlockUrl`, §130). The Hindi document translates the title,
+"आवेदन कैसे करें", so on /hi/programmes/bdes the section was never found and the button fell back to
+the static `ADMISSIONS_URL`, with its dot (one of STATIC's content boxes).
+
+- **`applyUrlOf`** (`getPage.ts`) reads the section in the **English** document whatever the
+  page's language: the URL is the same in both. On /en that is the page's own document; on /hi it is
+  `pageDocument(slug, "en")`, the request the published index already makes, so it is cached and
+  costs nothing. Every `APPLY` row reads it this way, so a Hindi title for M.Des's or PhD's "Apply"
+  will not break theirs either.
+- Only the button. B.Des's `apply` **section** is claimed by `textTitle: "Apply"` and still misses on
+  /hi (below).
+
+### Rules that match a section by its English title
+
+The Hindi documents translate section titles, so a rule that names a section by its English title
+finds nothing on /hi. What happens then depends on the rule: an `appendText` page still shows the
+section, under its Hindi title and in CMS order (§158); otherwise the fixture slot stays static
+(English, marked) or `cms-only` removes it. Found by comparing each page's `[cms]` lines in the
+English and Hindi halves of a LIVE build, and each document's section titles in both languages
+(16 Dec 2026). **Listed, not fixed here.**
+
+| Page | Rule (`page-config.ts` unless named) | English title | Hindi document's title |
+|---|---|---|---|
+| /programmes/bdes | `section-bdes-apply` `textTitle` | Apply | आवेदन कैसे करें |
+| /consulting/outreach | two `textTitle` | About Outreach Programmes · Design Intervention Areas | विस्तार कार्यक्रमों के बारे में · डिज़ाइन हस्तक्षेप के प्रमुख क्षेत्र |
+| /people/visitor | `textTitle` | Smt. Droupadi Murmu | श्रीमती द्रौपदी मुर्मु |
+| /kmc | six `textTitle` | Quick Links · Design Classic Collection · Services · KMC Database · E-Resources · Guidelines | क्विक लिंक · डिज़ाइन क्लासिक संग्रह · सेवाएँ · केएमसी डेटाबेस · ई-संसाधन · दिशा-निर्देश |
+| /study/life-at-nid | six `textTitle` | Hostel · Dining · Guest House · Health Care · Counselling · Extracurricular Activities | छात्रावास · भोजन व्यवस्था · अतिथि गृह · स्वास्थ्य देखभाल · परामर्श सेवाएँ · पाठ्येतर गतिविधियाँ |
+| /programmes/international | `textTitle` | How We Collaborate | सहयोग के स्वरूप |
+| /regulatory/nid-act | `textTitle` | Documents | संबंधित अधिनियम एवं दस्तावेज |
+
+**Still English in the Hindi document, so they match today and break the day it is translated:**
+Home's `SECTION_SOURCES` ("Position Statement", "NID Film", `getHome.ts`); KMC's "Books List" and
+"Recommended Books" (`home-adapters.ts`, §134); People's `introTitle` "About"; Research's
+`bodyTitle` "About"; Consulting's `contactsTo: "sections"` (a contact's label must equal a section
+title); Director's Message's `referencesTitle` "Director"; Alumni's `requireTitle` "Notable Alumni".
+A stable key on sections (AL4) would retire all of them; until then the English document is the
+fallback this section uses.
+
+### Verification of §186–§188 (16 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE builds on this Mac (Hindi on) against the CMS of
+the hour; every `[locale]` route `●`, `/api/revalidate` the one `ƒ`. Three LIVE builds before these
+failed on www.nid.edu, not on code: a media HEAD that took 13–30 s against the 10 s timeout
+(`MEDIA CHECK FAILED`, a different PDF each time). The build was rerun once nid.edu answered in
+under 5 s, and the timeout was left alone.
+
+| | `main` (d649b5d) | this branch |
+|---|---|---|
+| STATIC | 39 content boxes on 20 pages | **38 on 19** (/hi/programmes/bdes's Apply button, §188) |
+| NAV | 228 on 182 pages | **48 on 37** |
+| GATE | 97 links on 185 pages | **85** (Consulting's "Ongoing Projects" ×5 and People's "Faculty Stalwarts" ×7 left with the fixture lists) |
+| REMOVED | 55 units on 24 pages | 55 on 24 |
+
+The summary keeps the **last** report per path, so a page whose English and Hindi differ (/kmc,
+Visitor, Life at NID) counts whichever language a worker finished last: a rebuild of the same tree
+read REMOVED 51 and NAV 49, with identical `removed in LIVE` log lines. That is `build-summary.mjs`'s
+behaviour, not a change in content.
+
+**What NAV still counts** (a page's hard-coded navigation, server side): the back link where the
+page has no usable `parent` (the three campuses, B.Des, Placements, the 18 labs, Resources, CTL,
+E-Resources, the archive, Student Awards, Drawing Dialogues, Shifting Paradigms); Regulatory's
+band (NID Act, Annual Reports, RTI); and unchanged, the structure links on the Sitemap, RTI, News &
+Events' archive row, and the column links on Programmes, FDP, Gandhinagar and Life at NID.
+
+**Browser** (`NEXT_PUBLIC_STATIC_MARKERS=on`, `next start`, Playwright, a fresh context per case,
+/en and /hi, 1440 and 390). Back links: Charter direct "About NID" (/hi "एनआईडी के बारे में"), from
+History "History" (/hi "एनआईडी का इतिहास"), from Home "Home" (/hi "मुखपृष्ठ"), from Careers
+"Careers"; Director's Message "About NID"; Pride of NID "People"; Careers "Home"; a news article
+and an event "News & Events"; a faculty member "Faculty"; Graphic Design "Master of Design
+(M.Des.)"; Campuses "About NID"; all without a dot. With a dot (step 3): Ahmedabad "Campuses"
+(/hi "परिसर"), B.Des "Programmes", Placements "Home", Student Awards "About NID" (/hi "एनआईडी के बारे
+में"), the archive "News & Events". /about and /kmc: no back link. Every page in §187's table: the
+list is the CMS menu's (or the campus list), in its order and under its labels in both languages,
+with no dot except Regulatory's; all 74 links answer 200. /hi/programmes/bdes: Apply goes to the
+CMS's URL, no dot. `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.

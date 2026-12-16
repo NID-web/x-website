@@ -15,21 +15,28 @@ import type { SecondaryLayout } from "@/components/sections/SecondaryTemplate";
 // 246905/06, 246952/53). None has an asset yet.
 //
 // Ahmedabad's Centre links run two-up across columns 2–3 (4132:246478).
+// The campus documents send no `parent`, so a direct visit falls back to
+// Campuses (§186).
+const CAMPUSES_PATH = "/about/campuses";
+
 export const CAMPUS_LAYOUT: Record<string, SecondaryLayout> = {
   "/about/campuses/ahmedabad": {
     clamp: { "section-ahmedabad-about": 8 },
     imaged: new Set(["section-ahmedabad-about", "section-ahmedabad-workshops"]),
     twoUpLinks: new Set(["section-ahmedabad-services"]),
     siblingTitle: "otherCampuses",
+    backFallback: CAMPUSES_PATH,
   },
   "/about/campuses/gandhinagar": {
     clamp: { "section-gandhinagar-about": 8 },
     imaged: new Set(["section-gandhinagar-about", "section-gandhinagar-workshops"]),
     siblingTitle: "otherCampuses",
+    backFallback: CAMPUSES_PATH,
   },
   "/about/campuses/bengaluru": {
     clamp: { "section-bengaluru-about": 7, "section-bengaluru-research": 6 },
     imaged: new Set(["section-bengaluru-about", "section-bengaluru-research"]),
     siblingTitle: "otherCampuses",
+    backFallback: CAMPUSES_PATH,
   },
 };

@@ -15,7 +15,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // their own, under the CMS's title (appendText, STAGE-0-NOTES §132).
   "/about": {
     slug: "about-nid",
-    subPagesKey: "static",
+    // The side menu is About NID's children in the header menu (§187).
+    subPagesFrom: "menu",
     appendText: true,
     sections: {
       "section-about-news": { structuredKey: "news", slugUnderParent: true },
@@ -27,9 +28,11 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/about/campuses": {
     slug: "campuses",
+    siblingBandFrom: "menu",
     intro: "heroText",
-    // Section 51 (key `campus`) lists the three children; the navigation tree
-    // lists the same three today. Same mechanism as About's sub-page rail.
+    // Section 51 (key `campus`) lists the three children. The header menu has
+    // two levels, so it cannot list them; the campus pages' band reads the same
+    // list (getPage.ts, §187).
     subPagesKey: "campus",
     sections: {
       // The CMS split its one five-block "About" into these three on 7 Dec 2026,
@@ -104,6 +107,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/about/charter": {
     slug: "charter",
+    siblingBandFrom: "menu",
     // The first SPECIFIC section is the Mandate BODY, not a standfirst —
     // History's shape.
     intro: "heroText",
@@ -122,6 +126,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/about/directors-message": {
     slug: "directors-message",
+    siblingBandFrom: "menu",
     // Block 1 is the essay's opening paragraph, a body in columns 2–3, not a
     // standfirst — the default would consume the whole "Message" section as one.
     intro: "static",
@@ -139,6 +144,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/about/history": {
     slug: "history",
+    siblingBandFrom: "menu",
     // The document's first SPECIFIC section is the Origins BODY, not a
     // standfirst, so the intro is its heroText — which words the page
     // differently from the board (NID-CONTEXT §8.1; see the gap report).
@@ -164,6 +170,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   },
   "/about/news-events": {
     slug: "news-events",
+    siblingBandFrom: "menu",
     sections: {
       "section-news-featured": { structuredKey: "news", nth: 1, slugUnderParent: true },
       // TODO(review): designer — is this section a year bucket ("2026", the
@@ -408,7 +415,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // sections merged by meaning under the board's title: "About" as the body,
   // the research_center list as the tiles. The standfirst is heroText: the CMS
   // retired "Research at NID", the section it used to come from (§132). The
-  // rail is the fixture's: the list has no NID Press, and it feeds the tiles.
+  // rail is the header menu's children (§187); the research_center list feeds
+  // the tiles.
   // Both CMS heroes are other photographs (a railway coach render, the bamboo
   // room); they show as sent until the editors replace them (§132).
   // TODO(review): backend — "About" should carry the board's full text (the
@@ -417,7 +425,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // heroText (the standfirst) says "Six" centres, the list has seven.
   "/research": {
     slug: "research-publications",
-    subPagesKey: "static",
+    subPagesFrom: "menu",
     intro: "heroText",
     sections: {
       "section-research-at-nid": {
@@ -439,7 +447,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(designer): both sections; backend — contacts per section.
   "/consulting": {
     slug: "consulting-and-entrepreneurship",
-    subPagesKey: "static",
+    subPagesFrom: "menu",
     contactsTo: "sections",
     appendText: true,
     sections: {
@@ -454,6 +462,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // its FAQ PDF the column-4 link above the page contacts (§80's stack).
   "/consulting/ids": {
     slug: "integrated-design-services",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: {
       "section-ids-about": { textTitle: "About", linkBlocks: true },
@@ -469,6 +478,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(review): backend — a photograph without baked-in text, with alt text.
   "/consulting/continuing-education": {
     slug: "continuing-education-programme",
+    siblingBandFrom: "menu",
     intro: "heroText",
     rejectMedia: ["cmuaop6bi0000acpdkjco9gxw"], // service-cep-hero.jpg, captioned
     sections: { "section-cep-about": { textTitle: "About", linkBlocks: true } },
@@ -481,6 +491,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(review): content — DCS → IDS in the CMS.
   "/consulting/outreach": {
     slug: "outreach-programmes",
+    siblingBandFrom: "menu",
     intro: "static",
     appendText: true,
     sections: {
@@ -491,12 +502,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // A Consulting child from a `static` document (§184), Industry & Online's
   // shape: no heroText, so "About" block 1 is the standfirst and blocks 2–3
   // About's body. The hero is the CMS's placeholder ("Image needed to be added
-  // by NID"), shown as sent (§131) for the editors to replace. No band from
-  // the menu yet: the fixture's Consulting band stays.
+  // by NID"), shown as sent (§131) for the editors to replace.
   // The slug is temporary and cannot be edited in the CMS: a replacement
   // record means changing it here and in pages.ts's PATH_BY_CMS_SLUG.
   "/consulting/ndbi": {
     slug: "yet-to-confirm-national-design-business-incubator",
+    siblingBandFrom: "menu",
     appendText: true,
     sections: { "section-ndbi-about": { textTitle: "About", afterIntro: true } },
   },
@@ -505,12 +516,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // 1, so "the first section" would be whichever the API sent first. "Explore"
   // (five LINK blocks referencing the children's pages) renders as a section of
   // links after the standfirst (appendText, §130); the rail beside it is the
-  // navigation's eight. The Pride of NID person list has no slot: unused,
-  // logged. TODO(review): backend — break the tie; designer — Explore repeats
-  // five of the rail's eight.
+  // header menu's children (§187). The Pride of NID person list has no slot:
+  // unused, logged. TODO(review): backend — break the tie; designer — Explore
+  // repeats five of the rail's rows.
   "/people": {
     slug: "people",
-    subPagesKey: "static",
+    subPagesFrom: "menu",
     introTitle: "About",
     appendText: true,
     sections: {},
@@ -519,6 +530,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TEXT block a paragraph. TODO(review): backend — person records (§81).
   "/people/governing-council": {
     slug: "governing-council",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-gc-members": { textTitle: "Members" } },
   },
@@ -528,6 +540,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // same rule.
   "/people/senate": {
     slug: "nid-senate",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: {
       "section-senate-members": { textTitle: "Members" },
@@ -542,6 +555,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // The fixture's key-info pair and its second section are not shown in LIVE.
   "/people/visitor": {
     slug: "president-of-india",
+    siblingBandFrom: "menu",
     intro: "heroText",
     appendText: true,
     sections: { "section-visitor-life": { textTitle: "Smt. Droupadi Murmu" } },
@@ -555,6 +569,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // are not shown in LIVE.
   "/people/pride-of-nid": {
     slug: "pride-of-nid",
+    siblingBandFrom: "menu",
     intro: "heroText",
     appendText: true,
     sections: {
@@ -568,6 +583,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // three groups nid.edu shows arrive grouped, never bucketed here.
   "/people/staff": {
     slug: "staff",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: { "section-staff-people": { structuredKey: "person" } },
   },
@@ -582,6 +598,7 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // TODO(review): backend — a stable key on the section (ask AL4).
   "/people/alumni": {
     slug: "alumni",
+    siblingBandFrom: "menu",
     intro: "heroText",
     sections: {
       "section-alumni-letter": { textTitle: "Alumni", linkBlocks: true },
@@ -726,6 +743,7 @@ function researchCentre(slug: ResearchCentre, sections: Record<string, string>):
     path,
     {
       slug: cmsSlugOf(path) ?? slug,
+      siblingBandFrom: "menu",
       intro: "heroText",
       appendText: true,
       sections: Object.fromEntries(

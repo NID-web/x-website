@@ -28,7 +28,7 @@ import { DisciplineMotifDefs, hasDisciplineMotif } from "@/components/faculty/di
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage, type PageData } from "@/lib/content/getPage";
-import { staticMark, staticMarkProp } from "@/lib/static-markers";
+import { backNavMarkProp, staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 /** Per-page presentation the model has no field for, named by section id (the
@@ -49,8 +49,8 @@ export interface SecondaryLayout {
    *  "More in {parent}". */
   siblingTitle?: "otherCampuses" | "browseFacultyBy";
   /** The `{parent}` in "More in {parent}" where the band's parent is a section
-   *  with no page of its own — "Regulatory" (§86). Otherwise the back-nav's
-   *  label, as always. */
+   *  with no page of its own — "Regulatory" (§86). Otherwise the CMS's name:
+   *  the menu parent's label, else the document's parent (§187). */
   siblingParent?: string;
   /** Where the back link goes with no usable trail (BackNav's fallback). */
   backFallback?: string;
@@ -147,6 +147,15 @@ export async function SecondaryTemplate({
 
   const stripMotif = discipline && hasDisciplineMotif(discipline) ? "nid-motif-discipline" : undefined;
 
+  const backNav = (
+    <BackNav
+      {...(response.parent ? { parent: response.parent } : {})}
+      {...(backFallback ? { fallback: backFallback } : {})}
+      {...(backFallback && backTitles ? { titles: Object.fromEntries(derived.siblingBand.map((item) => [item.href, item.title])) } : {})}
+      {...backNavMarkProp()}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
       {stripMotif && <DisciplineMotifDefs slug={discipline!} />}
@@ -157,9 +166,8 @@ export async function SecondaryTemplate({
               wash §44 removed; closed, §56. */}
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          {/* BackNav is a client component: a fallback prop that is merely
-              undefined still reaches its serialized props, so a page without one
-              renders the exact element it always did. */}
+          {/* BackNav is a client component: a prop that is merely undefined
+              still reaches its serialized props, so each is spread only when set. */}
           {utility ? (
             // One cell holds both: two `page-utility` items would overlap. The
             // back link renders nothing until it knows its target (§45), so
@@ -174,22 +182,12 @@ export async function SecondaryTemplate({
                   inline-flex row sits in a line box one pixel taller than itself.
                   With JavaScript off the row stays empty. */}
               <div className="min-h-[calc(max(var(--text-h5--line-height),var(--spacing)*6)+var(--spacing)*3.5+2px)] *:flex">
-                {backFallback ? <BackNav fallback={backFallback} {...staticMarkProp(slots.backNav)} /> : <BackNav {...staticMarkProp(slots.backNav)} />}
+                {backNav}
               </div>
               {utility}
             </GridItem>
-          ) : backFallback ? (
-            backTitles ? (
-              <BackNav
-                fallback={backFallback}
-                titles={Object.fromEntries(derived.siblingBand.map((item) => [item.href, item.title]))}
-                {...staticMarkProp(slots.backNav)}
-              />
-            ) : (
-              <BackNav fallback={backFallback} {...staticMarkProp(slots.backNav)} />
-            )
           ) : (
-            <BackNav {...staticMarkProp(slots.backNav)} />
+            backNav
           )}
 
           <Spacer />
@@ -266,7 +264,7 @@ export async function SecondaryTemplate({
 
           <SiblingBand
             items={derived.siblingBand}
-            parentTitle={siblingParent ?? derived.backNav?.label ?? page.title}
+            parentTitle={siblingParent ?? response.bandParent ?? response.parent?.label ?? derived.backNav?.label ?? page.title}
             title={siblingTitle ? t(siblingTitle) : undefined}
             pattern={false}
             staticMark={staticMark(slots["derived.siblingBand"])}
