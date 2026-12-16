@@ -5179,7 +5179,7 @@ So the page never reads it. TODO(review); backend ask: one vocabulary.
   - Contact is the email alone, a mailto row without its label (ContactList's convention for a
     link value, TODO(designer)). No phone.
   - Shilpa Das: no Faculty or Campus row, logged.
-- **No hero, and no stand-in boxes.** No record has a usable landscape photo; 65 boxes that may
+- **No stand-in boxes.** (A person's own hero shows since 16 Dec 2026, §199.) No record had a usable landscape photo; 65 boxes that may
   never fill would read as missing.
 - **The portrait** sits at the top of column 1, above the key info. `SecondaryTemplate portrait`,
   default off, uses PersonCard's own `Portrait` (extracted, identical output): 144px, the board's
@@ -13273,3 +13273,21 @@ Now, in `client.ts` on a LIVE server only (a build still asks until it has every
 
 A save made while the CMS is not answering shows once it answers again, on the first visit after
 `CMS_REVALIDATE_SECONDS`, as before.
+
+## 199. A faculty member's own hero shows on their page
+
+§83 left the member pages with no hero because no record had a usable one, though the 1440 board
+draws one. On 16 Dec 2026 NID added a campus photo to Jitendra Singh Rajput's record, and the site
+ignored it. Asked for by NID (Navin Parikh).
+
+- **`getFacultyMember` reads the person record's `hero`** (the request it already made), and
+  `PageHero` draws the first image in columns 2-4, beside the portrait and key info, at every other
+  secondary page's crop.
+- **Skipped, and logged:** a video, and an image with no alt text. There is no fallback to the
+  person's name: the photo may be a place. That also keeps out the Director's
+  `director-placeholder-hero.jpg` (§83).
+- **No hero, no box:** `heroPlaceholder` stays `false`, so a member without one is the page it was.
+- **Two of the four usable heroes are photos of the person** (Anju Pawar, P. Rama Krishna Rao, 3:2).
+  The 2.2:1 desktop crop cuts their heads at the centre, so the editor sets the photo's position in
+  the CMS; `TileImage` follows the focal point (§140).
+- Only the person's own page changes. Cards, Staff and Senate read the thumbnail.

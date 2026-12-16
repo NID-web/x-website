@@ -376,6 +376,7 @@ export const getFacultyMember = cache(
     let bio: string | undefined;
     let email: string | undefined;
     let responsibilities: string[] = [];
+    let hero: MediaAsset[] = [];
     let translated: { hasTranslation?: boolean } = {};
     // The back link's parent (§186): the person record's.
     let parent: BackLink | null = null;
@@ -387,6 +388,15 @@ export const getFacultyMember = cache(
       if (!record || !detail) notes.push(record ? "no person detail" : "record unavailable");
       bio = detail?.bio?.trim() || undefined;
       email = detail?.email?.trim() || undefined;
+      // The person's own hero, when an editor gave them one (§199). No alt
+      // fallback: it may show a place, which the person's name would misname.
+      // One without alt text is skipped and logged.
+      hero = (record?.hero ?? []).flatMap((ref) => {
+        const media = ref.mimeType?.startsWith("video/") ? { rejected: ref.mimeType } : toMediaAsset(ref);
+        if ("asset" in media) return [media.asset];
+        notes.push(`hero ${ref.id} not shown (${media.rejected})`);
+        return [];
+      });
       // "Responsibilities" is one post per TEXT block; any other section
       // ("Profile (Hindi)") waits for a `hi` locale, logged.
       // Found through its English twin on /hi (§189): the English page's request.
@@ -471,8 +481,8 @@ export const getFacultyMember = cache(
         template: "secondary",
         utility: "back",
         keyInfo,
-        // No banner: no person record has a usable landscape hero (§83).
-        hero: [],
+        // Most people have none, and then there is no box (§83, §199).
+        hero,
         sections,
         contacts: [],
         seoTitle: person.name,

@@ -80,8 +80,9 @@ export interface SecondaryLayout {
    *  Off: the element every page has always rendered. */
   backTitles?: boolean;
   /** A person's square portrait at the top of the key-info column, at the
-   *  card's own 144px — a faculty member page (§83), whose records have no
-   *  landscape hero. The title names them, so no name beside it. */
+   *  card's own 144px — a faculty member page (§83), above the key info and
+   *  beside the hero when the person has one (§199). The title names them, so
+   *  no name beside it. */
   portrait?: MediaAsset;
   /** A discipline page's route segment: its brand strips tile the discipline's
    *  own motif in place of the stream's (§120). A discipline with no motif
