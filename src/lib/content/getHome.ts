@@ -25,8 +25,10 @@
 // The Director's quote reads the /about/directors-message page's document
 // through pageDocument(), as the KMC shelf reads /kmc's (below): the same
 // request and cache entry as that page. Research & Publications and Campuses
-// read /research's and /about/campuses' the same way (§141); Study at NID reads
-// /programmes', and each listed programme's own document for its facts (§197).
+// read /research's and /about/campuses' the same way (§141). Study at NID's
+// rows are Home's own "Study at NID" section's links (§202), else the
+// /programmes document's list (§197); the line under each is its programme's
+// own document's facts.
 //
 // The KMC shelf reads the /kmc page's own document, through the same
 // pageDocument() call and cache entry as that page (§134): no request or cache
@@ -64,6 +66,8 @@ import {
   portraitFrom,
   statementAdapter,
   studyFrom,
+  studyRowsFromProgrammes,
+  studyRowsFromSection,
   workshopCardFrom,
   type Copy,
   type TileFill,
@@ -102,6 +106,8 @@ const SECTION_SOURCES: { staticId: string; structuredKey?: string; titles?: stri
   { staticId: "statement", titles: ["Position Statement"] },
   // The film, folded into the hero tile beside the document's hero[0] still.
   { staticId: "hero", titles: ["NID Film"] },
+  // The Study tile's own names for its rows (§202).
+  { staticId: "study", titles: ["Study at NID"] },
 ];
 
 function findSection(sections: Section[], source: (typeof SECTION_SOURCES)[number]) {
@@ -138,7 +144,8 @@ const PAGE_CARDS: Record<string, string> = {
   campuses: PAGE_CONFIG["/about/campuses"]!.slug,
 };
 
-/** The Study at NID tile's document is the /programmes page's (§197). */
+/** The Study at NID tile's rows when Home has no usable section of its own
+ *  (§202): the /programmes page's list (§197). */
 const PROGRAMMES_SLUG = PAGE_CONFIG["/programmes"]!.slug;
 
 /** The workshop cards' list (§141): card n is record n, in the API's order. */
@@ -251,20 +258,29 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     "tile" in fill && fill.tile.media && !(await mediaExists(fill.tile.media))
       ? { omit: "photo does not serve" }
       : fill;
-  // Each programme's record, for its facts: the programme pages' own requests
-  // and cache entries, so none of their own (§197).
+  // Study at NID's rows (§202): Home's own "Study at NID" section when it has
+  // a usable link, else the Programmes page's list (§197). `null`: neither
+  // source is there to read, so the fill below decides.
+  const studySection = bySource.get("study");
+  const fromSection = studySection ? studyRowsFromSection(studySection) : undefined;
+  const study = fromSection?.rows.length
+    ? { rows: fromSection.rows, notes: ["Home section", ...fromSection.notes] }
+    : "api" in programmesDoc && programmesDoc.api
+      ? (() => {
+          const list = studyRowsFromProgrammes(programmesDoc.api);
+          const skipped = fromSection ? ["Home section has no usable link", ...fromSection.notes] : [];
+          return { rows: list.rows, notes: ["Programmes list", ...skipped, ...list.notes] };
+        })()
+      : null;
+  // Each shown programme's record, once, for its facts: the programme pages'
+  // own requests and cache entries, so none of their own (§197).
   const programmeRecords = new Map<string, PublicContentResponse>();
-  if ("api" in programmesDoc && programmesDoc.api) {
-    const slugs = programmesDoc.api.sections.flatMap((s) =>
-      (s.items ?? []).filter((item) => item.contentType.key === "programme").map((item) => item.slug),
-    );
-    await Promise.all(
-      slugs.map(async (slug) => {
-        const doc = await pageDocument(slug, locale);
-        if ("api" in doc && doc.api) programmeRecords.set(slug, doc.api);
-      }),
-    );
-  }
+  await Promise.all(
+    [...new Set(study?.rows.map((row) => row.slug))].map(async (slug) => {
+      const doc = await pageDocument(slug, locale);
+      if ("api" in doc && doc.api) programmeRecords.set(slug, doc.api);
+    }),
+  );
   const fills = new Map<string, Fill>(
     await Promise.all(
       HOME_TILES.map(async (tile): Promise<[string, Fill] | null> => {
@@ -283,9 +299,11 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
           return [tile.id, calendarList ? academicFrom(calendarList.items, tile) : { keep: "list unavailable" }];
         }
         if (tile.kind === "linkList" && tile.id === "study") {
-          if ("unpublished" in programmesDoc) return [tile.id, { omit: `not published: ${programmesDoc.unpublished}` }];
-          if (!programmesDoc.api) return [tile.id, { keep: "document unavailable" }];
-          return [tile.id, studyFrom(programmesDoc.api, programmeRecords, tile)];
+          if (!study) {
+            if ("unpublished" in programmesDoc) return [tile.id, { omit: `not published: ${programmesDoc.unpublished}` }];
+            return [tile.id, { keep: "document unavailable" }];
+          }
+          return [tile.id, studyFrom(study.rows, programmeRecords, tile, study.notes)];
         }
         if (tile.kind === "quote" && tile.id === "director") {
           if ("unpublished" in directorDoc) return [tile.id, { omit: `not published: ${directorDoc.unpublished}` }];
