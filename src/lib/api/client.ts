@@ -29,7 +29,7 @@ import {
   strictBuild,
 } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { CMS_TAG, tagsFor } from "@/lib/api/cms-tags";
+import { CMS_TAG, nowTags, tagsFor } from "@/lib/api/cms-tags";
 import { cmsLang, withLang } from "@/lib/api/lang";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
@@ -279,10 +279,15 @@ export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<
     report({ t: "isr", seconds: cmsCacheOn() ? seconds : null });
   }
   if (!cmsCacheOn() || seconds === null) return load();
-  return unstable_cache(load, ["cms", CACHE_KEY, ...key], {
+  const value = unstable_cache(load, ["cms", CACHE_KEY, ...key], {
     tags: [CMS_TAG, ...tags.filter((tag) => tag !== CMS_TAG)],
     revalidate: seconds,
   })();
+  const now = nowTags(tags);
+  if (!now.length) return value;
+  // The marker the webhook expires to re-render the page at once (nowTags).
+  const marker = unstable_cache(async () => 1, ["cms-now", CACHE_KEY, ...now], { tags: now, revalidate: seconds })();
+  return Promise.all([value, marker]).then(([v]) => v);
 }
 
 // The per-process memo, inside the cache. generateMetadata and the page both
@@ -311,18 +316,33 @@ function memoised<R>(key: string, load: () => Promise<R>): Promise<R> {
  *  explicitly, for a request whose language is not the page's, or one made
  *  outside a render. The language is added here, so it is in the URL, the
  *  cache key and the build cache's key; tagsFor() ignores it, so one webhook
- *  refreshes both languages (§136). */
-export async function cmsFetch<T>(path: `/${string}`, guard: (v: unknown) => v is T, lang?: string): Promise<T | null> {
-  return fetchCached(withLang(path, await cmsLang(lang)), guard);
+ *  refreshes both languages (§136).
+ *
+ *  `extraTags`: tags beyond what the path names, for a record whose loader
+ *  draws other records' cards from it (cardsTag, STAGE-0-NOTES §191). Every
+ *  request for that path must pass the same ones: Next checks an entry against
+ *  the tags of the call reading it, not those it was stored with. So such a
+ *  record has one loader function that all its readers share, and the array is
+ *  a module constant (cache() below compares arguments by identity). */
+export async function cmsFetch<T>(
+  path: `/${string}`,
+  guard: (v: unknown) => v is T,
+  lang?: string,
+  extraTags: readonly string[] = NO_TAGS,
+): Promise<T | null> {
+  return fetchCached(withLang(path, await cmsLang(lang)), guard, extraTags);
 }
+
+const NO_TAGS: readonly string[] = [];
 
 // cache() keyed by the path WITH its language: one render can ask for the same
 // document in two (a Hindi page's own document, and the English published index).
 const fetchCached = cache(async function fetchCached<T>(
   path: `/${string}`,
   guard: (v: unknown) => v is T,
+  extraTags: readonly string[],
 ): Promise<T | null> {
-  return cmsCached(["doc", path], tagsFor(path), () => memoised(path, () => fetchDocument(path, guard)));
+  return cmsCached(["doc", path], [...tagsFor(path), ...extraTags], () => memoised(path, () => fetchDocument(path, guard)));
 });
 
 /** A page document's 404, which is an answer and not a failure: the backend

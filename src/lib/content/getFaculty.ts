@@ -34,17 +34,17 @@ import {
   type FacultyDisciplineSource,
   type FacultyPersonSource,
 } from "@/lib/content/fixtures/faculty";
-import { disciplineList } from "@/lib/content/getDisciplines";
+import { disciplineList, disciplineRecord } from "@/lib/content/getDisciplines";
 import { NOT_A_DISCIPLINE } from "@/lib/content/not-disciplines";
 import { parentLink, type BackLink } from "@/lib/content/parent";
 import type { PageData } from "@/lib/content/getPage";
 import { PAGE_ID, pageIdOf, pathOfCmsSlug } from "@/lib/content/pages";
 import { auditSummary, gatePage, logMissingRoutes } from "@/lib/content/route-gate";
 import { staticSlotsOf } from "@/lib/static-markers";
-import { publishedIndex } from "@/lib/content/published";
+import { FACULTY_SLUG, publishedIndex } from "@/lib/content/published";
 import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
-const DOCUMENT = "/public/content/faculty";
+const DOCUMENT = `/public/content/${FACULTY_SLUG}` as const;
 
 /** A group as the rail renders it: the model's `{ label, items }` plus the
  *  discipline view's second line (its campus). Front-end only; still the
@@ -135,7 +135,7 @@ async function readDirectory(): Promise<Directory> {
   const skipped = listed.filter((i) => !isProgramme(i.slug)).map((i) => i.slug);
   if (skipped.length) notes.push(`skipped ${skipped.join(",")} (no programme suffix, or not a discipline)`);
   const records = await Promise.all(
-    programme.map((i) => cmsFetch(`/public/content/${i.slug}`, isPublicContentResponse)),
+    programme.map((i) => disciplineRecord(i.slug)),
   );
   const disciplines: FacultyDisciplineSource[] = [];
   records.forEach((record, i) => {
