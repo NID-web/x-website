@@ -26,7 +26,7 @@ import type { EditorialSection, StudentWorkCard } from "@/lib/content/editorial"
 import { formatNumber } from "@/i18n/format";
 import { HINDI, routing } from "@/i18n/routing";
 import { joinBlocks, richParagraphs } from "@/lib/content/format";
-import { programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
+import { disciplineRecord, programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import { labIndex } from "@/lib/content/getResources";
 import type { PageData } from "@/lib/content/getPage";
@@ -152,13 +152,13 @@ function overline(card: CardRef, title: string, designation: string | null): str
 
 /** The record as a source, or null if it did not arrive. */
 async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | null> {
-  const record = await cmsFetch(`/public/content/${slug}`, isPublicContentResponse);
+  const record = await disciplineRecord(slug);
   const detail = record ? disciplineDetail(record) : null;
   if (!record || !detail) return null;
   const title = detail.shortName?.trim() || record.title?.trim() || slug;
 
   // Found through its English twin on /hi (§189): the English page's request.
-  const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), slug);
+  const matched = await withMatchTitles(record, () => disciplineRecord(slug, "en"), slug);
   const about = matched.sections.find(
     (s) => s.type === "SPECIFIC" && ["about", "overview"].includes(matchTitle(s).toLowerCase()),
   );
@@ -297,7 +297,7 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   const log: string[] = [];
   const live = await fromCms(card.slug, log);
   // The back link's parent (§186): the record's, the same request fromCms made.
-  const parent = live ? await parentLink(await cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse)) : null;
+  const parent = live ? await parentLink(await disciplineRecord(card.slug)) : null;
   // LIVE: the record, whole. Without the CMS: the demo fixture, whole.
   const source: DisciplineSource | null = live ?? (card.slug === DEMO_DISCIPLINE.slug ? DEMO_DISCIPLINE : null);
   if (!source) return null;

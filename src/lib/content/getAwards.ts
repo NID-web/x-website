@@ -18,6 +18,7 @@
 import type { MediaAsset, PageResponse } from "@/lib/content-model";
 import { logDetail, report } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
+import { cardsTag } from "@/lib/api/cms-tags";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import { awardDetail, isPublicContentResponse, type CardRef } from "@/lib/api/types";
 import type { AwardEntry } from "@/lib/content/editorial";
@@ -90,9 +91,14 @@ async function portraitOf(recipient: CardRef, stand: Set<string>, log: Log): Pro
   return media.asset;
 }
 
+/** An award record holds its recipient as a `person` card, whose name and
+ *  portrait the row draws: a person's event expires the records
+ *  (STAGE-0-NOTES §191). This is the one reader of award records. */
+const AWARD_CARD_TAGS = [cardsTag("person")];
+
 async function liveRows(items: CardRef[], log: Log): Promise<AwardEntry[]> {
   const records = await Promise.all(
-    items.map((item) => cmsFetch(`/public/content/${item.slug}`, isPublicContentResponse)),
+    items.map((item) => cmsFetch(`/public/content/${item.slug}`, isPublicContentResponse, undefined, AWARD_CARD_TAGS)),
   );
   const details = records.map((r) => (r ? awardDetail(r) : null));
   const stand = standIns(details.map((d) => d?.recipient ?? null));

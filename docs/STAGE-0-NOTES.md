@@ -9516,6 +9516,8 @@ sections and rail buttons, one `<h1>` each. `npm run verify:a11y` (scratch): 27 
 
 ## 133. CMS content refreshes without a build: prerendered pages, refreshed by ISR
 
+**Changed by §191 (16 Dec 2026):** after the webhook, a change shows on the first load, not the second.
+
 **Decided 9 Dec 2026 (Sohrab).** Until now the site was static on purpose: `client.ts` made a plain
 Node request so Next never cached CMS data, and an edit appeared at the next build. Now every route
 is still prerendered at build, and a LIVE build's pages refresh from the CMS while they are served:
@@ -13001,3 +13003,44 @@ checks.
   the same order and in the same grid cells (same tag, left edge and width), the Hindi titles on
   /hi. Home on /hi: the statement (the `<h1>`) and the film (`home-nid-film.mp4`) still show.
 - `npm run verify:a11y` (FIXTURE): one `<h1>` on 197 pages, no heading skips, one contentinfo on 194, no clamp hiding a line, the panel 27 of 27.
+
+## 191. An editor's save shows on the first load
+
+**Decided 16 Dec 2026 (Sohrab)**, the day before launch: NID's editors changed the Director's photo
+and the Faculty page kept the old one. The production log shows the backend's webhook arriving and
+accepted (11 calls in 30 minutes), so the fault was here, twice:
+
+1. **The pages that show a record's card were not refreshed.** `{"event":"update","slug":"rajiv-jassal",
+   "contentType":"person"}` revalidated `cms:doc:rajiv-jassal` and `cms:type:person`. The Faculty page
+   reads the photo from the `faculty` document, which carries neither. So do Senate, Staff, Director's
+   Message, the discipline pages and the person's own page (its portrait is the directory's).
+2. **`"max"` serves the old page once more** (§133 chose it, so that no visitor waits on a failing CMS).
+
+### What changed
+
+- **The card index.** `loadIndex()` (published.ts) already reads every page document; it now also
+  stores which records each one shows and which types it lists. The webhook reads that entry and adds
+  those documents' tags. Record documents outside it (disciplines, awards) carry `cms:cards:<type>`.
+- **Marker entries (`nowTags`, cms-tags.ts).** Content tags are still only marked stale. Beside each
+  response `cmsCached` reads an empty entry tagged `cms:now:…`, and the webhook expires that. The page
+  renders again on its next visit, the stale response is refetched, and **if that fails the stored copy
+  is used**.
+- `dynamicParams = true` on `/people/faculty/by/[view]` and `/research/[slug]`, with the 404 in the page.
+
+### Rejected, measured on Next 16.3.2
+
+| | First load after the event | CMS fails before that load |
+|---|---|---|
+| `revalidateTag(tag, "max")` (§133) | old | the last good page |
+| `revalidateTag(tag, { expire: 0 })` on the content | new | **500 until the CMS is back** |
+| content `"max"`, marker `{ expire: 0 }` (shipped) | new | the last good page |
+
+With `dynamicParams = false`, an expired page answers **404** (`NoFallbackError`) instead of rendering.
+
+### Known
+
+- Markers for documents share 32 buckets, so a save may re-render a few unrelated pages once.
+- A person's event refetches every discipline record, four at a time (MAX_IN_FLIGHT), so the first load
+  of the Faculty page after it takes longer than the others.
+- A changed title reaches menus and links on other pages with the 300s timer.
+- `npm run verify:a11y` was not run for this change: no markup changed.

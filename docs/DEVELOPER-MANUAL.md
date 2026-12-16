@@ -262,7 +262,7 @@ Content-Type: application/json
 
 Answers: `200 {"revalidated": [tags]}`; `400` with the reason for a body that is not one of these; `401` for a wrong or missing secret; `503` if the server has no secret configured.
 
-**A change shows on the second load, not the first.** The webhook marks the pages stale; the next visit is still served the old page while the new one renders in the background, and the visit after that shows the change. That is how it is meant to work (stale-while-revalidate: no visitor ever waits on the CMS). **Editors must be told this**, or it will be reported as a bug. Without the webhook a change shows within 300s plus one visit.
+**A change shows on the first load after the webhook** (STAGE-0-NOTES §191). The webhook marks the content stale and expires the pages that show it, record cards included; the next visit waits while the page renders. If the CMS fails during that render, the last stored copy is served. Without the webhook a change shows within about 10 minutes, on the second load.
 
 **Backend asks:**
 
@@ -1283,7 +1283,7 @@ Plus, depending on what you touched:
 |---|---|
 | `Literal hex colours found outside src/styles/themes.css` | You wrote a `#hex` in a component. Use a layer-2 token (§C1). |
 | Route shows `ƒ` in the build output, or the summary says `renders on every request (ƒ)` | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of prerendering. `/api/revalidate` is the one route that is meant to be `ƒ`. |
-| I edited a page in the CMS and the site still shows the old version | Load it **twice**: the first visit after the webhook gets the old page while the new one renders (§133). Without the webhook, wait up to `CMS_REVALIDATE_SECONDS` (300s), then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
+| I edited a page in the CMS and the site still shows the old version | Reload once: the first visit after the webhook renders the change (§191). Without the webhook, wait about 10 minutes, then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
 | `[cms] runtime: <path>: <reason>; serving the last good page` in the server log | A refresh could not read the CMS (down, slow, 429, malformed response). Visitors still get the last good page; the next refresh tries again. Many lines with `HTTP 429` right after a `status`, `chrome` or `all` webhook are the rate limit on the regeneration burst: expected, they catch up. |
 | `[cms] BUILD REFUSED — NID_CMS_CACHE_KEY is not set` | A LIVE build ran as bare `next build`. Use `npm run build`, which gives every build its own cache key (§133). |
 | The summary box says `✗ <page> never refreshes: it read the CMS outside cmsCached (client.ts)` | A page read CMS data without going through `client.ts`'s `cmsCached`, or behind a memo that sits outside it, so the server would never refresh it. The rule is in §133: every render calls `cmsCached` itself; memos go inside its `load`. |

@@ -44,7 +44,40 @@ export function tagsFor(path: string): string[] {
   return tags;
 }
 
-/** What the CMS tells the webhook. The backend contract, in DEVELOPER-MANUAL:
+/** Carried by a RECORD document whose loader draws cards of `contentType` from
+ *  it (a discipline's faculty members, an award's recipient): an event for a
+ *  record of that type expires every such record, since which record holds
+ *  which card is only known after the fetch, and a cache entry's tags are given
+ *  before it (STAGE-0-NOTES §191). Page documents need no such tag: the
+ *  published index knows which of them show a record (CardIndex). */
+export const cardsTag = (contentType: string) => `cms:cards:${contentType}`;
+
+const NOW_BUCKETS = 32;
+
+/** The tags that make a PAGE render again on its next visit (STAGE-0-NOTES
+ *  §191), for the tags of what it read. They sit on an empty marker entry beside
+ *  each response (client.ts, cmsCached), never on the response itself: expiring
+ *  a response's own tag throws its stored copy away, and a visitor then gets a
+ *  500 if the CMS fails (measured). Expiring the marker re-renders the page
+ *  while the response is only stale, so a failed refetch serves the last copy.
+ *
+ *  Documents share 32 buckets, so a page that reads a hundred records does not
+ *  double its tags; a collision costs one extra render. Home is on every page
+ *  as the chrome, so it is the chrome's tag and no bucket. */
+export function nowTags(tags: readonly string[]): string[] {
+  const now = new Set<string>();
+  for (const tag of tags) {
+    if (tag === CHROME_TAG || tag === docTag("home")) now.add("cms:now:chrome");
+    else if (tag.startsWith("cms:doc:")) {
+      let hash = 0;
+      for (const char of tag) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+      now.add(`cms:now:doc-${hash % NOW_BUCKETS}`);
+    } else if (tag.startsWith("cms:type:") || tag.startsWith("cms:cards:")) now.add(`cms:now:${tag.slice(4)}`);
+  }
+  return [...now];
+}
+
+/** What the CMS tells the webhook. The backend contract, in BACKEND-REVALIDATE.md:
  *  - `update`: a published document's content changed (`slug`; `contentType`
  *    for a list record, so the lists showing its card refresh too).
  *  - `status`: published, unpublished, deleted, expired, renamed
@@ -59,37 +92,81 @@ export interface RevalidateEvent {
   contentType?: string;
 }
 
+/** Which CMS-owned page documents show which records, collected by the
+ *  published index (published.ts) from the documents it already fetches, and
+ *  stored in its cache entry as plain JSON: per document, the slugs of the
+ *  cards it holds and the content types of its STRUCTURED lists and cards. */
+export type CardIndex = Array<{ doc: string; cards: string[]; types: string[] }>;
+
+/** The documents that show `slug`, or list `contentType`: the second rule
+ *  covers a record just published, which no list holds yet. */
+export function documentsShowing(index: CardIndex, slugs: string[], contentType?: string): string[] {
+  return index
+    .filter((d) => slugs.some((s) => d.cards.includes(s)) || (contentType !== undefined && d.types.includes(contentType)))
+    .map((d) => d.doc);
+}
+
+/** What an event revalidates, in two groups (STAGE-0-NOTES §191):
+ *  - `now`: marked stale, and their pages expired (nowTags), so the first visit
+ *    after the event renders the change, waiting on the CMS;
+ *  - `background`: marked stale (`"max"`), so the next visit is served the old
+ *    page while the new one renders. `cms:published` stays here: it regenerates
+ *    every page and re-asks for every page document, and no visitor should wait
+ *    on that.
+ *  `showing` is the documents that show the record (documentsShowing), when the
+ *  index could be read. The route leaves the pages unexpired when the CMS is not
+ *  answering, so a visitor does not wait on its timeouts. */
+export interface EventTags {
+  now: string[];
+  background: string[];
+}
+
 /** A CMS slug or content type as it can appear in a tag: no whitespace, and
  *  short enough that the tag stays under Next's 256 characters. */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 
-/** The tags an event revalidates, or why the event is not one. */
-export function tagsForEvent(body: unknown): { tags: string[] } | { error: string } {
+/** Checks the webhook's body, or says why it is not an event. */
+export function parseEvent(body: unknown): { event: RevalidateEvent } | { error: string } {
   if (typeof body !== "object" || body === null) return { error: "body is not a JSON object" };
   const { event, slug, previousSlug, contentType } = body as Record<string, unknown>;
   for (const [field, value] of [["slug", slug], ["previousSlug", previousSlug], ["contentType", contentType]] as const) {
     if (value !== undefined && (typeof value !== "string" || !NAME.test(value))) return { error: `${field} is not a CMS name` };
   }
-  const types = typeof contentType === "string" ? [typeTag(contentType)] : [];
+  const named = {
+    ...(typeof slug === "string" ? { slug } : {}),
+    ...(typeof previousSlug === "string" ? { previousSlug } : {}),
+    ...(typeof contentType === "string" ? { contentType } : {}),
+  };
   switch (event) {
     case "update":
-      if (typeof slug !== "string") return { error: "update needs a slug" };
-      return { tags: [docTag(slug), ...types] };
     case "status":
-      if (typeof slug !== "string") return { error: "status needs a slug" };
-      return {
-        tags: [
-          PUBLISHED_TAG,
-          docTag(slug),
-          ...(typeof previousSlug === "string" ? [docTag(previousSlug)] : []),
-          ...types,
-        ],
-      };
+      if (typeof slug !== "string") return { error: `${event} needs a slug` };
+      return { event: { event, ...named } };
     case "chrome":
-      return { tags: [CHROME_TAG] };
     case "all":
-      return { tags: [CMS_TAG] };
+      return { event: { event } };
     default:
       return { error: `event must be "update", "status", "chrome" or "all"` };
+  }
+}
+
+/** The tags an event revalidates. `showing`: the documents that show the record. */
+export function tagsForEvent(e: RevalidateEvent, showing: string[] = []): EventTags {
+  const unique = (tags: string[]) => [...new Set(tags)];
+  const record = (slugs: string[]) =>
+    unique([
+      ...slugs.map(docTag),
+      ...(e.contentType ? [typeTag(e.contentType), cardsTag(e.contentType)] : []),
+      ...showing.map(docTag),
+    ]);
+  switch (e.event) {
+    case "update":
+      return { now: record([e.slug!]), background: [] };
+    case "status":
+      return { now: record([e.slug!, ...(e.previousSlug ? [e.previousSlug] : [])]), background: [PUBLISHED_TAG] };
+    case "chrome":
+      return { now: [CHROME_TAG], background: [] };
+    case "all":
+      return { now: [], background: [CMS_TAG] };
   }
 }

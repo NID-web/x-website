@@ -9,8 +9,13 @@ type Params = { params: Promise<{ slug: string }> };
 
 // Exactly the centres research-centres.ts builds — the list links.ts registers
 // with the route gate (STAGE-0-NOTES §79). A withheld centre (Nation Building)
-// or any other slug is a 404 at the edge.
-export const dynamicParams = false;
+// or any other slug is a 404 (isBuilt).
+//
+// true, never false: with false, a page the webhook expires answers 404 on its
+// next visit instead of rendering again (measured, STAGE-0-NOTES §191).
+export const dynamicParams = true;
+
+const isBuilt = (slug: string) => (BUILT_RESEARCH_CENTRES as readonly string[]).includes(slug);
 
 // Every centre, published or not. One whose CMS document is not published is
 // a 404 (getPage returns null, §127) — prerendered as a 404 page that the
@@ -22,7 +27,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  return secondaryMetadata(researchPath((await params).slug));
+  const { slug } = await params;
+  return isBuilt(slug) ? secondaryMetadata(researchPath(slug)) : {};
 }
 
 /**
@@ -34,7 +40,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * only where a body overflows them (§79).
  */
 export default async function ResearchCentrePage({ params }: Params) {
-  const path = researchPath((await params).slug);
+  const { slug } = await params;
+  if (!isBuilt(slug)) notFound();
+  const path = researchPath(slug);
   const response = await getPage(path);
   if (!response) notFound();
   const text = response.page.sections.filter((s) => s.type === "text").map((s) => s.id);
