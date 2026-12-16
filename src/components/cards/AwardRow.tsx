@@ -39,13 +39,14 @@ export function AwardRow({ item, href, staticMark }: { item: Page; href?: string
       {/* Decorative: the name beside it says who it is. The circle is always
           drawn — a list reads as a column — as the flat placeholder when there
           is no photo (getAwards.ts treats a stand-in or 404 as none). The
-          photo keeps its own colours (§82). */}
+          luminosity blend takes the photo's light and the page surface's hue,
+          so the face reads as a greyscale in every theme. */}
       {portrait ? (
         <TileImage
           media={{ ...portrait, alt: "" }}
           sizes="120px"
           backer={false}
-          className={`relative ${PORTRAIT}`}
+          className={`relative mix-blend-luminosity ${PORTRAIT}`}
         />
       ) : (
         <span className={`overflow-hidden ${PORTRAIT}`}>
