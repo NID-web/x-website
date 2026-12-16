@@ -231,7 +231,7 @@ export interface PageMergeConfig {
    *  never moves into a label. `nameRow`: only the name goes to key info, one
    *  row per person (label the CMS's, value the name), and every contact stays
    *  the page's; both lists are the CMS's whole, empty included — the labs,
-   *  whose rail has a Faculty row the CMS does not send (§104). Off by default:
+   *  whose Faculty row is a `facts` row, ahead of the names (§194). Off by default:
    *  `personName` is dropped (§81). */
   namedContacts?: "keyInfo" | "nameRow";
   /** A template's typed `detail` record ("Campus Detail"), turned into

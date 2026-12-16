@@ -7,7 +7,7 @@
 // The groups are the CMS's since §193: the STRUCTURED lab lists of the
 // `resources` document, in its order, under its titles. In a LIVE build nothing
 // here reads the fixture's LAB_GROUPS, which is the FIXTURE build's copy.
-import { logDetail } from "@/lib/api/build-mode";
+import { cmsMode, logDetail } from "@/lib/api/build-mode";
 import { cmsFetch } from "@/lib/api/client";
 import { isContentItems } from "@/lib/api/types";
 import type { PageResponse } from "@/lib/content-model";
@@ -140,9 +140,11 @@ export function labConfig(path: string): PageMergeConfig | undefined {
 
 /** A lab's parts from the lists: its band, the other labs of the first list
  *  that names it, in CMS order, and that list's title, the band's heading
- *  (`bandParent`); and its Faculty row (none for Other Resources) ahead of the
- *  CMS's key info. A lab in no list gets no band, logged: no group is
- *  invented. */
+ *  (`bandParent`). A lab in no list gets no band, logged: no group is
+ *  invented. In the FIXTURE build only, the Faculty row (none for Other
+ *  Resources) ahead of the key info. In LIVE a lab's key info is its
+ *  document's `facts` and named contacts (§137, §194): an editor adds
+ *  "Faculty" as a fact, and nothing here stands in while none is sent. */
 export async function withLabParts(
   path: string,
   response: PageResponse,
@@ -155,10 +157,10 @@ export async function withLabParts(
   const siblingBand = (group?.labs ?? [])
     .filter((lab) => lab.slug !== slug)
     .map((lab) => ({ id: labPageId(lab.slug), title: lab.title, href: labPath(lab.slug) }));
-  const faculty = LAB_GROUPS.find((g) => g.slugs.includes(slug))?.faculty;
+  const faculty = cmsMode() === "fixture" ? LAB_GROUPS.find((g) => g.slugs.includes(slug))?.faculty : undefined;
   const keyInfo = faculty ? [{ label: FACULTY_LABEL, value: faculty }, ...response.page.keyInfo] : response.page.keyInfo;
-  // markStatic: the Faculty row is the fixture's LAB_GROUPS; the band is the CMS's lists.
-  markStatic(staticSlots, faculty ? `keyInfo:${FACULTY_LABEL}` : [], "static:fixtures/resources.ts#LAB_GROUPS");
+  // markStatic: the band is the CMS's lists. (The FIXTURE build's Faculty row
+  // is marked whole with the page, "*".)
   markStatic(staticSlots, "derived.siblingBand", null);
   return {
     response: { ...response, page: { ...response.page, keyInfo }, derived: { ...response.derived, siblingBand } },

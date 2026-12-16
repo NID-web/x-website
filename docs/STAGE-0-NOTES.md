@@ -7239,8 +7239,8 @@ footer adds its own `tel:+917926629500`, the LIVE footer none (§80).
 > **Since §193 (16 Dec 2026) the landing is CMS-owned and the groups are the CMS's**: the
 > `resources` document's lab lists replace `LAB_GROUPS` in LIVE (the landing, every lab's band and
 > its heading, the Sitemap's lab order), and `LAB_GROUPS` is the FIXTURE build's, in
-> `fixtures/resources.ts`. What follows on grouping describes the FIXTURE build, and LIVE before
-> then.
+> `fixtures/resources.ts`. Since §194 a lab's Faculty row is its document's `facts` in LIVE. What
+> follows on grouping and the Faculty row describes the FIXTURE build, and LIVE before then.
 
 `/programmes/resources` and `/programmes/resources/[slug]` (18 pages) are Programmes children on
 the secondary template. **Placement (decided 7 Oct 2026, the user):** under Programmes, in the
@@ -9160,7 +9160,7 @@ stays, marked `structure`, counted under NAV.
 | Fixture-only pages (no `PAGE_CONFIG`) | the fixture | **B** |
 | `/programmes/resources` (title, intro, group headings); the archive title (an interface label since §185) | static modules | **B** |
 | 4 Home tiles with no CMS source that fits (13 until KMC's shelf, §134; 12 until the portraits, calendar and Director's quote, §138; 8 until Research, Campuses and the two workshop cards, §141); Home's statement | `home-content.ts` | **B**; the statement until the CMS sends one of 60 characters or fewer, all its blocks together (it is Home's `<h1>`; one block a line, §181) |
-| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** |
+| Key-info fact rows (dates, capacity, "Apply at", campus Programmes, lab Faculty, `KEY_INFO`, research-centre facts, History's India Report) | the fixture's | **B** (the document's `facts` since §137; lab Faculty since §194) |
 | Director's Message pull quotes; AFD demo Resources (FIXTURE only since §183) | the fixture's | **B** |
 | The Apply rail button (B.Des, M.Des) | `programme-parts.ts` | **B** (Ph.D's comes from the CMS) |
 | A section's links to built pages; RTI's "On this website"; News & Events' "Older" | the fixture's | **C** |
@@ -9216,9 +9216,9 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   alumni, pride, academic and director until §138, and research, campuses, drawing-dialogues and
   shifting-paradigms until §141), and the statement until the CMS sends one of 60 characters or
   fewer, counted across all its blocks (§181).
-- Key-info fact rows: the 14 labs' Faculty. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
+- Key-info fact rows: none. (The campuses' Programmes, B.Des `KEY_INFO`, Natural
   Fiber and Railway, the five Study children and History's India Report row were here until
-  §137: a CMS-owned page's fact rows are its document's `facts`.)
+  §137: a CMS-owned page's fact rows are its document's `facts`. The 14 labs' Faculty until §194.)
 - Director's Message pull quotes (two). (The AFD demo Resources section was here until §183.)
 - Regulatory's band, "More in Regulatory" on NID Act, Annual Reports and RTI (`regulatoryBand()`,
   §86): no header-menu section lists the three, so §187 left it static, with its dot. NAV, not a
@@ -13118,4 +13118,31 @@ document is the English one.
   lists and labs are the fixture's, in its order.
 - The band of Resources itself stays the Programmes menu section's rows (`MENU_BAND`, §187): the
   page is not in the header menu (RS7).
+
+## 194. The labs' Faculty row is the document's `facts` in LIVE
+
+Fourteen labs (every one in a design faculty's group; Other Resources has none) showed a key-info
+row "Faculty" with the faculty's name, added by `withLabParts` from `LAB_GROUPS` and marked static
+(`keyInfo:Faculty`, 14 boxes on §127's list). It was the last fact row with no CMS source: a
+CMS-owned page's fact rows have been its document's `facts` since §137, and the lab documents
+always went through that rule (`namedContacts: "nameRow"`: key info is `[...facts, ...names]`).
+
+- **LIVE adds no Faculty row.** A lab's key info is its document's `facts`, in CMS order, then its
+  named contacts' names (§104). An editor adds "Faculty" as a fact on each lab; until then a LIVE
+  lab shows **no Faculty row**, and nothing stands in for it: no fallback to the fixture's list,
+  the group's title, or anything else (§127). `facts` is `[]` on all 18 labs today (16 Dec 2026),
+  so every LIVE lab loses the row until the CMS sends it.
+- **FIXTURE keeps the row**, from the fixture's `LAB_GROUPS` (`cmsMode() === "fixture"`), marked
+  whole with the page as before. That is the last read of `LAB_GROUPS`, and it is the FIXTURE
+  build's: a LIVE build reads none.
+- **Checked with a stubbed response** (16 Dec 2026): a scratch proxy in front of the CMS gave
+  `design-vision-centre` the fact `{ label: "Faculty", value: "Industrial Design (stub)" }`, and a
+  `next dev` against it rendered "Faculty · Industrial Design (stub)" first in the key info, above
+  "Lab contact · Mr. Paresh Soni", logged `keyInfo←facts(1)`; Physical Computing Lab, with no
+  facts, showed no Faculty row. The proxy is gone; it was a scratch file.
+- The comments that called the Faculty row static or "the CMS does not send" (cms-only.ts,
+  page-adapter.ts's `namedContacts`, getResources.ts) and the developer manual's STATIC list and
+  Add-a-lab recipe are updated. With E-Resources (§191), CTL (§192), Resources (§193) and the
+  Faculty rows gone from §127's list, STATIC in a LIVE build is Home's four tiles and the Director's
+  Message's two pull quotes: 6.
 
