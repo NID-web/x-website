@@ -65,7 +65,7 @@ export async function ArticleTemplate({
   );
 
   return (
-    <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
+    <div className="min-h-screen bg-surface-page text-text-primary">
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>

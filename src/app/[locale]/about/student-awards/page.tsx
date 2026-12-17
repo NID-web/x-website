@@ -40,7 +40,7 @@ export default async function StudentAwardsPage() {
   const groups = groupedItems[AWARDS_SECTION] ?? [];
 
   return (
-    <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
+    <div className="min-h-screen bg-surface-page text-text-primary">
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>

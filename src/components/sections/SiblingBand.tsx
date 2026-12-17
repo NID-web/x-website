@@ -33,17 +33,20 @@ export async function SiblingBand({
 
   // After a spacer and on rows of its own, as every section (SectionRenderer,
   // §163, §167): otherwise its title flows into a free cell of the section above.
+  // Its spacer is three row gaps taller than a section's, so the band stands apart
+  // from the page's content (§205).
   return (
     <>
-      <Spacer />
+      <Spacer size="band" />
       <GridItem span={4} subgrid>
-        <Title variant="section" id={headingId}>
+        <Title variant="section" id={headingId} textStyle="h4">
           {title ?? t("moreIn", { section: parentTitle })}
         </Title>
         <GridItem span={2} start={2} as="nav" aria-labelledby={headingId} {...staticMark}>
           <LinkStack
             links={items.map((sibling) => ({ label: sibling.title, href: sibling.href }))}
             twoUp="tablet-up"
+            textStyle="h6"
           />
         </GridItem>
         {pattern && (

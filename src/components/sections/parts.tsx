@@ -87,9 +87,12 @@ const TWO_UP = {
 export function LinkStack({
   links,
   twoUp,
+  textStyle = "h5",
 }: {
   links: Array<Link | ResolvedLink>;
   twoUp?: keyof typeof TWO_UP;
+  /** The rows' type style; `h6` for the sibling band (STAGE-0-NOTES §205). */
+  textStyle?: "h5" | "h6";
 }) {
   return (
     <ul className={clsx("flex flex-col gap-6", twoUp && TWO_UP[twoUp])}>
@@ -108,11 +111,16 @@ export function LinkStack({
                 // the linked row's exact box (the transparent rule holds its
                 // 2px), so the list's pitch does not move; no anchor, arrow,
                 // rule or hover, so it does not read as a dead control.
-                <p className="border-b-2 border-transparent pt-2 pb-1.5 font-primary text-h5 text-text-primary">
+                <p
+                  className={clsx(
+                    "border-b-2 border-transparent pt-2 pb-1.5 font-primary text-text-primary",
+                    textStyle === "h6" ? "text-h6" : "text-h5",
+                  )}
+                >
                   {cta.label}
                 </p>
               ) : (
-                <Cta variant="primary" {...cta} />
+                <Cta variant="primary" textStyle={textStyle} {...cta} />
               )}
             </li>
           )

@@ -69,7 +69,7 @@ export async function HomeGrid() {
   const t: Translate = (key) => copy[key] ?? raw(key);
 
   return (
-    <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
+    <div className="min-h-screen bg-surface-page text-text-primary">
       <FabricReveal />
       {/* Craft band, full-bleed directly under the header — outside the
           PageGrid shell on purpose: it runs edge to edge, so a GridItem would

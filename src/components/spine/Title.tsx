@@ -12,6 +12,7 @@ export function Title({
   subtitle,
   anchored = false,
   start,
+  textStyle = "h2",
   staticMark,
   children,
 }: {
@@ -27,6 +28,11 @@ export function Title({
    *  row 1's last column, an unpinned first title flows into the free cell
    *  between the page title and the slot. */
   start?: GridStart;
+  /** A section title's type style. `h4` is two steps down the scale, for the
+   *  sibling band, which closes the page and should not out-shout its sections
+   *  (STAGE-0-NOTES §205). The element stays an h2 either way: this changes
+   *  the size, not the outline. */
+  textStyle?: "h2" | "h4";
   staticMark?: StaticMark;
   children: ReactNode;
 }) {
@@ -53,7 +59,8 @@ export function Title({
       <h2
         id={id}
         className={clsx(
-          "font-primary text-h2 text-text-tertiary",
+          "font-primary text-text-tertiary",
+          textStyle === "h4" ? "text-h4" : "text-h2",
           anchored && "scroll-mt-[74px] tablet:scroll-mt-[84px]",
         )}
       >

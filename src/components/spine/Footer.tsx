@@ -66,10 +66,11 @@ export async function Footer({
   const t: Translate = (key) => copy[key] ?? raw(key);
   const fullRow = collaborations === "row";
   // The spacer row above the footer (§163) is outside the <footer>: it is
-  // layout, not part of the contentinfo landmark.
+  // layout, not part of the contentinfo landmark. It is the tall one, so the
+  // page visibly ends here (§204).
   return (
     <>
-      <Spacer />
+      <Spacer size="pageEnd" />
       <GridItem span={4} subgrid as="footer">
         {/* Two link landmarks in the same footer need distinguishing names, or a
             screen reader offers "navigation" twice with nothing to choose by. */}
