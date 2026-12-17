@@ -11950,6 +11950,9 @@ is an empty, `aria-hidden` span inside the disc; `.nid-sheen` in globals.css dra
   inside `@media (prefers-reduced-motion: no-preference)` as well. This is not a hover state, so
   the no-transform rule for hover (CLAUDE.md) does not apply.
 
+*(Since §203 (15 Dec 2026), on a phone that reports its tilt, the band follows the tilt once
+this crossing has finished.)*
+
 ### Verified (14 Dec 2026)
 
 `next dev`, a 1200×500 viewport so the disc starts below the fold: at load no `data-run`, no
@@ -13349,3 +13352,58 @@ titles, so the tile needed names of its own, and an editor sets them.
   to a page that does not build.
 - The section is a source now, so it is no longer logged as unused. No fixture or static name stands
   in, in LIVE: the tile stays CMS-fed and unmarked (STATIC unchanged).
+
+## 203. On a phone, the disc's sheen follows the tilt
+
+**Asked for 15 Dec 2026** by the design owner: on a phone, the Institute of National Importance
+disc's shine (§172) should answer the angle the phone is held at. The first crossing is unchanged;
+after it, `Sheen` listens for `deviceorientation` and the band follows the tilt.
+
+- **Lit by a change of angle, unlit at rest.** The band's place and strength come from the tilt
+  away from a resting angle, and the resting angle follows the way the phone is held, with a 4s
+  time constant. Tilt, and the light slides that way and brightens; hold still, at any angle, and
+  within a few seconds it fades. A band parked at a fixed angle would sit behind the heading for
+  as long as the phone was held that way; this way nothing has to know how anyone holds a phone.
+- **The mapping.** Left–right tilt counts fully and toward–away half, so either moves the light,
+  along the one axis the band travels. 24° from rest carries it from the centre to off the edge;
+  it is unlit under 2° and at the crossing's full strength by 10° (a smoothstep between), and it
+  eases toward each reading with a 90ms time constant against sensor noise. In landscape the two
+  browser angles trade places. A reading more than 45° from rest (a flip, or the angles wrapping
+  as the phone passes upright) is a new rest, not a tilt.
+- **Where it runs.** Wherever the browser sends readings with angles in them: Chrome and Firefox on
+  Android, over HTTPS (the API needs a secure context; `localhost` counts, a phone on the Mac's
+  LAN address does not). Nothing is asked for. **iPhone and iPad send none** until the visitor
+  grants motion access through `DeviceOrientationEvent.requestPermission()`, which needs a tap and
+  shows a system prompt; the site does not ask, so there the crossing is all there is, as on a
+  desktop (decided, below).
+- **How.** `Sheen` sets `data-tilt` on the first real reading and writes two properties on the
+  span, `--nid-sheen-x` (−1 to 1) and `--nid-sheen-glow` (0 to 1); `.nid-sheen[data-tilt]::before`
+  turns them into `translateX(x × 100%)` and opacity. The crossing's `both` fill would outrank that
+  transform, so the rule sets `animation: none`; the switch happens at the band's unlit centre,
+  after the crossing has ended, so nothing jumps. The easing runs per animation frame, not per
+  reading, so the light fades even where a still phone stops sending readings, and the loop stops
+  once the band is unlit. It listens only while the disc is on screen and resets when it leaves.
+- **Reduced motion.** Nothing: the crossing never runs, so the tilt never starts, `Sheen` ignores
+  readings while the preference is set, and the tilt rule is inside
+  `@media (prefers-reduced-motion: no-preference)`. Not a hover state (CLAUDE.md's no-transform
+  rule), and decorative: no content or control depends on the tilt.
+
+### iPhone is not asked
+
+**Decided 15 Dec 2026**, the design owner's call: Android only. The one way to reach the tilt on
+iOS is a tap that calls `requestPermission()` (on the disc outside its link, say), and iOS answers
+it with its own motion-access prompt: a system dialog for a decorative shine. iOS keeps the
+crossing alone. Don't add a permission request without reopening this.
+
+### Verified (15 Dec 2026)
+
+`npx tsc --noEmit` and eslint clean. `next dev`, 375×812, the home page in its dark theme, with
+`deviceorientation` events dispatched by script (no device to hand; a real phone is still to try).
+After the crossing the band sat off the right edge (`+343px`, the disc's width) with no
+`data-tilt`; the first reading set it, the band at the centre at opacity 0. Held at 45° toward
+the face, then 12° right: `+154px`, opacity 0.994; 12° left of the start: `−175px`, 0.995. Held at
+that angle 6s: opacity 0.012. Toward–away alone, 16°: `+72px`, 0.335. Readings stopped mid-tilt:
+opacity 0.905 a second later and 0 after 7s, the frame loop fading it unaided. Scrolled away: both
+properties back to 0, and readings sent while off screen changed nothing. The tilt rule's
+stylesheet entry is under `(prefers-reduced-motion: no-preference)`. Looked at, 9° right: a faint
+warm lift right of the centre, the heading and subhead unchanged over it.
