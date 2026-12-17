@@ -622,7 +622,8 @@
 }
 
 /* The feature disc's sheen (Sheen.tsx, STAGE-0-NOTES §172): one soft band of
-   light that crosses the disc the first time it is on screen.
+   light that crosses the disc the first time it is on screen and, on a phone
+   that reports its tilt, follows the tilt after that (§203).
 
    The band is surface/page, screen-blended, not white. White read well in
    light mode but in dark mode it was a bright stripe behind light text, and
@@ -662,6 +663,19 @@
 @media (prefers-reduced-motion: no-preference) {
   .nid-sheen[data-run]::before {
     animation: nid-sheen 2s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both;
+  }
+
+  /* After the crossing, on a device that reports its tilt (STAGE-0-NOTES §203),
+     Sheen sets these two per reading: --nid-sheen-x from -1 to 1 (off the left
+     edge to off the right, 0 the centre) and --nid-sheen-glow from 0 (unlit, a
+     phone held still) to 1 (the crossing's strength). The crossing's fill would
+     outrank a plain transform, so the animation is dropped first; it has
+     finished by then, and the band is unlit at rest, so nothing jumps. */
+  .nid-sheen[data-tilt]::before {
+    animation: none;
+    transform: translateX(calc(var(--nid-sheen-x, 0) * 100%));
+    opacity: var(--nid-sheen-glow, 0);
+    will-change: transform, opacity;
   }
 }
 
