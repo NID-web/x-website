@@ -19,7 +19,8 @@ export function BrandStrip({
   motif = "nid-motif-strip",
 }: {
   className?: string;
-  /** The band that closes the page, under the footer: clears the footer above. */
+  /** The band that closes the page, under the footer: clears the footer above,
+   *  and is the last thing on the page, with no space below it (§206). */
   closing?: boolean;
   /** Draw the band with no page spacing of its own. */
   flush?: boolean;
@@ -36,8 +37,9 @@ export function BrandStrip({
       aria-hidden="true"
       className={clsx(
         "flex items-center",
+        // The closing band ends the page: nothing under it, not even the
+        // page wrapper's padding (STAGE-0-NOTES §206).
         !flush && (closing ? "mt-[calc(1.5*var(--nid-grid-row-gap))]" : "mb-gutter"),
-        closing && "pb-2",
         className,
       )}
     >

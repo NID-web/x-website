@@ -19,6 +19,9 @@ export interface CtaProps {
    *  only the underline (the roster CTA), which the caller then supplies as a
    *  `hover:border-*` of its own. */
   hoverLabel?: boolean;
+  /** A full-width row's type style (primary, filled). `h6` is one step down,
+   *  for the sibling band's links (STAGE-0-NOTES §205). */
+  textStyle?: "h5" | "h6";
   className?: string;
 }
 
@@ -28,14 +31,14 @@ const VARIANT: Record<CtaVariant, string> = {
   uppercase: "gap-1.5 text-button font-heavy uppercase",
   // 8 / 24 / 6 + the 2px rule = the board's 40px row: the rule is INSIDE the
   // box, not under it, so the 64px stack pitch holds.
-  primary: "w-full gap-2 border-b-2 border-border-subtle pt-2 pb-1.5 text-h5",
+  primary: "w-full gap-2 border-b-2 border-border-subtle pt-2 pb-1.5",
   // The library's "Subtle" call to action, for time-critical actions (Apply,
   // Register): a filled pill, 8/16 padding, the full width of its column.
   // TODO(review): designer — the component fills it with accent/secondary,
   // which is decorative-only here and gives white text 3.32:1 at worst
   // (Terracotta light), under AA for Heading/5 at its 18px phone size.
   // accent/primary gives 4.83:1 at worst across all twenty states.
-  filled: "w-full gap-2 rounded-pill bg-accent-primary px-4 py-2 text-h5 text-text-on-accent",
+  filled: "w-full gap-2 rounded-pill bg-accent-primary px-4 py-2 text-text-on-accent",
 };
 
 export function Cta({
@@ -45,6 +48,7 @@ export function Cta({
   icon = "arrow-up-right",
   variant = "uppercase",
   hoverLabel = true,
+  textStyle = "h5",
   className,
   staticMark,
 }: CtaProps & { staticMark?: StaticMark }) {
@@ -94,6 +98,7 @@ export function Cta({
     !filled && "text-text-secondary",
     "no-underline transition-colors duration-150 ease-in-out",
     VARIANT[variant],
+    (primary || filled) && (textStyle === "h6" ? "text-h6" : "text-h5"),
     hoverLabel && !filled && "hover:text-text-primary",
     hoverLabel && primary && "hover:border-border-default",
     // Colour only, as every hover: the fill deepens to the accent's hover step.

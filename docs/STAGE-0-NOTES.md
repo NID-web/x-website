@@ -8646,7 +8646,7 @@ is gone from every page, not only Home: the band is meant to read the same every
 header's wordmark is untouched.
 
 `BrandStrip`'s `logo` prop is now `closing`. It keeps the closing band's spacing (§43's
-`calc(1.5 * var(--nid-grid-row-gap))` above, `pb-2` below) and draws no wordmark. The `gap-6` and
+`calc(1.5 * var(--nid-grid-row-gap))` above, `pb-2` below; the `pb-2` is gone since §206) and draws no wordmark. The `gap-6` and
 `pl-6` existed only to set the wordmark off from the pattern and are gone with it, so the closing
 pattern now starts at the left edge as the opening one does.
 
@@ -11617,6 +11617,7 @@ Lead Bold 26/38 (600), Body/Large 21/32, Body/Base 17/30 with 0.34px tracking.
 ## 163. No separator between sections; a spacer under the title row and above the footer
 
 **Partly superseded by §167, the same day:** sections are a `Spacer` apart again (48px, not 72).
+**And by §204 (17 Dec 2026):** the spacer above the footer is four row gaps tall, 144px to the footer on a desktop.
 
 **Decided 14 Dec 2026**, on the design owner's call. The `Separator`, the empty 24px full-width row
 the boards draw between sections (§33: "a 24px row with no rule"), is gone from every page. With
@@ -11747,6 +11748,8 @@ out. With sections one row gap (24px) apart, one section's last line and the nex
 as one block. Sections are a `Spacer` apart now, the same empty, zero-height full-width row that
 §163 put under the title row and above the footer: two row gaps, 48px on a desktop, 40 at 768 and
 32 on a phone. (The old separator made 72px, and was omitted on phones.)
+
+*(Since §205 (17 Dec 2026), the sibling band's spacer is three row gaps tall: 120px on a desktop.)*
 
 The spacers go where the separators went, minus the one before the footer (`Footer` draws its
 own): `SectionRenderer` draws one before each section, `SiblingBand` one before the band, the
@@ -13407,3 +13410,101 @@ opacity 0.905 a second later and 0 after 7s, the frame loop fading it unaided. S
 properties back to 0, and readings sent while off screen changed nothing. The tilt rule's
 stylesheet entry is under `(prefers-reduced-motion: no-preference)`. Looked at, 9° right: a faint
 warm lift right of the centre, the heading and subhead unchanged over it.
+
+## 204. A page ends with a wide gap above the footer
+
+**Decided 17 Dec 2026**, on the design owner's call: every page needs much more space above the
+footer, so it is clear the page ends there. Since §163 the footer had stood one `Spacer` below the
+page's last block, two row gaps, 48px on a desktop. That is the same gap that parts the sections
+(§167), so the footer read as one more section and not as the end of the page.
+
+- **The footer's spacer is four row gaps tall.** `Spacer` takes a `size`, and `Footer` draws
+  `<Spacer size="pageEnd" />`. With a row gap either side, the page's last block stands six row gaps above
+  the footer: 144px at 3 and 4 columns, 120 at 2, 96 on a phone. That is three times the space
+  between sections at every width.
+- **It is sized by the row gap, not a flat px.** The height is `calc(var(--spacing-rowgutter) * 4)`,
+  so it steps down with the grid. A flat value would have been the same at every width and, like
+  the 48px the brand strip once had (§30), would grow out of proportion to a phone's rhythm.
+- **It is the one footer spacer on every page.** Every page with the site footer, Home included,
+  draws it through `Footer`. The footer's spacer follows `<Main>`, never another spacer, so the
+  rule that hides a spacer directly after another (§167) never takes it out.
+
+### Verified (17 Dec 2026)
+
+`next dev` (LIVE), measuring from the lowest visible element in `<main>` to the `<footer>`. At
+1480: History 144, Animation Film Design 144 (its last block is the "More in Master of Design"
+band), and Home 144 from the last tile, where it was 32 to the lowest drawn element before. At 768:
+History 120. At 375: History 96. The spacer itself measures 96 at 1480.
+
+## 205. More space above "More in…", and a smaller title and links
+
+**Decided 17 Dec 2026**, on the design owner's call, after §204: the sibling band ("More in
+{parent}", and "Other campuses" on the campus pages) needs more space above it than a section has,
+and a smaller title. It stood one `Spacer` below the page's content, 48px on a desktop, the same
+gap as between sections (§167), under a title the size of every section's, so the band read as the
+page's last section and not as a way on.
+
+- **The band's spacer is three row gaps tall.** `SiblingBand` draws `<Spacer size="band" />`
+  (`calc(var(--spacing-rowgutter) * 3)`), so the band stands five row gaps below the content:
+  120px at 3 and 4 columns, 100 at 2, 80 on a phone. That is two and a half times a section's gap
+  and a row gap short of the footer's (§204). It was settled in three asks the same day: one row
+  gap (72px on a desktop), then two (96), then three; each time the design owner asked for a
+  little more.
+- **One place.** Every page with the band draws it through `SiblingBand`: the secondary and article
+  templates and the hand-built About and News pages. The band's spacer follows the last section,
+  never another spacer, on every page that has sections, so the rule that hides a spacer directly
+  after another (§167) leaves it alone.
+- **Its title is two steps down the type scale:** `text-h4`, not the `text-h2` every section title
+  has. That is 24px against 32 on a desktop, 23 against 30 on a laptop, 21 against 26 at 2
+  columns, 20 against 24 on a phone. `text-h3` was tried first, the same day, and the design owner
+  asked for the next step down. `Title` takes `textStyle="h4"` for it; the element is still an
+  `<h2>`, so the page's heading outline does not change. The band closes the page and points
+  elsewhere, so it should not out-shout the sections above it.
+- **Its links are one step down too:** `text-h6`, not the `text-h5` every other link row has. That
+  is 16px on a 20px line at every width, against 20/24 on a desktop, 19 on a laptop and 18 on a
+  phone; the footer's links are the same `text-h6`. A row is 36px tall, not 40 (the rule and the
+  8/6 padding are unchanged). `Cta` takes `textStyle="h6"` for a full-width row and `LinkStack`
+  passes it through, to the plain-text row of an unbuilt page as well, so only the band changes.
+- `Spacer`'s sizes are now one prop, `size`: `section` (the default, no height), `band` and
+  `pageEnd`.
+
+### Verified (17 Dec 2026)
+
+`next dev` (LIVE), measuring from the lowest visible element above the band's spacer to the band.
+At 1480: Animation Film Design 120, its spacer 72 tall (the section spacers above it still 0 tall,
+sections still 48 apart, and the band 144 from the footer). At 768: History 100. At 375: the
+Gandhinagar campus ("Other campuses") 80. Earlier, at one row gap: History ("More in About NID")
+and Gandhinagar 72 at 1480, the same as Animation Film Design, so the spacer is the same on
+hand-built and campus pages as on the templates.
+
+The band's title, against the page's other section titles (`getComputedStyle`, size/line height):
+Animation Film Design 24/30 against "Overview" 32/36 at 1480; History 21/27 against "History of
+NID" 26/30 at 768; Gandhinagar 20/26 against "About the Campus" 24/28 at 375, all `<h2>`.
+
+The band's links at 1480: 16/20, rows 36 tall, on Animation Film Design ("Transportation &
+Automobile Design" now on one line) and the Ahmedabad campus. The page's other link rows are
+unchanged, 20/24 and 40 tall: Ahmedabad's "Campuses" and its contact rows, Animation Film
+Design's "Master of Design (M.Des.)".
+
+## 206. Nothing below the closing pattern strip
+
+**Decided 17 Dec 2026**, on the design owner's call: remove the space below the pattern strip under
+the footer. The band that closes every page had 56px of empty page under it on every page and at
+every width: 8px of its own (`pb-2`, from §43, kept through §121) and the 48px bottom padding
+(`pb-12`) of the page wrapper, the `min-h-screen bg-surface-page` div that every layout opens with.
+
+- **Both are gone.** `BrandStrip` no longer pads the closing band, and the twelve wrappers that
+  carried `pb-12` (Home, the primary, secondary and article templates, and the eight About and
+  News pages that draw their own) no longer do. The strip's last row of pattern is the last thing
+  on the page.
+- **The space above it is unchanged:** `calc(1.5 * var(--nid-grid-row-gap))` from the footer, 36px
+  on a desktop, 24 on a phone (§43).
+- A page shorter than the window still fills it (`min-h-screen`), and then the strip sits above
+  the empty page surface rather than at the window's foot. No page with the footer is that short.
+
+### Verified (17 Dec 2026)
+
+`next dev` (LIVE), measuring the strip's SVG and the document's scroll height. At 1480: Home,
+History and Animation Film Design, the SVG 48 tall, 36 below the `<footer>`, 0 between its bottom
+and the end of the page (History reads −1, a sub-pixel round). At 375: History (24 below the
+footer) and News & Events, 0 below. Before: 56 below on every page.

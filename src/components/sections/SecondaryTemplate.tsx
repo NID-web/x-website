@@ -162,7 +162,7 @@ export async function SecondaryTemplate({
   );
 
   return (
-    <div className="min-h-screen bg-surface-page pb-12 text-text-primary">
+    <div className="min-h-screen bg-surface-page text-text-primary">
       {stripMotif && <DisciplineMotifDefs slug={discipline!} />}
       <BrandStrip motif={stripMotif} />
       <PageGrid>

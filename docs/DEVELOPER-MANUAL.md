@@ -360,7 +360,7 @@ export default async function HistoryPage() {
   const t = await getTranslations("History");   // matches "History" in messages/en.json
 
   return (
-    <main className="min-h-screen bg-surface-page pb-12 text-text-primary">
+    <main className="min-h-screen bg-surface-page text-text-primary">
       <PageGrid>
         {/* H1 spans columns 1–2 (design rule for every page title) */}
         <GridItem span={2}>
@@ -1102,7 +1102,7 @@ Section-level pins need `subgrid` on the section (a full-row item whose columns 
 
 **Cards never enter the rail at 3 columns.** Column 1 holds titles and pattern tiles only. A card that wraps at 3 columns gets `start="2-laptop"`; `startOf` / `startBelowLead` in `sections/parts.tsx` compute it for a row of cards.
 
-**Blocks stand a `Spacer` apart** (STAGE-0-NOTES §163, §167): an empty full-width row with no height, so two row gaps (48px on a desktop). `SectionRenderer` draws one before each section and `SiblingBand` before the band, `Footer` before the footer, and a page draws one after its title row. A spacer directly after another is hidden (`[[data-spacer]+&]:hidden`), so a page with no intro does not get two. The 24px `Separator` row that made sections 72px apart is gone. `SectionRenderer` wraps each section in a full-width subgrid, which is what starts it on a new row, and `SiblingBand` does the same. A section rendered by hand outside `SectionRenderer` must start its own row too (a `start={1}` title, as `RowGroup` has, or its own `GridItem span={4} subgrid`) and draw its own `Spacer`, or its cells flow into free cells of the section above.
+**Blocks stand a `Spacer` apart** (STAGE-0-NOTES §163, §167): an empty full-width row with no height, so two row gaps (48px on a desktop). `SectionRenderer` draws one before each section and `SiblingBand` before the band, `Footer` before the footer, and a page draws one after its title row. The sibling band's is `<Spacer size="band" />`, three row gaps tall, so the band stands five row gaps below the content (120px on a desktop, 100 at 2 columns, 80 on a phone), under a `text-h4` title, with `text-h6` links (§205). The footer's is `<Spacer size="pageEnd" />`, four row gaps tall, so the page's last block stands six row gaps above the footer (144px on a desktop, 120 at 2 columns, 96 on a phone; §204). A spacer directly after another is hidden (`[[data-spacer]+&]:hidden`), so a page with no intro does not get two. The 24px `Separator` row that made sections 72px apart is gone. `SectionRenderer` wraps each section in a full-width subgrid, which is what starts it on a new row, and `SiblingBand` does the same. A section rendered by hand outside `SectionRenderer` must start its own row too (a `start={1}` title, as `RowGroup` has, or its own `GridItem span={4} subgrid`) and draw its own `Spacer`, or its cells flow into free cells of the section above.
 
 > Never hand-write `grid-column: span min(2, var(--nid-grid-columns))`. `span` requires an integer literal; the `min()` is dropped by every browser and every span silently becomes 1. `GridItem` exists to solve exactly this.
 
