@@ -53,7 +53,7 @@ export function ThumbCardView({
           {href ? (
             <Link
               href={href}
-              className="no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 group-hover/thumb:text-text-secondary"
+              className="no-underline transition-colors after:absolute after:inset-0 group-hover/thumb:text-text-secondary"
             >
               {title}
             </Link>

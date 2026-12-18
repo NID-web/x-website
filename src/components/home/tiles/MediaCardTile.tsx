@@ -106,7 +106,7 @@ export function MediaCardTile({
           {tile.bylineAvatar && (
             <TileImage
               media={tile.bylineAvatar}
-              className="relative size-6 shrink-0 rounded-full"
+              className="relative size-avatar-xs shrink-0 rounded-circle"
               sizes="48px"
             />
           )}
@@ -149,7 +149,7 @@ export function MediaCardTile({
   return (
     <Tile as="article" surface="page" padding={false}>
       {tile.media && (
-        <TileImage media={tile.media} className="relative min-h-40 w-full flex-1" />
+        <TileImage media={tile.media} className="relative min-h-media-min w-full flex-1" />
       )}
       <div className="flex min-h-0 flex-1 flex-col">
         {tile.overlineKey && (
@@ -177,7 +177,7 @@ export function MediaCardTile({
                   className={clsx(
                     "font-primary text-h5 text-text-primary",
                     tile.href &&
-                      "transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary",
+                      "transition-colors group-hover/tile:text-text-secondary",
                   )}
                 >
                   {/* Title is the link, `after:inset-0` makes the whole tile
@@ -207,7 +207,7 @@ export function MediaCardTile({
               {tile.bylineAvatar && (
                 <TileImage
                   media={tile.bylineAvatar}
-                  className="relative size-14 shrink-0 rounded-full"
+                  className="relative size-avatar-md shrink-0 rounded-circle"
                   sizes="112px"
                 />
               )}
@@ -222,9 +222,9 @@ export function MediaCardTile({
         <span
           aria-hidden="true"
           className={clsx(
-            "block h-2 border-b-2 border-border-subtle",
+            "block h-rule-row border-b-2 border-border-subtle",
             tile.href &&
-              "transition-colors duration-150 ease-in-out group-hover/tile:border-icon-tertiary",
+              "transition-colors group-hover/tile:border-icon-tertiary",
           )}
         />
       </div>

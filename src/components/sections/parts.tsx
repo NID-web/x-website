@@ -113,7 +113,7 @@ export function LinkStack({
                 // rule or hover, so it does not read as a dead control.
                 <p
                   className={clsx(
-                    "border-b-2 border-transparent pt-2 pb-1.5 font-primary text-text-primary",
+                    "border-b-2 border-transparent pt-2 pb-under-rule font-primary text-text-primary",
                     textStyle === "h6" ? "text-h6" : "text-h5",
                   )}
                 >

@@ -60,8 +60,8 @@ function Control({
         // py-4, not the board's 20/16: the board centres 64px of content in a
         // fixed 96px tile, so its padding never fully applies. A min-height
         // rather than a height, so a label still fits at 150% text.
-        "flex min-h-24 flex-col items-center justify-center gap-3 rounded-lg px-2 py-4 text-center",
-        "transition-colors duration-150 ease-in-out",
+        "flex min-h-row flex-col items-center justify-center gap-3 rounded-card px-2 py-4 text-center",
+        "transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
         // A ring, not a border: the On state's 2px outline would otherwise
         // grow the tile by a pixel a side and nudge its neighbours.
@@ -71,12 +71,12 @@ function Control({
       )}
     >
       {icon ? (
-        <Icon name={icon} className="size-8 text-icon-primary" />
+        <Icon name={icon} className="size-icon-lg text-icon-primary" />
       ) : (
         <span
           aria-hidden="true"
           className={clsx(
-            "flex size-8 items-center justify-center font-primary text-h5",
+            "flex size-icon-lg items-center justify-center font-primary text-h5",
             disabled ? "text-icon-tertiary" : "text-icon-primary",
           )}
         >
@@ -178,7 +178,7 @@ export function AccessibilityPanel({ titleId, onClose }: { titleId: string; onCl
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
       <div className="flex items-center gap-2">
-        <Icon name="person-arms-spread" className="size-6 shrink-0 text-icon-primary" />
+        <Icon name="person-arms-spread" className="size-icon shrink-0 text-icon-primary" />
         <h2 id={titleId} className="flex-1 font-primary text-h5 text-text-primary">
           {t("title")}
         </h2>
@@ -188,7 +188,7 @@ export function AccessibilityPanel({ titleId, onClose }: { titleId: string; onCl
           aria-disabled={!anythingSet || undefined}
           onClick={reset}
           className={clsx(
-            "rounded-lg px-2 py-1 font-primary text-label transition-colors duration-150 ease-in-out",
+            "rounded-card px-2 py-1 font-primary text-label transition-colors",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
             anythingSet ? "text-text-secondary hover:text-text-primary" : "text-text-tertiary",
           )}

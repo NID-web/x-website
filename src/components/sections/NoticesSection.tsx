@@ -34,7 +34,7 @@ export function NoticesSection({
       span={4}
       subgrid
       id={ACADEMIC_CALENDAR_ANCHOR}
-      className="scroll-mt-[calc(50px_+_var(--nid-grid-row-gap))] tablet:scroll-mt-[calc(60px_+_var(--nid-grid-row-gap))]"
+      className="scroll-mt-header-offset"
       {...staticMark}
     >
       <Title variant="section">{title}</Title>

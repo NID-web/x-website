@@ -26,13 +26,13 @@ import { Prose } from "@/components/spine/Prose";
 //              Body/Large/Regular at 30px is the board's 270px "Focus body".
 const CLAMP = {
   "phone-7": {
-    body: "scripting:max-tablet:line-clamp-[8]",
+    body: "scripting:max-tablet:line-clamp-8",
     fade: "scripting:max-tablet:fade-clamp",
     room: "scripting:max-tablet:pb-2",
     button: "scripting:tablet:hidden",
   },
   "always-9": {
-    body: "scripting:line-clamp-[10]",
+    body: "scripting:line-clamp-10",
     fade: "scripting:fade-clamp",
     room: "scripting:pb-2",
     button: "",
@@ -47,14 +47,14 @@ const CLAMP = {
 // class string per count, never `line-clamp-[${n}]`. Keyed by the lines
 // shown; each clamps one more, the fade's clear line (above).
 const LINES = {
-  4: "scripting:line-clamp-[5]",
-  6: "scripting:line-clamp-[7]",
-  7: "scripting:line-clamp-[8]",
-  8: "scripting:line-clamp-[9]",
-  9: "scripting:line-clamp-[10]",
-  10: "scripting:line-clamp-[11]",
+  4: "scripting:line-clamp-5",
+  6: "scripting:line-clamp-7",
+  7: "scripting:line-clamp-8",
+  8: "scripting:line-clamp-9",
+  9: "scripting:line-clamp-10",
+  10: "scripting:line-clamp-11",
   // The Senate's member list, with its profile cards below (§96).
-  12: "scripting:line-clamp-[13]",
+  12: "scripting:line-clamp-13",
 } as const;
 
 export type ClampLines = keyof typeof LINES;
@@ -207,14 +207,14 @@ export function ClampedProse({
           // lies over the fade's clear last line (§178); open, "See less"
           // follows the text.
           className={clsx(
-            "group -ml-3 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body font-medium text-text-secondary transition-colors duration-150 ease-in-out hover:bg-surface-raised hover:text-text-primary",
+            "group -ml-3 hidden items-center gap-2 rounded-pill px-3 py-2 scripting:inline-flex font-primary text-body-medium text-text-secondary transition-colors hover:bg-surface-raised hover:text-text-primary",
             faded ? "absolute bottom-0 left-0" : "mt-4",
             button,
           )}
         >
           <Icon
             name={open ? "minus" : "plus"}
-            className="size-4 shrink-0 text-icon-quaternary transition-colors duration-150 ease-in-out group-hover:text-icon-secondary"
+            className="size-icon-xs shrink-0 text-icon-quaternary transition-colors group-hover:text-icon-secondary"
           />
           {open ? seeLess : seeMore}
         </button>

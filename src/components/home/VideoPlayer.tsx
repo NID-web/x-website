@@ -58,7 +58,7 @@ export function VideoPlayer({
         onPause={() => setPlaying(false)}
         className={clsx(
           "absolute inset-0 size-full object-cover",
-          "transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          "transition-opacity duration-medium ease-out motion-reduce:transition-none",
           shown ? "opacity-100" : "opacity-0",
         )}
       />
@@ -68,16 +68,16 @@ export function VideoPlayer({
         onClick={toggle}
         aria-label={playing ? pauseLabel : playLabel}
         className={clsx(
-          "absolute right-4 bottom-4 flex size-10 items-center justify-center rounded-full",
+          "absolute right-4 bottom-4 flex size-control-lg items-center justify-center rounded-circle",
           "bg-surface-inverse/60 text-text-on-accent opacity-100",
-          "transition-[opacity,background-color] duration-150 ease-in-out motion-reduce:transition-none",
+          "transition-[opacity,background-color] motion-reduce:transition-none",
           "hover:bg-surface-inverse/80",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
           playing &&
             "[@media(hover:hover)]:opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100",
         )}
       >
-        <Icon name={playing ? "pause" : "play"} className="size-5" />
+        <Icon name={playing ? "pause" : "play"} className="size-icon-sm" />
       </button>
     </div>
   );

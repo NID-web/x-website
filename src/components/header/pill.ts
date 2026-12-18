@@ -4,6 +4,6 @@
  * it; the skip link borrows its surface and type.
  */
 export const PILL_LINK =
-  "inline-flex h-7 items-center rounded-pill bg-surface-page px-3 " +
+  "inline-flex h-control-header items-center rounded-pill bg-surface-page px-3 " +
   "font-primary text-h6 text-text-secondary no-underline " +
-  "transition-colors duration-150 ease-in-out hover:bg-surface-raised";
+  "transition-colors hover:bg-surface-raised";

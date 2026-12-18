@@ -63,19 +63,13 @@ export function ThemeSwitcher() {
         aria-controls={menuId}
         aria-label={label("theme")}
         className={clsx(
-          "inline-flex h-8 items-center gap-0.5 rounded-pill px-1",
-          "text-icon-primary transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+          "inline-flex h-control items-center gap-0.5 rounded-pill px-1",
+          "text-icon-primary transition-colors hover:bg-surface-raised",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
         )}
       >
         <ThemeMotif theme={theme} />
-        <Icon
-          name="caret-down"
-          className={clsx(
-            "size-4 transition-transform duration-150 ease-in-out",
-            open && "rotate-180",
-          )}
-        />
+        <Icon name={open ? "caret-up" : "caret-down"} className="size-icon-xs" />
       </button>
 
       {open && (
@@ -83,7 +77,7 @@ export function ThemeSwitcher() {
         // sits on the header's centre line at every width (§29), so a
         // left-anchored 284px menu hangs 113px to the right of it — invisible
         // on a desktop, but off the screen by 60px at 390 and 40px at 430.
-        <div className="absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2">
+        <div className="absolute left-1/2 top-full z-overlay mt-2 -translate-x-1/2">
           <ThemeMenu id={menuId} />
         </div>
       )}

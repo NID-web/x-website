@@ -27,7 +27,7 @@ Related reading, in order of authority:
 
 ---
 
-## 2. The seven rules that break things silently
+## 2. The eight rules that break things silently
 
 These do not throw errors. They just look wrong later, usually in a theme nobody tested.
 Everything else in this manual is detail; this is the part to actually remember.
@@ -38,7 +38,7 @@ Everything else in this manual is detail; this is the part to actually remember.
 *Why:* a hex is one colour. The site needs twenty. The token layer does the swapping for you; a hex opts that element out of it permanently. `npm run lint` fails the build on any hex under `src/`.
 
 **2. Never set your own `font-size`.**
-Use a `text-*` utility (`text-h2`, `text-body`, `text-caption`).
+Use a `text-*` utility (`text-h2`, `text-body`, `text-caption`), and for another weight the same step with it: `text-h6-medium`, `text-body-demi`. There is no `font-medium`.
 *Why:* each `text-*` utility carries size **and** line-height **and** letter-spacing **and** weight, and all four change at each breakpoint. Setting your own size keeps the desktop value on a phone.
 
 **3. A page is ONE grid.**
@@ -55,11 +55,15 @@ A link label is `"Campuses"`, never `"Campuses →"`. The arrow goes in its own 
 *Why:* screen readers read "right arrow" out loud, and the CMS ends up storing junk in a text field.
 
 **6. Hover changes colour only. Never size, never position.**
-`transition-colors duration-150 ease-in-out`. No `scale`, no `translate`.
+`transition-colors`: its default is `duration-fast` (150ms) and `ease-in-out`. No `scale`, no `translate`.
 *Why:* house style, and transforms on a grid of tiles cause layout jitter.
 
 **7. Some files are generated. Editing them by hand is silently undone.**
-`src/styles/themes.css`, `src/lib/font-manifest.json`, `src/components/header/motifs/*.tsx`, `src/components/home/patterns.tsx`. See §10.
+`src/styles/themes.css`, `src/styles/system.css`, `src/lib/design-system.json`, `src/lib/font-manifest.json`, `src/components/header/motifs/*.tsx`, `src/components/home/patterns.tsx`. See §10.
+
+**8. Never write a value. Name a token.**
+The colour rule, for everything: `p-6`, `size-icon`, `rounded-card`, `shadow-panel`, `z-header`, `duration-medium`, `aspect-photo` — yes. `p-[18px]`, `size-5`, `rounded-full`, `z-50`, `duration-300` — no (most of those classes no longer exist). The whole list is `design/SYSTEM.md`, drawn on `/en/swatch`; a value it lacks is a new token in `design/generate.py` (SYSTEM.md §16), never a one-off. An inline `style` only sets a `--custom-property`.
+*Why:* a one-off value is one the next change misses. `npm run lint` (`scripts/lint-styles.mjs`) fails on any class, style or CSS value outside the system (STAGE-0-NOTES §207).
 
 ---
 
@@ -69,7 +73,7 @@ A link label is `"Campuses"`, never `"Campuses →"`. The arrow goes in its own 
 NID-web/
 ├── src/
 │   ├── app/
-│   │   ├── globals.css              ← the token→Tailwind mapping. Read it once.
+│   │   ├── globals.css              ← behaviour (keyframes, masks, scopes); imports styles/system.css
 │   │   ├── head-shell.tsx           ← fonts + the anti-flicker theme script
 │   │   └── [locale]/                ← EVERY page lives under here
 │   │       ├── layout.tsx           ← the real root layout (<html>, header, providers)
@@ -137,7 +141,7 @@ Build downward. If you're reaching past a layer, something is missing in it.
    COMPONENT       Tile, Cta, Icon, IconButton, Overline …
      ↓             owns shape and spacing. Names tokens, never values.
    TOKENS          text-text-primary · text-h2 · p-6 · rounded-pill
-                   defined in globals.css, fed by themes.css.
+                   defined in system.css, fed by themes.css (both generated).
 ```
 
 **The colour system, in one paragraph.** There are three layers of colour.
@@ -159,7 +163,7 @@ npm run dev      # http://localhost:3000/en
 | `npx tsc --noEmit` | type check | before every commit |
 | `npm run lint` | ESLint **+ the no-hex rule + the no-fixture-import rule** | before every commit |
 | `npm run build` | production build — wrapped by `scripts/with-cms-cache.mjs`, so a LIVE build fetches each CMS URL once across all its processes (§71) and gets its own cache key (§133) — then the **built-HTML guard** (fails on any page with bytes after its `</html>`, §70) and a **build summary** (mode, documents, rate-limit retries, timeouts, media, routes, refresh, withheld links) | before every commit |
-| `npm run verify:tokens` | FIXTURE build (no CMS — tokens don't need it), then 667 assertions in a real browser: all 20 theme states, the grid at the four artboard widths **and** at 1600 / 1200 / 900 / 430 between them | after touching `themes.css`, `globals.css`, `PageGrid`, `GridItem` |
+| `npm run verify:tokens` | FIXTURE build (no CMS — tokens don't need it), then 727 assertions in a real browser: all 20 theme states, the grid at the four artboard widths **and** at 1600 / 1200 / 900 / 430 between them | after touching `themes.css`, `system.css`, `globals.css`, `PageGrid`, `GridItem` |
 | `npm run verify:parity` | checks `design/tokens/*` still matches its `src/` copy | fast; runs inside `verify:tokens` |
 | `npm run verify:fonts` | confirms all four font families actually loaded | after font changes |
 | `npm run screenshot` | a **FIXTURE** build, on purpose — the boards are the fixtures — then `docs/screenshots/<page>-{1440,1024,768,390}.png` | comparing against Figma |
@@ -1155,7 +1159,7 @@ transition-colors duration-150 ease-in-out
 ### Two Tailwind v4 gotchas
 
 - Gradients are **`bg-linear-to-r`**, not `bg-gradient-to-r` (v3 syntax; silently does nothing).
-- `design/tokens/tailwind.config.ts` is **superseded** — it's v3 format. The live mapping is the `@theme` block in `src/app/globals.css`.
+- `design/tokens/tailwind.config.ts` is **superseded** — it's v3 format. The live mapping is `src/styles/system.css`, generated by `design/generate.py`.
 
 ---
 
@@ -1236,6 +1240,8 @@ An edit to any of these is reverted, silently, by the next regeneration run.
 | File | Regenerate with | Real source |
 |---|---|---|
 | `src/styles/themes.css` | `npm run generate:tokens` | `design/generate.py` + `design/_raw_*.txt` |
+| `src/styles/system.css` | `npm run generate:tokens` | `design/generate.py` (every family; `design/SYSTEM.md`) |
+| `src/lib/design-system.json` | `npm run generate:tokens` | `design/generate.py` |
 | `src/lib/font-manifest.json` | `npm run generate:tokens` | `design/generate.py` (`BODY_FACE`) |
 | `src/components/header/motifs/*.tsx` | `npm run generate:motifs` | `design/assets/motifs/*.png` |
 | `src/components/home/patterns.tsx` | `npm run generate:patterns` | `design/assets/patterns/home-patterns.json` — the pattern units as rectangles per design hex. To change a pattern, read the tile from Figma, update the JSON, regenerate. |
@@ -1262,7 +1268,7 @@ Plus, depending on what you touched:
 
 | If you touched… | Also run |
 |---|---|
-| `themes.css`, `globals.css`, `PageGrid`, `GridItem` | `npm run verify:tokens` |
+| `themes.css`, `system.css`, `globals.css`, `PageGrid`, `GridItem` | `npm run verify:tokens` |
 | `design/generate.py` or anything in `design/tokens/` | `npm run generate:tokens` then `npm run verify:parity` |
 | fonts | `npm run verify:fonts` |
 | anything visual | `npm run screenshot`, or check at 1440 / 1024 / 768 / 390 by hand |

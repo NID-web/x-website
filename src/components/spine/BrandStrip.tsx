@@ -39,7 +39,7 @@ export function BrandStrip({
         "flex items-center",
         // The closing band ends the page: nothing under it, not even the
         // page wrapper's padding (STAGE-0-NOTES §206).
-        !flush && (closing ? "mt-[calc(1.5*var(--nid-grid-row-gap))]" : "mb-gutter"),
+        !flush && (closing ? "mt-strip-gap" : "mb-gutter"),
         className,
       )}
     >
@@ -47,7 +47,7 @@ export function BrandStrip({
           the strip is a fixed band site-wide, its 48-unit pattern shared by id
           with every other strip on the page, so it does not scale with it. */}
       <svg
-        className="block h-[48px] w-full min-w-0 flex-1"
+        className="block h-strip w-full min-w-0 flex-1"
         preserveAspectRatio="xMinYMid slice"
       >
         <defs>

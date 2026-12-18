@@ -90,7 +90,7 @@ function inline(nodes: Node[], key = ""): ReactNode {
 }
 
 // Markers inherit the body colour; the 30px indent is the event board's.
-const LIST = { ul: "list-disc pl-7.5", ol: "list-decimal pl-7.5" } as const;
+const LIST = { ul: "list-disc pl-8", ol: "list-decimal pl-8" } as const;
 
 function list(tag: "ul" | "ol", items: Node[], key: string, className?: string): ReactNode {
   const Tag = tag;
@@ -140,7 +140,7 @@ function cell(node: Element, key: string): ReactNode {
       {...node.attrs}
       className={clsx(
         "border-b border-border-subtle py-2 pr-2 text-left align-top",
-        Tag === "th" ? "text-body-bold" : "text-body",
+        Tag === "th" ? "text-body-heavy" : "text-body",
       )}
     >
       {content}

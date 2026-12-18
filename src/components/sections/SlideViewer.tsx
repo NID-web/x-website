@@ -76,7 +76,7 @@ export function SlideViewer({
       // display: none, and it would show before showModal().
       className="fixed inset-0 m-0 size-full max-h-none max-w-none flex-col border-0 bg-surface-page p-0 text-text-primary open:flex"
     >
-      <div className="flex h-14 shrink-0 items-center justify-between gap-4 px-margin">
+      <div className="flex h-bar shrink-0 items-center justify-between gap-4 px-margin">
         <p className="min-w-0 truncate font-primary text-h4 tabular-nums">
           <SlideName slide={current} />
         </p>

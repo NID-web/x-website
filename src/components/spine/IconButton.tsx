@@ -15,20 +15,20 @@ type Tone = "quaternary" | "primary";
  */
 export function iconButtonClass(size: Size = "medium", tone: Tone = "quaternary") {
   return clsx(
-    "inline-flex shrink-0 items-center justify-center rounded-full p-1",
+    "inline-flex shrink-0 items-center justify-center rounded-circle p-1",
     tone === "primary" ? "text-icon-primary" : "text-icon-quaternary",
-    "transition-colors duration-150 ease-in-out",
+    "transition-colors",
     // An icon/primary button inverts on hover: the fill takes its own colour
     // and the icon the page's. In dark mode accent/quaternary under an
     // icon/primary glyph measured 1.3:1 and the icon vanished; inverted, at
     // least 13:1 in every theme (STAGE-0-NOTES §145).
     tone === "primary" ? "hover:bg-icon-primary hover:text-surface-page" : "hover:bg-accent-quaternary",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
-    size === "medium" ? "size-8" : size === "header" ? "size-7" : "size-6",
+    size === "medium" ? "size-control" : size === "header" ? "size-control-header" : "size-control-sm",
   );
 }
 
-export const ICON_SIZE: Record<Size, string> = { medium: "size-6", header: "size-5", small: "size-4" };
+export const ICON_SIZE: Record<Size, string> = { medium: "size-icon", header: "size-icon-sm", small: "size-icon-xs" };
 
 /**
  * Circular icon-only button with hover and active states.

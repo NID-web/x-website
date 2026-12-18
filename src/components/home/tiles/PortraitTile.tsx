@@ -41,7 +41,7 @@ export function PortraitTile({
           {Scatter && <Scatter className="absolute inset-0 size-full" />}
           <TileImage
             media={tile.photo}
-            className="relative aspect-square w-4/5 rounded-full"
+            className="relative aspect-square w-4/5 rounded-circle"
             sizes="(min-width: 1280px) 132px, 25vw"
           />
         </div>
@@ -76,7 +76,7 @@ export function PortraitTile({
                 className={clsx(
                   "font-primary text-h5 text-text-primary",
                   tile.href &&
-                    "transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary",
+                    "transition-colors group-hover/tile:text-text-secondary",
                 )}
               >
                 {tile.href ? (
@@ -102,9 +102,9 @@ export function PortraitTile({
         <span
           aria-hidden="true"
           className={clsx(
-            "block h-2 border-b-2 border-border-subtle",
+            "block h-rule-row border-b-2 border-border-subtle",
             tile.href &&
-              "transition-colors duration-150 ease-in-out group-hover/tile:border-border-primary",
+              "transition-colors group-hover/tile:border-border-primary",
           )}
         />
       </div>

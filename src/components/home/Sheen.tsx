@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { durationMs } from "@/lib/system";
 
 // How much of the disc must be on screen before the light crosses it.
 const IN_VIEW = 0.6;
@@ -14,12 +15,12 @@ const QUIET = 2;
 const FULL = 10;
 // The resting angle follows the way the phone is held, with this time constant:
 // held still at any angle the light fades, so it never parks behind the text.
-const SETTLE_MS = 4000;
+const SETTLE_MS = durationMs("sheen-settle");
 // A reading this far from the resting angle is a jump (the phone flipped, or
 // held upright, where the browser's angles wrap), not a tilt: start again there.
 const JUMP = 45;
 // The band eases toward each reading with this time constant, smoothing sensor noise.
-const FOLLOW_MS = 90;
+const FOLLOW_MS = durationMs("sheen-follow");
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 

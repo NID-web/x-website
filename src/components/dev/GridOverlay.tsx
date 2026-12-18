@@ -49,7 +49,7 @@ export function GridOverlay({ alwaysOn = false }: { alwaysOn?: boolean } = {}) {
   if (process.env.NODE_ENV === "production" || !visible) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 mx-auto w-full max-w-shell px-margin">
+    <div className="pointer-events-none fixed inset-0 z-overlay mx-auto w-full max-w-shell px-margin">
       <div className="grid h-full grid-cols-page gap-x-gutter gap-y-rowgutter">
         {Array.from({ length: columns }).map((_, i) => (
           <div key={i} className="h-full bg-accent-quaternary/10" />

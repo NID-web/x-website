@@ -8,8 +8,8 @@ import { FACULTY_BY_THEME, type Theme } from "@/lib/theme-constants";
  * theme the picker offers, the craft motif for a hidden one.
  */
 const SIZE = {
-  header: "size-8",
-  card: "size-16 desktop:size-20",
+  header: "size-icon-lg",
+  card: "size-thumb-sm desktop:size-thumb",
 } as const;
 
 export function ThemeMotif({

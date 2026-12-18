@@ -17,16 +17,20 @@ THEMES = tok["themes"]
 check("tokens.json parses", True)
 check("sitemap.json parses", True)
 check("10 themes", len(THEMES) == 10, str(len(THEMES)))
-check("65 primitives", len(tok["primitives"]) == 65, str(len(tok["primitives"])))
-check("28 semantic tokens", len(tok["semantic"]["aliases"]) == 28, str(len(tok["semantic"]["aliases"])))
-# 22 from the Figma file, plus Body/Lead/Regular and Body/Lead/Bold (STAGE-0-NOTES §162).
-check("24 text styles", len(tok["typography"]["styles"]) == 24, str(len(tok["typography"]["styles"])))
+# 65 from the Figma file, plus the 13-step neutral ramp (design/SYSTEM.md §2).
+check("78 primitives", len(tok["primitives"]) == 78, str(len(tok["primitives"])))
+# 27 from the Figma file, plus four front-end ones: text/quote (STAGE-0-NOTES §80),
+# text/on-photo, icon/on-photo and photo/scrim (design/SYSTEM.md §1.2).
+check("31 semantic tokens", len(tok["semantic"]["aliases"]) == 31, str(len(tok["semantic"]["aliases"])))
+# 22 from the Figma file, plus Body/Lead/Regular and Body/Lead/Bold (STAGE-0-NOTES §162),
+# plus Home/Statement (design/SYSTEM.md §3).
+check("25 text styles", len(tok["typography"]["styles"]) == 25, str(len(tok["typography"]["styles"])))
 
 # every primitive has a value for every theme, and it is a valid 6-digit hex
 hexre = re.compile(r"^#[0-9A-F]{6}$")
 bad = [(n, t) for n, m in tok["primitives"].items() for t in THEMES
        if not hexre.match(m.get(t, ""))]
-check("650 primitive values all valid hex", not bad, str(bad[:3]))
+check("780 primitive values all valid hex", not bad, str(bad[:3]))
 
 # every semantic token resolves to a real primitive in both appearances
 missing = [(t, a) for t, m in tok["semantic"]["resolvedToPrimitive"].items()
@@ -38,7 +42,7 @@ states = 0
 for theme in THEMES:
     for app in ("light", "dark"):
         vals = tok["semantic"]["byThemeAndAppearance"][theme][app]
-        assert len(vals) == 28, (theme, app, len(vals))
+        assert len(vals) == 31, (theme, app, len(vals))
         assert all(hexre.match(v) for v in vals.values()), (theme, app)
         states += 1
 check("20 theme x appearance states fully populated", states == 20, str(states))
@@ -53,6 +57,11 @@ for line in css.splitlines():
     if cur:
         m2 = re.match(r"^\s*(--nid-[a-z]+-\d{3}):\s*(#[0-9A-F]{6});$", line)
         if m2: prim_decl[cur][m2.group(1)] = m2.group(2)
+
+# The neutral ramp is declared once in :root and is the same in every theme
+# (design/SYSTEM.md §2): every theme block inherits it.
+root_neutral = dict(re.findall(r"^\s*(--nid-neutral-\d{3}):\s*(#[0-9A-F]{6});$", css, re.M))
+check("css declares the 13-step neutral ramp in :root", len(root_neutral) == 13, str(len(root_neutral)))
 
 check("css declares 10 theme blocks", len(prim_decl) == 10, str(sorted(prim_decl)))
 check("each theme block declares 65 primitives",
@@ -71,8 +80,8 @@ for line in css.splitlines():
         if m2: sem_decl[cur][m2.group(1)] = m2.group(2)
 
 check("css declares both appearance blocks", set(sem_decl) == {"light", "dark"}, str(sorted(sem_decl)))
-check("each appearance block declares 28 tokens",
-      all(len(v) == 28 for v in sem_decl.values()),
+check("each appearance block declares 31 tokens",
+      all(len(v) == 31 for v in sem_decl.values()),
       str({k: len(v) for k, v in sem_decl.items()}))
 
 # resolve every semantic var through the cascade and compare with tokens.json
@@ -85,16 +94,16 @@ for theme in THEMES:
             var = "--nid-" + slug(token)
             ref = sem_decl[app].get(var)
             if ref is None: unresolved.append((theme, app, token)); continue
-            got = prim_decl[tkey].get(ref)
+            got = prim_decl[tkey].get(ref) or root_neutral.get(ref)
             if got is None: unresolved.append((theme, app, token, ref)); continue
             if got != expected: mismatch.append((theme, app, token, got, expected))
 check("every CSS semantic var resolves to a declared primitive", not unresolved, str(unresolved[:3]))
-check("CSS cascade matches tokens.json for all 560 pairs", not mismatch, str(mismatch[:3]))
+check("CSS cascade matches tokens.json for all 620 pairs", not mismatch, str(mismatch[:3]))
 
 # no raw hex outside the theme blocks (other than base black/white)
 stray = []
 for line in css.splitlines():
-    m = re.match(r"^\s*(--nid-(?!black|white|primary-|secondary-|tertiary-|quaternary-|pentenary-)[a-z0-9-]+):\s*(#[0-9A-Fa-f]{3,8});", line)
+    m = re.match(r"^\s*(--nid-(?!primary-|secondary-|tertiary-|quaternary-|pentenary-|neutral-)[a-z0-9-]+):\s*(#[0-9A-Fa-f]{3,8});", line)
     if m: stray.append(m.group(0).strip())
 check("no stray hex values on non-primitive tokens", not stray, str(stray[:3]))
 

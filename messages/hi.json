@@ -91,9 +91,20 @@
     "controls": "थीम एवं स्वरूप",
     "environment": "परिवेश",
     "gridProof": "ग्रिड परीक्षण",
-    "states": "थीम × स्वरूप की अवस्थाएँ",
-    "typeSpecimen": "टाइप नमूना",
-    "spacingRadius": "अंतराल एवं त्रिज्या"
+    "states": "अर्थगत रंग: थीम × स्वरूप",
+    "primitives": "मूल रंग",
+    "alpha": "अपारदर्शिता",
+    "type": "टाइप: हर आकार, हर भार",
+    "space": "अंतराल",
+    "sizes": "माप",
+    "radius": "त्रिज्या",
+    "strokes": "रेखाएँ",
+    "shadows": "छायाएँ",
+    "blur": "धुंधलापन",
+    "motion": "गति",
+    "layers": "परतें",
+    "aspects": "अनुपात",
+    "breakpoints": "ब्रेकपॉइंट"
   },
   "Footer": {
     "careers": "करियर",

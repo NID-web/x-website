@@ -91,9 +91,20 @@
     "controls": "Theme & appearance",
     "environment": "Environment",
     "gridProof": "Grid proof",
-    "states": "Theme × appearance states",
-    "typeSpecimen": "Type specimen",
-    "spacingRadius": "Spacing & radius"
+    "states": "Semantics: theme × appearance",
+    "primitives": "Primitives",
+    "alpha": "Alpha",
+    "type": "Type: every size at every weight",
+    "space": "Space",
+    "sizes": "Sizes",
+    "radius": "Radius",
+    "strokes": "Strokes",
+    "shadows": "Shadows",
+    "blur": "Blur",
+    "motion": "Motion",
+    "layers": "Layers",
+    "aspects": "Aspect ratios",
+    "breakpoints": "Breakpoints"
   },
   "Footer": {
     "careers": "Careers",

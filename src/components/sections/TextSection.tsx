@@ -92,7 +92,7 @@ export function TextSection({
               {subtitle.href ? (
                 <Link
                   href={subtitle.href}
-                  className="no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
+                  className="no-underline transition-colors hover:text-text-primary"
                 >
                   {subtitle.text}
                 </Link>
@@ -111,7 +111,7 @@ export function TextSection({
               {/* 684 × 430 on the board. */}
               <TileImage
                 media={section.image}
-                className="relative aspect-[684/430] w-full"
+                className="relative aspect-figure w-full"
                 sizes="(min-width: 1280px) 684px, (min-width: 1024px) 32vw, 96vw"
               />
             </GridItem>
@@ -141,7 +141,7 @@ export function TextSection({
         {section.image ? (
           <TileImage
             media={section.image}
-            className="relative aspect-[684/330] w-full"
+            className="relative aspect-figure-wide w-full"
             sizes="(min-width: 668px) 684px, 96vw"
           />
         ) : (
@@ -149,7 +149,7 @@ export function TextSection({
           // source for a section image ratio, since §5.1 specs the width
           // (684) and no height. Square corners: §8.6 gives the 64px
           // radius to a secondary hero and to nothing else.
-          <ImagePlaceholder className="aspect-[684/330]" />
+          <ImagePlaceholder className="aspect-figure-wide" />
         )}
         {section.image?.caption && (
           <figcaption className="mt-2 font-body text-caption text-text-tertiary">

@@ -32,12 +32,12 @@ export function RosterTile({
             the design overflowed at its own artboard. 30 puts it at 306 and it
             clears every column at every width. Portraits and their overlap both
             scale with the tile (STAGE-0-NOTES §27). */}
-        <div className="pointer-events-none flex -space-x-[calc(40px*var(--nid-tile-scale))] motion-safe:group-hover:-space-x-[calc(30px*var(--nid-tile-scale))]">
+        <div className="pointer-events-none flex -space-x-tile-avatar-overlap motion-safe:group-hover:-space-x-tile-avatar-overlap-sm">
           {tile.avatars.map((avatar) => (
             <TileImage
               key={avatar.id}
               media={avatar}
-              className="relative size-[calc(76px*var(--nid-tile-scale))] shrink-0 rounded-full shadow-avatar ring-[1.5px] ring-surface-page motion-safe:transition-[margin] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="relative size-tile-avatar shrink-0 rounded-circle shadow-avatar ring-2 ring-surface-page motion-safe:transition-[margin] motion-safe:duration-slow motion-safe:ease-reveal"
               sizes="152px"
             />
           ))}
@@ -57,7 +57,7 @@ export function RosterTile({
           href={tile.cta.href}
           external={tile.cta.external}
           hoverLabel={false}
-          className="min-h-8 border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
+          className="min-h-control border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
         />
       )}
     </Tile>

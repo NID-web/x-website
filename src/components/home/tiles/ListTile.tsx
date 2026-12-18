@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import clsx from "clsx";
 import { Tile } from "@/components/home/Tile";
 import { Overline } from "@/components/home/parts";
@@ -24,10 +25,10 @@ const rowClass = "flex flex-col justify-center border-b border-border-subtle py-
 // stretching two rows over the room for four.
 const SLOTS = { calendar: 4, news: 3 } as const;
 
-const linkedRow = "group transition-colors duration-150 ease-in-out hover:border-border-default";
-const newsThumb = "relative size-[calc(64px*var(--nid-tile-scale))] shrink-0";
+const linkedRow = "group transition-colors hover:border-border-default";
+const newsThumb = "relative size-tile-thumb shrink-0";
 const rowArrow =
-  "size-4 shrink-0 text-icon-quaternary opacity-0 transition-opacity duration-150 ease-in-out group-hover:opacity-100";
+  "size-icon-xs shrink-0 text-icon-quaternary opacity-0 transition-opacity group-hover:opacity-100";
 
 export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
   const cta = tile.cta;
@@ -46,11 +47,11 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
               label={t(cta.labelKey)}
               href={cta.href}
               external={cta.external}
-              className="peer min-h-8 border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
+              className="peer min-h-control border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
             />
             <span
               aria-hidden="true"
-              className="min-w-0 flex-1 self-stretch border-b-2 border-border-subtle transition-colors duration-150 ease-in-out peer-hover:border-border-default"
+              className="min-w-0 flex-1 self-stretch border-b-2 border-border-subtle transition-colors peer-hover:border-border-default"
             />
           </div>
         ) : undefined
@@ -62,8 +63,8 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
         // grid-cols-1 is minmax(0, 1fr): an implicit `auto` column grows to a
         // one-line date's full width, and the ellipsis never comes (a long
         // date pushed a row 145px past its tile).
-        className="mt-4 grid min-h-0 flex-1 grid-cols-1"
-        style={{ gridTemplateRows: `repeat(${Math.max(tile.rows.length, SLOTS[tile.kind])}, 1fr)` }}
+        className="mt-4 grid min-h-0 flex-1 grid-cols-1 grid-rows-[repeat(var(--nid-rows),1fr)]"
+        style={{ "--nid-rows": Math.max(tile.rows.length, SLOTS[tile.kind]) } as CSSProperties}
       >
         {tile.kind === "calendar"
           ? tile.rows.map((row) => {
@@ -74,7 +75,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
                       className={clsx(
                         "block truncate font-primary text-label text-text-primary",
                         row.href &&
-                          "transition-colors duration-150 ease-in-out group-hover:text-accent-primary",
+                          "transition-colors group-hover:text-accent-primary",
                       )}
                       title={row.label}
                     >
@@ -131,7 +132,7 @@ export function ListTile({ tile, t }: { tile: ListTileData; t: Translate }) {
                       className={clsx(
                         "line-clamp-2 font-primary text-label text-text-primary",
                         row.href &&
-                          "transition-colors duration-150 ease-in-out group-hover:text-accent-primary",
+                          "transition-colors group-hover:text-accent-primary",
                       )}
                     >
                       {t(row.headlineKey)}

@@ -39,8 +39,8 @@ export function SpineShelf({ books, count }: { books: SpineBook[]; count: number
   const reveal = !choosing
     ? ""
     : picked
-      ? "motion-safe:animate-[nid-spine-in_300ms_ease-out]"
-      : "scripting:animate-[nid-spine-failsafe_0s_3s_forwards] scripting:opacity-0";
+      ? "motion-safe:animate-spine-in"
+      : "scripting:animate-spine-failsafe scripting:opacity-0";
 
   return (
     // No gap between spines: each carries its own left hairline, so a gap
@@ -53,10 +53,10 @@ export function SpineShelf({ books, count }: { books: SpineBook[]; count: number
         // tile's `group/tile`.
         <span
           key={book.slug}
-          className="group/spine flex w-[calc(28px*var(--nid-tile-scale))] shrink-0 flex-col items-center border-l border-border-subtle pt-1 transition-colors duration-150 ease-in-out hover:bg-surface-raised"
+          className="group/spine flex w-tile-spine shrink-0 flex-col items-center border-l border-border-subtle pt-1 transition-colors hover:bg-surface-raised"
         >
           <span
-            className={`min-h-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-primary text-micro text-text-quaternary transition-colors duration-150 ease-in-out group-hover/spine:text-text-secondary [writing-mode:vertical-rl] ${reveal}`}
+            className={`min-h-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-primary text-micro text-text-quaternary transition-colors group-hover/spine:text-text-secondary [writing-mode:vertical-rl] ${reveal}`}
           >
             {book.title}
           </span>

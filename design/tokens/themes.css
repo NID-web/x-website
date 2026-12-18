@@ -6,15 +6,42 @@
      data-theme="peacock|lotus|indigo|henna|yoga|tanjore|khadi|terracotta|ikkat|tiger"
      data-appearance="light|dark"
 
-   Layer 1  --nid-<ramp>-<step>   65 primitives, swapped by data-theme
-   Layer 2  --nid-<semantic>      28 semantic tokens, swapped by data-appearance
+   Layer 1  --nid-<ramp>-<step>   65 primitives, swapped by data-theme, and the
+            13-step neutral ramp in :root, the same in every theme
+   Layer 2  --nid-<semantic>      31 semantic tokens, swapped by data-appearance
    Components must only ever reference layer 2.
    ========================================================================== */
 
 :root {
-  /* ---- base ---- */
-  --nid-black: #000000;
-  --nid-white: #FFFFFF;
+  /* ---- neutral ramp: theme- and appearance-independent; 050 is white and
+     650 is black, the Figma Base collection's two values (design/SYSTEM.md §1.1) ---- */
+  --nid-neutral-050: #FFFFFF;
+  --nid-neutral-100: #E7E7E7;
+  --nid-neutral-150: #D0D0D0;
+  --nid-neutral-200: #B9B9B9;
+  --nid-neutral-250: #A2A2A2;
+  --nid-neutral-300: #8C8C8C;
+  --nid-neutral-350: #777777;
+  --nid-neutral-400: #626262;
+  --nid-neutral-450: #4E4E4E;
+  --nid-neutral-500: #3B3B3B;
+  --nid-neutral-550: #292929;
+  --nid-neutral-600: #181818;
+  --nid-neutral-650: #000000;
+
+  /* ---- alpha: the only opacities (§1.4) ---- */
+  --nid-alpha-0: 0%;
+  --nid-alpha-1: 1%;
+  --nid-alpha-10: 10%;
+  --nid-alpha-20: 20%;
+  --nid-alpha-30: 30%;
+  --nid-alpha-40: 40%;
+  --nid-alpha-50: 50%;
+  --nid-alpha-60: 60%;
+  --nid-alpha-70: 70%;
+  --nid-alpha-80: 80%;
+  --nid-alpha-90: 90%;
+  --nid-alpha-100: 100%;
 
   /* ---- spacing ---- */
   --nid-space-0: 0px;
@@ -29,37 +56,148 @@
   --nid-space-56: 56px;
   --nid-space-64: 64px;
 
-  /* ---- radius ---- */
-  --nid-radius-none: 0;
-  --nid-radius-pill: 24px;      /* Button-type CTA, Icon Button */
-  --nid-radius-circle: 9999px;
-  --nid-radius-hero: 64px;      /* top-left corner of a secondary-page hero only */
+  /* ---- strokes and focus offsets (§6) ---- */
+  --nid-stroke-hairline: 1px;
+  --nid-stroke-rule: 2px;
+  --nid-focus-offset-tight: 1px;
+  --nid-focus-offset-default: 2px;
+  --nid-focus-offset-detached: 12px;
+
+  /* ---- sizes (§4). The tile-scaled ones are not here: a custom property
+     resolves its var()s where it is declared, so they are inlined into the
+     utilities instead (STAGE-0-NOTES §24). ---- */
+  --nid-size-rule: 2px;
+  --nid-size-rule-row: 8px;
+  --nid-size-rule-short: 112px;
+  --nid-size-rule-row-lg: 32px;
+  --nid-size-turn-depth: 1000px;
+  --nid-size-dot: 8px;
+  --nid-size-chip: 40px;
+  --nid-size-icon-xs: 16px;
+  --nid-size-icon-sm: 20px;
+  --nid-size-icon: 24px;
+  --nid-size-icon-lg: 32px;
+  --nid-size-control-sm: 24px;
+  --nid-size-control-header: 28px;
+  --nid-size-control: 32px;
+  --nid-size-control-lg: 40px;
+  --nid-size-control-xl: 48px;
+  --nid-size-arrow-row: 40px;
+  --nid-size-bar: 56px;
+  --nid-size-header: 60px;
+  --nid-size-strip: 48px;
+  --nid-size-avatar-xs: 24px;
+  --nid-size-avatar-sm: 48px;
+  --nid-size-avatar-md: 56px;
+  --nid-size-thumb-sm: 64px;
+  --nid-size-thumb-md: 72px;
+  --nid-size-thumb: 80px;
+  --nid-size-thumb-lg: 120px;
+  --nid-size-portrait: 144px;
+  --nid-size-row-sm: 80px;
+  --nid-size-row: 96px;
+  --nid-size-row-lg: 136px;
+  --nid-size-media-min: 160px;
+  --nid-size-year-column: 132px;
+  --nid-size-title-min: 150px;
+  --nid-size-theme-motif: 282px;
+  --nid-size-theme-title: 330px;
+  --nid-size-panel-theme: 284px;
+  --nid-size-panel-theme-max: 568px;
+  --nid-size-panel-a11y: 352px;
+  --nid-size-panel-viewport: calc(100vw - 32px);
+  --nid-size-wordmark-w: 213px;
+  --nid-size-wordmark-h: 29.5834px;
+  --nid-size-wordmark-mark-w: 32px;
+  --nid-size-wordmark-mark-h: 25.2774px;
+  --nid-size-line: 1lh;
+  --nid-size-cap: 1cap;
+  --nid-size-cap-fallback: 0.67em;
+
+  /* ---- motion (§9) ---- */
+  --nid-duration-instant: 1ms;
+  --nid-duration-fast: 150ms;
+  --nid-duration-medium: 300ms;
+  --nid-duration-slow: 400ms;
+  --nid-duration-flip-half: 200ms;
+  --nid-duration-sheen-delay: 300ms;
+  --nid-duration-shuffle-loop: 600ms;
+  --nid-duration-settle: 1300ms;
+  --nid-duration-unroll: 1800ms;
+  --nid-duration-sheen: 2000ms;
+  --nid-duration-pulse: 2000ms;
+  --nid-duration-failsafe: 3000ms;
+  --nid-duration-ring-step: 100ms;
+  --nid-duration-pattern-step: 380ms;
+  --nid-duration-weave-across: 500ms;
+  --nid-duration-weave-down: 1400ms;
+  --nid-duration-type-char: 32ms;
+  --nid-duration-sheen-follow: 90ms;
+  --nid-duration-sheen-settle: 4000ms;
+  --nid-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --nid-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --nid-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --nid-ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --nid-ease-sheen: cubic-bezier(0.45, 0, 0.25, 1);
+  --nid-ease-shuffle: cubic-bezier(0.4, 0, 0.3, 1);
+  --nid-ease-unroll: cubic-bezier(0.33, 0, 0.2, 1);
+  --nid-ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+
+  /* ---- layers (§10) ---- */
+  --nid-layer-behind: -1;
+  --nid-layer-base: 0;
+  --nid-layer-raised: 10;
+  --nid-layer-float: 20;
+  --nid-layer-marker: 30;
+  --nid-layer-header: 40;
+  --nid-layer-overlay: 50;
+  --nid-layer-skip: 60;
+
+  /* ---- blur (§8) ---- */
+  --nid-blur-header: 16px;
+  --nid-blur-step-1: 1px;
+  --nid-blur-step-2: 2px;
+  --nid-blur-step-3: 4px;
+  --nid-blur-step-4: 8px;
+
+  /* ---- radius (§5) ---- */
+  --nid-radius-none: 0; /* Square: the default for everything */
+  --nid-radius-chip: 4px; /* QA chips on the swatch */
+  --nid-radius-card: 8px; /* Accessibility panel options; a partner logo's plate */
+  --nid-radius-panel: 12px; /* The Accessibility popover */
+  --nid-radius-pill: 24px; /* Button CTA, Icon Button, pills, the theme menu */
+  --nid-radius-circle: 9999px; /* Avatars, round icon buttons, dots */
+  --nid-radius-hero: 64px; /* One corner of one image per page (rounded-tl-hero) */
+  --nid-radius-arch: 50%; /* The Campuses tile's arch, a true semicircle at any size */
 
   /* ---- font families ----
      primary + secondary: Adobe Typekit kit svx1oks.
      body: futura-pt, from Adobe Typekit kit svx1oks (final — the kit already linked above, no second stylesheet). */
   --nid-font-primary: "futura-pt", "Futura", "Century Gothic", sans-serif;
-  --nid-font-primary-display: "futura-pt-bold", "futura-pt", sans-serif;
   --nid-font-secondary: "bodoni-pt-variable", "Bodoni Moda", Didot, serif;
   --nid-font-body: "futura-pt", Futura, "Century Gothic", sans-serif;
 
-  /* ---- font weights ----
+  /* ---- font weights: every weight each family serves, under its own names ----
      futura-pt          300 400 500 600 700 800  — Adobe Typekit kit svx1oks
-     futura-pt-bold     700                        — Adobe Typekit kit svx1oks
      bodoni-pt-variable 400–800 variable, roman + italic — Adobe Typekit kit svx1oks
-     futura-pt 300 400 600 700, roman only, italic synthesised — Adobe Typekit kit svx1oks */
-  --nid-weight-light: 300;         /* Futura PT Light  */
-  --nid-weight-book: 400;          /* Futura PT Book   */
-  --nid-weight-medium: 500;        /* Futura PT Medium */
-  --nid-weight-demi: 600;          /* Futura PT Demi   */
-  --nid-weight-heavy: 700;         /* Futura PT Heavy  */
-  --nid-weight-bold: 800;          /* Futura PT Bold   */
-  --nid-weight-serif-display: 600; /* Bodoni Display Demi   */
-  --nid-weight-serif-subhead: 400; /* Bodoni Subhead        */
-  --nid-weight-body-light: 300;     /* futura-pt Light    */
-  --nid-weight-body: 400;           /* futura-pt Regular  */
-  --nid-weight-body-semibold: 600;  /* futura-pt SemiBold */
-  --nid-weight-body-bold: 700;      /* futura-pt Bold     */
+     futura-pt 300 400 500 600 700 800, roman only, italic synthesised — Adobe Typekit kit svx1oks */
+  --nid-weight-primary-light: 300;
+  --nid-weight-primary-book: 400;
+  --nid-weight-primary-medium: 500;
+  --nid-weight-primary-demi: 600;
+  --nid-weight-primary-heavy: 700;
+  --nid-weight-primary-bold: 800;
+  --nid-weight-secondary-regular: 400;
+  --nid-weight-secondary-medium: 500;
+  --nid-weight-secondary-demi: 600;
+  --nid-weight-secondary-bold: 700;
+  --nid-weight-secondary-extrabold: 800;
+  --nid-weight-body-light: 300;
+  --nid-weight-body-book: 400;
+  --nid-weight-body-medium: 500;
+  --nid-weight-body-demi: 600;
+  --nid-weight-body-heavy: 700;
+  --nid-weight-body-bold: 800;
 
   /* ---- grid (desktop / 4 col default; overridden in media queries below) ---- */
   --nid-grid-columns: 4;
@@ -834,6 +972,7 @@
   --nid-text-quaternary: var(--nid-primary-350);
   --nid-text-on-accent: var(--nid-primary-050);
   --nid-text-quote: var(--nid-pentenary-400);
+  --nid-text-on-photo: var(--nid-neutral-050);
 
   /* icon */
   --nid-icon-primary: var(--nid-primary-650);
@@ -841,6 +980,7 @@
   --nid-icon-tertiary: var(--nid-primary-450);
   --nid-icon-quaternary: var(--nid-primary-350);
   --nid-icon-on-accent: var(--nid-primary-050);
+  --nid-icon-on-photo: var(--nid-neutral-050);
 
   /* border */
   --nid-border-faint: var(--nid-primary-100);
@@ -858,6 +998,9 @@
   --nid-accent-tertiary: var(--nid-tertiary-300);
   --nid-accent-quaternary: var(--nid-quaternary-250);
   --nid-accent-pentenary: var(--nid-pentenary-300);
+
+  /* photo */
+  --nid-photo-scrim: var(--nid-neutral-650);
 }
 
 [data-appearance="dark"],
@@ -875,6 +1018,7 @@
   --nid-text-quaternary: var(--nid-primary-350);
   --nid-text-on-accent: var(--nid-primary-650);
   --nid-text-quote: var(--nid-pentenary-200);
+  --nid-text-on-photo: var(--nid-neutral-050);
 
   /* icon */
   --nid-icon-primary: var(--nid-primary-050);
@@ -882,6 +1026,7 @@
   --nid-icon-tertiary: var(--nid-primary-250);
   --nid-icon-quaternary: var(--nid-primary-350);
   --nid-icon-on-accent: var(--nid-primary-650);
+  --nid-icon-on-photo: var(--nid-neutral-050);
 
   /* border */
   --nid-border-faint: var(--nid-primary-600);
@@ -899,6 +1044,9 @@
   --nid-accent-tertiary: var(--nid-tertiary-200);
   --nid-accent-quaternary: var(--nid-quaternary-150);
   --nid-accent-pentenary: var(--nid-pentenary-200);
+
+  /* photo */
+  --nid-photo-scrim: var(--nid-neutral-650);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -914,11 +1062,13 @@
     --nid-text-quaternary: var(--nid-primary-350);
     --nid-text-on-accent: var(--nid-primary-650);
     --nid-text-quote: var(--nid-pentenary-200);
+    --nid-text-on-photo: var(--nid-neutral-050);
     --nid-icon-primary: var(--nid-primary-050);
     --nid-icon-secondary: var(--nid-primary-150);
     --nid-icon-tertiary: var(--nid-primary-250);
     --nid-icon-quaternary: var(--nid-primary-350);
     --nid-icon-on-accent: var(--nid-primary-650);
+    --nid-icon-on-photo: var(--nid-neutral-050);
     --nid-border-faint: var(--nid-primary-600);
     --nid-border-subtle: var(--nid-primary-550);
     --nid-border-default: var(--nid-primary-300);
@@ -932,6 +1082,7 @@
     --nid-accent-tertiary: var(--nid-tertiary-200);
     --nid-accent-quaternary: var(--nid-quaternary-150);
     --nid-accent-pentenary: var(--nid-pentenary-200);
+    --nid-photo-scrim: var(--nid-neutral-650);
   }
 }
 
@@ -1019,6 +1170,9 @@
   --nid-type-body-caption-italic-size: 12px;
   --nid-type-body-caption-italic-lh: 18px;
   --nid-type-body-caption-italic-tracking: 0.01em;
+  --nid-type-home-statement-size: 55px;
+  --nid-type-home-statement-lh: 55px;
+  --nid-type-home-statement-tracking: -0.03em;
 }
 
 /* --- laptop --- */
@@ -1115,6 +1269,7 @@
     --nid-type-body-lead-regular-lh: 28px;
     --nid-type-body-lead-bold-size: 19px;
     --nid-type-body-lead-bold-lh: 28px;
+    --nid-size-header: 50px;
   }
 }
 
@@ -1160,21 +1315,21 @@
   font-size: calc(var(--nid-type-display-serif-card-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-display-serif-card-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-display-serif-card-tracking);
-  font-weight: var(--nid-weight-serif-subhead);
+  font-weight: var(--nid-weight-secondary-regular);
 }
 .nid-display-serif {
   font-family: var(--nid-font-secondary);
   font-size: calc(var(--nid-type-display-serif-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-display-serif-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-display-serif-tracking);
-  font-weight: var(--nid-weight-serif-display);
+  font-weight: var(--nid-weight-secondary-demi);
 }
 .nid-display-quote {
   font-family: var(--nid-font-secondary);
   font-size: calc(var(--nid-type-display-quote-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-display-quote-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-display-quote-tracking);
-  font-weight: var(--nid-weight-serif-subhead);
+  font-weight: var(--nid-weight-secondary-regular);
   font-style: italic;
 }
 .nid-heading-1 {
@@ -1182,42 +1337,42 @@
   font-size: calc(var(--nid-type-heading-1-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-1-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-1-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-heading-2 {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-heading-2-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-2-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-2-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-heading-3 {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-heading-3-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-3-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-3-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-heading-4 {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-heading-4-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-4-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-4-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-heading-5 {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-heading-5-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-5-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-5-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-heading-6 {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-heading-6-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-heading-6-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-heading-6-tracking);
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-label-overline {
   font-family: var(--nid-font-primary);
@@ -1225,21 +1380,21 @@
   line-height: calc(var(--nid-type-label-overline-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-label-overline-tracking);
   text-transform: uppercase;
-  font-weight: var(--nid-weight-heavy);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 .nid-label-meta {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-label-meta-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-label-meta-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-label-meta-tracking);
-  font-weight: var(--nid-weight-demi);
+  font-weight: var(--nid-weight-primary-demi);
 }
 .nid-label-small {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-label-small-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-label-small-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-label-small-tracking);
-  font-weight: var(--nid-weight-medium);
+  font-weight: var(--nid-weight-primary-medium);
 }
 .nid-label-button {
   font-family: var(--nid-font-primary);
@@ -1247,63 +1402,63 @@
   line-height: calc(var(--nid-type-label-button-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-label-button-tracking);
   text-transform: uppercase;
-  font-weight: var(--nid-weight-bold);
+  font-weight: var(--nid-weight-primary-bold);
 }
 .nid-label-micro {
   font-family: var(--nid-font-primary);
   font-size: calc(var(--nid-type-label-micro-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-label-micro-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-label-micro-tracking);
-  font-weight: var(--nid-weight-medium);
+  font-weight: var(--nid-weight-primary-medium);
 }
 .nid-body-large-regular {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-large-regular-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-large-regular-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-large-regular-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
 }
 .nid-body-large-bold {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-large-bold-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-large-bold-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-large-bold-tracking);
-  font-weight: var(--nid-weight-body-semibold);
+  font-weight: var(--nid-weight-body-demi);
 }
 .nid-body-lead-regular {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-lead-regular-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-lead-regular-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-lead-regular-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
 }
 .nid-body-lead-bold {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-lead-bold-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-lead-bold-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-lead-bold-tracking);
-  font-weight: var(--nid-weight-body-semibold);
+  font-weight: var(--nid-weight-body-demi);
 }
 .nid-body-base-regular {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-base-regular-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-base-regular-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-base-regular-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
 }
 .nid-body-base-bold {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-base-bold-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-base-bold-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-base-bold-tracking);
-  font-weight: var(--nid-weight-body-bold);
+  font-weight: var(--nid-weight-body-heavy);
 }
 .nid-body-base-italic {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-base-italic-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-base-italic-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-base-italic-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
   font-style: italic;
 }
 .nid-body-caption-regular {
@@ -1311,21 +1466,28 @@
   font-size: calc(var(--nid-type-body-caption-regular-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-caption-regular-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-caption-regular-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
 }
 .nid-body-caption-bold {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-caption-bold-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-caption-bold-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-caption-bold-tracking);
-  font-weight: var(--nid-weight-body-bold);
+  font-weight: var(--nid-weight-body-heavy);
 }
 .nid-body-caption-italic {
   font-family: var(--nid-font-body);
   font-size: calc(var(--nid-type-body-caption-italic-size) * var(--nid-tile-scale, 1));
   line-height: calc(var(--nid-type-body-caption-italic-lh) * var(--nid-tile-scale, 1));
   letter-spacing: var(--nid-type-body-caption-italic-tracking);
-  font-weight: var(--nid-weight-body);
+  font-weight: var(--nid-weight-body-book);
   font-style: italic;
+}
+.nid-home-statement {
+  font-family: var(--nid-font-primary);
+  font-size: calc(var(--nid-type-home-statement-size) * var(--nid-tile-scale, 1));
+  line-height: calc(var(--nid-type-home-statement-lh) * var(--nid-tile-scale, 1));
+  letter-spacing: var(--nid-type-home-statement-tracking);
+  font-weight: var(--nid-weight-primary-heavy);
 }
 

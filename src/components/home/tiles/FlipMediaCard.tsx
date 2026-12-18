@@ -10,6 +10,7 @@ import { TileImage } from "@/components/home/TileImage";
 import { Cta } from "@/components/spine/Cta";
 import { IconButton } from "@/components/spine/IconButton";
 import type { MediaAsset } from "@/lib/content-model";
+import { durationMs, easing, size } from "@/lib/system";
 
 // The two-faced workshop card (Figma 257:12880, variants Default / Variant3 /
 // Variant2). Three states, not two: the FRONT has a rest and a hover form, and
@@ -39,19 +40,20 @@ import type { MediaAsset } from "@/lib/content-model";
 // slot opens from nothing under `motion-safe:`, so reduced motion still gets
 // the arrows, instantly (STAGE-0-NOTES §48).
 
-// Each half of the turn: edge-on and back. 2 × 200ms, the second half easing
-// out so the card settles rather than stops.
-const HALF_TURN_MS = 200;
-const EASE_IN = "cubic-bezier(0.4, 0, 1, 1)";
-const EASE_OUT = "cubic-bezier(0, 0, 0.2, 1)";
+// Each half of the turn: edge-on and back. 2 × flip-half (200ms), the second
+// half easing out so the card settles rather than stops.
+const HALF_TURN_MS = durationMs("flip-half");
+const EASE_IN = easing("in");
+const EASE_OUT = easing("out");
+const DEPTH = size("turn-depth");
 
-function halfTurn(card: HTMLElement, from: number, to: number, easing: string) {
+function halfTurn(card: HTMLElement, from: number, to: number, ease: string) {
   return card.animate(
     [
-      { transform: `perspective(1000px) rotateY(${from}deg)` },
-      { transform: `perspective(1000px) rotateY(${to}deg)` },
+      { transform: `perspective(${DEPTH}) rotateY(${from}deg)` },
+      { transform: `perspective(${DEPTH}) rotateY(${to}deg)` },
     ],
-    { duration: HALF_TURN_MS, easing, fill: "forwards" },
+    { duration: HALF_TURN_MS, easing: ease, fill: "forwards" },
   );
 }
 
@@ -119,7 +121,7 @@ export function FlipMediaCard({
     const way = flipped ? -1 : 1;
     // Raised while it turns: the near edge swells past the tile's box, and a
     // later tile in the grid would otherwise paint over it.
-    card.style.zIndex = "1";
+    card.classList.add("z-raised");
     const away = halfTurn(card, 0, 90 * way, EASE_IN);
     away.finished
       .then(() => {
@@ -133,7 +135,7 @@ export function FlipMediaCard({
       })
       .catch(() => {})
       .finally(() => {
-        card.style.zIndex = "";
+        card.classList.remove("z-raised");
         turning.current = false;
       });
   }
@@ -161,7 +163,7 @@ export function FlipMediaCard({
             {media && (
               <TileImage
                 media={media}
-                className="relative size-[calc(66px*var(--nid-tile-scale))] shrink-0"
+                className="relative size-tile-thumb-flip shrink-0"
                 sizes="132px"
               />
             )}
@@ -193,8 +195,8 @@ export function FlipMediaCard({
                   // border/subtle darkening to border/default on the CTA's OWN
                   // hover — the same rule RosterTile and ListTile draw, and both
                   // are border tokens, so this is a rule rather than a decorative
-                  // accent. `min-h-8` is the export's 32px box.
-                  className="min-h-8 border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
+                  // accent. `min-h-control` is the export's 32px box.
+                  className="min-h-control border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
                 />
               )}
               {flipButton}
@@ -209,7 +211,7 @@ export function FlipMediaCard({
     <Tile as="article" surface="page" padding={false}>
       <div id={faceId} className="flex h-full w-full flex-col">
         {media && (
-          <TileImage media={media} className="relative min-h-40 w-full flex-1" />
+          <TileImage media={media} className="relative min-h-media-min w-full flex-1" />
         )}
         <div className="flex min-h-0 flex-1 flex-col">
           {overline && (
@@ -232,7 +234,7 @@ export function FlipMediaCard({
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="my-auto">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary">
+                <TileHeading level={headingLevel} className="font-primary text-h5 text-text-primary transition-colors group-hover/tile:text-text-secondary">
                   {title}
                 </TileHeading>
                 {date && (
@@ -252,7 +254,7 @@ export function FlipMediaCard({
 
           <span
             aria-hidden="true"
-            className="block h-2 border-b-2 border-border-subtle transition-colors duration-150 ease-in-out group-hover/tile:border-icon-tertiary"
+            className="block h-rule-row border-b-2 border-border-subtle transition-colors group-hover/tile:border-icon-tertiary"
           />
         </div>
       </div>

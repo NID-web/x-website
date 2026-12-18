@@ -50,7 +50,7 @@ function computeChecks(rects: (number | null)[], shellEl: HTMLElement | null): C
 }
 
 const PROOF_BOX =
-  "flex h-16 items-center justify-center rounded bg-accent-subtle font-body text-caption-bold text-text-primary";
+  "flex h-thumb-sm items-center justify-center rounded-chip bg-accent-subtle font-body text-caption-heavy text-text-primary";
 
 // Renders as flat GridItem siblings — a page is one grid (CLAUDE.md), so
 // these must be direct children of the page's single PageGrid, not wrapped

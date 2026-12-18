@@ -367,7 +367,7 @@ async function main() {
         const body = document.querySelector(".text-body");
         const label = document.querySelector(".text-label");
         const bodyLg = document.querySelector(".text-body-lg");
-        const bodyLgBold = document.querySelector(".text-body-lg-bold");
+        const bodyLgBold = document.querySelector(".text-body-lg-demi");
         const cols = [1, 2, 3, 4].map((i) => {
           const el = document.querySelector(`[data-nid-col="${i}"]`);
           return el ? el.getBoundingClientRect().left : null;

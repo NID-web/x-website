@@ -14,7 +14,7 @@ import type { MediaAsset } from "@/lib/content-model";
 import type { StaticMark } from "@/lib/static-markers";
 
 const HERO_CROP =
-  "aspect-[4/3] rounded-tl-hero tablet:aspect-video laptop:aspect-[2/1] desktop:aspect-[2.2/1]";
+  "aspect-photo rounded-tl-hero tablet:aspect-video laptop:aspect-wide desktop:aspect-panorama";
 
 export function PageHero({
   hero,

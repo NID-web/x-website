@@ -100,8 +100,8 @@ export function ViewSwitcher({ label, views }: { label: string; views: SwitcherV
         onPointerEnter={prefetch}
         onFocus={prefetch}
         className={clsx(
-          "flex w-full cursor-pointer list-none items-center gap-2 border-b-2 border-border-subtle pt-2 pb-1.5",
-          "font-primary text-h5 text-text-secondary transition-colors duration-150 ease-in-out",
+          "flex w-full cursor-pointer list-none items-center gap-2 border-b-2 border-border-subtle pt-2 pb-under-rule",
+          "font-primary text-h5 text-text-secondary transition-colors",
           "hover:border-border-default hover:text-text-primary [&::-webkit-details-marker]:hidden",
         )}
       >
@@ -115,15 +115,15 @@ export function ViewSwitcher({ label, views }: { label: string; views: SwitcherV
         <span
           aria-hidden="true"
           className={clsx(
-            "size-2 shrink-0 bg-accent-primary",
-            pendingView ? "opacity-100 motion-safe:animate-pulse" : "opacity-0",
+            "size-dot shrink-0 bg-accent-primary",
+            pendingView ? "opacity-100 motion-safe:animate-pending" : "opacity-0",
           )}
         />
         {/* The board's CaretDown, open or closed: no transform (CLAUDE.md). */}
-        <Icon name="caret-down" className="size-6 shrink-0 text-icon-quaternary" />
+        <Icon name="caret-down" className="size-icon shrink-0 text-icon-quaternary" />
       </summary>
       {/* Over the content, not in flow: opening it moves nothing on the page. */}
-      <ul className="absolute inset-x-0 top-full z-10 mt-2 flex flex-col border border-border-subtle bg-surface-raised">
+      <ul className="absolute inset-x-0 top-full z-raised mt-2 flex flex-col border border-border-subtle bg-surface-raised">
         {views.map((view) => (
           <li key={view.href}>
             <Link
@@ -131,7 +131,7 @@ export function ViewSwitcher({ label, views }: { label: string; views: SwitcherV
               aria-current={view.current ? "page" : undefined}
               onClick={() => close(true)}
               className={clsx(
-                "block px-4 py-3 font-primary text-h6 no-underline transition-colors duration-150 ease-in-out",
+                "block px-4 py-3 font-primary text-h6 no-underline transition-colors",
                 view.current ? "text-text-primary" : "text-text-secondary hover:text-text-primary",
               )}
             >

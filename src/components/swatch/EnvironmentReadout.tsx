@@ -78,7 +78,7 @@ export function EnvironmentReadout() {
         >
           <dt className="font-body text-caption text-text-tertiary">{k}</dt>
           <dd
-            className="font-body text-caption-bold text-text-primary"
+            className="font-body text-caption-heavy text-text-primary"
             data-nid-env-value={k}
           >
             {v}

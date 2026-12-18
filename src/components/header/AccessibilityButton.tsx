@@ -4,13 +4,16 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/spine/IconButton";
 import { AccessibilityPanel } from "@/components/header/AccessibilityPanel";
+import { sizePx, space } from "@/lib/system";
 
 // The panel's designed width (w-88) and its clearance from the viewport edge
 // and from the header. Needed in JS because the panel is placed BEFORE it is
 // shown, when it has no box to measure.
-const PANEL_WIDTH = 352;
-const EDGE = 16;
-const GAP = 8;
+// The panel's width (w-panel-a11y), the least room it keeps from the window's
+// edge (16, as max-w-panel-viewport), and its gap under the trigger (8).
+const PANEL_WIDTH = sizePx("panel-a11y");
+const EDGE = space(4);
+const GAP = space(2);
 
 /**
  * The header's accessibility button and the panel it opens.
@@ -109,7 +112,7 @@ export function AccessibilityButton() {
         aria-labelledby={titleId}
         // ThemeMenu's surface, edge and shadow (a ring, so the 352 is all
         // content, as on the board); the board's 12px corner.
-        className="inset-auto m-0 w-88 max-w-[calc(100vw-32px)] overflow-y-auto rounded-xl border-0 bg-surface-page p-0 text-text-primary shadow-lg ring-1 ring-border-subtle"
+        className="inset-auto m-0 w-panel-a11y max-w-panel-viewport overflow-y-auto rounded-panel border-0 bg-surface-page p-0 text-text-primary shadow-panel ring-1 ring-border-subtle"
       >
         <AccessibilityPanel titleId={titleId} onClose={() => panelRef.current?.hidePopover()} />
       </div>

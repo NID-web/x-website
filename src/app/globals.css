@@ -4,6 +4,7 @@
 @import "../styles/themes.css";
 @import "../styles/faculty-fields.css";
 @import "tailwindcss";
+@import "../styles/system.css";
 
 /* The appearance axis. Components should rarely need `dark:` — the token layer
    already inverts. This exists for the few places that need a real branch. */
@@ -15,426 +16,11 @@
    the query also gets the full text and no button. */
 @custom-variant scripting (@media (scripting: enabled));
 
-/* Non-referencing values and namespace resets. */
-@theme {
-  /* Replace Tailwind's sm/md/lg/xl/2xl with the four Figma breakpoint modes.
-     There are only four. Anything else is off-spec. */
-  --breakpoint-*: initial;
-  --breakpoint-tablet: 668px; /* 2 columns — where the range STARTS, not the
-                                 768 artboard it is drawn at (STAGE-0-NOTES §21) */
-  --breakpoint-laptop: 1024px; /* 3 columns */
-  --breakpoint-desktop: 1280px; /* 4 columns */
-
-  /* The design system is specified in px throughout. Pinning the spacing base to
-     4px makes p-6 exactly 24px, matching Spacing/24. */
-  --spacing: 4px;
-
-  --font-weight-demi: 600;
-  --font-weight-heavy: 700;
-  --font-weight-futura-bold: 800;
-
-  --radius-none: 0;
-  /* The Campuses tile's right edge: a true semicircle at every size.
-     
-     This was the design's literal 176px, on the reasoning that a wider tile
-     should "curve by the same amount". It does not work, because 176px is not
-     what the artboards actually render. 176 + 176 = 352 exceeds the height of
-     every artboard tile (330 / 309.33 / 350 / 358 minus a hair), so the browser
-     scales both radii down to exactly half the side — a semicircle. The literal
-     value was never reaching the screen; the clamp was drawing the shape.
-     
-     Above 352px the clamp stops engaging and the arch flattens into a straight
-     edge with two corners: 125px of straight edge at 1023, 283px at 667, where
-     it stops reading as an arch at all. 50% is what the artboards were already
-     computing, expressed so it holds at any size. See docs/STAGE-0-NOTES.md
-     §28. */
-  --radius-arch: 50%;
-}
-
-/* Everything that references a --nid-* custom property must live here.
-
-   Sizes and line-heights are multiplied by --nid-tile-scale HERE rather than in
-   themes.css, and the difference matters: a custom property resolves its var()s
-   at the element where it is DECLARED. Written into a :root token the multiplier
-   would read the scale at :root — always the 1 fallback — and the tile that set
-   it would inherit an already-computed px value. `@theme inline` instead inlines
-   these into the utility itself, so the calc lands on the element and picks up
-   the inherited scale. See docs/STAGE-0-NOTES.md §24.
-
-   Only size and line-height are multiplied. Tracking is NOT: every value is in
-   em (CLAUDE.md § Type), so it already scales with the font-size it sits on —
-   multiplying it here would apply the scale twice.
-
-   The second factor, --nid-text-scale, is the Accessibility panel's text size
-   (87.5 / 100 / 125 / 150%, set on <html> — see the panel modes at the end of
-   this file, and STAGE-0-NOTES §97). Not a root font-size: every size here is
-   px, so a rem step would reach nothing. It multiplies WITH the tile scale
-   rather than replacing it, so a tile keeps fitting its column at every text
-   size. */
-@theme inline {
-  /* ---- families ---- */
-  --font-primary: var(--nid-font-primary);
-  --font-primary-display: var(--nid-font-primary-display);
-  --font-secondary: var(--nid-font-secondary);
-  --font-body: var(--nid-font-body);
-
-  /* The roster avatars' lift. The export writes rgba(0,0,0,0.08) directly; as a
-     token it stays out of component classes and can be tuned in one place. */
-  --shadow-avatar: 0 0 8px 2px color-mix(in oklab, var(--nid-black) 8%, transparent);
-
-  /* ---- layer 0: base ---- */
-  --color-black: var(--nid-black);
-  --color-white: var(--nid-white);
-
-  /* ---- layer 2: semantic. THE ONLY COLOURS A COMPONENT MAY USE ---- */
-  /* Text over a photograph and the scrim under it (PhotoScrim, STAGE-0-NOTES
-     §150): neutral, and the same in every theme and appearance, because the
-     photo they sit on changes with neither. */
-  --color-photo-scrim: var(--nid-black);
-  --color-text-on-photo: var(--nid-white);
-  --color-icon-on-photo: var(--nid-white);
-  --color-surface-page: var(--nid-surface-page);
-  --color-surface-raised: var(--nid-surface-raised);
-  --color-surface-hover: var(--nid-surface-hover);
-  --color-surface-inverse: var(--nid-surface-inverse);
-
-  --color-text-primary: var(--nid-text-primary);
-  --color-text-secondary: var(--nid-text-secondary);
-  --color-text-tertiary: var(--nid-text-tertiary);
-  --color-text-quaternary: var(--nid-text-quaternary);
-  --color-text-on-accent: var(--nid-text-on-accent);
-  --color-text-quote: var(--nid-text-quote);
-
-  --color-icon-primary: var(--nid-icon-primary);
-  --color-icon-secondary: var(--nid-icon-secondary);
-  --color-icon-tertiary: var(--nid-icon-tertiary);
-  --color-icon-quaternary: var(--nid-icon-quaternary);
-  --color-icon-on-accent: var(--nid-icon-on-accent);
-
-  --color-border-faint: var(--nid-border-faint);
-  --color-border-subtle: var(--nid-border-subtle);
-  --color-border-default: var(--nid-border-default);
-  --color-border-strong: var(--nid-border-strong);
-  --color-border-primary: var(--nid-border-primary);
-
-  --color-accent-subtle: var(--nid-accent-subtle);
-  --color-accent-muted: var(--nid-accent-muted);
-  --color-accent-primary: var(--nid-accent-primary);
-  --color-accent-strong: var(--nid-accent-strong);
-  --color-accent-secondary: var(--nid-accent-secondary);
-  --color-accent-tertiary: var(--nid-accent-tertiary);
-  --color-accent-quaternary: var(--nid-accent-quaternary);
-  --color-accent-pentenary: var(--nid-accent-pentenary);
-
-  /* ---- layer 1: primitives. Foundations/documentation pages ONLY. ----
-     If you reach for one of these in a component, the semantic token is missing. */
-  --color-primary-050: var(--nid-primary-050);
-  --color-primary-100: var(--nid-primary-100);
-  --color-primary-150: var(--nid-primary-150);
-  --color-primary-200: var(--nid-primary-200);
-  --color-primary-250: var(--nid-primary-250);
-  --color-primary-300: var(--nid-primary-300);
-  --color-primary-350: var(--nid-primary-350);
-  --color-primary-400: var(--nid-primary-400);
-  --color-primary-450: var(--nid-primary-450);
-  --color-primary-500: var(--nid-primary-500);
-  --color-primary-550: var(--nid-primary-550);
-  --color-primary-600: var(--nid-primary-600);
-  --color-primary-650: var(--nid-primary-650);
-  /* secondary — foundations/documentation pages only */
-  --color-secondary-050: var(--nid-secondary-050);
-  --color-secondary-100: var(--nid-secondary-100);
-  --color-secondary-150: var(--nid-secondary-150);
-  --color-secondary-200: var(--nid-secondary-200);
-  --color-secondary-250: var(--nid-secondary-250);
-  --color-secondary-300: var(--nid-secondary-300);
-  --color-secondary-350: var(--nid-secondary-350);
-  --color-secondary-400: var(--nid-secondary-400);
-  --color-secondary-450: var(--nid-secondary-450);
-  --color-secondary-500: var(--nid-secondary-500);
-  --color-secondary-550: var(--nid-secondary-550);
-  --color-secondary-600: var(--nid-secondary-600);
-  --color-secondary-650: var(--nid-secondary-650);
-  /* tertiary — foundations/documentation pages only */
-  --color-tertiary-050: var(--nid-tertiary-050);
-  --color-tertiary-100: var(--nid-tertiary-100);
-  --color-tertiary-150: var(--nid-tertiary-150);
-  --color-tertiary-200: var(--nid-tertiary-200);
-  --color-tertiary-250: var(--nid-tertiary-250);
-  --color-tertiary-300: var(--nid-tertiary-300);
-  --color-tertiary-350: var(--nid-tertiary-350);
-  --color-tertiary-400: var(--nid-tertiary-400);
-  --color-tertiary-450: var(--nid-tertiary-450);
-  --color-tertiary-500: var(--nid-tertiary-500);
-  --color-tertiary-550: var(--nid-tertiary-550);
-  --color-tertiary-600: var(--nid-tertiary-600);
-  --color-tertiary-650: var(--nid-tertiary-650);
-  /* quaternary — foundations/documentation pages only */
-  --color-quaternary-050: var(--nid-quaternary-050);
-  --color-quaternary-100: var(--nid-quaternary-100);
-  --color-quaternary-150: var(--nid-quaternary-150);
-  --color-quaternary-200: var(--nid-quaternary-200);
-  --color-quaternary-250: var(--nid-quaternary-250);
-  --color-quaternary-300: var(--nid-quaternary-300);
-  --color-quaternary-350: var(--nid-quaternary-350);
-  --color-quaternary-400: var(--nid-quaternary-400);
-  --color-quaternary-450: var(--nid-quaternary-450);
-  --color-quaternary-500: var(--nid-quaternary-500);
-  --color-quaternary-550: var(--nid-quaternary-550);
-  --color-quaternary-600: var(--nid-quaternary-600);
-  --color-quaternary-650: var(--nid-quaternary-650);
-  /* pentenary — foundations/documentation pages only */
-  --color-pentenary-050: var(--nid-pentenary-050);
-  --color-pentenary-100: var(--nid-pentenary-100);
-  --color-pentenary-150: var(--nid-pentenary-150);
-  --color-pentenary-200: var(--nid-pentenary-200);
-  --color-pentenary-250: var(--nid-pentenary-250);
-  --color-pentenary-300: var(--nid-pentenary-300);
-  --color-pentenary-350: var(--nid-pentenary-350);
-  --color-pentenary-400: var(--nid-pentenary-400);
-  --color-pentenary-450: var(--nid-pentenary-450);
-  --color-pentenary-500: var(--nid-pentenary-500);
-  --color-pentenary-550: var(--nid-pentenary-550);
-  --color-pentenary-600: var(--nid-pentenary-600);
-  --color-pentenary-650: var(--nid-pentenary-650);
-
-  /* ---- spacing aliases bound to the grid ---- */
-  --spacing-margin: var(--nid-grid-page-margin);
-  --spacing-gutter: var(--nid-grid-column-gap);
-  --spacing-rowgutter: var(--nid-grid-row-gap);
-
-  /* ---- widths ---- */
-  --container-shell: var(--nid-grid-shell-width); /* the 1440 cap; fluid below */
-  --container-content: var(--nid-grid-content-width);
-  --container-measure: 684px; /* intro / standfirst cap */
-
-  /* ---- radius ---- */
-  --radius-pill: var(--nid-radius-pill); /* 24px — Button CTA, Icon Button */
-  --radius-hero: var(--nid-radius-hero); /* 64px — one corner of one image per page */
-
-  /* ---- type scale. size / line-height / tracking / weight in one utility. ---- */
-  --text-display-serif: calc(var(--nid-type-display-serif-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-display-serif--line-height: calc(
-    var(--nid-type-display-serif-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-display-serif--letter-spacing: var(--nid-type-display-serif-tracking);
-  --text-display-serif--font-weight: var(--nid-weight-serif-display);
-
-  --text-display-serif-card: calc(
-    var(--nid-type-display-serif-card-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-display-serif-card--line-height: calc(
-    var(--nid-type-display-serif-card-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-display-serif-card--letter-spacing: var(--nid-type-display-serif-card-tracking);
-  --text-display-serif-card--font-weight: var(--nid-weight-serif-subhead);
-
-  --text-display-quote: calc(var(--nid-type-display-quote-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-display-quote--line-height: calc(
-    var(--nid-type-display-quote-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-display-quote--letter-spacing: var(--nid-type-display-quote-tracking);
-  --text-display-quote--font-weight: var(--nid-weight-serif-subhead);
-
-  --text-h1: calc(var(--nid-type-heading-1-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h1--line-height: calc(var(--nid-type-heading-1-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h1--letter-spacing: var(--nid-type-heading-1-tracking);
-  --text-h1--font-weight: var(--nid-weight-heavy);
-
-  /* Added — Home's position statement. NID-CONTEXT.md §14 flags the desktop
-     Home hero as 50px against Heading/1's 60 and says to bind Heading/1
-     throughout; that guidance is overridden here on the design owner's call.
-     Kept as its own style rather than a local font-size. It lives only in
-     the statement tile, so like every tile's type it is one size, 55, scaled
-     with the square at every layout (STAGE-0-NOTES §173).
-
-     The panel's text size stops at 125% here. At 150% the single word
-     "tomorrow." is wider than its 1-column tile at 1440 and 1024 and runs into
-     the tile beside it, and a word cannot wrap. At 125% it fits at every width
-     (STAGE-0-NOTES §97, §107).
-
-     --nid-statement-fit is the same cap for zoom the CSS cannot see. Safari's
-     text-only zoom (View > Make Text Bigger, remembered per site) multiplies
-     the rendered size after this calc, so the 1.25 above cannot hold it.
-     StatementHeading measures the heading and sets the factor below 1 only
-     when a word would otherwise be wider than the column (§128). */
-  --text-statement: calc(
-    var(--nid-type-home-statement-size) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25) *
-      var(--nid-statement-fit, 1)
-  );
-  --text-statement--line-height: calc(
-    var(--nid-type-home-statement-lh) * var(--nid-tile-scale, 1) * min(var(--nid-text-scale, 1), 1.25) *
-      var(--nid-statement-fit, 1)
-  );
-  --text-statement--letter-spacing: var(--nid-type-home-statement-tracking);
-  --text-statement--font-weight: var(--nid-weight-heavy);
-
-  --text-h2: calc(var(--nid-type-heading-2-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h2--line-height: calc(var(--nid-type-heading-2-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h2--letter-spacing: var(--nid-type-heading-2-tracking);
-  --text-h2--font-weight: var(--nid-weight-heavy);
-
-  --text-h3: calc(var(--nid-type-heading-3-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h3--line-height: calc(var(--nid-type-heading-3-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h3--letter-spacing: var(--nid-type-heading-3-tracking);
-  --text-h3--font-weight: var(--nid-weight-heavy);
-
-  --text-h4: calc(var(--nid-type-heading-4-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h4--line-height: calc(var(--nid-type-heading-4-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h4--letter-spacing: var(--nid-type-heading-4-tracking);
-  --text-h4--font-weight: var(--nid-weight-heavy);
-
-  --text-h5: calc(var(--nid-type-heading-5-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h5--line-height: calc(var(--nid-type-heading-5-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h5--letter-spacing: var(--nid-type-heading-5-tracking);
-  --text-h5--font-weight: var(--nid-weight-heavy);
-
-  --text-h6: calc(var(--nid-type-heading-6-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h6--line-height: calc(var(--nid-type-heading-6-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-h6--letter-spacing: var(--nid-type-heading-6-tracking);
-  --text-h6--font-weight: var(--nid-weight-heavy);
-
-  --text-overline: calc(var(--nid-type-label-overline-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-overline--line-height: calc(
-    var(--nid-type-label-overline-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-overline--letter-spacing: var(--nid-type-label-overline-tracking);
-  --text-overline--font-weight: var(--nid-weight-heavy);
-
-  --text-meta: calc(var(--nid-type-label-meta-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-meta--line-height: calc(var(--nid-type-label-meta-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-meta--letter-spacing: var(--nid-type-label-meta-tracking);
-  --text-meta--font-weight: var(--nid-weight-demi);
-
-  --text-label: calc(var(--nid-type-label-small-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-label--line-height: calc(
-    var(--nid-type-label-small-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-label--letter-spacing: var(--nid-type-label-small-tracking);
-  --text-label--font-weight: var(--nid-weight-medium);
-
-  --text-button: calc(var(--nid-type-label-button-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-button--line-height: calc(
-    var(--nid-type-label-button-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-button--letter-spacing: var(--nid-type-label-button-tracking);
-  --text-button--font-weight: var(--nid-weight-bold);
-
-  --text-micro: calc(var(--nid-type-label-micro-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-micro--line-height: calc(
-    var(--nid-type-label-micro-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-micro--letter-spacing: var(--nid-type-label-micro-tracking);
-  --text-micro--font-weight: var(--nid-weight-medium);
-
-  --text-body-lg: calc(var(--nid-type-body-large-regular-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-body-lg--line-height: calc(
-    var(--nid-type-body-large-regular-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lg--letter-spacing: var(--nid-type-body-large-regular-tracking);
-  --text-body-lg--font-weight: var(--nid-weight-body); /* Book, not Light (STAGE-0-NOTES §166) */
-
-  --text-body-lg-bold: calc(
-    var(--nid-type-body-large-bold-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lg-bold--line-height: calc(
-    var(--nid-type-body-large-bold-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lg-bold--letter-spacing: var(--nid-type-body-large-bold-tracking);
-  --text-body-lg-bold--font-weight: var(--nid-weight-body-semibold);
-
-  /* The standfirst's own step, above Body/Large (STAGE-0-NOTES §162). */
-  --text-body-lead: calc(
-    var(--nid-type-body-lead-regular-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lead--line-height: calc(
-    var(--nid-type-body-lead-regular-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lead--letter-spacing: var(--nid-type-body-lead-regular-tracking);
-  --text-body-lead--font-weight: var(--nid-weight-body); /* Book, not Light (§166) */
-
-  --text-body-lead-bold: calc(
-    var(--nid-type-body-lead-bold-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lead-bold--line-height: calc(
-    var(--nid-type-body-lead-bold-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-lead-bold--letter-spacing: var(--nid-type-body-lead-bold-tracking);
-  --text-body-lead-bold--font-weight: var(--nid-weight-body-semibold);
-
-  --text-body: calc(var(--nid-type-body-base-regular-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-body--line-height: calc(
-    var(--nid-type-body-base-regular-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body--letter-spacing: var(--nid-type-body-base-regular-tracking);
-  --text-body--font-weight: var(--nid-weight-body);
-
-  --text-body-bold: calc(var(--nid-type-body-base-bold-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1));
-  --text-body-bold--line-height: calc(
-    var(--nid-type-body-base-bold-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-bold--letter-spacing: var(--nid-type-body-base-bold-tracking);
-  --text-body-bold--font-weight: var(--nid-weight-body-bold);
-
-  /* Added — the brief's block maps 20 of the 22 Figma styles and omits the
-     two italic body cuts. Without these, the type specimen would need to
-     fall back to the raw .nid-body-*-italic classes, which are unlayered
-     and out-rank @layer utilities — a silent cascade trap the moment
-     anything else on the same element used a text-* utility. */
-  --text-body-italic: calc(
-    var(--nid-type-body-base-italic-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-italic--line-height: calc(
-    var(--nid-type-body-base-italic-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-body-italic--letter-spacing: var(--nid-type-body-base-italic-tracking);
-  --text-body-italic--font-weight: var(--nid-weight-body);
-
-  --text-caption: calc(
-    var(--nid-type-body-caption-regular-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption--line-height: calc(
-    var(--nid-type-body-caption-regular-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption--letter-spacing: var(--nid-type-body-caption-regular-tracking);
-  --text-caption--font-weight: var(--nid-weight-body);
-
-  --text-caption-bold: calc(
-    var(--nid-type-body-caption-bold-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption-bold--line-height: calc(
-    var(--nid-type-body-caption-bold-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption-bold--letter-spacing: var(--nid-type-body-caption-bold-tracking);
-  --text-caption-bold--font-weight: var(--nid-weight-body-bold);
-
-  --text-caption-italic: calc(
-    var(--nid-type-body-caption-italic-size) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption-italic--line-height: calc(
-    var(--nid-type-body-caption-italic-lh) * var(--nid-tile-scale, 1) * var(--nid-text-scale, 1)
-  );
-  --text-caption-italic--letter-spacing: var(--nid-type-body-caption-italic-tracking);
-  --text-caption-italic--font-weight: var(--nid-weight-body);
-}
-
-/* The one type style that is not in the generated scale — see --text-statement
-   above. Declared here, not in themes.css, which design/generate.py rewrites.
-
-   One size at every layout, as every tile's type is (STAGE-0-NOTES §173): the
-   tile scale makes it the 4-column composition at any width. It used to step
-   55 / 50 / 40 / 32 by breakpoint. The 50 at laptop was there because the old
-   scale was 1 at the 1024 board, where 6 × 55 overflowed the 309.33 square; on
-   the 4-column column the scale there is 0.9374, and 6 lines of 55 × 0.9374
-   fill 309.33 exactly, as they fill 330 at 1440. */
-:root {
-  /* 55, not Heading/1's 60 and not the 50 that §17 first recorded: the
-     statement wraps to 6 lines in the 4-column column, and 6 × 55 = 330 fills
-     that square exactly. See docs/STAGE-0-NOTES.md §25. */
-  --nid-type-home-statement-size: 55px;
-  --nid-type-home-statement-lh: 55px;
-  --nid-type-home-statement-tracking: -0.03em;
-}
+/* The theme — every colour, type style, space, size, radius, shadow, blur,
+   easing, aspect ratio and breakpoint a class can name — is generated into
+   ../styles/system.css by design/generate.py. The standard is design/SYSTEM.md.
+   Nothing below declares a token, and a raw value below is only ever the
+   value of a custom property, which names it (scripts/lint-styles.mjs). */
 
 /* The page grid is a size container, so anything inside it can be measured
    against the grid's own content box — scrollbar-safe, unlike 100vw, and
@@ -640,7 +226,7 @@
 .nid-sheen {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--nid-layer-behind);
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
@@ -662,7 +248,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .nid-sheen[data-run]::before {
-    animation: nid-sheen 2s cubic-bezier(0.45, 0, 0.25, 1) 0.3s both;
+    animation: nid-sheen var(--nid-duration-sheen) var(--nid-ease-sheen) var(--nid-duration-sheen-delay)
+      both;
   }
 
   /* After the crossing, on a device that reports its tilt (STAGE-0-NOTES §203),
@@ -695,13 +282,43 @@
    (STAGE-0-NOTES §150). Corners in inset() order: top-left, top-right,
    bottom-right, bottom-left. */
 @utility clip-arch-t {
-  clip-path: inset(0 round var(--radius-arch) var(--radius-arch) 0 0);
+  clip-path: inset(0 round var(--nid-radius-arch) var(--nid-radius-arch) 0 0);
 }
 @utility clip-arch-l {
-  clip-path: inset(0 round var(--radius-arch) 0 0 var(--radius-arch));
+  clip-path: inset(0 round var(--nid-radius-arch) 0 0 var(--nid-radius-arch));
 }
 @utility clip-arch-r {
-  clip-path: inset(0 round 0 var(--radius-arch) var(--radius-arch) 0);
+  clip-path: inset(0 round 0 var(--nid-radius-arch) var(--nid-radius-arch) 0);
+}
+
+/* PhotoScrim's layers (TileImage, STAGE-0-NOTES §150). Four backdrop blurs,
+   each masked in over the next quarter of the scrim, so a photograph softens
+   toward the text instead of at an edge; then the photo/scrim gradient, from
+   nothing to 60% 64px down (the text block's top) and 80% at the bottom. A
+   mask's black is its opacity, not a colour drawn. */
+@utility scrim-blur-1 {
+  backdrop-filter: blur(var(--nid-blur-step-1));
+  mask-image: linear-gradient(to bottom, transparent 0%, black 25%);
+}
+@utility scrim-blur-2 {
+  backdrop-filter: blur(var(--nid-blur-step-2));
+  mask-image: linear-gradient(to bottom, transparent 25%, black 50%);
+}
+@utility scrim-blur-3 {
+  backdrop-filter: blur(var(--nid-blur-step-3));
+  mask-image: linear-gradient(to bottom, transparent 50%, black 75%);
+}
+@utility scrim-blur-4 {
+  backdrop-filter: blur(var(--nid-blur-step-4));
+  mask-image: linear-gradient(to bottom, transparent 75%, black 100%);
+}
+@utility scrim-shade {
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--nid-photo-scrim) var(--nid-alpha-60), transparent) var(--nid-space-64),
+    color-mix(in srgb, var(--nid-photo-scrim) var(--nid-alpha-80), transparent)
+  );
 }
 
 /* "See more"'s fade (STAGE-0-NOTES §178). The clamp keeps one line more than
@@ -712,7 +329,11 @@
    no colour (black is the mask's opacity, not a colour drawn). `lh` is the
    box's line height, which the prose inherits. */
 @utility fade-clamp {
-  mask-image: linear-gradient(to bottom, black calc(100% - 3lh), transparent calc(100% - 1lh));
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - 3 * var(--nid-size-line)),
+    transparent calc(100% - var(--nid-size-line))
+  );
 }
 
 /* The page grid. `--nid-grid-columns` is 4/3/2/1 by breakpoint, so this one
@@ -760,17 +381,28 @@
      layer, and a zero-specificity rule loses to it. */
   strong,
   b {
-    font-weight: var(--nid-weight-body-semibold);
+    font-weight: var(--nid-weight-body-demi);
   }
   :is(td, th) :is(strong, b) {
-    font-weight: var(--nid-weight-body-bold);
+    font-weight: var(--nid-weight-body-heavy);
+  }
+  /* The pair's tracking too, so an inline bold is its demi cell exactly:
+     Body Large and Body Lead Bold track at 3%, their regulars at 1% (Body and
+     Caption keep one tracking). Keyed by the step class, which every prose
+     block names once, unprefixed (SectionBody, ClampedProse's callers,
+     Standfirst). */
+  .text-body-lg :is(strong, b) {
+    letter-spacing: var(--nid-type-body-large-bold-tracking);
+  }
+  .text-body-lead :is(strong, b) {
+    letter-spacing: var(--nid-type-body-lead-bold-tracking);
   }
 
   /* Focus is the one place we allow an accent to carry meaning; accent/primary
      is the only accent guaranteed 3:1. */
   :focus-visible {
-    outline: 2px solid var(--nid-accent-primary);
-    outline-offset: 2px;
+    outline: var(--nid-stroke-rule) solid var(--nid-accent-primary);
+    outline-offset: var(--nid-focus-offset-default);
   }
 }
 
@@ -809,7 +441,7 @@
    (CLAUDE.md § Icons and motion). It is not a hover TRANSFORM — nothing moves
    or scales; which cells are painted, and in which accent, is what changes. */
 .nid-pattern-unit {
-  --nid-pattern-step: 380ms;
+  --nid-pattern-step: var(--nid-duration-pattern-step);
   --nid-pattern-cycles: 10;
 }
 
@@ -881,20 +513,25 @@
    A deliberate exception to "hover is a colour change, never a transform"
    (CLAUDE.md, Icons and motion): this is a pattern's motion, not a control's
    hover state, and it is gated on prefers-reduced-motion. Distances are in the
-   symbol's own units, so 2px is two cells at any size. */
+   symbol's own units, so --nid-shuffle-step (2px) is two cells at any size,
+   and --nid-settle-from (3px) three. */
 .nid-pattern-unit {
-  --nid-shuffle-loop: 0.6s;
+  --nid-shuffle-loop: var(--nid-duration-shuffle-loop);
   --nid-shuffle-count: 30;
+  --nid-shuffle-step: 2px;
+  --nid-settle-from: 3px;
 }
 
 .nid-mr0,
 .nid-mr1,
 .nid-mr2 {
   animation-name: var(--nid-weave-name, none), var(--nid-shuffle-name, none);
-  animation-duration: 1.3s, var(--nid-shuffle-loop, 0.6s);
+  /* The fallback matters: some cells sit outside a .nid-pattern-unit, and an
+     unset var() voids the whole list, so the weave's settle would run at 0s. */
+  animation-duration: var(--nid-duration-settle), var(--nid-shuffle-loop, var(--nid-duration-shuffle-loop));
   animation-iteration-count: 1, var(--nid-shuffle-count, 30);
   animation-delay: calc(var(--nid-weave-delay, 0s) + var(--nid-ring-at)), var(--nid-ring-at);
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.4, 0, 0.3, 1);
+  animation-timing-function: var(--nid-ease-reveal), var(--nid-ease-shuffle);
   animation-fill-mode: both, none;
 }
 
@@ -902,10 +539,10 @@
   --nid-ring-at: 0s;
 }
 .nid-mr1 {
-  --nid-ring-at: 0.1s;
+  --nid-ring-at: var(--nid-duration-ring-step);
 }
 .nid-mr2 {
-  --nid-ring-at: 0.2s;
+  --nid-ring-at: calc(2 * var(--nid-duration-ring-step));
 }
 
 .nid-ms0 {
@@ -923,20 +560,24 @@
 }
 
 /* The timing function applies to each leg, so every square eases into each
-   corner of the loop and out of it again. The outer ring starts 0.2s after
-   the centre (.nid-mr2); PatternShimmer's RING_LAG must match. */
+   corner of the loop and out of it again. The outer ring starts two ring
+   steps after the centre (.nid-mr2); PatternShimmer's RING_LAG reads the same
+   token. */
 @keyframes nid-shuffle {
   0% {
     transform: translate(0, 0);
   }
   25% {
-    transform: translate(calc(2px * var(--nid-dir)), 0);
+    transform: translate(calc(var(--nid-shuffle-step) * var(--nid-dir)), 0);
   }
   50% {
-    transform: translate(calc(2px * var(--nid-dir)), calc(-2px * var(--nid-dir)));
+    transform: translate(
+      calc(var(--nid-shuffle-step) * var(--nid-dir)),
+      calc(-1 * var(--nid-shuffle-step) * var(--nid-dir))
+    );
   }
   75% {
-    transform: translate(0, calc(-2px * var(--nid-dir)));
+    transform: translate(0, calc(-1 * var(--nid-shuffle-step) * var(--nid-dir)));
   }
   100% {
     transform: translate(0, 0);
@@ -975,7 +616,7 @@ html[data-fabric="pending"] .nid-field-motif .nid-pattern-unit,
 html[data-fabric="pending"] g.nid-field-motif > use,
 html[data-fabric="pending"] use.nid-field-motif,
 html[data-fabric="pending"] rect.nid-field-motif {
-  animation: nid-weave-open 1ms linear 3s forwards;
+  animation: nid-weave-open var(--nid-duration-instant) linear var(--nid-duration-failsafe) forwards;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -987,7 +628,7 @@ html[data-fabric="pending"] rect.nid-field-motif {
   }
 
   html[data-fabric="weaving"] rect.nid-field-motif {
-    animation: nid-unroll var(--nid-strip-duration, 1.8s) cubic-bezier(0.33, 0, 0.2, 1)
+    animation: nid-unroll var(--nid-duration-unroll) var(--nid-ease-unroll)
       var(--nid-weave-delay, 0s) forwards;
   }
 }
@@ -995,7 +636,10 @@ html[data-fabric="pending"] rect.nid-field-motif {
 @keyframes nid-settle-in {
   from {
     opacity: 0;
-    transform: translate(calc(-3px * var(--nid-dir)), calc(3px * var(--nid-dir)));
+    transform: translate(
+      calc(-1 * var(--nid-settle-from) * var(--nid-dir)),
+      calc(var(--nid-settle-from) * var(--nid-dir))
+    );
   }
   to {
     opacity: 1;
@@ -1003,11 +647,16 @@ html[data-fabric="pending"] rect.nid-field-motif {
   }
 }
 
-/* The clip is in the rect's own coordinates, so it travels with the glide. */
+/* The clip is in the rect's own coordinates, so it travels with the glide,
+   which starts --nid-unroll-from (96px) to the left. */
+html[data-fabric] rect.nid-field-motif {
+  --nid-unroll-from: -96px;
+}
+
 @keyframes nid-unroll {
   from {
     clip-path: inset(0 100% 0 0);
-    transform: translateX(-96px);
+    transform: translateX(var(--nid-unroll-from));
   }
   to {
     clip-path: inset(0 0 0 0);
@@ -1028,6 +677,13 @@ html[data-fabric="pending"] rect.nid-field-motif {
 @keyframes nid-spine-failsafe {
   to {
     opacity: 1;
+  }
+}
+
+/* The pending pulse (--animate-pending): half out and back, once a beat. */
+@keyframes nid-pending {
+  50% {
+    opacity: var(--nid-alpha-50);
   }
 }
 
@@ -1084,8 +740,8 @@ html[data-a11y~="invert"] :is(img, video, iframe) {
 }
 
 html[data-a11y~="links"] a[href] {
-  outline: 2px solid var(--nid-accent-primary);
-  outline-offset: 2px;
+  outline: var(--nid-stroke-rule) solid var(--nid-accent-primary);
+  outline-offset: var(--nid-focus-offset-default);
   text-decoration-line: underline;
 }
 html[data-a11y~="links"] a[href]:is(:hover, :focus-visible) {
@@ -1099,7 +755,8 @@ html[data-a11y~="links"] a[href]:is(:hover, :focus-visible) {
    a photograph keeps its scrim, and PhotoScrim's bound holds over any flat
    surface (TileImage). Alt text still reaches assistive technology. */
 html[data-a11y~="images"] :is(img, video) {
-  object-position: -99999px 0 !important;
+  --nid-offscreen: -99999px;
+  object-position: var(--nid-offscreen) 0 !important;
   background-image: none !important;
   background-color: var(--nid-surface-raised);
 }
@@ -1126,8 +783,13 @@ html[data-a11y~="cursor"] * {
    30: above a card's own z-10, below the sticky header (40) and the drawer (50).
    The hover label is a colour and size change, instant, never a transform. */
 html[data-static-markers] {
-  /* The only colour in src/ that is not a token: temporary, like this block. */
+  /* The only colour in src/ that is not a token: temporary, like this block.
+     Its sizes are named here for the same reason (SYSTEM.md, Exceptions). */
   --nid-static-marker: red;
+  --nid-static-marker-inset: 6px;
+  --nid-static-marker-dot: 10px;
+  --nid-static-marker-label-inset: 28px;
+  --nid-static-marker-label-radius: 6px;
 }
 html[data-static-markers] [data-static] {
   position: relative;
@@ -1135,14 +797,14 @@ html[data-static-markers] [data-static] {
 html[data-static-markers] [data-static]::after {
   content: "" / "";
   position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 30;
+  top: var(--nid-static-marker-inset);
+  right: var(--nid-static-marker-inset);
+  z-index: var(--nid-layer-marker);
   box-sizing: content-box;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--color-surface-page);
-  border-radius: 9999px;
+  width: var(--nid-static-marker-dot);
+  height: var(--nid-static-marker-dot);
+  border: var(--nid-stroke-rule) solid var(--nid-surface-page);
+  border-radius: var(--nid-radius-circle);
   background-color: var(--nid-static-marker);
   pointer-events: none;
   forced-color-adjust: none;
@@ -1152,15 +814,15 @@ html[data-static-markers] [data-static]:hover::after {
   content: attr(data-static) / "";
   width: auto;
   height: auto;
-  max-width: calc(100% - 28px);
-  padding: 2px 8px;
+  max-width: calc(100% - var(--nid-static-marker-label-inset));
+  padding: var(--nid-space-2) var(--nid-space-8);
   border-color: var(--nid-static-marker);
-  border-radius: 6px;
-  background-color: var(--color-surface-page);
-  color: var(--color-text-primary);
-  font-family: var(--font-primary);
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
+  border-radius: var(--nid-static-marker-label-radius);
+  background-color: var(--nid-surface-page);
+  color: var(--nid-text-primary);
+  font-family: var(--nid-font-primary);
+  font-size: var(--nid-type-body-caption-regular-size);
+  line-height: var(--nid-type-body-caption-regular-lh);
   overflow-wrap: anywhere;
 }
 

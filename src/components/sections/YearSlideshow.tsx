@@ -29,7 +29,7 @@ export type Slide = {
 // owner's call, §176), so the photograph hangs from the stage's top left: its
 // left edge stays on the column line under the year, and what it does not fill
 // is page, to its right or below it.
-const STAGE = "aspect-[2/1] desktop:aspect-[2.2/1]";
+const STAGE = "aspect-wide desktop:aspect-panorama";
 
 /**
  * A run of records, one a year, as a slideshow (STAGE-0-NOTES §176): History's
@@ -110,9 +110,6 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
   const cells: Array<number | null> = dated
     ? Array.from({ length: (slides[last]?.year ?? first) - first + 1 }, (_, k) => byYear.get(first + k) ?? null)
     : slides.map((_, i) => i);
-  const offset = dated
-    ? ({ "--start-5": (first % 5) + 1, "--start-10": (first % 10) + 1 } as CSSProperties)
-    : undefined;
 
   const pick = (i: number) => {
     setIndex(i);
@@ -141,14 +138,14 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
           aria-label={t("chooseYear", { year: named })}
           className={clsx(
             "inline-flex items-center gap-1 font-primary text-h4 text-text-primary tabular-nums",
-            "transition-colors duration-150 ease-in-out hover:text-text-secondary",
+            "transition-colors hover:text-text-secondary",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
           )}
         >
           <span>
             <SlideName slide={current} />
           </span>
-          <Icon name="caret-down" className={clsx("size-6 shrink-0", open && "rotate-180")} />
+          <Icon name={open ? "caret-up" : "caret-down"} className="size-icon shrink-0" />
         </button>
 
         <StepButtons index={index} last={last} onStep={step} />
@@ -180,10 +177,17 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
               className={clsx(
                 "absolute top-0 left-0 cursor-zoom-in",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-strong",
-                !ratio && "size-full",
+                ratio
+                  ? "aspect-(--nid-slide-ratio) w-[min(100cqw,calc(var(--nid-slide-ratio-n)*100cqh))]"
+                  : "size-full",
                 i !== index && "hidden",
               )}
-              style={ratio ? { aspectRatio: `${width} / ${height}`, width: `min(100cqw, ${ratio} * 100cqh)` } : undefined}
+              style={
+                {
+                  "--nid-slide-ratio": ratio ? `${width} / ${height}` : undefined,
+                  "--nid-slide-ratio-n": ratio || undefined,
+                } as CSSProperties
+              }
             >
               <Image
                 src={s.image.file}
@@ -209,11 +213,16 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
             id={panelId}
             role="group"
             aria-label={t("years")}
-            className="absolute inset-x-0 top-0 z-20 flex min-h-full flex-col bg-surface-page/90 p-2"
+            className="absolute inset-x-0 top-0 z-float flex min-h-full flex-col bg-surface-page/90 p-2"
           >
             <div
-              className="grid flex-1 auto-rows-[minmax(2.5rem,1fr)] grid-cols-5 gap-1 tablet:grid-cols-10"
-              style={offset}
+              className="grid flex-1 auto-rows-[minmax(var(--nid-size-control-lg),1fr)] grid-cols-5 gap-1 tablet:grid-cols-10"
+              style={
+                {
+                  "--start-5": dated ? (first % 5) + 1 : undefined,
+                  "--start-10": dated ? (first % 10) + 1 : undefined,
+                } as CSSProperties
+              }
             >
               {cells.map((i, k) =>
                 i === null ? (
@@ -226,7 +235,7 @@ export function YearSlideshow({ slides, name }: { slides: Slide[]; name: string 
                     aria-current={i === index ? "true" : undefined}
                     className={clsx(
                       "min-w-0 rounded-pill px-1 font-primary text-label text-text-primary tabular-nums tablet:text-h6",
-                      "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+                      "transition-colors hover:bg-surface-raised",
                       "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-strong",
                       i === index && "bg-surface-raised",
                       dated && k === 0 && "col-start-(--start-5) tablet:col-start-(--start-10)",

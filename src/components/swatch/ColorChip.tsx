@@ -43,12 +43,12 @@ export function ColorChip({ token }: { token: SemanticToken }) {
         ref={ref}
         className={clsx(
           token.className,
-          "h-10 w-10 shrink-0 rounded border border-border-subtle",
+          "size-chip shrink-0 rounded-chip border border-border-subtle",
         )}
         aria-hidden="true"
       />
       <div className="min-w-0">
-        <p className="font-body text-caption-bold text-text-primary">{token.name}</p>
+        <p className="font-body text-caption-heavy text-text-primary">{token.name}</p>
         <p
           className={clsx(
             "font-body text-micro",

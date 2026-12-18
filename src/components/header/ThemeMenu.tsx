@@ -30,15 +30,15 @@ function ModeButton({
       aria-pressed={active}
       aria-label={label(mode)}
       className={clsx(
-        "inline-flex size-6 items-center justify-center rounded-full p-1",
-        "transition-colors duration-150 ease-in-out",
+        "inline-flex size-control-sm items-center justify-center rounded-circle p-1",
+        "transition-colors",
         active
           ? "bg-accent-quaternary text-text-primary"
           : "text-icon-quaternary hover:bg-accent-quaternary",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-strong",
       )}
     >
-      <Icon name={mode === "light" ? "sun" : "moon"} className="size-4" />
+      <Icon name={mode === "light" ? "sun" : "moon"} className="size-icon-xs" />
     </button>
   );
 }
@@ -58,7 +58,7 @@ export function ThemeMenu({ id }: { id: string }) {
       id={id}
       role="group"
       aria-label={label("chooseTheme")}
-      className="flex w-71 max-h-[568px] flex-col gap-0.5 overflow-y-auto rounded-pill bg-surface-page p-2 shadow-lg ring-1 ring-border-subtle"
+      className="flex w-panel-theme max-h-panel-theme-max flex-col gap-0.5 overflow-y-auto rounded-pill bg-surface-page p-2 shadow-panel ring-1 ring-border-subtle"
     >
       {VISIBLE_THEMES.map((t) => {
         const isActiveTheme = t === theme;
@@ -72,8 +72,8 @@ export function ThemeMenu({ id }: { id: string }) {
             data-theme={t}
             data-appearance={appearance}
             className={clsx(
-              "flex h-12 items-center gap-3 rounded-pill py-2 pl-3 pr-2",
-              "transition-colors duration-150 ease-in-out hover:bg-surface-raised",
+              "flex h-control-xl items-center gap-3 rounded-pill py-2 pl-3 pr-2",
+              "transition-colors hover:bg-surface-raised",
               isActiveTheme && "bg-surface-raised",
             )}
           >
@@ -110,10 +110,10 @@ export function ThemeMenu({ id }: { id: string }) {
       {/* Footer link to themes description page */}
       <Link
         href="/about/our-themes"
-        className="mt-1 flex items-center gap-1.5 border-t border-border-faint px-3 pt-3 pb-1 font-primary text-label text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
+        className="mt-1 flex items-center gap-2 border-t border-border-faint px-3 pt-3 pb-1 font-primary text-label text-text-secondary no-underline transition-colors hover:text-text-primary"
       >
         {label("learnThemes")}
-        <Icon name="arrow-up-right" className="size-4 shrink-0" />
+        <Icon name="arrow-up-right" className="size-icon-xs shrink-0" />
       </Link>
     </div>
   );

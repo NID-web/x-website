@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { durationS } from "@/lib/system";
 
 /**
  * Global document event listener that keeps a hovered pattern unit's run going
@@ -13,8 +14,10 @@ const FRAME = ".nid-pattern-frame";
 const NAME = "nid-pattern-shimmer";
 const MOTIF = ".nid-field-motif";
 
-// Seconds the outer ring starts after the centre (.nid-mr2 in globals.css).
-const RING_LAG = 0.2;
+// Seconds the outer ring starts after the centre: two ring steps (.nid-mr2 in
+// globals.css).
+const RING_LAG = 2 * durationS("ring-step");
+const LOOP = durationS("shuffle-loop");
 
 interface Run {
   start: number;
@@ -49,7 +52,7 @@ export function PatternShimmer() {
       if (!unit || unit.classList.contains(RUNNING)) return;
       unit.classList.add(RUNNING);
       if (!unit.closest(MOTIF)) return;
-      const loop = seconds(unit, "--nid-shuffle-loop", 0.6);
+      const loop = seconds(unit, "--nid-shuffle-loop", LOOP);
       const count = seconds(unit, "--nid-shuffle-count", 30);
       runs.set(unit, {
         start: performance.now(),
@@ -68,7 +71,7 @@ export function PatternShimmer() {
       if (event.relatedTarget instanceof Node && unit.contains(event.relatedTarget)) return;
       const run = runs.get(unit);
       if (!run || run.ending) return;
-      const loop = seconds(unit, "--nid-shuffle-loop", 0.6);
+      const loop = seconds(unit, "--nid-shuffle-loop", LOOP);
       const count = seconds(unit, "--nid-shuffle-count", 30);
       const elapsed = (performance.now() - run.start) / 1000;
       const loops = Math.min(count, Math.floor(elapsed / loop) + 1);

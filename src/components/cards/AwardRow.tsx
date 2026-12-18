@@ -6,7 +6,7 @@ import type { Page } from "@/lib/content-model";
 import { awardOf } from "@/lib/content/editorial";
 import type { StaticMark } from "@/lib/static-markers";
 
-const PORTRAIT = "[grid-area:portrait] size-20 rounded-full tablet:size-30 desktop:size-20";
+const PORTRAIT = "[grid-area:portrait] size-thumb rounded-circle tablet:size-thumb-lg desktop:size-thumb";
 
 /**
  * One award, on the shared LinkedRow shell. Three layouts, one DOM order —
@@ -33,7 +33,7 @@ export function AwardRow({ item, href, staticMark }: { item: Page; href?: string
     <LinkedRow
       href={href}
       staticMark={staticMark}
-      className="grid grid-cols-[80px_1fr] gap-x-4 gap-y-2 [grid-template-areas:'portrait_arrow'_'story_story'] tablet:min-h-34 tablet:grid-cols-[120px_1fr_24px] tablet:items-center tablet:gap-x-6 tablet:[grid-template-areas:'portrait_story_arrow'] desktop:min-h-24 desktop:grid-cols-[80px_1fr_24px]"
+      className="grid grid-cols-[var(--nid-size-thumb)_1fr] gap-x-4 gap-y-2 [grid-template-areas:'portrait_arrow'_'story_story'] tablet:min-h-row-lg tablet:grid-cols-[var(--nid-size-thumb-lg)_1fr_var(--nid-size-icon)] tablet:items-center tablet:gap-x-6 tablet:[grid-template-areas:'portrait_story_arrow'] desktop:min-h-row desktop:grid-cols-[var(--nid-size-thumb)_1fr_var(--nid-size-icon)]"
       arrowClassName="[grid-area:arrow] justify-self-end self-center"
     >
       {/* Decorative: the name beside it says who it is. The circle is always

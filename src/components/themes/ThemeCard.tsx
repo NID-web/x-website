@@ -21,14 +21,14 @@ export function ThemeCard({
         data-theme={theme}
         className="flex flex-wrap items-center gap-x-gutter gap-y-4 bg-surface-raised px-margin py-6 desktop:flex-nowrap"
       >
-        <span className="flex flex-[0_0_auto] items-center justify-center desktop:flex-[1_1_282px]">
+        <span className="flex shrink-0 basis-auto items-center justify-center desktop:grow desktop:shrink desktop:basis-theme-motif">
           <ThemeMotif theme={theme} size="card" />
         </span>
-        <h2 className="flex-[1_1_auto] font-primary text-h2 text-text-tertiary desktop:flex-[0_1_330px]">
+        <h2 className="grow basis-auto font-primary text-h2 text-text-tertiary desktop:grow-0 desktop:basis-theme-title">
           {label}
         </h2>
         {body && (
-          <p className="flex-[1_1_100%] font-body text-body text-text-primary desktop:flex-[0_1_684px]">
+          <p className="grow basis-full font-body text-body text-text-primary desktop:grow-0 desktop:basis-measure">
             {body}
           </p>
         )}

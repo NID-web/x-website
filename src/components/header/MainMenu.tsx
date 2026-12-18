@@ -36,7 +36,7 @@ function Section({
 }) {
   const panelId = `menu-${section.id}`;
   const title =
-    "min-w-0 flex-1 font-primary text-h5 text-text-secondary transition-colors duration-150 ease-in-out";
+    "min-w-0 flex-1 font-primary text-h5 text-text-secondary transition-colors";
 
   // §7.4 says a menu title is NOT a link, and eight of the nine still are not.
   // About NID is the exception the design owner asked for (STAGE-0-NOTES §34):
@@ -89,8 +89,8 @@ function Section({
               icon/quaternary — which is exactly what the export's literal fill
               resolves to. (Do not paste that hex into a comment: lint-tokens
               greps comments too.) */}
-          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full p-1 text-icon-quaternary transition-colors duration-150 ease-in-out group-hover:bg-accent-quaternary">
-            <Icon name={expanded ? "minus" : "plus"} className="size-4" />
+          <span className="inline-flex size-control-sm shrink-0 items-center justify-center rounded-circle p-1 text-icon-quaternary transition-colors group-hover:bg-accent-quaternary">
+            <Icon name={expanded ? "minus" : "plus"} className="size-icon-xs" />
           </span>
         </button>
       )}
@@ -108,7 +108,7 @@ function Section({
                 external={link.external}
                 prefetch={false}
                 onClick={onNavigate}
-                className="block py-2 font-primary text-label text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
+                className="block py-2 font-primary text-label text-text-secondary no-underline transition-colors hover:text-text-primary"
               >
                 {link.label}
               </SiteLink>
@@ -231,7 +231,7 @@ export function MainMenu({
       ref={rootRef}
       // @container: the drawer's scale measures the viewport through this root,
       // since the drawer sits outside the page grid (STAGE-0-NOTES §174).
-      className={clsx("@container fixed inset-0 z-50", !open && "pointer-events-none")}
+      className={clsx("@container fixed inset-0 z-overlay", !open && "pointer-events-none")}
       inert={!open}
     >
       {/* Hidden from assistive technology: a pointer target only. The
@@ -245,7 +245,7 @@ export function MainMenu({
         className={clsx(
           // surface/inverse is the semantic that reads as "the opposite of the
           // page", so the scrim darkens in light appearance and lightens in dark.
-          "absolute inset-0 bg-surface-inverse/40 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-0 bg-surface-inverse/40 transition-opacity duration-medium ease-out motion-reduce:transition-none",
           open ? "opacity-100" : "opacity-0",
         )}
       />
@@ -260,13 +260,13 @@ export function MainMenu({
         // scale with it (globals.css, STAGE-0-NOTES §174).
         data-nid-menu=""
         className={clsx(
-          "absolute inset-y-0 right-0 flex w-full max-w-[calc(400px*var(--nid-tile-scale))] flex-col overflow-y-auto bg-surface-page",
-          "transition-transform duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-y-0 right-0 flex w-full max-w-menu-panel flex-col overflow-y-auto bg-surface-page",
+          "transition-transform duration-medium ease-out motion-reduce:transition-none",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
         <nav aria-label={label("mainMenu")} className="flex flex-col gap-4 px-6 pb-8" {...staticMark}>
-          <div className="flex h-14 shrink-0 items-center gap-2">
+          <div className="flex h-bar shrink-0 items-center gap-2">
             <IconButton
               ref={closeRef}
               icon="close"
