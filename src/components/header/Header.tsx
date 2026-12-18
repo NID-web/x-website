@@ -53,11 +53,11 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
     <>
     <header
       className={clsx(
-        "sticky top-0 z-40 w-full bg-surface-page/1",
-        scrolled && "backdrop-blur-lg",
+        "sticky top-0 z-header w-full bg-surface-page/1",
+        scrolled && "backdrop-blur-header",
       )}
     >
-      <div className="flex h-[50px] items-center gap-3 px-4 tablet:h-[60px] tablet:px-6">
+      <div className="flex h-header items-center gap-3 px-4 tablet:px-6">
         {/* Left and right frames are both flex-1: two equal side frames are
             what put the theme trigger on the header's exact centre line
             (measured in Figma 1:610 at 768 — both frames 319, trigger 355–413,

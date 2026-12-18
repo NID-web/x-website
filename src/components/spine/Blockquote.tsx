@@ -9,7 +9,7 @@ import type { StaticMark } from "@/lib/static-markers";
 export function Blockquote({ quote, attribution, staticMark }: { quote: string; attribution?: string; staticMark?: StaticMark }) {
   return (
     <GridItem span={2} start={2} as="figure" className="flex gap-6 py-8" {...staticMark}>
-      <span aria-hidden="true" className="w-0.5 shrink-0 self-stretch rounded-[1px] bg-accent-primary" />
+      <span aria-hidden="true" className="w-rule shrink-0 self-stretch rounded-circle bg-accent-primary" />
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         {/* text-quote, not the board's accent-pentenary: that accent is
             decorative and reads 2.59–2.96:1 in every light theme. Display/Quote

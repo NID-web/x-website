@@ -13,7 +13,7 @@ import type { StudentWorkCard } from "@/lib/content/editorial";
 // The sticky header (50px, 60px from tablet) and a row gap above it: where a
 // scroll back to the stage stops.
 const BELOW_HEADER =
-  "scroll-mt-[calc(50px_+_var(--nid-grid-row-gap))] tablet:scroll-mt-[calc(60px_+_var(--nid-grid-row-gap))]";
+  "scroll-mt-header-offset";
 
 /**
  * A discipline's student works (STAGE-0-NOTES §180). One work at a time: its
@@ -82,7 +82,7 @@ export function StudentWorkDeck({ works }: { works: StudentWorkCard[] }) {
           id={arrowsId}
           span="hero"
           start="2-hero"
-          className={clsx("flex min-h-8 items-center justify-end max-laptop:order-1", BELOW_HEADER)}
+          className={clsx("flex min-h-control items-center justify-end max-laptop:order-1", BELOW_HEADER)}
         >
           <StepButtons
             index={slideIndex}
@@ -105,9 +105,9 @@ export function StudentWorkDeck({ works }: { works: StudentWorkCard[] }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={work.title}
-            className="mt-4 inline-flex size-6 items-center justify-center text-icon-quaternary transition-colors duration-150 ease-in-out hover:text-icon-secondary"
+            className="mt-4 inline-flex size-control-sm items-center justify-center text-icon-quaternary transition-colors hover:text-icon-secondary"
           >
-            <Icon name="arrow-up-right" className="size-4" />
+            <Icon name="arrow-up-right" className="size-icon-xs" />
           </a>
         )}
         {(deck || arrows) && (
@@ -126,7 +126,7 @@ export function StudentWorkDeck({ works }: { works: StudentWorkCard[] }) {
         span="hero"
         start="2-hero"
         as="figure"
-        className={clsx("relative aspect-[1038/597] max-laptop:order-1", BELOW_HEADER)}
+        className={clsx("relative aspect-work max-laptop:order-1", BELOW_HEADER)}
       >
         {works.flatMap((w, wi) =>
           w.slides.map((s, k) => {
@@ -176,7 +176,7 @@ export function StudentWorkDeck({ works }: { works: StudentWorkCard[] }) {
                     // Focus draws its ring 4px outside the frame, not over it.
                     "after:pointer-events-none after:absolute after:-inset-2 after:border-2",
                     selected ? "after:border-accent-primary" : "after:border-transparent",
-                    "focus-visible:outline-2 focus-visible:outline-offset-[12px] focus-visible:outline-border-strong",
+                    "focus-visible:outline-2 focus-visible:outline-offset-12 focus-visible:outline-border-strong",
                   )}
                 >
                   {w.image ? (
@@ -193,7 +193,7 @@ export function StudentWorkDeck({ works }: { works: StudentWorkCard[] }) {
                   <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                     <span
                       className={clsx(
-                        "font-primary text-h6 text-text-primary transition-colors duration-150 ease-in-out",
+                        "font-primary text-h6 text-text-primary transition-colors",
                         !selected && "group-hover/work:text-text-secondary",
                       )}
                     >

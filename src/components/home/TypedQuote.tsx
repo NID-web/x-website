@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { durationMs } from "@/lib/system";
 
 // About 3.4s for the Director's 105 characters.
-const MS_PER_CHAR = 32;
+const MS_PER_CHAR = durationMs("type-char");
 // How much of the quote must be on screen before it starts typing.
 const IN_VIEW = 0.6;
 

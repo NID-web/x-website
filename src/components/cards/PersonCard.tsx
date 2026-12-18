@@ -18,7 +18,7 @@ export function Portrait({ photo, name, priority = false }: { photo: MediaAsset;
   return (
     <TileImage
       media={{ ...photo, alt: photo.alt || name }}
-      className="relative size-36 shrink-0 rounded-full mix-blend-luminosity"
+      className="relative size-portrait shrink-0 rounded-circle mix-blend-luminosity"
       sizes="144px"
       priority={priority}
     />
@@ -26,7 +26,7 @@ export function Portrait({ photo, name, priority = false }: { photo: MediaAsset;
 }
 
 const NAME_LINK =
-  "no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary";
+  "no-underline transition-colors after:absolute after:inset-0 after:content-[''] group-hover/person:text-text-primary";
 
 export function PersonCard({
   person,
@@ -95,8 +95,8 @@ export function PersonCard({
       className={
         // Above the card's stretched link, so it stays its own target.
         href
-          ? "relative z-10 font-primary text-micro text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
-          : "font-primary text-micro text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-text-primary"
+          ? "relative z-raised font-primary text-micro text-text-secondary no-underline transition-colors hover:text-text-primary"
+          : "font-primary text-micro text-text-secondary no-underline transition-colors hover:text-text-primary"
       }
     >
       {person.email}
@@ -114,7 +114,7 @@ export function PersonCard({
         placeholder && (
           // No stand-in face and no borrowed photo: an empty accent/subtle circle
           // at the portrait's size, so the band keeps its rhythm.
-          <span aria-hidden="true" className="block size-36 shrink-0 rounded-full bg-accent-subtle" />
+          <span aria-hidden="true" className="block size-portrait shrink-0 rounded-circle bg-accent-subtle" />
         )
       )}
       {/* With no email, exactly the elements a person always rendered: an

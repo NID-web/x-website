@@ -1,26 +1,17 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import clsx from "clsx";
 import type { MediaAsset } from "@/lib/content-model";
 
-// How far the scrim reaches above the text block, fading in from nothing.
-const FEATHER = "4rem";
-
-// The progressive blur: four backdrop blurs, each revealed further down than
-// the one before (its mask runs from clear to solid over its quarter), so the
-// photo softens toward the text instead of at an edge.
-const BLUR_STEPS = [
-  { blur: 1, from: 0, to: 25 },
-  { blur: 2, from: 25, to: 50 },
-  { blur: 4, from: 50, to: 75 },
-  { blur: 8, from: 75, to: 100 },
-] as const;
-
-const scrimAt = (percent: number) =>
-  `color-mix(in srgb, var(--color-photo-scrim) ${percent}%, transparent)`;
+// The progressive blur: four backdrop blurs (blur step-1 to step-4, 1/2/4/8px),
+// each revealed further down than the one before (its mask runs from clear to
+// solid over its quarter), so the photo softens toward the text instead of at
+// an edge. The layers are the scrim-* utilities in globals.css.
+const BLUR_STEPS = ["scrim-blur-1", "scrim-blur-2", "scrim-blur-3", "scrim-blur-4"] as const;
 
 /**
  * The scrim behind text drawn over a photograph (STAGE-0-NOTES §150): a
- * neutral black gradient over a progressive blur, from nothing 4rem above the
+ * photo/scrim gradient over a progressive blur, from nothing 64px above the
  * text block to 60% at its top and 80% at its bottom, under PHOTO_TEXT. The
  * same in every theme and appearance, because the photo does not change.
  *
@@ -40,30 +31,13 @@ export function PhotoScrim() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0"
-      style={{ top: `calc(-1 * ${FEATHER})` }}
+      // -top-16: the scrim fades in from nothing 64px above the text block.
+      className="pointer-events-none absolute inset-x-0 -top-16 bottom-0"
     >
-      {BLUR_STEPS.map(({ blur, from, to }) => {
-        const mask = `linear-gradient(to bottom, transparent ${from}%, black ${to}%)`;
-        return (
-          <span
-            key={blur}
-            className="absolute inset-0"
-            style={{
-              backdropFilter: `blur(${blur}px)`,
-              WebkitBackdropFilter: `blur(${blur}px)`,
-              maskImage: mask,
-              WebkitMaskImage: mask,
-            }}
-          />
-        );
-      })}
-      <span
-        className="absolute inset-0"
-        style={{
-          backgroundImage: `linear-gradient(to bottom, transparent, ${scrimAt(60)} ${FEATHER}, ${scrimAt(80)})`,
-        }}
-      />
+      {BLUR_STEPS.map((step) => (
+        <span key={step} className={clsx(step, "absolute inset-0")} />
+      ))}
+      <span className="absolute inset-0 scrim-shade" />
     </span>
   );
 }
@@ -98,10 +72,12 @@ export function TileImage({
         fill
         sizes={sizes}
         priority={priority}
-        className={fit === "cover" ? "object-cover" : "object-contain"}
-        style={{
-          objectPosition: `${(media.focal?.x ?? 0.5) * 100}% ${(media.focal?.y ?? 0.5) * 100}%`,
-        }}
+        className={clsx(fit === "cover" ? "object-cover" : "object-contain", "object-(--nid-focal)")}
+        style={
+          {
+            "--nid-focal": `${(media.focal?.x ?? 0.5) * 100}% ${(media.focal?.y ?? 0.5) * 100}%`,
+          } as CSSProperties
+        }
       />
     </span>
   );

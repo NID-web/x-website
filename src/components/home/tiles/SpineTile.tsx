@@ -47,13 +47,13 @@ export function SpineTile({
           §152). The heading is the link; the arrow is its redundant twin. */}
       <TileArrowRow href={tile.href} redundant />
 
-      {/* Same 32px closing rule the media cards carry. */}
+      {/* A 32px closing rule row, as the media cards carried before §153. */}
       <span
         aria-hidden="true"
         className={
           tile.href
-            ? "mt-4 block h-8 border-b-2 border-border-subtle transition-colors duration-150 ease-in-out group-hover/tile:border-icon-tertiary"
-            : "mt-4 block h-8 border-b-2 border-border-subtle"
+            ? "mt-4 block h-rule-row-lg border-b-2 border-border-subtle transition-colors group-hover/tile:border-icon-tertiary"
+            : "mt-4 block h-rule-row-lg border-b-2 border-border-subtle"
         }
       />
     </Tile>

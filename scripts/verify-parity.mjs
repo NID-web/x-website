@@ -16,7 +16,9 @@ const ROOT = path.resolve(__dirname, "..");
 
 const PAIRS = [
   ["design/tokens/themes.css", "src/styles/themes.css"],
+  ["design/tokens/system.css", "src/styles/system.css"],
   ["design/tokens/font-manifest.json", "src/lib/font-manifest.json"],
+  ["design/tokens/design-system.json", "src/lib/design-system.json"],
 ];
 
 export function checkParity() {

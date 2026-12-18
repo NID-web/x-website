@@ -156,7 +156,7 @@ export function DisciplineMotifDefs({ slug }: { slug: string }) {
   const motif = MOTIFS[slug];
   if (!motif) return null;
   return (
-    <svg aria-hidden="true" width="0" height="0" focusable="false" style={{ position: "absolute" }}>
+    <svg aria-hidden="true" width="0" height="0" focusable="false" className="absolute">
       <defs>
         <symbol id="nid-motif-discipline" viewBox="0 0 24 24">
           {motif}

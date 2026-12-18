@@ -104,7 +104,7 @@ export async function PrimaryTemplate({
               <TileImage
                 media={hero}
                 priority
-                className="relative aspect-[4/3] w-full rounded-tl-hero tablet:aspect-video laptop:aspect-[2/1] desktop:aspect-[2.2/1]"
+                className="relative aspect-photo w-full rounded-tl-hero tablet:aspect-video laptop:aspect-wide desktop:aspect-panorama"
                 sizes="(min-width: 1280px) 1038px, (min-width: 1024px) 64vw, 96vw"
               />
             </GridItem>

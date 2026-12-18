@@ -23,13 +23,13 @@ export function AlumniCard({ item, bed = "alumni" }: { item: Page; bed?: keyof t
           {photo ? (
             <TileImage
               media={photo}
-              className="relative aspect-square w-4/5 rounded-full"
+              className="relative aspect-square w-4/5 rounded-circle"
               sizes="(min-width: 668px) 160px, 40vw"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="relative block aspect-square w-4/5 rounded-full bg-accent-subtle"
+              className="relative block aspect-square w-4/5 rounded-circle bg-accent-subtle"
             />
           )}
         </div>
@@ -44,7 +44,7 @@ export function AlumniCard({ item, bed = "alumni" }: { item: Page; bed?: keyof t
             </p>
           )}
         </div>
-        <span aria-hidden="true" className="block h-2 border-b-2 border-border-subtle" />
+        <span aria-hidden="true" className="block h-rule-row border-b-2 border-border-subtle" />
       </div>
     </Tile>
   );

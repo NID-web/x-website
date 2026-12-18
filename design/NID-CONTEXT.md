@@ -10,7 +10,8 @@ Companion files in this bundle:
 |---|---|
 | `tokens/tokens.json` | Every token, machine-readable. Primitives per theme, semantic tokens resolved for all 20 theme×appearance combinations, type scale per breakpoint, grid, spacing. |
 | `tokens/themes.css` | The whole token layer as CSS custom properties. Drop-in; import once. |
-| `src/app/globals.css` (`@theme`) | Tailwind mapped onto those custom properties. No hex values anywhere. |
+| `tokens/system.css` → `src/styles/system.css` | Tailwind's whole theme, mapped onto those custom properties; every Tailwind scale reset, so only tokens exist as classes. No hex values anywhere. |
+| `SYSTEM.md` | The standard: every token family (colour, type × weight, space, sizes, radius, strokes, shadows, blur, motion, layers, aspect ratios) and what a component may write (STAGE-0-NOTES §207). |
 | `tokens/content-model.ts` | The CMS contract as TypeScript. Compiles clean. |
 | `tokens/sitemap.json` | Every route, the menu tree, the footer, and the seven open IA decisions. |
 
@@ -142,6 +143,9 @@ The consequence is worth stating plainly: **a component only ever names a layer-
 Note on **Yoga**: all five ramps carry the same greyscale values, so `accent/secondary` and `accent/primary` are the same colour there. Any UI that relies on hue difference between accents (charts, multi-series legends) must not assume it. Note on **Tiger**: its deep steps run to `#0B0906` — essentially black — deliberately, so that the tiger motif reads as black-on-ochre.
 
 ### 3.3 The 28 semantic tokens
+
+The Figma file's 27 and `text/quote`. Three more since 17 Dec 2026, for type over a photograph,
+on the front-end `neutral` ramp: `text/on-photo`, `icon/on-photo`, `photo/scrim` (`SYSTEM.md` §1).
 
 | Token | Light → | Dark → | Purpose |
 |---|---|---|---|
@@ -557,7 +561,7 @@ Practical consequences for the build:
 
 ### 6.5 Type in code
 
-**Tailwind:** `font-primary text-h2`, `font-body text-body`, `font-secondary text-display-quote italic`. The `--text-*` entries in the `@theme` block of `src/app/globals.css` point at the same custom properties, so a class picked once is correct at every breakpoint.
+**Tailwind:** `font-primary text-h2`, `font-body text-body`, `font-secondary text-display-quote italic`. The `--text-*` entries in `src/styles/system.css` (generated) point at the same custom properties, so a class picked once is correct at every breakpoint. Every step also comes at each of its family's weights, `text-<step>-<weight>` (`SYSTEM.md` §2).
 
 **CSS Modules:** use the generated classes in `themes.css` (`.nid-heading-2`, `.nid-body-base-regular`, …) or compose them:
 

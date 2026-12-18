@@ -26,14 +26,14 @@ export async function NewsCard({
   // Unlinked, not dropped, when the article's page is not built (links.ts).
   const href = cardHref(item);
   const imageClass = clsx(
-    "relative shrink-0 max-tablet:size-18",
+    "relative shrink-0 max-tablet:size-thumb-md",
     spread ? "tablet:h-full tablet:flex-1" : "tablet:w-full tablet:flex-1",
     feature && "laptop:col-span-1 laptop:aspect-square laptop:h-auto desktop:col-span-2",
   );
   const headline = href ? (
     <Link
       href={href}
-      className="no-underline transition-colors duration-150 ease-in-out after:absolute after:inset-0 group-hover/tile:text-text-primary"
+      className="no-underline transition-colors after:absolute after:inset-0 group-hover/tile:text-text-primary"
     >
       {item.title}
     </Link>

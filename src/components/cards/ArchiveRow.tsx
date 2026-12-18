@@ -32,7 +32,7 @@ export function ArchiveRow({ item, locale }: { item: Page; locale: string }) {
   const thumb = item.hero[0];
 
   return (
-    <LinkedRow href={href} className="flex min-h-20 items-center gap-4 tablet:min-h-24 tablet:gap-6">
+    <LinkedRow href={href} className="flex min-h-row-sm items-center gap-4 tablet:min-h-row tablet:gap-6">
       {/* The square is always there: a list reads as a column, and a title
           that jumped 104px sideways on a row without a photo would break it.
           TODO(review): this is the opposite of the article rule, where a
@@ -40,9 +40,9 @@ export function ArchiveRow({ item, locale }: { item: Page; locale: string }) {
           read as a broken photograph above the text; here it holds the
           column every other row is aligned to. */}
       {thumb ? (
-        <TileImage media={thumb} sizes="80px" className="relative size-16 shrink-0 tablet:size-20" />
+        <TileImage media={thumb} sizes="80px" className="relative size-thumb-sm shrink-0 tablet:size-thumb" />
       ) : (
-        <span className="size-16 shrink-0 tablet:size-20">
+        <span className="size-thumb-sm shrink-0 tablet:size-thumb">
           <ImagePlaceholder className="h-full" />
         </span>
       )}
@@ -53,7 +53,7 @@ export function ArchiveRow({ item, locale }: { item: Page; locale: string }) {
             every width. */}
         <time
           dateTime={item.publishedAt}
-          className="font-primary text-micro text-text-tertiary tablet:text-meta desktop:order-first desktop:w-33 desktop:shrink-0"
+          className="font-primary text-micro text-text-tertiary tablet:text-meta desktop:order-first desktop:w-year-column desktop:shrink-0"
         >
           {formatArchiveDate(item.publishedAt, locale)}
         </time>

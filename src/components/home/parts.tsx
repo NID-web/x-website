@@ -22,8 +22,8 @@ function GradientRule() {
     <span
       aria-hidden="true"
       className={clsx(
-        "block h-[0.67em] min-w-0 flex-1 bg-overline-rule supports-[height:1cap]:h-[1cap]",
-        "opacity-45 transition-opacity duration-150 ease-in-out group-hover/tile:opacity-100",
+        "block h-cap-fallback min-w-0 flex-1 bg-overline-rule supports-[height:1cap]:h-cap",
+        "opacity-40 transition-opacity group-hover/tile:opacity-100",
       )}
     />
   );
@@ -68,7 +68,7 @@ export function Overline({
           capTrim && "[text-box:trim-both_cap_alphabetic]",
           dark ? "text-text-tertiary" : "text-text-quaternary",
           hoverDark &&
-            "transition-colors duration-150 ease-in-out group-hover/tile:text-text-primary",
+            "transition-colors group-hover/tile:text-text-primary",
         )}
       >
         {children}

@@ -13508,3 +13508,104 @@ every width: 8px of its own (`pb-2`, from §43, kept through §121) and the 48px
 History and Animation Film Design, the SVG 48 tall, 36 below the `<footer>`, 0 between its bottom
 and the end of the page (History reads −1, a sub-pixel round). At 375: History (24 below the
 footer) and News & Events, 0 below. Before: 56 below on every page.
+
+## 207. One design system: every value is a token
+
+**Decided 17 Dec 2026**, on the design owner's brief: a proper standard, shown whole on the
+swatch, with no loose style on any page, element or component; every text size at every weight
+of its family; a full ramp behind every colour; semantics drawn only from primitives. Four
+choices, all the design owner's: code first, Figma after (`design/SYSTEM.md` §17 lists what Figma
+lacks); padding and gaps snap to the Spacing scale while fixed dimensions get named sizes, values
+unchanged; weights under each family's own names; the page-end work (§204–§206) in its own PR
+first.
+
+The standard is `design/SYSTEM.md`. Its source is `design/generate.py`, which now writes, next to
+`themes.css` and `tokens.json`, `system.css` (Tailwind's whole theme: it resets every Tailwind
+scale, so a class that is not a token does not exist) and `design-system.json` (the system as
+data: the swatch draws it, the lint reads its allowlists from it). `npm run generate:tokens`
+copies both into `src/`; `verify:parity` compares four pairs. `globals.css` lost its `@theme`
+blocks and imports `system.css`. `scripts/lint-styles.mjs`, in `npm run lint`, fails on any
+class, inline style or CSS value outside the system. 300 loose values at first; 0 now.
+
+- **Colour.** A 13-step `neutral` ramp (white to black, evenly spaced in CIELAB lightness, the same
+  in every theme), replacing `--nid-black`/`--nid-white`. Three semantics on it for type over a
+  photograph: `text/on-photo`, `icon/on-photo`, `photo/scrim`. 78 primitives, 31 semantics, 620
+  theme × appearance pairs. An alpha scale of tenths plus 1.
+- **Type.** 19 size steps × each family's weights = 113 `text-<step>[-<weight>]` classes; no
+  `font-<weight>` class remains. Home/Statement became a style (`text-statement`).
+- **The rename trap.** `text-body-bold` was 700. Under Futura PT's names 700 is *Heavy* and Bold is
+  800, so it is now `text-body-heavy`; `text-body-lg-bold` → `text-body-lg-demi`,
+  `text-body-lead-bold` → `text-body-lead-demi`, `text-caption-bold` → `text-caption-heavy`.
+  `text-body-bold` still exists and is valid, at 800: the lint cannot catch an old call site, so
+  read it as the heavier weight it now is.
+- **Space snapped**, ties up: `gap-1.5` → `gap-2` (the home link list, the footer contacts),
+  `gap-2.5` → `gap-3`, `mt-1.5` → `mt-2`, `mt-5` → `mt-6` (the footer's social row), `pl-7.5` →
+  `pl-8`. `pb-1.5`/`pb-1.75` under a rule are named (`under-rule`, `under-hairline`), unchanged.
+- **Also snapped:** a tile overline's patterned rule rests at `opacity-40`, was 45; the roster
+  avatars' ring is `ring-2`, was 1.5px, and their shadow 10% black, was 8% (`shadow-avatar`;
+  `shadow-panel` is Tailwind's `shadow-lg`, unchanged). `rounded-full` is `rounded-circle`, 9999px for
+  `calc(infinity)`, drawn the same.
+- **A title's anchor** stops at the header's height plus a row gap, as every other anchor already
+  did (`scroll-mt-header-offset`): 66 on a phone (was 74), 80 at tablet (was 84), 84 above.
+- **The caret** of the theme switcher and the year picker is now `caret-up` when open, not
+  `caret-down` turned by `rotate-180`.
+- **Motion in script** (the media card's turn, §146) reads its duration, easings and perspective
+  from `src/lib/system.ts`, which reads `design-system.json`.
+- **Every fixed value in script is a token too.** The weave's sweep, lean and settle (§117), the
+  ring lag the hover shuffle waits for (§122), the typed quote's pace, the sheen's two smoothing
+  constants (§203) and the Accessibility panel's width, edge and gap are read through
+  `system.ts` (`durationS`, `sizePx`, `space`), from seven new durations (`type-char`,
+  `sheen-follow`, `ring-step`, `pattern-step`, `weave-across`, `weave-down`, `sheen-settle`). The
+  rings' CSS delays are `ring-step` multiples, so script and CSS can no longer drift. The weave no
+  longer writes `--nid-strip-duration`: it was the `unroll` token's own value. The media card raises
+  itself mid-turn with `z-raised` (layer 10) instead of an inline `z-index: 1`: still under the
+  header, still over the next tile. The lint now fails on a style property set to a literal in
+  script. Left in components, as thresholds nothing is drawn at: the in-view ratio, the tilt
+  angles, the swipe distance, the statement's fit floor.
+- **An inline bold is its bold pair.** A `<strong>` in Body Large or Body Lead copy was Demi at the
+  paragraph's 1% tracking; the Demi cells (Figma's Body Large and Lead Bold) track at 3%. It takes
+  the 3% now, so it is the cell exactly (SYSTEM.md §2.4).
+
+### Three traps found on the way
+
+- **A `var()` with no fallback voids the whole list it sits in.** The migration wrote the motif
+  cells' `animation-duration` as `var(--nid-duration-settle), var(--nid-shuffle-loop)`. Some cells
+  sit outside a `.nid-pattern-unit`, where `--nid-shuffle-loop` is unset, so the declaration was
+  invalid at computed time and fell back to `0s`: the weave's squares snapped into place instead of
+  settling. The fallback is back, now the token (`var(--nid-shuffle-loop,
+  var(--nid-duration-shuffle-loop))`). Found by comparing the computed `animationDuration` with main
+  (`1.3s, 0.6s`); nothing logs it.
+
+- **A named size must scale where the class it replaced scaled.** Inside `[data-nid-tile]` and
+  `[data-nid-menu]`, `--spacing` is 4px × the tile scale (§24, §174), so `size-8` was 31px in the
+  drawer at 390 and 8.68px gaps were 8 × 1.085 on Home. The first cut of `size-control` was a flat
+  32px and the drawer's buttons grew. A px size is now `calc(var(--spacing) * n)` in its utility
+  unless `FIXED_SIZES` in `generate.py` lists it (those replaced arbitrary px values, which never
+  scaled). The swatch marks which is which.
+- **Lightning CSS keeps only the last of `backdrop-filter` and `-webkit-backdrop-filter`.** With the
+  prefixed line second, PhotoScrim's four blurs computed to `none` in Chrome. Write the
+  unprefixed property alone; the build adds the prefix where it is needed.
+
+### Verified (17 Dec 2026)
+
+`npm run lint` (with `lint-styles`), `npx tsc --noEmit`, `verify:design` (28), `verify:parity` (4)
+`verify:tokens` (727: 620 semantic + 20 quote-contrast + scoped-theme + grid + type; every
+route `○`/`●`) and `verify:a11y` (27: one `<h1>` per page, the contentinfo, no clamp hiding a
+line, the Accessibility panel by keyboard) all pass. Before against after, `next dev` LIVE on both, every element's box and
+26 computed properties, at 1440 and 390, on Home, History, Our Themes, Campuses, Student Awards,
+News & Events, its archive, Admission and Faculty: the type matched exactly (all 25 styles), the
+header and menu drawer to the pixel, and the only differences were the snaps listed above (the
+home link list's rows 2px taller, the footer's contact list 2px taller, the overline rules, the
+roster's ring and shadow) and the caret's transition, which turned nothing.
+
+**Every rendered element, every page.** A second pass read the computed style of every visible
+element on all 96 English pages (the swatch aside) at 1440 and 390, `next dev` LIVE: each text
+element's size, line height, tracking and weight against the 113 cells as computed in its own
+context (tile scale, text-size setting), each colour (text, background, borders, outline,
+shadows, gradients, SVG fill and stroke, underline) against the semantics and the neutral ramp at
+that element (theme scope included) with an alpha step, and each padding, margin and gap against
+the space scale (tile-scaled where it should be), the grid's margin and gaps, and the spacers.
+12,609 text elements, 335,588 colours, 312,482 spaces: no colour or space off the system, and no
+text off a cell except two that are never drawn (the skip link until it is focused, when it is
+`text-h6`, and the slideshow's screen-reader caption). It found the `<strong>` tracking and the
+motif cells' 0s settle above.

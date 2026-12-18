@@ -17,7 +17,7 @@ function split(className: string | undefined) {
  * The shell every list row shares (the archive's, the award gallery's): one
  * `<li>`, the whole row one link, a 1px rule, 150ms colour-only hover.
  *
- *   pt-2 pb-1.75 + the 1px rule = the board's padding with the rule INSIDE the
+ *   pt-2 pb-under-hairline + the 1px rule = the board's padding with the rule INSIDE the
  *   row's height, as Cta's primary row does it, so a 96px row is 96 and the
  *   120 pitch holds (STAGE-0-NOTES §66).
  *
@@ -44,7 +44,7 @@ export function LinkedRow({
   if (!href) {
     return (
       <li {...staticMark}>
-        <div className={clsx(base, "border-b border-border-subtle pt-2 pb-1.75", responsive)}>{children}</div>
+        <div className={clsx(base, "border-b border-border-subtle pt-2 pb-under-hairline", responsive)}>{children}</div>
       </li>
     );
   }
@@ -55,16 +55,16 @@ export function LinkedRow({
         className={clsx(
           "group",
           base,
-          "border-b border-border-subtle pt-2 pb-1.75 no-underline",
-          "transition-colors duration-150 ease-in-out hover:border-border-default",
+          "border-b border-border-subtle pt-2 pb-under-hairline no-underline",
+          "transition-colors hover:border-border-default",
           responsive,
         )}
       >
         {children}
-        <span className={clsx("flex size-6 shrink-0 items-center justify-center", arrowClassName)}>
+        <span className={clsx("flex size-control-sm shrink-0 items-center justify-center", arrowClassName)}>
           <Icon
             name="arrow-up-right"
-            className="size-4 text-icon-quaternary transition-colors duration-150 ease-in-out group-hover:text-icon-secondary"
+            className="size-icon-xs text-icon-quaternary transition-colors group-hover:text-icon-secondary"
           />
         </span>
       </Link>
@@ -83,7 +83,7 @@ export function RowHeadline({ className, children }: { className?: string; child
     <span
       className={clsx(
         base,
-        "transition-colors duration-150 ease-in-out",
+        "transition-colors",
         responsive,
         // Restated at desktop, or a caller's desktop:text-* would outrank the
         // hover colour there (the archive recolours its title at 4 columns).

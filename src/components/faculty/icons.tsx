@@ -85,7 +85,7 @@ export const FACULTY_ICONS: Record<string, ComponentType<FacultyIconProps>> = {
  */
 export function FacultyMotifDefs() {
   return (
-    <svg aria-hidden="true" width="0" height="0" focusable="false" style={{ position: "absolute" }}>
+    <svg aria-hidden="true" width="0" height="0" focusable="false" className="absolute">
       <defs>
         <symbol id="nid-motif-pinwheel" viewBox="0 0 24 24">
           <g className="nid-field-terracotta">

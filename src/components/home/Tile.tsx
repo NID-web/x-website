@@ -62,7 +62,7 @@ export function Tile({
         padding && "p-6",
         SURFACE[surface],
         squareRange && SQUARE[squareRange],
-        interactive && "transition-colors duration-150 ease-in-out hover:bg-surface-hover",
+        interactive && "transition-colors hover:bg-surface-hover",
         className,
       )}
     >

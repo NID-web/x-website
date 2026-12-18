@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { durationS } from "@/lib/system";
 
 /**
  * The home page's motifs weave in on the first visit of a session, as if a cloth
@@ -24,12 +25,12 @@ const TARGETS = [
 ].join(",");
 
 // Seconds. The sweep down the viewport, its lean across it, a strip's unroll,
-// and one piece's settling: its outer ring starts 0.2s in and takes 1.3s (the
-// .nid-mr* delays and the cells' duration in globals.css).
-const DOWN = 1.4;
-const ACROSS = 0.5;
-const STRIP = 1.8;
-const SETTLE = 1.5;
+// and one piece's settling: its outer ring starts two ring steps in and takes
+// `settle` (the .nid-mr* delays and the cells' duration in globals.css).
+const DOWN = durationS("weave-down");
+const ACROSS = durationS("weave-across");
+const STRIP = durationS("unroll");
+const SETTLE = 2 * durationS("ring-step") + durationS("settle");
 
 export function FabricReveal() {
   useEffect(() => {
@@ -49,7 +50,6 @@ export function FabricReveal() {
       last = Math.max(last, delay);
     }
 
-    root.style.setProperty("--nid-strip-duration", `${STRIP}s`);
     root.setAttribute("data-fabric", "weaving");
     try {
       sessionStorage.setItem("nid-fabric", "1");
@@ -62,7 +62,6 @@ export function FabricReveal() {
     // development) would leave the page in "weaving" for good.
     window.setTimeout(() => {
       root.removeAttribute("data-fabric");
-      root.style.removeProperty("--nid-strip-duration");
     }, (last + Math.max(STRIP, SETTLE)) * 1000 + 150);
   }, []);
 

@@ -40,7 +40,7 @@ export function Title({
     return (
       <GridItem
         span={2}
-        className="tablet:flex tablet:min-h-[150px] tablet:flex-col tablet:justify-center tablet:gap-1"
+        className="tablet:flex tablet:min-h-title-min tablet:flex-col tablet:justify-center tablet:gap-1"
         {...staticMark}
       >
         <h1 id={id} className="font-primary text-h1 text-text-tertiary">
@@ -61,7 +61,7 @@ export function Title({
         className={clsx(
           "font-primary text-text-tertiary",
           textStyle === "h4" ? "text-h4" : "text-h2",
-          anchored && "scroll-mt-[74px] tablet:scroll-mt-[84px]",
+          anchored && "scroll-mt-header-offset",
         )}
       >
         {children}

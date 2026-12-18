@@ -41,7 +41,7 @@ export function ThemePanel({
     <section
       data-theme={theme}
       data-appearance={appearance}
-      className="flex flex-col gap-4 rounded border border-border-subtle bg-surface-page p-6"
+      className="flex flex-col gap-4 rounded-chip border border-border-subtle bg-surface-page p-6"
     >
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border-faint pb-3">
         <h3 className="font-primary text-h6 text-text-primary capitalize">
@@ -65,13 +65,13 @@ export function ThemePanel({
           <span className="font-body text-micro text-text-tertiary">
             border/subtle → border/default (hover)
           </span>
-          <div className="h-2 w-32 rounded-full border-2 border-border-subtle transition-colors duration-150 ease-in-out hover:border-border-default" />
+          <div className="h-dot w-thumb-lg rounded-circle border-2 border-border-subtle transition-colors hover:border-border-default" />
         </div>
         <div className="flex flex-col gap-1">
           <span className="font-body text-micro text-text-tertiary">
             accent/quaternary (hover fill)
           </span>
-          <div className="h-8 w-8 rounded-full bg-surface-raised transition-colors duration-150 ease-in-out hover:bg-accent-quaternary" />
+          <div className="size-control rounded-circle bg-surface-raised transition-colors hover:bg-accent-quaternary" />
         </div>
       </div>
     </section>

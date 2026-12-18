@@ -9,6 +9,7 @@ export type IconName =
   | "arrow-right"
   | "arrow-arc-left"
   | "caret-down"
+  | "caret-up"
   | "document"
   | "search"
   | "language"
@@ -84,6 +85,15 @@ const ICONS: Record<IconName, IconDef> = {
     content: (
       <g {...stroke}>
         <polyline points="6 9 12 15 18 9" />
+      </g>
+    ),
+  },
+  // caret-down turned over: an open control swaps the glyph, never rotates it.
+  "caret-up": {
+    viewBox: "0 0 24 24",
+    content: (
+      <g {...stroke}>
+        <polyline points="6 15 12 9 18 15" />
       </g>
     ),
   },

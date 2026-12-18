@@ -26,12 +26,12 @@ export interface CtaProps {
 }
 
 const VARIANT: Record<CtaVariant, string> = {
-  // font-heavy overrides Label/Button's own weight: the style is Bold (800),
-  // which the export uses, but every CTA on the page is set 700.
-  uppercase: "gap-1.5 text-button font-heavy uppercase",
+  // Label/Button at Heavy, not its own Bold (800), which the export uses:
+  // every CTA on the page is set 700.
+  uppercase: "gap-2 text-button-heavy uppercase",
   // 8 / 24 / 6 + the 2px rule = the board's 40px row: the rule is INSIDE the
   // box, not under it, so the 64px stack pitch holds.
-  primary: "w-full gap-2 border-b-2 border-border-subtle pt-2 pb-1.5",
+  primary: "w-full gap-2 border-b-2 border-border-subtle pt-2 pb-under-rule",
   // The library's "Subtle" call to action, for time-critical actions (Apply,
   // Register): a filled pill, 8/16 padding, the full width of its column.
   // TODO(review): designer — the component fills it with accent/secondary,
@@ -77,7 +77,7 @@ export function Cta({
       className={clsx(
         "shrink-0",
         filled ? "text-icon-on-accent" : "text-icon-quaternary",
-        "transition-colors duration-150 ease-in-out",
+        "transition-colors",
         size,
         hoverLabel && !filled && "group-hover:text-icon-secondary",
       )}
@@ -96,7 +96,7 @@ export function Cta({
     "group inline-flex font-primary",
     primary || filled ? "items-start" : "items-center",
     !filled && "text-text-secondary",
-    "no-underline transition-colors duration-150 ease-in-out",
+    "no-underline transition-colors",
     VARIANT[variant],
     (primary || filled) && (textStyle === "h6" ? "text-h6" : "text-h5"),
     hoverLabel && !filled && "hover:text-text-primary",
@@ -110,11 +110,11 @@ export function Cta({
   const lead =
     leadName &&
     (primary || filled ? (
-      <span className="flex h-[1lh] shrink-0 items-center">{glyph(leadName, "size-6")}</span>
+      <span className="flex h-line shrink-0 items-center">{glyph(leadName, "size-icon")}</span>
     ) : (
-      glyph(leadName, "size-6")
+      glyph(leadName, "size-icon")
     ));
-  const arrow = trailName && glyph(trailName, "size-4");
+  const arrow = trailName && glyph(trailName, "size-icon-xs");
   const inner = (
     <>
       {lead}
@@ -124,7 +124,7 @@ export function Cta({
           item and `break-word` cannot lower its minimum width. */}
       <span className={clsx((primary || filled) && "flex-1 wrap-anywhere")}>{label}</span>
       {primary || filled ? (
-        arrow && <span className="flex h-[1lh] w-6 shrink-0 items-center justify-center self-end">{arrow}</span>
+        arrow && <span className="flex h-line w-icon shrink-0 items-center justify-center self-end">{arrow}</span>
       ) : (
         arrow
       )}

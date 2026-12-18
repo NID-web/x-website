@@ -40,7 +40,7 @@ export function Wordmark({
         aria-label="National Institute of Design"
         fill="currentColor"
         className={clsx(
-          "inline-block h-[25.2774px] w-[32px]",
+          "inline-block h-wordmark-mark-h w-wordmark-mark-w",
           TONE[tone ?? "icon-primary"],
           className,
         )}
@@ -59,7 +59,7 @@ export function Wordmark({
       aria-label="National Institute of Design"
       fill="currentColor"
       className={clsx(
-        "inline-block h-[29.5834px] w-[213px]",
+        "inline-block h-wordmark-h w-wordmark-w",
         TONE[tone ?? "icon-primary"],
         className,
       )}

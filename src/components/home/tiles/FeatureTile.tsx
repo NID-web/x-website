@@ -36,7 +36,7 @@ export function FeatureTile({
 }) {
   return (
     <Tile as="section" surface="page" padding={false}>
-      <div className="relative isolate flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-full bg-feature-disc p-4 text-center">
+      <div className="relative isolate flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-circle bg-feature-disc p-4 text-center">
         <Sheen />
         <SerifLockup text={t(tile.serifKey)} level={headingLevel} />
         {tile.subKey && (
@@ -46,7 +46,7 @@ export function FeatureTile({
         )}
         {tile.cta && (
           <Cta
-            className="min-h-8 border-b-2 border-surface-page px-2 py-1 hover:border-border-default"
+            className="min-h-control border-b-2 border-surface-page px-2 py-1 hover:border-border-default"
             label={t(tile.cta.labelKey)}
             href={tile.cta.href}
             external={tile.cta.external}

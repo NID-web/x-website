@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import clsx from "clsx";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -41,8 +42,8 @@ function LinkColumn({
             // Sitemap run-ahead, like the menu: shown, never prefetched.
             prefetch={false}
             className={clsx(
-              "block border-b-2 border-border-subtle py-3 font-primary text-h6 text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:border-border-default",
-              weight === "medium" && "font-medium",
+              "block border-b-2 border-border-subtle py-3 font-primary text-text-secondary no-underline transition-colors hover:border-border-default",
+              weight === "medium" ? "text-h6-medium" : "text-h6",
             )}
           >
             {t(link.labelKey)}
@@ -93,13 +94,13 @@ export async function Footer({
             </Overline>
           )}
           {footer.contacts.length > 0 && (
-            <ul className="mt-4 flex flex-col gap-1.5" {...staticMark(slots["footer.contacts"])}>
+            <ul className="mt-4 flex flex-col gap-2" {...staticMark(slots["footer.contacts"])}>
               {/* By position: the CMS can repeat a contact; never reordered here. */}
               {footer.contacts.map((contact, i) => (
                 <li key={i}>
                   <a
                     href={contact.href}
-                    className="font-primary font-medium text-micro text-text-secondary no-underline transition-colors duration-150 ease-in-out hover:text-accent-primary"
+                    className="font-primary text-micro text-text-secondary no-underline transition-colors hover:text-accent-primary"
                   >
                     {contact.label}
                   </a>
@@ -108,16 +109,16 @@ export async function Footer({
             </ul>
           )}
           {footer.social.length > 0 && (
-            <ul className="mt-5 flex items-center gap-4" {...staticMark(slots["footer.social"])}>
+            <ul className="mt-6 flex items-center gap-4" {...staticMark(slots["footer.social"])}>
               {footer.social.map((social) => (
                 <li key={social.platform}>
                   <a
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-text-primary transition-colors duration-150 ease-in-out hover:text-accent-primary"
+                    className="block text-text-primary transition-colors hover:text-accent-primary"
                   >
-                    <Icon name={social.platform} className="size-5" />
+                    <Icon name={social.platform} className="size-icon-sm" />
                     <span className="sr-only">{social.platform}</span>
                   </a>
                 </li>
@@ -143,7 +144,7 @@ export async function Footer({
               {footer.collaborations.map((partner, i) => (
                 <span
                   key={i}
-                  className="flex items-center justify-center rounded-lg p-2 dark:bg-surface-inverse"
+                  className="flex items-center justify-center rounded-card p-2 dark:bg-surface-inverse"
                 >
                   <Image
                     src={partner.logo.file}
@@ -151,8 +152,8 @@ export async function Footer({
                     width={partner.logo.width}
                     height={partner.logo.height}
                     unoptimized={partner.logo.file.endsWith(".svg")}
-                    style={{ maxHeight: partner.height }}
-                    className="h-auto w-auto max-w-full object-contain"
+                    style={{ "--nid-logo-max-h": `${partner.height}px` } as CSSProperties}
+                    className="h-auto max-h-(--nid-logo-max-h) w-auto max-w-full object-contain"
                   />
                 </span>
               ))}

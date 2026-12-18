@@ -28,7 +28,7 @@ export function PatternTile({
       <div
         className={
           band
-            ? "relative aspect-[4/1] overflow-hidden laptop:aspect-square"
+            ? "relative aspect-strip overflow-hidden laptop:aspect-square"
             : "relative aspect-square overflow-hidden"
         }
       >
@@ -38,9 +38,9 @@ export function PatternTile({
   }
   return (
     <div className="flex flex-col justify-center desktop:aspect-square desktop:justify-between">
-      <Field className="block aspect-[4/1] w-full" />
+      <Field className="block aspect-strip w-full" />
       {cta}
-      <Field className="block aspect-[4/1] w-full" />
+      <Field className="block aspect-strip w-full" />
     </div>
   );
 }

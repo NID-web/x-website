@@ -74,10 +74,10 @@ export function TileArrowRow({
       className={clsx(
         "h-0 self-stretch overflow-hidden",
         !touchOnly && [
-          "motion-safe:transition-[height] motion-safe:duration-400 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-          "group-hover/tile:h-10 group-focus-within/tile:h-10",
+          "motion-safe:transition-[height] motion-safe:duration-slow motion-safe:ease-reveal",
+          "group-hover/tile:h-arrow-row group-focus-within/tile:h-arrow-row",
         ],
-        "max-tablet:h-10 [@media(hover:none)]:h-10",
+        "max-tablet:h-arrow-row [@media(hover:none)]:h-arrow-row",
       )}
     >
       <div className={clsx("flex w-full items-center pt-2", justify)}>
@@ -89,8 +89,8 @@ export function TileArrowRow({
               ? { "aria-hidden": true, tabIndex: -1 }
               : { "aria-label": label })}
             className={clsx(
-              "relative inline-flex size-8 shrink-0 items-center justify-center rounded-full p-1 no-underline",
-              "transition-colors duration-150 ease-in-out hover:bg-accent-quaternary hover:text-icon-quaternary",
+              "relative inline-flex size-control shrink-0 items-center justify-center rounded-circle p-1 no-underline",
+              "transition-colors hover:bg-accent-quaternary hover:text-icon-quaternary",
               "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-strong",
               // icon/quaternary on the page, as the export fills this glyph;
               // white over a photo's scrim. Hovered, every tile's arrow is the
@@ -98,7 +98,7 @@ export function TileArrowRow({
               onPhoto ? PHOTO_ICON : "text-icon-quaternary",
             )}
           >
-            <Icon name="arrow-up-right" className="size-6" />
+            <Icon name="arrow-up-right" className="size-icon" />
           </SiteLink>
         )}
         {children}

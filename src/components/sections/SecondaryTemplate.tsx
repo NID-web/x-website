@@ -182,11 +182,11 @@ export async function SecondaryTemplate({
                   knows its target (§45), and appearing above the control would
                   move it down a row after hydration. The height is the Cta row's
                   own — its line (or the 24px glyph box, whichever is taller), its
-                  pt-2 / pb-1.5 and its 2px rule — so nothing moves (§82). `*:flex`
+                  pt-2 / pb-under-rule and its 2px rule — so nothing moves (§82). `*:flex`
                   makes BackNav's cell a flex box: in a block cell the Cta's
                   inline-flex row sits in a line box one pixel taller than itself.
                   With JavaScript off the row stays empty. */}
-              <div className="min-h-[calc(max(var(--text-h5--line-height),var(--spacing)*6)+var(--spacing)*3.5+2px)] *:flex">
+              <div className="min-h-link-row *:flex">
                 {backNav}
               </div>
               {utility}

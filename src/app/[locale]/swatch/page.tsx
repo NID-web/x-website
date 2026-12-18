@@ -10,8 +10,20 @@ import { ThemeControls } from "@/components/swatch/ThemeControls";
 import { EnvironmentReadout } from "@/components/swatch/EnvironmentReadout";
 import { GridProofCells } from "@/components/swatch/GridProof";
 import { ThemePanel } from "@/components/swatch/ThemePanel";
-import { TypeSpecimen } from "@/components/swatch/TypeSpecimen";
-import { SpacingRadius } from "@/components/swatch/SpacingRadius";
+import { Alpha, Primitives } from "@/components/swatch/Primitives";
+import { TypeMatrix } from "@/components/swatch/TypeMatrix";
+import {
+  Aspects,
+  Blur,
+  Breakpoints,
+  Layers,
+  Motion,
+  Radius,
+  Shadows,
+  Sizes,
+  Space,
+  Strokes,
+} from "@/components/swatch/Scales";
 
 // Internal QA surface, not a real page — never indexable.
 export const metadata: Metadata = {
@@ -51,6 +63,16 @@ export default async function SwatchPage() {
           </GridItem>
           <GridProofCells />
 
+          <GridItem span={4} className="flex flex-col gap-4">
+            <h2 className="font-primary text-h3 text-text-primary">{t("primitives")}</h2>
+            <Primitives />
+          </GridItem>
+
+          <GridItem span={4} className="flex flex-col gap-4">
+            <h2 className="font-primary text-h3 text-text-primary">{t("alpha")}</h2>
+            <Alpha />
+          </GridItem>
+
           <GridItem span={4} className="flex flex-col gap-6">
             <h2 className="font-primary text-h3 text-text-primary">{t("states")}</h2>
             <div className="grid grid-cols-1 gap-6 laptop:grid-cols-2">
@@ -67,14 +89,29 @@ export default async function SwatchPage() {
           </GridItem>
 
           <GridItem span={4} className="flex flex-col gap-4">
-            <h2 className="font-primary text-h3 text-text-primary">{t("typeSpecimen")}</h2>
-            <TypeSpecimen />
+            <h2 className="font-primary text-h3 text-text-primary">{t("type")}</h2>
+            <TypeMatrix />
           </GridItem>
 
-          <GridItem span={4} className="flex flex-col gap-4">
-            <h2 className="font-primary text-h3 text-text-primary">{t("spacingRadius")}</h2>
-            <SpacingRadius />
-          </GridItem>
+          {(
+            [
+              ["space", Space],
+              ["sizes", Sizes],
+              ["radius", Radius],
+              ["strokes", Strokes],
+              ["shadows", Shadows],
+              ["blur", Blur],
+              ["motion", Motion],
+              ["layers", Layers],
+              ["aspects", Aspects],
+              ["breakpoints", Breakpoints],
+            ] as const
+          ).map(([key, Part]) => (
+            <GridItem key={key} span={4} className="flex flex-col gap-4">
+              <h2 className="font-primary text-h3 text-text-primary">{t(key)}</h2>
+              <Part />
+            </GridItem>
+          ))}
         </PageGrid>
       </Main>
       <GridOverlay alwaysOn />

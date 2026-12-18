@@ -35,12 +35,12 @@ export function LinkListTile({
             {link.href ? (
               <Link
                 href={link.href}
-                className="inline-flex items-center gap-2.5 font-primary text-h6 uppercase text-text-secondary no-underline transition-colors duration-150 ease-in-out group-hover:text-text-primary"
+                className="inline-flex items-center gap-3 font-primary text-h6 uppercase text-text-secondary no-underline transition-colors group-hover:text-text-primary"
               >
                 {t(link.labelKey)}
                 <Icon
                   name="arrow-up-right"
-                  className="size-4 shrink-0 text-icon-quaternary transition-colors duration-150 ease-in-out group-hover:text-icon-secondary"
+                  className="size-icon-xs shrink-0 text-icon-quaternary transition-colors group-hover:text-icon-secondary"
                 />
               </Link>
             ) : (
@@ -52,10 +52,10 @@ export function LinkListTile({
             )}
             <span
               aria-hidden="true"
-              className="block h-0.5 max-w-28 bg-border-subtle transition-colors duration-150 ease-in-out group-hover:bg-border-default"
+              className="block h-rule max-w-rule-short bg-border-subtle transition-colors group-hover:bg-border-default"
             />
             {link.metaKey && (
-              <p className="mt-1.5 font-primary text-micro text-text-tertiary">
+              <p className="mt-2 font-primary text-micro text-text-tertiary">
                 {t(link.metaKey)}
               </p>
             )}

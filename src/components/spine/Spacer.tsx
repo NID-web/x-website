@@ -37,8 +37,8 @@ export function Spacer({ size = "section" }: { size?: "section" | "band" | "page
       data-spacer=""
       className={clsx(
         "[[data-spacer]+&]:hidden",
-        size === "band" && "h-[calc(var(--spacing-rowgutter)*3)]",
-        size === "pageEnd" && "h-[calc(var(--spacing-rowgutter)*4)]",
+        size === "band" && "h-band",
+        size === "pageEnd" && "h-page-end",
       )}
     />
   );

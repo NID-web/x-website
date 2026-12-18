@@ -16,14 +16,14 @@ export function QuoteTile({ tile, t }: { tile: QuoteTileData; t: Translate }) {
           to text/secondary on hover (Figma 558:38594, Default vs Variant2).
           Colour only, 150ms, no transform — CLAUDE.md § Icons and motion.
           The quote types itself out when it first scrolls into view (§151). */}
-      <blockquote className="flex flex-1 flex-col justify-end font-secondary text-display-quote italic text-text-quaternary transition-colors duration-150 ease-in-out group-hover/tile:text-text-secondary">
+      <blockquote className="flex flex-1 flex-col justify-end font-secondary text-display-quote italic text-text-quaternary transition-colors group-hover/tile:text-text-secondary">
         <TypedQuote text={t(tile.quoteKey)} />
       </blockquote>
       <div className="mt-4 flex items-center gap-2">
         {tile.avatar && (
           <TileImage
             media={tile.avatar}
-            className="relative size-12 shrink-0 rounded-full"
+            className="relative size-avatar-sm shrink-0 rounded-circle"
             sizes="96px"
           />
         )}
@@ -34,12 +34,12 @@ export function QuoteTile({ tile, t }: { tile: QuoteTileData; t: Translate }) {
             label={t(tile.attribution.labelKey)}
             href={tile.attribution.href}
             external={tile.attribution.external}
-            className="min-h-8 border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
+            className="min-h-control border-b-2 border-border-subtle px-2 py-1 hover:border-border-default"
           />
         ) : (
           // Withheld by the route gate. The attribution names the speaker, so
           // it stays — as a caption, without the CTA's rule or hover.
-          <span className="inline-flex min-h-8 items-center px-2 py-1 font-primary text-button font-heavy uppercase text-text-secondary">
+          <span className="inline-flex min-h-control items-center px-2 py-1 font-primary text-button-heavy uppercase text-text-secondary">
             {t(tile.attribution.labelKey)}
           </span>
         )}

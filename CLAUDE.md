@@ -15,11 +15,12 @@ Design decisions are not in this file. They are in `design/`, and that is what t
 | Read | When |
 |---|---|
 | `design/NID-CONTEXT.md` | Anything about theming (§3), the grid (§5), type (§6), a component's spec (§7), the content model (§8), or the traps (§14). Start here. |
+| `design/SYSTEM.md` | Which token to use for anything: colour, type × weight, space, sizes, radius, strokes, shadows, blur, motion, layers, aspect ratios. The standard every class is checked against. |
 | `design/tokens/tokens.json` | You need a token value programmatically. |
 | `design/tokens/content-model.ts` | You are typing a page, section or link. **This is the contract with the backend — never edit it unilaterally.** |
 | `design/tokens/sitemap.json` | Routes, menu tree, footer. |
 
-The Tailwind configuration lives in the `@theme` block in `src/app/globals.css` (Tailwind v4; do not recreate `tailwind.config.ts`).
+The Tailwind configuration is `src/styles/system.css`, **generated** by `design/generate.py` and imported by `globals.css` (Tailwind v4; do not recreate `tailwind.config.ts`, and do not add an `@theme` block to `globals.css`). It resets every Tailwind scale, so a class that is not a token does not exist.
 
 `docs/STAGE-0-NOTES.md` records deliberate deviations from the design file. Read it before
 concluding something is a bug. `docs/DEVELOPER-MANUAL.md` is the how-to — setup, the daily
@@ -32,6 +33,13 @@ are not.
 
 These fail without an error. Most have already gone wrong once.
 
+**The system** (`design/SYSTEM.md`, STAGE-0-NOTES §207)
+- **Every value is a token.** A class names a token (`p-6`, `size-icon`, `rounded-card`, `z-header`, `duration-medium`); an arbitrary value (`[...]`) only combines tokens; an inline `style` only sets a `--custom-property`; CSS writes a raw length, duration, colour or easing only as the value of a named custom property. `scripts/lint-styles.mjs` (in `npm run lint`) fails on anything else. A new value is a new token in `generate.py`, never a one-off.
+- **Inside a home tile or the menu drawer a size scales with the tile** (`--spacing` is 4px × the tile scale there), as the numeric class it replaced did. A size that must not scale is listed in `FIXED_SIZES`. Getting this wrong grows or shrinks the drawer by a pixel or two and nothing errors (§207).
+- **`text-body-bold` is 800 now.** The weights take Futura PT's names (Heavy 700, Bold 800); the old 700 cell is `text-body-heavy`. The old class is still valid, so the lint cannot catch it.
+- Script that moves, places or measures reads `src/lib/system.ts` (`durationMs`, `durationS`, `easing`, `size`, `sizePx`, `space`), never a literal: no raw `cubic-bezier(`, no `el.style.zIndex = "1"` (toggle a class). Only thresholds (in-view ratio, tilt angles, swipe distance) stay in a component (SYSTEM.md §9).
+- Write `backdrop-filter` alone in CSS: next to `-webkit-backdrop-filter`, Lightning CSS keeps only the last, and Chrome drew no blur (§207).
+
 **Colour**
 - A component may only ever name a **layer-2 semantic token** — `text-text-primary`, `bg-surface-raised`, `border-border-subtle`.
 - Never a primitive (`--nid-primary-650`, `bg-primary-650`) — hard-codes the appearance and inverts wrongly in dark mode. Primitives are foundations-pages only.
@@ -40,7 +48,7 @@ These fail without an error. Most have already gone wrong once.
 - `text/quaternary` and `icon/quaternary` are **intentionally below WCAG AA**, same value in light and dark. Not a bug.
 
 **Type**
-- Font-size/line-height declared in exactly one place per style. Use `text-*` utilities (`text-h2`, `text-body`, `text-display-quote`); a component setting its own `font-size` has opted out of the responsive scale.
+- Font-size/line-height declared in exactly one place per style. Use `text-*` utilities (`text-h2`, `text-body`, `text-display-quote`), with a weight as `text-<step>-<weight>` (`text-h6-medium`, `text-body-demi`); there is no `font-<weight>` class. A component setting its own `font-size` has opted out of the responsive scale.
 - `letter-spacing` values are `em`, never `%` — percentages are invalid and get dropped.
 
 **Layout**
@@ -72,7 +80,7 @@ These fail without an error. Most have already gone wrong once.
 
 **Rendering**
 - **Prerendered at build, refreshed by ISR in LIVE** (STAGE-0-NOTES §133). Every route is prerendered; a LIVE build's pages refresh from the CMS every `CMS_REVALIDATE_SECONDS` (default 300; `off` is the emergency switch) and at once, on the first load, after the CMS webhook (`/api/revalidate`, §191: never `{ expire: 0 }` on a content tag, and never `dynamicParams = false` on a CMS route). CMS data reaches a page only through `client.ts`'s `cmsCached`, and **every render must call it itself**: a memo outside its `load` makes later pages in a build worker record no tags or revalidate time, so they never refresh (the build summary fails on it). Per-render loader state is `renderMemo` (`render-memo.ts`), never a module-level `let`. Every cache key carries the per-build `NID_CMS_CACHE_KEY` from `scripts/with-cms-cache.mjs`, so no build reads an earlier build's cache. Do not call `cookies()`/`headers()` in a layout — it makes every route `ƒ`. The theme comes from the inline `<head>` script.
-- `src/styles/themes.css` is **generated** by `design/generate.py`. The four Stage 0 corrections are folded into it (STAGE-0-NOTES §1) — any *new* edit still needs the same treatment, or the next regeneration reverts it silently.
+- `src/styles/themes.css`, `src/styles/system.css` and `src/lib/design-system.json` are **generated** by `design/generate.py`. The four Stage 0 corrections are folded into it (STAGE-0-NOTES §1) — any *new* edit still needs the same treatment, or the next regeneration reverts it silently.
 - **A build is FIXTURE, LIVE or it fails, never a fourth thing** (`src/lib/api/build-mode.ts`). `CMS_API_URL` unset means FIXTURE, with a banner; production refuses it. Set means LIVE, and it fails only when the CMS can't be reached or answers with an error after the retries (timeout, network error, 5xx), or a response breaks the contract (an `is…Response` guard, a paging total). **A 404 on a CMS-owned page's document means "not published"** (the backend serves a document only while it is PUBLISHED, not deleted, not expired), as does a document with no title: the page is a `notFound()`, every link to it is withdrawn (`publishedIndex()`, `published.ts`), the build summary lists it under UNPUBLISHED, and the build passes. A 404 on a list endpoint, the chrome (home/menu, site-config) or a record a list names still fails the build. **Content is never counted**: fewer sections, items or links is an editor's decision, not an outage, and builds as sent (STAGE-0-NOTES §126 removed the floors; don't bring one back). Before 24 Sep 2026 a LIVE build that lost the CMS shipped a fraction of the site with exit 0 (§65). **At runtime** (`next start` refreshing a LIVE build, `liveRuntime()`): a 404 is `notFound()`; a timeout, 5xx, 429 or contract break throws `CmsUnavailable`, logs `[cms] runtime: …`, and Next keeps serving the last good page. Never a fixture, never an empty page. An unpublish is the webhook's `status` event, which revalidates the published index every page reads, so its links go everywhere.
 - **Deployed as a normal server build** (Vercel today, NID's own server at launch) — no static export, no `basePath`, no `trailingSlash`. ISR needs **one** long-running `next start` process with a writable `.next`: no pm2 cluster, no multiple containers, unless a shared `cacheHandler` is added (DEVELOPER-MANUAL, §133). The GitHub Pages deploy is gone (STAGE-0-NOTES §53); don't reintroduce `output: "export"`, it can't run `src/proxy.ts`. Anything keyed by route still goes through `normalise()` in `src/lib/nav-trail.ts`, which strips a trailing slash — skipping it once left the back link missing site-wide on the deployed site while dev looked fine (§49).
 - **There is no `src/app/layout.tsx`.** `[locale]/layout.tsx` is the real root layout — `next/root-params` stops walking at the first layout module, so a wrapping layout above `[locale]` hides the param. `app/not-found.tsx` needs its own `<html>`; both share `head-shell.tsx`'s `HeadShell`. Exception: the global not-found can't run `THEME_SCRIPT` at all (STAGE-0-NOTES §4).
@@ -94,12 +102,13 @@ npm run build            # [locale] routes must be ○ or ● (static/SSG), neve
                          #   fails on one; /api/revalidate is the one ƒ route;
                          #   ends with a build summary box (mode, documents, retries)
 npm run lint             # eslint + scripts/lint-tokens.mjs (no-literal-hex rule)
+                         #   + scripts/lint-styles.mjs (every class, style and CSS value a token)
                          #   + scripts/lint-fixtures.mjs (no fixture import outside src/lib/content/)
 npm run generate:tokens  # design/generate.py + copies outputs into src/ — use this,
                          #   not `python3 design/generate.py` directly, or the src/ copy
                          #   goes stale and nothing else notices
 npm run verify:parity    # fast, no-browser: design/tokens/* byte-matches its src/ copy
-npm run verify:tokens    # 667 assertions: 560 semantic + 20 quote-contrast + scoped-theme + grid + type
+npm run verify:tokens    # 727 assertions: 620 semantic + 20 quote-contrast + scoped-theme + grid + type
                          #   (runs verify:parity first, fails fast if that drifts)
 npm run verify:fonts     # every font family (Typekit + body face) loads + Bodoni opsz
 npm run verify:design    # re-checks design/tokens/ itself (python3 design/verify.py)
@@ -113,7 +122,7 @@ npx tsc --noEmit
 
 `/en` and `/en/swatch` build as `●` (SSG via `generateStaticParams`) — the static category
 for a parameterized route, same as `○`. Run `verify:tokens` before committing anything
-that touches `themes.css`, `globals.css`, `PageGrid`, or `GridItem`. `/en/swatch` is the
+that touches `themes.css`, `system.css`, `globals.css`, `PageGrid`, or `GridItem`. `/en/swatch` is the
 fastest way to see whether a token change was correct.
 Run `verify:a11y` (15–20 min: ~400 page loads, one by one) only when a change touches headings, `Main`/`Footer` placement, clamped prose (line-clamp, line height, letter spacing, body face, text sizes) or the Accessibility panel, and before a release — not for docs, comments, fixtures without headings, tokens or motion.
 

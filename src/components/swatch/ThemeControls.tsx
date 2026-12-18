@@ -16,7 +16,7 @@ export function ThemeControls() {
         <select
           value={theme}
           onChange={(e) => setTheme(e.target.value as (typeof THEMES)[number])}
-          className="rounded border border-border-default bg-surface-raised px-3 py-1.5 font-body text-body text-text-primary capitalize"
+          className="rounded-chip border border-border-default bg-surface-raised px-3 py-2 font-body text-body text-text-primary capitalize"
         >
           {THEMES.map((t) => (
             <option key={t} value={t} className="capitalize">
@@ -29,7 +29,7 @@ export function ThemeControls() {
       <div
         role="group"
         aria-label="Appearance"
-        className="flex overflow-hidden rounded border border-border-default"
+        className="flex overflow-hidden rounded-chip border border-border-default"
       >
         {APPEARANCES.map((a) => (
           <button
@@ -38,7 +38,7 @@ export function ThemeControls() {
             onClick={() => setAppearance(a)}
             aria-pressed={appearance === a}
             className={
-              "px-3 py-1.5 font-body text-body capitalize transition-colors duration-150 ease-in-out " +
+              "px-3 py-2 font-body text-body capitalize transition-colors " +
               (appearance === a
                 ? "bg-accent-primary text-text-on-accent"
                 : "bg-surface-raised text-text-primary hover:bg-surface-hover")
