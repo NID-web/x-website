@@ -19,7 +19,7 @@ import { hasTranslationOf } from "@/lib/api/lang";
 import { PAGES_TAG } from "@/lib/api/cms-tags";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
-import { richParagraphs } from "@/lib/content/format";
+import { joinBlocks, richParagraphs } from "@/lib/content/format";
 import { registerBuiltParams } from "@/lib/content/links";
 import { renderMemo } from "@/lib/content/render-memo";
 import { campusName, campusNames } from "@/lib/content/campus-names";
@@ -376,6 +376,8 @@ export const getFacultyMember = cache(
     let bio: string | undefined;
     let email: string | undefined;
     let responsibilities: string[] = [];
+    // Every other section the record sends ("Areas of Expertise"), in CMS order (§208).
+    const extras: Array<{ id: number; title: string; body: string }> = [];
     let hero: MediaAsset[] = [];
     let translated: { hasTranslation?: boolean } = {};
     // The back link's parent (§186): the person record's.
@@ -397,8 +399,9 @@ export const getFacultyMember = cache(
         notes.push(`hero ${ref.id} not shown (${media.rejected})`);
         return [];
       });
-      // "Responsibilities" is one post per TEXT block; any other section
-      // ("Profile (Hindi)") waits for a `hi` locale, logged.
+      // "Responsibilities" is one post per TEXT block. Every other section
+      // shows under its own title (§208), except "Profile (Hindi)", which
+      // waits for a `hi` locale, logged.
       // Found through its English twin on /hi (§189): the English page's request.
       const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), path);
       for (const section of matched?.sections ?? []) {
@@ -407,7 +410,20 @@ export const getFacultyMember = cache(
           responsibilities = [...(section.blocks ?? [])]
             .sort((a, b) => a.orderIndex - b.orderIndex)
             .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [b.text.trim()] : []));
-        } else notes.push(`section "${title}" not shown`);
+        } else if (/hindi/i.test(matchTitle(section))) {
+          notes.push(`section "${title}" not shown`);
+        } else {
+          const texts = [...(section.blocks ?? [])]
+            .sort((a, b) => a.orderIndex - b.orderIndex)
+            .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [richParagraphs(b.text).text] : []))
+            .filter(Boolean);
+          // One short line per block is how editors write a list of topics:
+          // it reads as one. Anything longer keeps its paragraphs and markup.
+          const listed = texts.length > 1 && texts.every((t) => !t.includes("\n") && !/<(ul|ol)\b/.test(t) && t.length <= 160);
+          const body = listed ? `<ul>${texts.map((t) => `<li>${t}</li>`).join("")}</ul>` : joinBlocks(texts).body;
+          if (title && body) extras.push({ id: section.id, title, body });
+          else notes.push(`section "${title}" not shown (${title ? "no text" : "no title"})`);
+        }
       }
     } else {
       const source = d.sources.get(slug);
@@ -454,6 +470,17 @@ export const getFacultyMember = cache(
             },
           ]
         : []),
+      ...extras.map((extra) => ({
+        id: `section-member-cms-${extra.id}`,
+        page: pageId,
+        order: 2,
+        type: "text" as const,
+        title: extra.title,
+        body: extra.body,
+        items: [] as [],
+        links: [],
+        contacts: [],
+      })),
       // The CMS's posts, one paragraph each, unclamped: the longest runs to
       // five lines. TODO(designer): the board has no Responsibilities section.
       ...(posts.length
@@ -461,7 +488,7 @@ export const getFacultyMember = cache(
             {
               id: "section-member-responsibilities",
               page: pageId,
-              order: 2,
+              order: 3,
               type: "text" as const,
               title: tKey("responsibilities"),
               body: posts.join("\n\n"),

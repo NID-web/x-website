@@ -13609,3 +13609,15 @@ the space scale (tile-scaled where it should be), the grid's margin and gaps, an
 text off a cell except two that are never drawn (the skip link until it is focused, when it is
 `text-h6`, and the slideshow's screen-reader caption). It found the `<strong>` tracking and the
 motif cells' 0s settle above.
+
+## 208. A faculty member's page shows every section the CMS sends
+
+Asked for by NID (Piyush, 22 Dec 2026): Vibhu Mittal's "Areas of expertise" did not show. Member pages
+read only "Responsibilities" (§83) and logged the rest; 35 person records now send "Areas of Expertise".
+
+- **Every section shows under its own title**, between the Bio and Responsibilities, in CMS order.
+- **A section of one short line per block is a bulleted list** (the topics); anything else keeps its
+  paragraphs and markup (`joinBlocks`). A list written as one block of `<ul>` shows as written.
+- **Not shown:** a section whose title says Hindi ("Profile (Hindi)", 2 records), which waits for a `hi`
+  locale, and a section with no title or no text. Each is logged.
+- Responsibilities is unchanged: one post per block, the role line dropped.
