@@ -15,7 +15,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { ARROW_CHARS } from "@/lib/content-model";
 import { liveRuntime, logDetail, report, runtimeFailure, strictBuild } from "@/lib/api/build-mode";
-import { cmsFetch } from "@/lib/api/client";
+import { cmsFetch, markOwnDocument } from "@/lib/api/client";
 import { hasTranslationOf } from "@/lib/api/lang";
 import { toMediaAsset } from "@/lib/api/media";
 import {
@@ -625,7 +625,11 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
 
   // Only a record the feed or lists carry is asked for: a fixture-only page has
   // no document to fetch, and asking would print a 404 warning on every build.
-  const api = card ? await cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse) : null;
+  const [api] = await Promise.all([
+    card ? cmsFetch(`/public/content/${card.slug}`, isPublicContentResponse) : null,
+    // The page re-renders on its next load after its record is edited (§210).
+    markOwnDocument(card?.slug),
+  ]);
 
   const [locale, t, parent] = await Promise.all([getLocale(), getTranslations("Article"), parentLink(api)]);
   const log: Log = { api: [], absent: [], notes: [], rejected: [] };

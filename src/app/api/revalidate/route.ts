@@ -9,24 +9,33 @@
 // for the backend, is docs/BACKEND-REVALIDATE.md. Outside [locale] and outside
 // the proxy's matcher (src/proxy.ts skips /api): it is the one dynamic (ƒ) route.
 //
-// Every tag is marked stale ("max"), never expired: a visitor always gets the
-// stored page at once, and if the CMS fails while it renders again, the stored
-// copy stays. `{ expire: 0 }` made the first visitor after a save wait on that
-// render, up to 35s on production (§210); on a content tag it also threw the
-// stored copy away, and a CMS failure then answered 500 (§191). After answering,
-// the route opens the pages that show the change (event-pages.ts), so they
-// render it in the background before anyone asks.
+// Every tag is marked stale ("max"): a visitor gets the stored page at once,
+// and if the CMS fails while it renders again, the stored copy stays. The one
+// exception is the edited record's own page after an `update` or `status`: its
+// document's marker is expired (cms-tags.ts, nowTag), so its next load renders
+// the change, its one visitor waiting on that render. Only when the CMS answers
+// the check within CMS_CHECK_MS, so nobody waits on a CMS that is down. Never
+// `{ expire: 0 }` on a content tag itself: that throws the stored copy away, and
+// a CMS failure then answers 500 (§191); nor a marker most pages read: §191's
+// `cms:now:pages` made the first visit to every page wait, up to 35s on
+// production (§210). After answering, the route opens the pages that show the
+// change (event-pages.ts), so they render it in the background before anyone
+// asks.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { routing } from "@/i18n/routing";
 import { CMS_TIMEOUT_MS, cmsBaseUrl } from "@/lib/api/client";
-import { parseEvent, tagsForEvent } from "@/lib/api/cms-tags";
+import { nowTag, ownSlugs, parseEvent, tagsForEvent } from "@/lib/api/cms-tags";
 import { pagesForEvent } from "@/lib/content/event-pages";
 
 /** Room for the CMS check and OPEN_TOTAL_MS after the answer (`after` runs
  *  inside the function's time). */
 export const maxDuration = 60;
+
+/** How long the check may take before the answer decides whether the own page
+ *  is expired. The backend gives this route 5s (docs/BACKEND-REVALIDATE.md). */
+const CMS_CHECK_MS = 3000;
 
 /** Pages opened at once, across every event this process is handling. Each
  *  one is served from the store; the render it starts asks the CMS. */
@@ -44,8 +53,9 @@ function sameSecret(given: string, expected: string): boolean {
 }
 
 /** Whether the CMS is answering: a 200 or a 404 for the document (a 404 is the
- *  answer for one just unpublished or deleted). Uncached, never retried. Run
- *  after the answer, so it may wait as long as a page's own request would. */
+ *  answer for one just unpublished or deleted). Uncached, never retried. The
+ *  answer waits CMS_CHECK_MS for it; the pages opened after the answer wait as
+ *  long as a page's own request would. */
 async function cmsAnswers(slug: string): Promise<{ ok: true } | { ok: false; why: string }> {
   const base = cmsBaseUrl();
   if (!base) return { ok: false, why: "no CMS_API_URL (a FIXTURE build has nothing to refresh)" };
@@ -113,8 +123,8 @@ function open(url: string): Promise<string | null> {
 
 /** The event's pages, opened on this site's own origin in every language the
  *  build serves. One log line when anything fails; never thrown. */
-async function openPages(origin: string, paths: string[], slug: string) {
-  const cms = await cmsAnswers(slug);
+async function openPages(origin: string, paths: string[], check: ReturnType<typeof cmsAnswers>) {
+  const cms = await check;
   if (!cms.ok) {
     console.warn(`[cms] revalidate: pages not opened, the CMS is not answering (${cms.why}); they refresh on their next visit`);
     return;
@@ -159,10 +169,30 @@ export async function POST(request: Request) {
 
   const tags = tagsForEvent(event);
   for (const tag of tags) revalidateTag(tag, "max");
+
+  const check = cmsAnswers(event.slug ?? "home");
+  const own = ownSlugs(event);
+  let expired: string[] = [];
+  let note = "";
+  if (own.length) {
+    const quick = await Promise.race([
+      check,
+      new Promise<{ ok: false; why: string }>((resolve) =>
+        setTimeout(() => resolve({ ok: false, why: `no answer in ${CMS_CHECK_MS / 1000}s` }), CMS_CHECK_MS),
+      ),
+    ]);
+    if (quick.ok) {
+      expired = own.map(nowTag);
+      for (const tag of expired) revalidateTag(tag, { expire: 0 });
+    } else note = ` (CMS not answering: ${quick.why}; its own page refreshes in the background too)`;
+  }
+
   const paths = pagesForEvent(event);
   const origin = new URL(request.url).origin;
-  after(() => openPages(origin, paths, event.slug ?? "home"));
+  after(() => openPages(origin, paths, check));
 
-  console.info(`[cms] revalidate: ${JSON.stringify(event)} → ${tags.join(", ")}; opening ${paths.join(", ")}`);
-  return Response.json({ revalidated: tags, opening: paths });
+  console.info(
+    `[cms] revalidate: ${JSON.stringify(event)} → ${tags.join(", ")}${expired.length ? `; next load renders ${expired.join(", ")}` : ""}; opening ${paths.join(", ")}${note}`,
+  );
+  return Response.json({ revalidated: tags, ...(expired.length ? { expired } : {}), opening: paths });
 }

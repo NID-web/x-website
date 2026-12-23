@@ -14,7 +14,7 @@ import { logDetail } from "@/lib/api/build-mode";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, Person, Section, UUID } from "@/lib/content-model";
-import { cmsFetch } from "@/lib/api/client";
+import { cmsFetch, markOwnDocument } from "@/lib/api/client";
 import { hasTranslationOf } from "@/lib/api/lang";
 import { PAGES_TAG } from "@/lib/api/cms-tags";
 import { toMediaAsset } from "@/lib/api/media";
@@ -45,7 +45,8 @@ import { staticSlotsOf } from "@/lib/static-markers";
 import { publishedIndex } from "@/lib/content/published";
 import { matchTitle, withMatchTitles } from "@/lib/content/match-titles";
 
-const DOCUMENT = "/public/content/faculty";
+const DOCUMENT_SLUG = "faculty";
+const DOCUMENT = `/public/content/${DOCUMENT_SLUG}`;
 /** It holds every person's card, so it refreshes as the page documents do (§191). */
 const DOCUMENT_TAGS = [PAGES_TAG];
 
@@ -277,7 +278,9 @@ const grouped = renderMemo(async (): Promise<Grouped> => {
 /** One view of the directory as a page, gated, its groups beside it. cache():
  *  generateMetadata and the page both call it; one log line per render. */
 export const getFaculty = cache(async (view: FacultyView): Promise<PageData> => {
-  const [dir, t] = await Promise.all([facultyDirectory(), getTranslations("Faculty"), facultyIndex()]);
+  // Every view re-renders on its next load after the directory document is
+  // edited (§210); its people's records only refresh it in the background.
+  const [dir, t] = await Promise.all([facultyDirectory(), getTranslations("Faculty"), facultyIndex(), markOwnDocument(DOCUMENT_SLUG)]);
   // The back link's parent (§186): the directory document's, the request
   // facultyDirectory made.
   const parent = dir.live ? await parentLink(await cmsFetch(DOCUMENT, isPublicContentResponse, undefined, DOCUMENT_TAGS)) : null;
@@ -364,6 +367,8 @@ export const getFacultyMember = cache(
       directory(),
       getTranslations("KeyInfo"),
       facultyIndex(),
+      // The page re-renders on its next load after the person's record is edited (§210).
+      markOwnDocument(slug),
     ]);
     const nameOf = HINDI ? await campusNames() : campusName;
     const person = dir.people.find((p) => p.slug === slug);

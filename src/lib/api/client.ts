@@ -29,7 +29,7 @@ import {
   strictBuild,
 } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { CMS_TAG, PAGES_TAG, tagsFor } from "@/lib/api/cms-tags";
+import { CMS_TAG, PAGES_TAG, nowTag, tagsFor } from "@/lib/api/cms-tags";
 import { cmsLang, withLang } from "@/lib/api/lang";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
@@ -180,9 +180,10 @@ async function getUnlessResting(url: URL): ReturnType<typeof get> {
 // together do not return together. Only a success is cached (build-cache.ts),
 // and the last failure still ends a LIVE build.
 const MAX_IN_FLIGHT = 4;
-/** On a LIVE server the render after a save waits on its documents (the
- *  webhook opens it in the background, §210), and the Faculty page reads about
- *  45 documents: 14.5s at four at a time, measured on production. The API's limit is 1000 a minute since December 2026. */
+/** On a LIVE server the renders after a save wait on their documents (the
+ *  edited page's with its visitor waiting, the rest in the background, §210),
+ *  and the Faculty page reads about 45 documents: 14.5s at four at a time,
+ *  measured on production. The API's limit is 1000 a minute since December 2026. */
 const RUNTIME_MAX_IN_FLIGHT = 12;
 const MAX_ATTEMPTS = 5;
 const TRANSIENT_ATTEMPTS = 3;
@@ -338,6 +339,18 @@ export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<
     tags: [CMS_TAG, ...tags.filter((tag) => tag !== CMS_TAG)],
     revalidate: Math.max(seconds, atLeast),
   })();
+}
+
+/** Marks this render as the page of the CMS document `slug`: it reads that
+ *  document's marker (cms-tags.ts, nowTag), so the webhook can make exactly
+ *  this page render again on its next load after the document is edited
+ *  (STAGE-0-NOTES §210). Call it from the loader of the page that renders the
+ *  document as its own, in every render, as cmsCached; never for a document the
+ *  page only reads. */
+export async function markOwnDocument(slug: string | undefined): Promise<void> {
+  const seconds = cmsRevalidateSeconds();
+  if (!slug || !cmsCacheOn() || seconds === null) return;
+  await unstable_cache(async () => 1, ["cms-now", CACHE_KEY, slug], { tags: [nowTag(slug)], revalidate: seconds })();
 }
 
 // The per-process memo, inside the cache. generateMetadata and the page both

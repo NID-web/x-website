@@ -28,6 +28,25 @@ export const LIST_TAG = "cms:list:content-items";
 export const PAGES_TAG = "cms:pages";
 
 export const docTag = (slug: string) => `cms:doc:${slug}`;
+
+/** One document's marker (STAGE-0-NOTES §210). The loader of the page that
+ *  renders the document as its own page reads an empty entry with this tag
+ *  (client.ts, markOwnDocument): the page document's route, the article, the
+ *  faculty member, the lab, the discipline. Not cmsCached for every read: the
+ *  faculty document and every discipline record are read on 340 of the 374
+ *  pages (facultyIndex), so a marker there would make almost every page wait.
+ *  The webhook expires the marker, never the response's own tag: an expired
+ *  response is thrown away, and a CMS failure then answers 500 (§191). An
+ *  expired marker makes the page render again on its next load while the
+ *  response is only stale, so a failed refetch serves the stored copy. */
+export const nowTag = (slug: string) => `cms:now:${slug}`;
+
+/** The documents whose own page an event re-renders on its next load: the
+ *  record of an `update` or `status`, and its previous slug. */
+export function ownSlugs(e: RevalidateEvent): string[] {
+  if (e.event !== "update" && e.event !== "status") return [];
+  return [e.slug, e.previousSlug].filter((slug): slug is string => !!slug);
+}
 export const typeTag = (contentType: string) => `cms:type:${contentType}`;
 
 /** The tags of one GET path: always CMS_TAG, plus what the path names.
@@ -105,7 +124,8 @@ export function parseEvent(body: unknown): { event: RevalidateEvent } | { error:
 /** The tags an event revalidates, every one with `"max"`: what they mark is
  *  served once more while it renders again (STAGE-0-NOTES §210). The webhook
  *  then opens the pages that show the change (event-pages.ts), so that render
- *  happens before a visitor asks. */
+ *  happens before a visitor asks; only the edited record's own page is expired,
+ *  through its marker (ownSlugs, nowTag). */
 export function tagsForEvent(e: RevalidateEvent): string[] {
   const record = (slugs: string[]) => [
     ...slugs.map(docTag),
