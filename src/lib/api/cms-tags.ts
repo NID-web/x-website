@@ -103,7 +103,7 @@ export function parseEvent(body: unknown): { event: RevalidateEvent } | { error:
 }
 
 /** The tags an event revalidates, every one with `"max"`: what they mark is
- *  served once more while it renders again (STAGE-0-NOTES §209). The webhook
+ *  served once more while it renders again (STAGE-0-NOTES §210). The webhook
  *  then opens the pages that show the change (event-pages.ts), so that render
  *  happens before a visitor asks. */
 export function tagsForEvent(e: RevalidateEvent): string[] {

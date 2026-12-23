@@ -1899,6 +1899,9 @@ The gradient itself is untouched on Home, where the Study tile still washes with
 
 ## 45. Back-nav names where the visitor came FROM, not the parent in the tree
 
+**Replaced by §209** (16 Dec 2026): a back link always names the page above, the document's
+`parent`, else the route's fallback, and is in the static HTML. The trail below is gone.
+
 The back link was `derived.backNav` — `parent.title` and the parent's path, computed
 server-side by walking `Page.parent`. The design owner's call is that it names **the page
 the visitor actually came from**, and renders nothing when there is no such page.
@@ -12721,6 +12724,9 @@ one was hard-coded and counted under NAV.
 
 ### Which link shows
 
+**Since §209** step 1 is gone: the back link is the page above however the visitor arrived (steps 2
+and 3), drawn on the server, and the main landings show Home.
+
 `BackNav` takes three choices, in order:
 
 1. **The page the visitor came from** (the per-tab trail, §45). Unchanged, except its label: the
@@ -13023,7 +13029,7 @@ checks.
 
 ## 191. An editor's save shows on the first load
 
-**Replaced by §209 (23 Dec 2026):** nothing is expired any more and the markers are gone; every tag is
+**Replaced by §210 (23 Dec 2026):** nothing is expired any more and the markers are gone; every tag is
 `"max"`, and the webhook opens the pages that show the change, so no visitor waits on the render.
 
 **Decided 16 Dec 2026 (Sohrab)**, the day before launch: NID's editors changed the Director's photo
@@ -13625,7 +13631,98 @@ read only "Responsibilities" (§83) and logged the rest; 35 person records now s
   locale, and a section with no title or no text. Each is logged.
 - Responsibilities is unchanged: one post per block, the role line dropped.
 
-## 209. No visitor waits after a CMS save
+## 209. Back links always name the page above
+
+On production (16 Dec 2026, 22:15) the back link went in circles, because it named the last page
+the visitor was on (§45, §186 step 1): Charter → History (from "More in About NID") gave History a
+back link to **Charter**, whose own link then said **History**, and so on; About → History → back
+left About's own link saying **History**. Opened directly every page was right (77 English pages
+checked), so the parent data was fine and only the "came from" rule was wrong.
+
+**The rule** (Sohrab's decision, replacing §45's):
+
+- **A back link always names the page above**, however the visitor arrived: the document's
+  `parent`, else the route's `backFallback`. Never the previous page: the browser's own back button
+  does that job.
+- **The main landings** (About, Programmes, Study, Research, Consulting, KMC, People) show **Home**
+  (`Page.home`, मुखपृष्ठ on /hi). Home shows none, as before.
+- **The fixed links** (news articles, the archive, Student Awards) are unchanged. Events use their
+  parent, else News & Events.
+- Labels are unchanged: the CMS's name, in the page's language. A dot only on a hard-coded fallback.
+
+### What changed
+
+- **`BackNav` is a server component** (`parent`, `fallback`): the parent, else the fallback named by
+  the CMS menus (`menuTitleOf`), Home's interface label, then `routeTitle`, marked. The link is in
+  the static HTML: no pop-in after load, and it works without JavaScript. BackNav spreads its own
+  mark (`backNavMark()`); `backNavMarkProp` is gone.
+- **`PrimaryTemplate`** passes Home as the parent (`/`, `Page.home`): no dot, an interface string like
+  a `home` parent (§186), and not counted under NAV (a main landing's utility is `none`).
+- **The six About pages that draw BackNav by hand** (Campuses, Charter, History, Director's Message,
+  News & Events, Our Themes) gain `fallback="/about"`. Without a parent (FIXTURE, or a document that
+  drops it) they showed no link; now "About NID", dotted. In LIVE all six send a parent.
+- **Removed:** the per-tab trail in `nav-trail.ts` (`advance`, `previousRoute`, `subscribe`, the
+  `nid:back-nav` sessionStorage key, the referrer fallback); `NavTrail` and its context, with the
+  locale layout's route-title map; BackNav's `titles` and SecondaryTemplate's `backTitles` (§104).
+  `normalise()` stays in `nav-trail.ts` (the language switch, `links.ts`, the article and archive
+  loaders), and `routeTitlesOf` stays for `menuTitleOf`.
+- **The faculty directory** (§82) loses the reserved row's `min-h-link-row`: nothing arrives late.
+  The `*:flex` wrapper stays, or the Cta's line box puts the view control a pixel lower. The
+  `link-row` size token stays in the system (SYSTEM.md), though no class reads it now.
+- ArticleTemplate's `trailBack` is `backFallback`.
+
+### Verification (23 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build, Hindi and markers on: exit 0, every
+`[locale]` route `●`/`○`, `/api/revalidate` the one `ƒ`; STATIC 5 content boxes on 2 pages, NAV 48
+on 37 pages (§188 read 48 on 37 too), CACHE fetched 723, distinct 723.
+
+- **Built HTML, /en and /hi** (a script over `.next/server/app`): 181 pages per language have a back
+  link, each to the nearest built page above it by URL (Regulatory's pages to About NID, the three
+  other faculty views to People, their directory's parent): 0 mismatches. None on Home, /swatch,
+  the three 308 article stubs, and Integrated Masters (unpublished, a 404).
+- **Dots** only on the fallbacks: the campuses, B.Des, CTL, Resources and its 18 labs, Placements,
+  Student Awards, the archive, Drawing Dialogues and Shifting Paradigms.
+- **Browser** (`next start`, Playwright, 1440 and 390, clicking real links): About → History →
+  Charter → History "About NID" each time; Home → a news article "News & Events", Home → Director's
+  Message "About NID"; M.Des → a discipline → another "Master of Design (M.Des.)"; Resources → a lab
+  → another "Resources"; Faculty → a person → another "Faculty"; every main landing "Home",
+  directly and from History's link; the language switch keeps the page (History, M.Des, a faculty
+  view).
+- **No layout shift in the title row**: the back link's box is the same with JavaScript off and
+  after hydration on twelve pages at both widths (132 at 1440, 166 at 390 under a one-line title),
+  and the faculty view control is at 196 / 230, §82's numbers, in all four views. A lab page logs
+  one shift on a cold load: its long title wraps to two lines in the fallback face and one in
+  Futura PT. It does not happen warm or with the Typekit kit blocked: the font swap, not the link.
+
+### The Sitemap's names
+
+The Sitemap took every name from `MENU_SECTIONS`, so in LIVE it still said "Bachelor of Design",
+"Master of Design", "Ph.D" and "Admission Notifications". A row for a CMS-owned page
+(`cmsPageSlug`, `published.ts`) now shows the CMS's name in the page's language: the header or footer
+menu's label (`routeTitlesOf`), else the document's title (`pageDocument`). Both are what the build
+already loads (CACHE fetched 723, distinct 723, before and after). The rows, their order, their links
+and the section headings are unchanged; FIXTURE keeps nav-content.ts's names. Changed in LIVE
+(23 Dec 2026; 83 rows in each language, the same hrefs in the same order):
+
+| Row | Before | /en | /hi |
+|---|---|---|---|
+| /programmes/bdes | Bachelor of Design | Professional Education Master of Design (Integrated Pathway) | same |
+| /programmes/mdes | Master of Design | Master of Design (M.Des.) | same |
+| /programmes/phd | Ph.D | Doctor of Philosophy (PhD) in Design | डिज़ाइन में डॉक्टर ऑफ फिलॉसफी (पीएच.डी.) |
+| /study/notifications | Admission Notifications | Academic Notifications | same |
+| /regulatory/nid-act | NID Act, Rules, Ordinances & Statutes | NID Act, Rules, Ordinances And Statutes | एनआईडी अधिनियम, नियम, अध्यादेश एवं संविधि |
+| /people/visitor | Visitor / President of India | Visitor/President of India | same |
+| /people/alumni | Notable Alumni | Alumni | same |
+| /regulatory/rti | Right to Information | Right To Information | same |
+
+On /hi also, from the Hindi menu or document: About NID, History, Campuses, Programmes, Curriculum
+Objectives, Industry & Online Programmes, International & Collaborative Programmes, Admission Process,
+Life at NID, Innovation Center for Natural Fiber, Integrated Design Services, National Design Business
+Incubator and Knowledge Management Centre. Rows the Hindi menu leaves in English (Charter, People,
+Faculty) stay English, as in the header.
+
+## 210. No visitor waits after a CMS save
 
 **Decided 16 Dec 2026 (Sohrab); replaces §191's markers.** Measured on production at 21:55 on 16 Dec,
 a few minutes after one save: the first visit to each page waited while it rendered again

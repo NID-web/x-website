@@ -181,7 +181,7 @@ async function getUnlessResting(url: URL): ReturnType<typeof get> {
 // and the last failure still ends a LIVE build.
 const MAX_IN_FLIGHT = 4;
 /** On a LIVE server the render after a save waits on its documents (the
- *  webhook opens it in the background, §209), and the Faculty page reads about
+ *  webhook opens it in the background, §210), and the Faculty page reads about
  *  45 documents: 14.5s at four at a time, measured on production. The API's limit is 1000 a minute since December 2026. */
 const RUNTIME_MAX_IN_FLIGHT = 12;
 const MAX_ATTEMPTS = 5;

@@ -46,6 +46,11 @@ const CMS_PAGES: Record<string, string> = {
   [STUDENT_AWARDS_PATH]: STUDENT_AWARDS_SLUG,
 };
 
+/** The CMS document a CMS-owned route renders, else undefined. */
+export function cmsPageSlug(route: string): string | undefined {
+  return CMS_PAGES[route];
+}
+
 export type PageDocument =
   | { api: PublicContentResponse }
   | { unpublished: "404" | "no title" }

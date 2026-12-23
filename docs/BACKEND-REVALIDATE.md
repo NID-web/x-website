@@ -106,7 +106,7 @@ void revalidate({ event: "update", slug: "about-nid" });
 ## Tell the editors: save, wait a few seconds, reload
 
 After a save, **the website opens the pages that show the change** (the page itself, the pages that
-list that kind of record, and Home) and they render it in the background (STAGE-0-NOTES §209). A
+list that kind of record, and Home) and they render it in the background (STAGE-0-NOTES §210). A
 reload a few seconds later shows it; a reload straight after saving may still show the old page, and
 the big lists (Faculty) take longest. Visitors never wait: they get the stored page while the new one
 renders. An `update` for a record (a person, a lab…) also refreshes the other pages that show its

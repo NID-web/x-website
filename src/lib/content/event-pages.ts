@@ -1,5 +1,5 @@
 // The pages the CMS webhook opens after an event (src/app/api/revalidate,
-// STAGE-0-NOTES §209), so they render the change in the background before a
+// STAGE-0-NOTES §210), so they render the change in the background before a
 // visitor asks: the saved record's own page, the fixed pages that list its
 // type, and Home. Worked out from the event alone, with the route maps the site
 // already has. Never a CMS lookup of which page shows what: that timed out on

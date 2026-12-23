@@ -13,7 +13,7 @@ type Params = { params: Promise<{ slug: string }> };
 //
 // true, never false: with false, a page that has no stored copy answers 404 on
 // its next visit instead of rendering (measured when the webhook expired pages,
-// STAGE-0-NOTES §191; it marks them stale since §209).
+// STAGE-0-NOTES §191; it marks them stale since §210).
 export const dynamicParams = true;
 
 const isBuilt = (slug: string) => (BUILT_RESEARCH_CENTRES as readonly string[]).includes(slug);

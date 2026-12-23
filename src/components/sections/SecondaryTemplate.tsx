@@ -28,7 +28,7 @@ import { DisciplineMotifDefs, hasDisciplineMotif } from "@/components/faculty/di
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage, type PageData } from "@/lib/content/getPage";
-import { backNavMarkProp, staticMark } from "@/lib/static-markers";
+import { staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 /** Per-page presentation the model has no field for, named by section id (the
@@ -54,7 +54,7 @@ export interface SecondaryLayout {
    *  with no page of its own — "Regulatory" (§86). Otherwise the CMS's name:
    *  the menu parent's label, else the document's parent (§187). */
   siblingParent?: string;
-  /** Where the back link goes with no usable trail (BackNav's fallback). */
+  /** Where the back link goes without a usable parent (BackNav's fallback). */
   backFallback?: string;
   /** False: no hero, no box — the rail and standfirst close up, and a hero
    *  that 404s is removed too (PageHero's article rule, §59/§63). The campus
@@ -75,10 +75,6 @@ export interface SecondaryLayout {
    *  the back link in the page-utility cell — the faculty directory's view
    *  switcher (§82). Without it, the back link alone, the element it always was. */
   utility?: ReactNode;
-  /** The back link can name the band's pages (BackNav's `titles`): the labs,
-   *  whose names come from the CMS, so the site-wide table has none (§104).
-   *  Off: the element every page has always rendered. */
-  backTitles?: boolean;
   /** A person's square portrait at the top of the key-info column, at the
    *  card's own 144px — a faculty member page (§83), above the key info and
    *  beside the hero when the person has one (§199). The title names them, so
@@ -117,7 +113,6 @@ export async function SecondaryTemplate({
   split,
   utility,
   portrait,
-  backTitles = false,
   discipline,
   response: given,
 }: {
@@ -152,14 +147,7 @@ export async function SecondaryTemplate({
 
   const stripMotif = discipline && hasDisciplineMotif(discipline) ? "nid-motif-discipline" : undefined;
 
-  const backNav = (
-    <BackNav
-      {...(response.parent ? { parent: response.parent } : {})}
-      {...(backFallback ? { fallback: backFallback } : {})}
-      {...(backFallback && backTitles ? { titles: Object.fromEntries(derived.siblingBand.map((item) => [item.href, item.title])) } : {})}
-      {...backNavMarkProp()}
-    />
-  );
+  const backNav = <BackNav parent={response.parent} fallback={backFallback} />;
 
   return (
     <div className="min-h-screen bg-surface-page text-text-primary">
@@ -171,24 +159,14 @@ export async function SecondaryTemplate({
               wash §44 removed; closed, §56. */}
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          {/* BackNav is a client component: a prop that is merely undefined
-              still reaches its serialized props, so each is spread only when set. */}
           {utility ? (
-            // One cell holds both: two `page-utility` items would overlap. The
-            // back link renders nothing until it knows its target (§45), so
-            // without JavaScript the control alone is there, and works.
+            // One cell holds both: two `page-utility` items would overlap.
             <GridItem span="full-then-1" place="page-utility" className="flex flex-col gap-6">
-              {/* The back link's row, reserved: BackNav renders nothing until it
-                  knows its target (§45), and appearing above the control would
-                  move it down a row after hydration. The height is the Cta row's
-                  own — its line (or the 24px glyph box, whichever is taller), its
-                  pt-2 / pb-under-rule and its 2px rule — so nothing moves (§82). `*:flex`
-                  makes BackNav's cell a flex box: in a block cell the Cta's
-                  inline-flex row sits in a line box one pixel taller than itself.
-                  With JavaScript off the row stays empty. */}
-              <div className="min-h-link-row *:flex">
-                {backNav}
-              </div>
+              {/* `*:flex` makes BackNav's cell a flex box: in a block cell the
+                  Cta's inline-flex row sits in a line box one pixel taller than
+                  itself, and the control would sit a pixel lower (§82). The row
+                  is no longer reserved: the link is in the static HTML (§209). */}
+              <div className="*:flex">{backNav}</div>
               {utility}
             </GridItem>
           ) : (

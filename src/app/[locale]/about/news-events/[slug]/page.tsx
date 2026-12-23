@@ -50,7 +50,7 @@ function splitTitle(title: string): { title: string; subtitle?: string } {
  * Events and workshops live here too (there is no /events route, §85) and keep
  * the event layout (§68): the "09 Events / Drawing Dialogues" board is the
  * sample of every event page — a split title, the standfirst beside the
- * sections, and the session-trail back link instead of the fixed parent.
+ * sections, and BackNav before the h1 instead of the fixed parent link.
  */
 export default async function ArticlePage({ params }: Params) {
   const path = articlePath((await params).slug);
@@ -63,15 +63,14 @@ export default async function ArticlePage({ params }: Params) {
   if (!response) notFound();
   if (!(await isEventArticle(path))) return <ArticleTemplate response={response} />;
   const { title, subtitle } = splitTitle(response.page.title);
-  // The back link names where the visitor came from (§68), else News & Events,
-  // this page's parent (§85).
+  // The back link: the document's parent, else News & Events (§85, §209).
   return (
     <ArticleTemplate
       response={response}
       title={title}
       subtitle={subtitle}
       standfirst="without-sections"
-      trailBack={pathOf(PAGE_ID.newsEvents)}
+      backFallback={pathOf(PAGE_ID.newsEvents)}
     />
   );
 }

@@ -266,7 +266,7 @@ Content-Type: application/json
 
 Answers: `200 {"revalidated": [tags]}`; `400` with the reason for a body that is not one of these; `401` for a wrong or missing secret; `503` if the server has no secret configured.
 
-**A change shows within seconds of the webhook** (STAGE-0-NOTES §209). The webhook marks the content stale, record cards included, then opens the pages that show it (the record's own, the pages that list its type, Home), which render the change in the background. A visitor always gets the stored page at once, so a reload straight after saving can still show the old page; any other page that shows the change has it from its second visit. If the CMS fails during a render, the last stored copy stays. Without the webhook a change shows within about 10 minutes, on the second load.
+**A change shows within seconds of the webhook** (STAGE-0-NOTES §210). The webhook marks the content stale, record cards included, then opens the pages that show it (the record's own, the pages that list its type, Home), which render the change in the background. A visitor always gets the stored page at once, so a reload straight after saving can still show the old page; any other page that shows the change has it from its second visit. If the CMS fails during a render, the last stored copy stays. Without the webhook a change shows within about 10 minutes, on the second load.
 
 **Backend asks:**
 
@@ -436,7 +436,7 @@ const { page, derived } = response;
 
 <PageGrid>
   <Title variant="page">{page.title}</Title>
-  <BackNav />
+  <BackNav parent={{ href: "/", label: t("home") }} />   {/* a main landing: Home */}
   <Spacer />            {/* after the title row's utility slot, never between */}
   {/* sub-page links in the rail, hero, Standfirst … */}
   {page.sections.map((section) => (
@@ -1177,7 +1177,7 @@ transition-colors duration-150 ease-in-out
 | `Header` | `@/components/header/Header` | already in the layout — don't add it per page |
 | `Title` | `@/components/spine/Title` | `variant="page"` = the H1 across columns 1–2 with a gradient wash behind it (desktop only; `wash="polygon"` default, `"corner"` on News). `variant="section"` = the label-rail H2. Emits its own `GridItem`. |
 | `SiblingBand` | `@/components/sections/SiblingBand` | "More in {parent}" + the sibling links two-up in cols 2–3, from `derived.siblingBand`, on rows of its own. Returns `null` when empty. |
-| `BackNav` | `@/components/spine/BackNav` | The page utility slot's back link. Takes **no props** — it reads a per-tab trail and names the page the visitor came *from*. Client component: the slot is empty in the HTML and fills on hydration, and renders nothing on a direct load. ⚠️ This replaced `derived.backNav` (the parent in the tree); see the open question in `OUR-THEMES-PROGRESS.md`. |
+| `BackNav` | `@/components/spine/BackNav` | The page utility slot's back link: always the page above, however the visitor arrived. Server component: `parent` (the loader's `parentLink`, the document's parent) else `fallback` (a route, named by the CMS menus, else `routeTitle`, and red-dotted). Renders nothing with neither. In the static HTML (STAGE-0-NOTES §209). |
 | `ThemeCard` | `@/components/themes/ThemeCard` | One theme's row on Our Themes. Sets `data-theme` only (see R8's two modes). Internal layout is flex — **not** a subgrid, because the card's padding puts its parts 24px left of the page columns. |
 | `Spacer` | `@/components/spine/Spacer` | an empty full-width row, the space between blocks: under the title row (place it after the title and its utility slot); before each section, the sibling band and the footer (`SectionRenderer`, `SiblingBand` and `Footer` draw those). One right after another is hidden. Emits its own `GridItem`. |
 | `Standfirst` | `@/components/spine/Standfirst` | the intro paragraph; clamps to 7 lines behind "See more" on phones. Client component. |
@@ -1289,7 +1289,7 @@ Plus, depending on what you touched:
 |---|---|
 | `Literal hex colours found outside src/styles/themes.css` | You wrote a `#hex` in a component. Use a layer-2 token (§C1). |
 | Route shows `ƒ` in the build output, or the summary says `renders on every request (ƒ)` | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of prerendering. `/api/revalidate` is the one route that is meant to be `ƒ`. |
-| I edited a page in the CMS and the site still shows the old version | Wait a few seconds and reload: the webhook opens the pages that show the change and they render it in the background (§209); a page it does not open shows it on the second visit. Without the webhook, wait about 10 minutes, then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
+| I edited a page in the CMS and the site still shows the old version | Wait a few seconds and reload: the webhook opens the pages that show the change and they render it in the background (§210); a page it does not open shows it on the second visit. Without the webhook, wait about 10 minutes, then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
 | `[cms] runtime: <path>: <reason>; serving the last good page` in the server log | A refresh could not read the CMS (down, slow, 429, malformed response). Visitors still get the last good page; the next refresh tries again. Many lines with `HTTP 429` right after a `status`, `chrome` or `all` webhook are the rate limit on the regeneration burst: expected, they catch up. |
 | `[cms] BUILD REFUSED — NID_CMS_CACHE_KEY is not set` | A LIVE build ran as bare `next build`. Use `npm run build`, which gives every build its own cache key (§133). |
 | The summary box says `✗ <page> never refreshes: it read the CMS outside cmsCached (client.ts)` | A page read CMS data without going through `client.ts`'s `cmsCached`, or behind a memo that sits outside it, so the server would never refresh it. The rule is in §133: every render calls `cmsCached` itself; memos go inside its `load`. |

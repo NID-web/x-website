@@ -17,12 +17,21 @@
 // Only built routes (builtHref) and external links; never this page itself.
 // Dynamic children other than the labs (disciplines, faculty members,
 // articles, the campus pages) are reached through their index pages.
+//
+// The sources decide the rows, their order and their links; a row for a
+// CMS-owned page takes the CMS's name in LIVE (STAGE-0-NOTES §209): the header
+// or footer menu's label, else the document's title, in the page's language.
+// nav-content.ts still said "Bachelor of Design" and "Ph.D" after the CMS
+// renamed them. Both are what the build already loads (the chrome, and the
+// document the page itself and the published index request), so no request
+// is added. FIXTURE has neither, so its names are nav-content.ts's.
 import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, Link, PageResponse, Section } from "@/lib/content-model";
 import { labsInGroupOrder } from "@/lib/content/getResources";
-import { getSiteChrome } from "@/lib/content/getSiteChrome";
+import { getSiteChrome, routeTitlesOf } from "@/lib/content/getSiteChrome";
 import { builtHref } from "@/lib/content/links";
 import { labPageId, pageIdOf, routePageId } from "@/lib/content/pages";
+import { cmsPageSlug, pageDocument } from "@/lib/content/published";
 import { labPath } from "@/lib/content/resources";
 import { isOffSite as external } from "@/lib/external-sites";
 import { MENU_SECTIONS, UNLISTED_PAGES } from "@/lib/nav-content";
@@ -84,11 +93,14 @@ export async function withSitemapSections(
 
   const quick: Row[] = [];
   for (const page of UNLISTED_PAGES) if (!usedLandings.has(page.href)) keep(quick, page);
-  const [{ footer, copy }, t] = await Promise.all([getSiteChrome(await getLocale()), getTranslations("Footer")]);
+  const [chrome, t] = await Promise.all([getSiteChrome(await getLocale()), getTranslations("Footer")]);
+  const { footer, copy } = chrome;
   for (const link of [...footer.primaryLinks, ...footer.secondaryLinks]) {
     keep(quick, { label: copy[link.labelKey] ?? t(link.labelKey), href: link.href });
   }
   groups.push({ ...QUICK_LINKS, rows: quick });
+  const menuNames = routeTitlesOf(chrome);
+  for (const row of groups.flatMap((g) => g.rows)) row.label = (await cmsName(row.href, menuNames)) ?? row.label;
 
   const page = response.page;
   const rendered = groups.filter((g) => g.rows.length > 0);
@@ -111,6 +123,16 @@ export async function withSitemapSections(
   // The contacts now sit in their section; the template would otherwise look
   // for a first text section to host them, and there is none.
   return { ...response, page: { ...page, sections, contacts: [] } };
+}
+
+/** The CMS's name for a CMS-owned page: its menu label, else its document's
+ *  title. Undefined for any other row, and in FIXTURE. */
+async function cmsName(href: string, menuNames: Readonly<Record<string, string>>): Promise<string | undefined> {
+  const slug = cmsPageSlug(href);
+  if (!slug) return undefined;
+  if (menuNames[href]) return menuNames[href];
+  const doc = await pageDocument(slug);
+  return ("api" in doc && doc.api?.title?.trim()) || undefined;
 }
 
 function toLink(row: Row): Link {

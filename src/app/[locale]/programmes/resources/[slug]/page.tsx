@@ -39,7 +39,6 @@ export default async function LabPage({ params }: Params) {
       backFallback={RESOURCES_PATH}
       heroPlaceholder={false}
       clamp={{ "section-lab-about": 8 }}
-      backTitles
     />
   );
 }

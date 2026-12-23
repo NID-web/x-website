@@ -8,7 +8,7 @@ const PATH = "/study/pm-vidyalaxmi";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function PmVidyalaxmiPage() {
-  // The back link follows the visitor, else goes to Study at NID; the hero is
+  // The back link is the parent, else Study at NID; the hero is
   // a placeholder until a photograph lands (§77). "About the Scheme" clips at seven lines as the board draws it (§74);
   // where the text fits, there is no button.
   return (

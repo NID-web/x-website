@@ -1,4 +1,4 @@
-// The CMS's webhook (STAGE-0-NOTES §133, §209). The backend calls this after a
+// The CMS's webhook (STAGE-0-NOTES §133, §210). The backend calls this after a
 // save, and the pages that show the content refresh, without a build:
 //
 //   POST /api/revalidate
@@ -12,7 +12,7 @@
 // Every tag is marked stale ("max"), never expired: a visitor always gets the
 // stored page at once, and if the CMS fails while it renders again, the stored
 // copy stays. `{ expire: 0 }` made the first visitor after a save wait on that
-// render, up to 35s on production (§209); on a content tag it also threw the
+// render, up to 35s on production (§210); on a content tag it also threw the
 // stored copy away, and a CMS failure then answered 500 (§191). After answering,
 // the route opens the pages that show the change (event-pages.ts), so they
 // render it in the background before anyone asks.

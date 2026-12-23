@@ -351,8 +351,8 @@ function safeJson(raw: string): unknown {
   }
 }
 
-/** Route → the label the CMS's header and footer menus give it, for the back
- *  link's trail (NavTrail, §186): a menu section's own page under its title,
+/** Route → the label the CMS's header and footer menus give it, for a back
+ *  link's fallback (§186, §209): a menu section's own page under its title,
  *  each row under its label, then the footer's rows the header does not name.
  *  Only what the CMS sent: a menu or footer column from the static modules
  *  adds nothing, so BackNav names those routes from routeTitle, marked. */
@@ -373,9 +373,10 @@ export function routeTitlesOf(chrome: SiteChrome): Record<string, string> {
   return titles;
 }
 
-/** The CMS menus' name for `route` in the render's language, for a fixed back
- *  link the server draws (Student Awards, the archive, a news article with no
- *  usable parent). Still the route's fallback, so still marked (§186). */
+/** The CMS menus' name for `route` in the render's language, for a back link
+ *  with no usable parent: BackNav's fallback, and the fixed links of Student
+ *  Awards, the archive and a news article. Still the route's fallback, so still
+ *  marked (§186, §209). */
 export async function menuTitleOf(route: string): Promise<string | undefined> {
   return routeTitlesOf(await getSiteChrome(await getLocale()))[route];
 }
