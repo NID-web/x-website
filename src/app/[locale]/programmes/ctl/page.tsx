@@ -7,7 +7,7 @@ const PATH = "/programmes/ctl";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function CentreForTeachingAndLearningPage() {
-  // The back link follows the visitor, else goes to Programmes; no photograph,
+  // The back link is the parent, else Programmes; no photograph,
   // so no hero. About clamps at eight lines, the /research landing's count.
   return (
     <SecondaryTemplate

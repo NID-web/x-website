@@ -8,7 +8,7 @@ const PATH = "/people/visitor";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default async function VisitorPage() {
-  // The back link follows the visitor, else goes to People; no hero and no box.
+  // The back link is the parent, else People; no hero and no box.
   // The document's thumbnail is the portrait above the key info, the faculty
   // pages' slot (§83, §158); none in a FIXTURE build. The band is "More in People".
   const response = await getPage(PATH);

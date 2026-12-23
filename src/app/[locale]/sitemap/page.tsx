@@ -6,7 +6,7 @@ import { SITEMAP_PATH, sitemapSectionIds } from "@/lib/content/getSitemap";
 export const generateMetadata = () => secondaryMetadata(SITEMAP_PATH);
 
 export default function SitemapPage() {
-  // Careers' shape (§101): the back link follows the visitor, else goes Home;
+  // Careers' shape (§101): the back link is the parent, else Home;
   // no band. Every section two-up.
   return (
     <SecondaryTemplate

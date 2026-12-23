@@ -14,7 +14,7 @@ import { Spacer } from "@/components/spine/Spacer";
 import { ContactList, LinkStack } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import type { PageResponse } from "@/lib/content-model";
-import { backNavMarkProp, staticMark, type StaticSlots } from "@/lib/static-markers";
+import { staticMark, type StaticSlots } from "@/lib/static-markers";
 
 /**
  * The primary template (sitemap.json's `"template": "primary"`): a section
@@ -82,9 +82,9 @@ export async function PrimaryTemplate({
         <GridItem as={Main} span={4} subgrid>
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          {/* No parent and no fallback: a direct visit shows no back link on a
-              main landing, only a trail one (§45, §186). */}
-          <BackNav {...backNavMarkProp()} />
+          {/* A main landing's page above is Home, under the interface's own
+              label, as a document whose parent is `home` (§186, §209). */}
+          <BackNav parent={{ href: "/", label: t("home") }} />
 
           <Spacer />
 

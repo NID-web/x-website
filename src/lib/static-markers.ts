@@ -46,9 +46,8 @@ export const FROM_CMS = "";
 const NAV_SLOTS = new Set(["backNav", "derived.subPageLinks", "derived.siblingBand"]);
 const isNav = (slot: string, source: string) => NAV_SLOTS.has(slot) || source.startsWith("structure");
 
-/** A back link is hard-coded when it shows a route's `backFallback`, or a trail
- *  label from nav-content.ts's route table (BackNav's routeTitle). The
- *  document's `parent` and a label the CMS menus give are the CMS's (§186). */
+/** A back link is hard-coded when it shows a route's `backFallback`: the page
+ *  has no usable `parent` (§186, §209). The document's `parent` is the CMS's. */
 const BACK_NAV_SOURCE = "static:nav-content.ts";
 
 /** Record slot(s) as static, with their source; `null` records that a later
@@ -154,9 +153,8 @@ function rendered(path: string, slots: StaticSlots, { page, derived, railLinks, 
   take("contacts", page.contacts.length);
   take("railLinks", railLinks?.length);
   // A route that draws a back link with no `derived.backNav` (an event's
-  // session-trail link) records the slot itself. With a usable `parent` the
-  // link a direct visit shows is the CMS's; only BackNav can tell whether a
-  // trail label is hard-coded, so the count leaves it out (§186).
+  // BackNav) records the slot itself. With a usable `parent` the link is the
+  // CMS's, so the count leaves it out (§186, §209).
   if (!parent && (derived.backNav || slots.backNav)) out.backNav = BACK_NAV_SOURCE;
   take("derived.subPageLinks", derived.subPageLinks.length);
   take("derived.siblingBand", derived.siblingBand.length);
@@ -232,14 +230,13 @@ export function staticMark(source?: string): StaticMark {
   return STATIC_MARKERS && source ? { "data-static": source } : {};
 }
 
-/** BackNav's mark, on every back link: BackNav spreads it only when what it
- *  shows is hard-coded (§186). The page's `backNav` slot is the build's count,
- *  not this. */
-export function backNavMarkProp(): { staticMark?: StaticMark } {
-  return staticMarkProp(BACK_NAV_SOURCE);
+/** BackNav's mark, spread only when it shows a route's fallback (§186, §209).
+ *  The page's `backNav` slot is the build's count, not this. */
+export function backNavMark(): StaticMark {
+  return staticMark(BACK_NAV_SOURCE);
 }
 
-/** The same, as a `staticMark` prop for a CLIENT component (BackNav, Header):
+/** The same, as a `staticMark` prop for a CLIENT component (Header):
  *  off, no prop at all — an empty one would still reach the RSC payload. */
 export function staticMarkProp(source?: string): { staticMark?: StaticMark } {
   return STATIC_MARKERS && source ? { staticMark: { "data-static": source } } : {};

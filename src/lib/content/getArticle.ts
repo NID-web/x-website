@@ -656,9 +656,8 @@ export const getArticle = cache(async (path: string): Promise<ArticleResponse | 
   let derived: PageResponse["derived"];
   let next: CardRef | undefined;
   if (events) {
-    // No fixed back link and no sibling band: an event is reached from Home,
-    // the menu and the archive, so the page uses the session-trail link
-    // (BackNav), falling back to News & Events (§68, §85).
+    // No fixed back link and no sibling band: an event draws BackNav before
+    // its h1, its parent, else News & Events (§68, §85, §209).
     derived = { ...response.derived, backNav: null, siblingBand: [] };
   } else {
     // "More news": one sibling and the listing. A fixture keeps the sibling its

@@ -8,7 +8,7 @@ const PATH = "/study/admission";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function AdmissionProcessPage() {
-  // The back link follows the visitor, else goes to Study at NID. The board
+  // The back link is the parent, else Study at NID. The board
   // draws a photograph in every section: placeholders until they land (§77).
   // Ph.D's body clips behind "See more" because the board draws it: seven
   // lines of text is the board's 224px at 1440 (§55's count).

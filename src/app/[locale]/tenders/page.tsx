@@ -6,7 +6,7 @@ const PATH = "/tenders";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function TendersPage() {
-  // Careers' shape (§101): the back link follows the visitor, else goes Home;
+  // Careers' shape (§101): the back link is the parent, else Home;
   // no band. Notices, when the CMS sends them, are a list of documents (§76).
   return (
     <SecondaryTemplate
