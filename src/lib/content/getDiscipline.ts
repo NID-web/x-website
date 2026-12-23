@@ -11,7 +11,7 @@
 import { logDetail } from "@/lib/api/build-mode";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { LabelValue, MediaAsset, PageResponse, Person, Section, UUID } from "@/lib/content-model";
-import { cmsFetch } from "@/lib/api/client";
+import { cmsFetch, markOwnDocument } from "@/lib/api/client";
 import { hasTranslationOf } from "@/lib/api/lang";
 import { toMediaAsset } from "@/lib/api/media";
 import {
@@ -304,6 +304,8 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
   const [cards, , labs] = await Promise.all([disciplineIndex(level), facultyIndex(), labIndex()]);
   const card = cards.find((c) => disciplineBase(c.slug, level) === base);
   if (!card) return null;
+  // The page re-renders on its next load after its record is edited (§210).
+  await markOwnDocument(card.slug);
   const log: string[] = [];
   const live = await fromCms(card.slug, log);
   // The back link's parent (§186): the record's, the same request fromCms made.

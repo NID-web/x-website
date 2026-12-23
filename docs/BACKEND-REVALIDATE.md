@@ -97,18 +97,22 @@ void revalidate({ event: "update", slug: "about-nid" });
 
 | Status | Meaning |
 |---|---|
-| `200 {"revalidated":["cms:doc:about-nid"]}` | Accepted. The list is what was marked for refresh. |
+| `200 {"revalidated":["cms:doc:about-nid",…],"expired":["cms:now:about-nid"],"opening":["/about","/"]}` | Accepted. `revalidated` is what was marked for refresh, `expired` the edited page that renders on its next load (absent when the CMS did not answer the website's check in time), `opening` the pages the website then opens so they render the change. For `update` and `status` the answer waits up to 3 seconds for that check; the pages are opened after the answer, so they do not count against your 5 seconds. |
 | `400 {"error":"…"}` | The body is not one of the events above (the message says what is wrong: a missing `slug`, an unknown `event`, a slug with spaces…). Fix the call. |
 | `401 {"error":"unauthorised"}` | Missing or wrong secret. |
 | `503 {"error":"revalidation is not configured on this server"}` | The website server has no `CMS_REVALIDATE_SECRET` set. Tell the front-end team. |
 | `405` | Not a POST. |
 
-## Tell the editors: save, then reload once
+## Tell the editors: the page you edited shows the change on its next load; other pages within seconds
 
-After a save, **the first visit to a page shows the change** (STAGE-0-NOTES §191). That visit waits
-while the page renders, a few seconds at most for the big lists; later visits are instant. An
-`update` for a record (a person, a lab…) also refreshes the pages that show its card, so no extra
-call is needed for them.
+After an `update` or `status`, **the page you edited shows the change on its next load** (STAGE-0-NOTES
+§210). That load waits while the page renders, a few seconds, longest for a faculty member's page
+(about 8). **Other pages show it within seconds**: the website opens the pages that list that kind of
+record, and Home, and they render the change in the background; visitors there are never kept
+waiting. An `update` for a record (a person, a lab…) also refreshes the other pages that show its
+card, from their second visit, so no extra call is needed for them. When the CMS is slow (no answer to
+the website's check within 3 seconds), the edited page refreshes in the background too, and a reload
+a little later shows it.
 
 If the CMS fails before the page renders, visitors keep the last good page, and it refreshes within
 300 seconds of the CMS coming back. A changed **title** reaches menus and links on other pages

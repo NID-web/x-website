@@ -28,6 +28,25 @@ export const LIST_TAG = "cms:list:content-items";
 export const PAGES_TAG = "cms:pages";
 
 export const docTag = (slug: string) => `cms:doc:${slug}`;
+
+/** One document's marker (STAGE-0-NOTES §210). The loader of the page that
+ *  renders the document as its own page reads an empty entry with this tag
+ *  (client.ts, markOwnDocument): the page document's route, the article, the
+ *  faculty member, the lab, the discipline. Not cmsCached for every read: the
+ *  faculty document and every discipline record are read on 340 of the 374
+ *  pages (facultyIndex), so a marker there would make almost every page wait.
+ *  The webhook expires the marker, never the response's own tag: an expired
+ *  response is thrown away, and a CMS failure then answers 500 (§191). An
+ *  expired marker makes the page render again on its next load while the
+ *  response is only stale, so a failed refetch serves the stored copy. */
+export const nowTag = (slug: string) => `cms:now:${slug}`;
+
+/** The documents whose own page an event re-renders on its next load: the
+ *  record of an `update` or `status`, and its previous slug. */
+export function ownSlugs(e: RevalidateEvent): string[] {
+  if (e.event !== "update" && e.event !== "status") return [];
+  return [e.slug, e.previousSlug].filter((slug): slug is string => !!slug);
+}
 export const typeTag = (contentType: string) => `cms:type:${contentType}`;
 
 /** The tags of one GET path: always CMS_TAG, plus what the path names.
@@ -53,36 +72,10 @@ export function tagsFor(path: string): string[] {
 
 /** Carried by a RECORD document whose loader draws cards of `contentType` from
  *  it (a discipline's faculty members, an award's recipient): an event for a
- *  record of that type expires every such record, since which record holds
+ *  record of that type refreshes every such record, since which record holds
  *  which card is only known after the fetch, and a cache entry's tags are given
  *  before it (STAGE-0-NOTES §191). Page documents carry PAGES_TAG instead. */
 export const cardsTag = (contentType: string) => `cms:cards:${contentType}`;
-
-const NOW_BUCKETS = 32;
-
-/** The tags that make a PAGE render again on its next visit (STAGE-0-NOTES
- *  §191), for the tags of what it read. They sit on an empty marker entry beside
- *  each response (client.ts, cmsCached), never on the response itself: expiring
- *  a response's own tag throws its stored copy away, and a visitor then gets a
- *  500 if the CMS fails (measured). Expiring the marker re-renders the page
- *  while the response is only stale, so a failed refetch serves the last copy.
- *
- *  Documents share 32 buckets, so a page that reads a hundred records does not
- *  double its tags; a collision costs one extra render. Home is on every page
- *  as the chrome, so it is the chrome's tag and no bucket. */
-export function nowTags(tags: readonly string[]): string[] {
-  const now = new Set<string>();
-  for (const tag of tags) {
-    if (tag === PAGES_TAG) now.add("cms:now:pages");
-    else if (tag === CHROME_TAG || tag === docTag("home")) now.add("cms:now:chrome");
-    else if (tag.startsWith("cms:doc:")) {
-      let hash = 0;
-      for (const char of tag) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-      now.add(`cms:now:doc-${hash % NOW_BUCKETS}`);
-    } else if (tag.startsWith("cms:type:") || tag.startsWith("cms:cards:")) now.add(`cms:now:${tag.slice(4)}`);
-  }
-  return [...now];
-}
 
 /** What the CMS tells the webhook. The backend contract, in BACKEND-REVALIDATE.md:
  *  - `update`: a published document's content changed (`slug`; `contentType`
@@ -97,20 +90,6 @@ export interface RevalidateEvent {
   slug?: string;
   previousSlug?: string;
   contentType?: string;
-}
-
-/** What an event revalidates, in two groups (STAGE-0-NOTES §191):
- *  - `now`: marked stale, and their pages expired (nowTags), so the first visit
- *    after the event renders the change, waiting on the CMS;
- *  - `background`: marked stale (`"max"`), so the next visit is served the old
- *    page while the new one renders. `cms:published` stays here: it regenerates
- *    every page and re-asks for every page document, and no visitor should wait
- *    on that.
- *  The route leaves the pages unexpired when the CMS is not
- *  answering, so a visitor does not wait on its timeouts. */
-export interface EventTags {
-  now: string[];
-  background: string[];
 }
 
 /** A CMS slug or content type as it can appear in a tag: no whitespace, and
@@ -142,8 +121,12 @@ export function parseEvent(body: unknown): { event: RevalidateEvent } | { error:
   }
 }
 
-/** The tags an event revalidates. */
-export function tagsForEvent(e: RevalidateEvent): EventTags {
+/** The tags an event revalidates, every one with `"max"`: what they mark is
+ *  served once more while it renders again (STAGE-0-NOTES §210). The webhook
+ *  then opens the pages that show the change (event-pages.ts), so that render
+ *  happens before a visitor asks; only the edited record's own page is expired,
+ *  through its marker (ownSlugs, nowTag). */
+export function tagsForEvent(e: RevalidateEvent): string[] {
   const record = (slugs: string[]) => [
     ...slugs.map(docTag),
     PAGES_TAG,
@@ -151,12 +134,12 @@ export function tagsForEvent(e: RevalidateEvent): EventTags {
   ];
   switch (e.event) {
     case "update":
-      return { now: record([e.slug!]), background: [] };
+      return record([e.slug!]);
     case "status":
-      return { now: record([e.slug!, ...(e.previousSlug ? [e.previousSlug] : [])]), background: [PUBLISHED_TAG] };
+      return [...record([e.slug!, ...(e.previousSlug ? [e.previousSlug] : [])]), PUBLISHED_TAG];
     case "chrome":
-      return { now: [CHROME_TAG], background: [] };
+      return [CHROME_TAG];
     case "all":
-      return { now: [], background: [CMS_TAG] };
+      return [CMS_TAG];
   }
 }

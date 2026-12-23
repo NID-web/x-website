@@ -13029,6 +13029,10 @@ checks.
 
 ## 191. An editor's save shows on the first load
 
+**Replaced by §210 (23 Dec 2026):** the markers that reached most pages are gone; every tag is `"max"`,
+only the edited record's own page is expired, through a marker no other page reads, and the webhook
+opens the pages that show the change.
+
 **Decided 16 Dec 2026 (Sohrab)**, the day before launch: NID's editors changed the Director's photo
 and the Faculty page kept the old one. The production log shows the backend's webhook arriving and
 accepted (11 calls in 30 minutes), so the fault was here, twice:
@@ -13718,3 +13722,105 @@ Objectives, Industry & Online Programmes, International & Collaborative Programm
 Life at NID, Innovation Center for Natural Fiber, Integrated Design Services, National Design Business
 Incubator and Knowledge Management Centre. Rows the Hindi menu leaves in English (Charter, People,
 Faculty) stay English, as in the header.
+
+## 210. The edited page shows a save on its next load; every other page in the background
+
+**Decided 16 Dec 2026 (Sohrab); replaces §191's markers. Revised 23 Dec 2026 (Sohrab).** Measured on
+production at 21:55 on 16 Dec, a few minutes after one save: the first visit to each page waited
+while it rendered again (`x-vercel-cache: REVALIDATED`): /en/research no answer in 35s, /hi/research
+12.7s, /en/people and /hi/people 8.5s, most others 2–4s; the same pages once stored (`HIT`), under
+1s. §198 was already live. The wait was §191's: the webhook expired the `cms:now:*` markers with
+`{ expire: 0 }`, and every save expired `cms:now:pages`, which is nearly every page.
+
+- **The edited record's own page shows the change on its next load** (23 Dec: an editor must see their
+  change straight away). Its first visitor waits for that one render; accepted.
+- **Every other page is served the stored copy at once** and renders the change in the background. The
+  webhook opens the record's listing pages and Home, so they are new within seconds.
+- `chrome` and `all` events are background only: the menu is on every page.
+- **When the CMS does not answer the check within 3s**, the own page refreshes in the background too,
+  so nobody waits on a CMS that is down or slow (decided 23 Dec, Sohrab).
+
+### What changed
+
+- **Every tag is revalidated with `"max"`.** §191's markers (`nowTags`, an entry beside every response,
+  in 32 buckets plus `cms:now:pages`) are gone. `tagsForEvent` returns one list.
+- **One marker per document, read only by its own page** (`nowTag`, `cms:now:<slug>`;
+  `markOwnDocument` in client.ts). The loaders that render a document as their page read it:
+  `getPage` (page documents and labs), `getArticle`, `getFacultyMember`, `getDiscipline`, `getFaculty`
+  (its four views read the `faculty` document), `getAwardsPage`. Not `cmsCached` for every read,
+  measured: the `faculty` document and every discipline record are read on 340 of the 374 pages
+  (`facultyIndex`), so a marker there would make almost every page wait. In the built pages, 358 carry
+  exactly their own marker; each marker reaches 2 pages (en, hi), `faculty`'s 8, and the Sitemap reads
+  its eight sections through `getPage`, so it re-renders with them. Home has none.
+- **For `update` and `status`, the webhook checks the CMS before it answers** (3s, `CMS_CHECK_MS`). If
+  the CMS answers, it expires the record's marker (and `previousSlug`'s) with `{ expire: 0 }`: the page
+  renders on its next load while the content is only stale, so a failed refetch serves the stored copy.
+  Never `{ expire: 0 }` on a content tag (§191's 500). The backend's answer comes in at most ~3s.
+- **After answering, the route opens the pages that show the change** (`after()`, `event-pages.ts`):
+  the record's own page (and `previousSlug`'s) from the route maps the code has (an article, a
+  faculty member, a lab, a discipline, else the slug table), the fixed pages that list its type
+  (`LISTED_ON`: `person` → Faculty, Staff, Senate, Director's Message; `news`, `event`, `workshop`
+  → News & Events; labs → Resources; disciplines → B.Des and M.Des), and Home, in every language the
+  build serves, on the request's own origin. No CMS lookup (§191, "Also rejected"). It reuses the
+  check, waiting up to `CMS_TIMEOUT_MS` (10s) for it; when the CMS is not answering, no page is opened
+  and one line says so.
+- **At most 2 pages at a time**, across every event the process is handling (one queue: a page already
+  waiting is not queued twice; one being opened is queued again, since its render may have read the
+  CMS before this save). 15s a page, 40s for one event's pages, `maxDuration = 60`. A failure is one
+  log line and never changes the answer.
+- **One request a page is enough.** While a page renders, Next waits for a stale `unstable_cache`
+  entry to be fetched again (and keeps the stale value if that fails), so the render the webhook's
+  request starts stores the new page.
+
+### Verified
+
+A LIVE build with `NEXT_PUBLIC_HINDI=on` (374 pages, en 187 · hi 187; every `[locale]` route `●`,
+`/api/revalidate` the one `ƒ`; STATIC 5), served by `next start`, the CMS behind a local proxy that
+delays every answer, changes one field of one document, answers 404 for a slug, or stops answering.
+`tsc` and `npm run lint` clean.
+
+**The edited page (23 Dec):**
+
+| Case | Expected | Measured |
+|---|---|---|
+| No delay: `update` for About NID, then load /en/about once | the change on that load | new on the first load, 1.39s (MISS); then 10 ms (HIT); webhook 0.43s |
+| 2s delay (the check answers within 3s): the same | new on the first load, about one render | new on the first load, 4.8s; webhook 2.2s |
+| 8s delay (no answer within 3s): the same | background, like the rest | first load old (STALE, 11 ms), new at 26.9s; webhook 3.0s |
+| Then 10 other pages | each under 1s | 4–9 ms, all STALE |
+| `update` for a `person`, their page and Faculty | own page new on first load; Faculty stored at once, new soon | own page new on the first load, 7.9–8.7s (MISS); Faculty old at once (4 ms), new at 9s |
+| `status` after an unpublish (the proxy 404s `icic`) | 404 on the next load | 404 on the first load, 3.3s; then 2 ms |
+| CMS stopped, `update`, load the page | last good page, under 1s, no 500 | 200, the last good page, 7 ms; webhook 3.0s; `pages not opened` logged once |
+| 20 events in a minute, 2s delay (each expires its page) | no pile-up; other pages under 1s | 20 answers 200, ≤ 2.6s; other pages ≤ 8 ms; 0 non-200; CMS connections flat at 12–13, about 5 requests/s |
+
+**The background (16 Dec version, every page `"max"`; unchanged for every page but the edited one):**
+
+| Case | Measured |
+|---|---|
+| 8s delay, `update`, 10 other pages | 10 of 10 STALE at once, 3–35 ms |
+| No visitor, the CMS answering at once | the first visit, 15s later, HIT and new; a page the webhook did not open (/en/careers) STALE |
+| 8s delay, `update` for a `person` | pages opened only by the webhook new by 104s; every visit ≤ 12 ms |
+| 8s delay, `status` after an unpublish | /en/research's links to it gone on its first render after a visit (3.3s) |
+| 20 events in a minute, 8s delay | 230 visits, slowest 22 ms; backlog gone 125s after the last event |
+
+### Known
+
+- **Under load the edited page's visitor waits longer.** In the 20-events test (2s a CMS answer) a
+  visitor to an edited page waited 17–33s: every render queues for the same 12 CMS slots
+  (`RUNTIME_MAX_IN_FLIGHT`), and five of the webhook's own page requests ran past their 15s and were
+  logged. Other pages stayed under 1s.
+- **A faculty member's own page takes about 8s on its first load, even with a CMS that answers at
+  once.** It reads the faculty directory (the `faculty` document and 30 discipline records), and every
+  `update` marks those stale (`cms:pages`, `cms:cards:person`), so its render fetches them again.
+- **A render already running when the event arrives is stored as fresh, with what it read before.**
+  Next dates an entry by when it was written, not when its render began. That page shows the change
+  after `CMS_REVALIDATE_SECONDS`. Seen once, when a visit started a render 0s before the event; §191's
+  markers had the same race.
+- **With a slow CMS everything is slower.** At 8s an answer the server gets 12 answers every 8s; the
+  Faculty page reads about 45 documents, and a `status` event makes every page's render read the
+  published index's 60 again (135s for an unpublished page in the background version).
+- A person who is not faculty has no page: the webhook's request for theirs is a 404 that asks the CMS
+  nothing (§133). Their marker is read by nothing.
+- The origin is `request.url`'s: the host the backend called, or, behind a reverse proxy, whatever Host
+  and protocol it passes to `next start`.
+- Other pages that show a record (a person on a discipline page, a news item on About) refresh on
+  their next visit, served the stored page at once.

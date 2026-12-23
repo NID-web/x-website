@@ -12,7 +12,7 @@ import { getTranslations } from "next-intl/server";
 import type { LabelValue, Link, MediaAsset, PageResponse, Section } from "@/lib/content-model";
 import { fileServes, toMediaAsset } from "@/lib/api/media";
 import { documentHref } from "@/lib/content/documents";
-import { cmsFetch } from "@/lib/api/client";
+import { cmsFetch, markOwnDocument } from "@/lib/api/client";
 import { isContentItems, isPublicContentResponse, type PublicContentResponse } from "@/lib/api/types";
 import { ACADEMIC_CALENDAR_LIST, calendarFromItems } from "@/lib/content/academic-calendar";
 import { campusName, campusNames } from "@/lib/content/campus-names";
@@ -343,6 +343,8 @@ export const getPage = cache(async (path: string): Promise<PageData | null> => {
     facultyIndex(),
     labIndex(),
     publishedIndex(),
+    // The page re-renders on its next load after its own document is edited (§210).
+    markOwnDocument(config?.slug),
     // A campus page's discipline cards link the discipline pages (§200). The
     // records are the faculty index's own requests.
     ...(config?.detail?.lists?.disciplines ? [disciplineIndex("bdes"), disciplineIndex("mdes")] : []),

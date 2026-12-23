@@ -11,13 +11,13 @@ import { Footer } from "@/components/spine/Footer";
 import { Title } from "@/components/spine/Title";
 import { Spacer } from "@/components/spine/Spacer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
-import { AWARDS_SECTION, getAwards } from "@/lib/content/getAwards";
+import { AWARDS_SECTION, getAwardsPage } from "@/lib/content/getAwards";
 import { staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 import { STUDENT_AWARDS_PATH } from "@/lib/content/published";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const awards = await getAwards();
+  const awards = await getAwardsPage();
   if (!awards) return {};
   const { page } = awards;
   return {
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function StudentAwardsPage() {
   // Not published in the CMS: no page (STAGE-0-NOTES §127).
-  const awards = await getAwards();
+  const awards = await getAwardsPage();
   if (!awards) notFound();
   const { page, derived, groupedItems, siblingBandParent, staticSlots: slots } = awards;
   const groups = groupedItems[AWARDS_SECTION] ?? [];

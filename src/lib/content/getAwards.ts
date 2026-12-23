@@ -17,7 +17,7 @@
 // not one per year.
 import type { MediaAsset, PageResponse } from "@/lib/content-model";
 import { logDetail, report } from "@/lib/api/build-mode";
-import { cmsFetch } from "@/lib/api/client";
+import { cmsFetch, markOwnDocument } from "@/lib/api/client";
 import { cardsTag } from "@/lib/api/cms-tags";
 import { mediaExists, toMediaAsset } from "@/lib/api/media";
 import { awardDetail, isPublicContentResponse, type CardRef } from "@/lib/api/types";
@@ -92,7 +92,7 @@ async function portraitOf(recipient: CardRef, stand: Set<string>, log: Log): Pro
 }
 
 /** An award record holds its recipient as a `person` card, whose name and
- *  portrait the row draws: a person's event expires the records
+ *  portrait the row draws: a person's event refreshes the records
  *  (STAGE-0-NOTES §191). This is the one reader of award records. */
 const AWARD_CARD_TAGS = [cardsTag("person")];
 
@@ -224,6 +224,13 @@ const awards = renderMemo(loadAwards);
 /** The gallery, or null when its document is not published (§127). */
 export function getAwards(): Promise<AwardsResponse | null> {
   return awards();
+}
+
+/** getAwards for the gallery's own page, which re-renders on its next load
+ *  after its document is edited (§210). About reads getAwards and does not. */
+export async function getAwardsPage(): Promise<AwardsResponse | null> {
+  const [response] = await Promise.all([awards(), markOwnDocument(STUDENT_AWARDS_SLUG)]);
+  return response;
 }
 
 /** About's Student Awards section: its own selection (which students), the
