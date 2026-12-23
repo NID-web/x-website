@@ -436,7 +436,7 @@ const { page, derived } = response;
 
 <PageGrid>
   <Title variant="page">{page.title}</Title>
-  <BackNav />
+  <BackNav parent={{ href: "/", label: t("home") }} />   {/* a main landing: Home */}
   <Spacer />            {/* after the title row's utility slot, never between */}
   {/* sub-page links in the rail, hero, Standfirst … */}
   {page.sections.map((section) => (
@@ -1177,7 +1177,7 @@ transition-colors duration-150 ease-in-out
 | `Header` | `@/components/header/Header` | already in the layout — don't add it per page |
 | `Title` | `@/components/spine/Title` | `variant="page"` = the H1 across columns 1–2 with a gradient wash behind it (desktop only; `wash="polygon"` default, `"corner"` on News). `variant="section"` = the label-rail H2. Emits its own `GridItem`. |
 | `SiblingBand` | `@/components/sections/SiblingBand` | "More in {parent}" + the sibling links two-up in cols 2–3, from `derived.siblingBand`, on rows of its own. Returns `null` when empty. |
-| `BackNav` | `@/components/spine/BackNav` | The page utility slot's back link. Takes **no props** — it reads a per-tab trail and names the page the visitor came *from*. Client component: the slot is empty in the HTML and fills on hydration, and renders nothing on a direct load. ⚠️ This replaced `derived.backNav` (the parent in the tree); see the open question in `OUR-THEMES-PROGRESS.md`. |
+| `BackNav` | `@/components/spine/BackNav` | The page utility slot's back link: always the page above, however the visitor arrived. Server component: `parent` (the loader's `parentLink`, the document's parent) else `fallback` (a route, named by the CMS menus, else `routeTitle`, and red-dotted). Renders nothing with neither. In the static HTML (STAGE-0-NOTES §209). |
 | `ThemeCard` | `@/components/themes/ThemeCard` | One theme's row on Our Themes. Sets `data-theme` only (see R8's two modes). Internal layout is flex — **not** a subgrid, because the card's padding puts its parts 24px left of the page columns. |
 | `Spacer` | `@/components/spine/Spacer` | an empty full-width row, the space between blocks: under the title row (place it after the title and its utility slot); before each section, the sibling band and the footer (`SectionRenderer`, `SiblingBand` and `Footer` draw those). One right after another is hidden. Emits its own `GridItem`. |
 | `Standfirst` | `@/components/spine/Standfirst` | the intro paragraph; clamps to 7 lines behind "See more" on phones. Client component. |

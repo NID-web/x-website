@@ -43,7 +43,7 @@ export default async function DisciplinePage({ params }: Params) {
     <SecondaryTemplate
       path={`/programmes/${LEVEL}/${discipline}`}
       response={response}
-      // The back link follows the visitor, else goes to the programme page.
+      // The back link is the parent, else the programme page.
       backFallback="/programmes/bdes"
       heroPlaceholder={false}
       introTitle={t("overview")}

@@ -17,7 +17,7 @@ import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { pullQuoteOf } from "@/lib/content/editorial";
 import { getPage } from "@/lib/content/getPage";
-import { backNavMarkProp, staticMark } from "@/lib/static-markers";
+import { staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/directors-message";
@@ -68,7 +68,7 @@ export default async function DirectorsMessagePage() {
               in column 4 of row 1; this board draws nothing there. Rendered as on
               the siblings (the session back link, which only appears when the
               visitor arrived from another page) until the board says otherwise. */}
-          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
+          <BackNav parent={response.parent} fallback="/about" />
 
           <Spacer />
 

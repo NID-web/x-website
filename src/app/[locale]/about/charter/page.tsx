@@ -15,7 +15,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import { getPage } from "@/lib/content/getPage";
-import { backNavMarkProp, staticMark } from "@/lib/static-markers";
+import { staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/charter";
@@ -65,7 +65,7 @@ export default async function CharterPage() {
         <GridItem as={Main} span={4} subgrid>
           <Title variant="page" staticMark={staticMark(slots.title)}>{page.title}</Title>
 
-          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
+          <BackNav parent={response.parent} fallback="/about" />
 
           <Spacer />
 

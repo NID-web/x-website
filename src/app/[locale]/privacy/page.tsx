@@ -6,7 +6,7 @@ const PATH = "/privacy";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function PrivacyPage() {
-  // Careers' shape (§101): the back link follows the visitor, else goes Home;
+  // Careers' shape (§101): the back link is the parent, else Home;
   // no band.
   // The CMS hero has no alt text and is refused, so the page closes up
   // rather than drawing an empty box.

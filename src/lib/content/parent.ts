@@ -1,8 +1,7 @@
-// The back link's second choice (STAGE-0-NOTES §186): the page above this one,
-// as the document's `parent` names it. The first is where the visitor came from
-// (the per-tab trail, BackNav); the third, a route's hard-coded `backFallback`.
-// Resolved by the server loaders and handed down as a prop: BackNav is a client
-// component and fetches nothing.
+// The back link's first choice (STAGE-0-NOTES §186, §209): the page above this
+// one, as the document's `parent` names it; the second is the route's
+// hard-coded `backFallback` (BackNav). Resolved by the server loaders and handed
+// down as a prop, so BackNav fetches no document of its own.
 import { getTranslations } from "next-intl/server";
 import type { PublicContentResponse } from "@/lib/api/types";
 import { builtHref } from "@/lib/content/links";

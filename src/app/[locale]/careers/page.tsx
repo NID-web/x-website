@@ -6,7 +6,7 @@ const PATH = "/careers";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function CareersPage() {
-  // No parent page: the back link follows the visitor, else goes Home. No band:
+  // Under Home: the back link is the parent, else Home. No band:
   // sitemap.json's Miscellaneous has no landing. Openings, when the CMS sends
   // them, are a list of documents (§76).
   return (

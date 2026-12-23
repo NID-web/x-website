@@ -13,7 +13,7 @@ import { getPage } from "@/lib/content/getPage";
 import { themeName, themeNames } from "@/lib/theme-names";
 import { HINDI } from "@/i18n/routing";
 import { FACULTY_BY_THEME, VISIBLE_THEMES } from "@/lib/theme-constants";
-import { backNavMarkProp, staticMark } from "@/lib/static-markers";
+import { staticMark } from "@/lib/static-markers";
 import { localeAlternates } from "@/i18n/alternates";
 
 const PATH = "/about/our-themes";
@@ -54,7 +54,7 @@ export default async function OurThemesPage() {
             {page.title}
           </Title>
 
-          <BackNav {...(response.parent ? { parent: response.parent } : {})} {...backNavMarkProp()} />
+          <BackNav parent={response.parent} fallback="/about" />
 
           <Spacer />
 

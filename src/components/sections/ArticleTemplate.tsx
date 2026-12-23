@@ -14,7 +14,7 @@ import { ContactList } from "@/components/sections/parts";
 import { SectionRenderer, hasContent } from "@/components/sections/SectionRenderer";
 import { SiblingBand } from "@/components/sections/SiblingBand";
 import type { ArticleResponse } from "@/lib/content/getArticle";
-import { backNavMarkProp, staticMark } from "@/lib/static-markers";
+import { staticMark } from "@/lib/static-markers";
 
 /**
  * The article template: a news article and an event, both at
@@ -31,7 +31,7 @@ export async function ArticleTemplate({
   subtitle,
   standfirst = "always",
   siblingTitle,
-  trailBack,
+  backFallback,
 }: {
   response: ArticleResponse;
   /** Replaces page.title as the h1 — an event's title split at its colon. */
@@ -41,11 +41,9 @@ export async function ArticleTemplate({
    *  open it (the event board has no standfirst; a thin event has nothing else). */
   standfirst?: "always" | "without-sections";
   siblingTitle?: string;
-  /** Use the session-trail back link (BackNav) instead of the route's fixed
-   *  parent, falling back to this route when there is no previous page. Events:
-   *  reached from Home, the menu, the archive and the listing; they fall back
-   *  to News & Events (§85). */
-  trailBack?: string;
+  /** Draw the back link with BackNav, before the h1: the document's parent,
+   *  else this route. Events, which fall back to News & Events (§85, §209). */
+  backFallback?: string;
 }) {
   const { page, derived, railLinks } = response;
   const slots = response.staticSlots ?? {};
@@ -69,26 +67,13 @@ export async function ArticleTemplate({
       <BrandStrip />
       <PageGrid>
         <GridItem as={Main} span={4} subgrid>
-          {/* Before the h1, as the archive's (§66). The static HTML carries no
-              label: the trail is per tab, so the link fills in after hydration.
-              One child slot for both, so a page without it (every news article)
-              keeps the exact tree — and useId values — it always had. */}
-          {trailBack
-            ? [
-                <BackNav
-                  key="back"
-                  {...(response.parent ? { parent: response.parent } : {})}
-                  fallback={trailBack}
-                  {...backNavMarkProp()}
-                />,
-                heading,
-              ]
-            : heading}
+          {/* Before the h1, as the archive's (§66). One child slot for both, so
+              a page without it (every news article) keeps the exact tree — and
+              useId values — it always had. */}
+          {backFallback ? [<BackNav key="back" parent={response.parent} fallback={backFallback} />, heading] : heading}
 
-          {/* Always the page's parent (the document's, §186), not the session
-              trail BackNav follows: an article is reached from Home, About and
-              its siblings as often as from its listing, and the boards name the
-              parent (A5). */}
+          {/* The page's parent (the document's, §186), else News & Events: the
+              boards name the parent (A5). */}
           {derived.backNav && (
             <GridItem span="full-then-1" place="page-utility" {...staticMark(slots.backNav)}>
               <Cta variant="primary" icon="arrow-left" label={derived.backNav.label} href={derived.backNav.href} />

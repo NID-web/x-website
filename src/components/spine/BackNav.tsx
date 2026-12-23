@@ -1,69 +1,50 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
+import { getTranslations } from "next-intl/server";
 import { GridItem } from "@/components/layout/GridItem";
 import { Cta } from "@/components/spine/Cta";
-import { useRouteTitles } from "@/components/spine/NavTrail";
-import { usePathname } from "@/i18n/navigation";
+import { menuTitleOf } from "@/lib/content/getSiteChrome";
+import type { BackLink } from "@/lib/content/parent";
 import { routeTitle } from "@/lib/nav-content";
-import { noPreviousRoute, normalise, previousRoute, subscribe } from "@/lib/nav-trail";
-import type { StaticMark } from "@/lib/static-markers";
+import { normalise } from "@/lib/nav-trail";
+import { backNavMark } from "@/lib/static-markers";
 
 /**
- * Back navigation link rendered in the page utility slot. Three choices, in
- * order (STAGE-0-NOTES §186):
- *  1. the page the visitor came from (the per-tab trail, §45), when the site
- *     can name it;
- *  2. the document's `parent`, resolved by the page's loader (parent.ts);
- *  3. the route's hard-coded `fallback`.
+ * The back link in the page utility slot: always the page above this one,
+ * however the visitor arrived (STAGE-0-NOTES §209). The browser's own back
+ * button is the "previous page"; this link is the tree. In order:
+ *  1. the document's `parent`, resolved by the page's loader (parent.ts);
+ *  2. the route's hard-coded `fallback`, named by the CMS menus where they
+ *     list it, else by nav-content.ts. Marked: it is the only hard-coded case.
+ * A server component, so the link is in the static HTML: no pop-in after
+ * load, and it works without JavaScript.
  */
-export function BackNav({
+export async function BackNav({
   parent,
   fallback,
-  titles,
-  staticMark,
 }: {
-  /** The page above this one as its document names it: the route and the CMS's
-   *  title. Absent when the document has none the site can use. */
-  parent?: { href: string; label: string };
-  /** Where the link goes with no trail and no usable parent (a direct visit, a
-   *  new tab, an outside referrer). Events use News & Events, their parent:
-   *  there is no /events route (STAGE-0-NOTES §68, §85). With neither, no
-   *  previous page renders no link, as §45 decided (the main landings). */
+  /** The page above this one as its document names it. Absent when the
+   *  document has none the site can use. */
+  parent?: BackLink;
+  /** Where the link goes without a usable parent. Events use News & Events:
+   *  there is no /events route (STAGE-0-NOTES §68, §85). */
   fallback?: string;
-  /** Names for routes the menus cannot name, by route: a lab page's band
-   *  (§104), whose labs come from the CMS. A lab reached from a band row is in
-   *  that page's own band, so its name is here. */
-  titles?: Readonly<Record<string, string>>;
-  /** Spread only when what the link shows is hard-coded: the fallback, or a
-   *  trail label from routeTitle (§186). */
-  staticMark?: StaticMark;
-} = {}) {
-  const here = normalise(usePathname());
-  const cms = useRouteTitles();
-  const known = useSyncExternalStore(subscribe, () => previousRoute(here), noPreviousRoute);
-  // Not worked out yet: render nothing, so the static HTML carries no label
-  // and the first frame never shows the fallback before the real link.
-  if (known === null) return null;
-
-  let link: { route: string; label: string; hardCoded: boolean } | null = null;
-  const trail = known ? normalise(known) : undefined;
-  if (trail) {
-    const named = cms[trail] ?? titles?.[trail];
-    const label = named ?? routeTitle(trail);
-    if (label) link = { route: trail, label, hardCoded: !named };
-  }
-  if (!link && parent) link = { route: normalise(parent.href), label: parent.label, hardCoded: false };
-  if (!link && fallback) {
-    const route = normalise(fallback);
-    const label = cms[route] ?? routeTitle(route);
-    if (label) link = { route, label, hardCoded: true };
-  }
+}) {
+  const link = parent ? { href: normalise(parent.href), label: parent.label, hardCoded: false } : await fallbackLink(fallback);
   if (!link) return null;
-
   return (
-    <GridItem span="full-then-1" place="page-utility" {...(link.hardCoded ? staticMark : {})}>
-      <Cta variant="primary" icon="arrow-left" label={link.label} href={link.route} />
+    <GridItem span="full-then-1" place="page-utility" {...(link.hardCoded ? backNavMark() : {})}>
+      <Cta variant="primary" icon="arrow-left" label={link.label} href={link.href} />
     </GridItem>
   );
+}
+
+/** The fallback's name: the CMS menus', in the page's language, then Home's
+ *  interface label, then nav-content.ts's route table. A route the site cannot
+ *  name gets no link: the label names its destination, never "Back". */
+async function fallbackLink(fallback: string | undefined) {
+  if (!fallback) return null;
+  const href = normalise(fallback);
+  const label =
+    (await menuTitleOf(href)) ??
+    (href === "/" ? (await getTranslations("Page"))("home") : routeTitle(href));
+  return label ? { href, label, hardCoded: true } : null;
 }

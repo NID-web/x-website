@@ -6,6 +6,6 @@ const PATH = "/programmes/mdes";
 export const generateMetadata = () => secondaryMetadata(PATH);
 
 export default function MasterOfDesignPage() {
-  // The back link follows the visitor, else goes to Programmes; no hero, no box.
+  // The back link is the parent, else Programmes; no hero, no box.
   return <SecondaryTemplate path={PATH} backFallback="/programmes" heroPlaceholder={false} filledLinks="section-mdes-apply" />;
 }
