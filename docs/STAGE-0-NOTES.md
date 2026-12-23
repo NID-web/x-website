@@ -13691,3 +13691,30 @@ on 37 pages (§188 read 48 on 37 too), CACHE fetched 723, distinct 723.
   and the faculty view control is at 196 / 230, §82's numbers, in all four views. A lab page logs
   one shift on a cold load: its long title wraps to two lines in the fallback face and one in
   Futura PT. It does not happen warm or with the Typekit kit blocked: the font swap, not the link.
+
+### The Sitemap's names
+
+The Sitemap took every name from `MENU_SECTIONS`, so in LIVE it still said "Bachelor of Design",
+"Master of Design", "Ph.D" and "Admission Notifications". A row for a CMS-owned page
+(`cmsPageSlug`, `published.ts`) now shows the CMS's name in the page's language: the header or footer
+menu's label (`routeTitlesOf`), else the document's title (`pageDocument`). Both are what the build
+already loads (CACHE fetched 723, distinct 723, before and after). The rows, their order, their links
+and the section headings are unchanged; FIXTURE keeps nav-content.ts's names. Changed in LIVE
+(23 Dec 2026; 83 rows in each language, the same hrefs in the same order):
+
+| Row | Before | /en | /hi |
+|---|---|---|---|
+| /programmes/bdes | Bachelor of Design | Professional Education Master of Design (Integrated Pathway) | same |
+| /programmes/mdes | Master of Design | Master of Design (M.Des.) | same |
+| /programmes/phd | Ph.D | Doctor of Philosophy (PhD) in Design | डिज़ाइन में डॉक्टर ऑफ फिलॉसफी (पीएच.डी.) |
+| /study/notifications | Admission Notifications | Academic Notifications | same |
+| /regulatory/nid-act | NID Act, Rules, Ordinances & Statutes | NID Act, Rules, Ordinances And Statutes | एनआईडी अधिनियम, नियम, अध्यादेश एवं संविधि |
+| /people/visitor | Visitor / President of India | Visitor/President of India | same |
+| /people/alumni | Notable Alumni | Alumni | same |
+| /regulatory/rti | Right to Information | Right To Information | same |
+
+On /hi also, from the Hindi menu or document: About NID, History, Campuses, Programmes, Curriculum
+Objectives, Industry & Online Programmes, International & Collaborative Programmes, Admission Process,
+Life at NID, Innovation Center for Natural Fiber, Integrated Design Services, National Design Business
+Incubator and Knowledge Management Centre. Rows the Hindi menu leaves in English (Charter, People,
+Faculty) stay English, as in the header.
