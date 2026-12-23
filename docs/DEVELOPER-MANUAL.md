@@ -1308,7 +1308,7 @@ fix(nav): back links always name the page above (§209)
 chore: remove stale worktrees
 ```
 
-- **Scopes** are optional; use one only where it helps, and only from this list: `home`, `cms`, `nav`, `people`, `programmes`, `i18n`, `a11y`, `tokens`, `deps`. A new scope is a change to the list here, in `CLAUDE.md` and in the hook.
+- **Scopes** are optional; use one only where it helps. Any lowercase scope passes (letters, digits, hyphens), for example `home`, `cms`, `nav`, `people`, `programmes`, `i18n`, `a11y`, `tokens`, `deps`.
 - **A breaking change** (a changed backend contract, a removed route) puts `!` after the type or scope and explains itself in a `BREAKING CHANGE:` footer:
   ```
   feat(cms)!: read programmes from the v2 endpoint

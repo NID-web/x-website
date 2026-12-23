@@ -7,7 +7,7 @@
 const { readFileSync } = require("node:fs");
 
 const TYPES = ["feat", "fix", "perf", "refactor", "style", "docs", "test", "build", "ci", "chore", "revert"];
-const SCOPES = ["home", "cms", "nav", "people", "programmes", "i18n", "a11y", "tokens", "deps"];
+const SCOPE = /^[a-z0-9-]+$/; // any lowercase scope; CLAUDE.md → Commits has the usual ones
 const MAX = 99; // "under 100 characters", counted in characters: § and … are one each
 const EXAMPLE = "feat(home): Study at NID rows from the CMS (§202)";
 
@@ -33,10 +33,10 @@ function why() {
       ? `the type is lowercase: "${type.toLowerCase()}", not "${type}"`
       : `"${type}" is not a type; use one of ${TYPES.join(", ")}`;
   }
-  if (scope !== undefined && !SCOPES.includes(scope)) {
-    return `"${scope}" is not a scope; use one of ${SCOPES.join(", ")}, or none`;
+  if (scope !== undefined && !SCOPE.test(scope)) {
+    return `"${scope}" is not a scope; use lowercase letters, digits and hyphens, or none`;
   }
-  if (!/^[a-z]+(\([a-z0-9]+\))?!?: \S/.test(header)) {
+  if (!/^[a-z]+(\([a-z0-9-]+\))?!?: \S/.test(header)) {
     return "one space after the colon, then the summary";
   }
   if (summary.endsWith(".")) return "no full stop at the end of the summary";

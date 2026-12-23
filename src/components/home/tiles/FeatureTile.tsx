@@ -7,6 +7,11 @@ import { Sheen } from "@/components/home/Sheen";
 
 type FeatureTileData = Extract<HomeTile, { kind: "feature" }>;
 
+/** The board sets a lowercase Latin word ("of") italic and grey. Only Latin:
+ *  Devanagari has no case, so every Hindi word equals its own lowercase, and
+ *  testing case alone set the whole /hi lockup italic (§213). */
+const isLowercaseLatin = (word: string) => /\p{Script=Latin}/u.test(word) && word === word.toLowerCase();
+
 function SerifLockup({ text, level }: { text: string; level: HeadingLevel }) {
   return (
     <TileHeading level={level} className="font-secondary text-display-serif text-text-primary">
@@ -15,7 +20,7 @@ function SerifLockup({ text, level }: { text: string; level: HeadingLevel }) {
           key={`${i}-${word}`}
           className={clsx(
             "block",
-            word === word.toLowerCase() && "italic text-text-tertiary",
+            isLowercaseLatin(word) && "italic text-text-tertiary",
           )}
         >
           {word}

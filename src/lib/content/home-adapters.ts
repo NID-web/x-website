@@ -19,6 +19,7 @@ import type { CardRef, PublicContentResponse, Section } from "@/lib/api/types";
 import { mediaHosts, toMediaAsset } from "@/lib/api/media";
 import { formatArchiveDate, plainText } from "@/lib/content/format";
 import { itemPath, pathOfCmsSlug } from "@/lib/content/pages";
+import { externalOfCmsSlug } from "@/lib/external-sites";
 
 export type Copy = Record<CopyKey, string>;
 
@@ -100,6 +101,75 @@ export function statementAdapter(section: Section, tile: Tile<"statement">): Ada
     tile: { ...tile, lineKeys: lines.map((line, i) => put(`line.${i}`, line)) },
     copy,
     notes: [`${lines.length} ${lines.length === 1 ? "block" : "blocks"}, ${length} chars`],
+  };
+}
+
+// The National Importance disc (§213): a serif lockup, one word a line, a line
+// under it and a button, centred in a circle. §141 measured what breaks it: a
+// six-word lockup with a 129-character line ran past the disc, and at 1024 the
+// tile grew oval and dragged row 2 with it. Measured 23 Dec 2026 in the tile's
+// own markup at 390, 1024, 1280 and 1440, a line "fits" when the disc stays
+// square and no corner of any text line, or of the button's box with its
+// underline, reaches the circle. The limits hold all at once: five words with a
+// 16-character word on the top and bottom lines, every line up to 90
+// characters, and a 22-character button leave 4.6px at the tightest width (the
+// board's strings leave 36). Alone each goes further (seven words; a 24-letter
+// word; a 185-character line), but together they do not: six words leave room
+// for a 45-character line; a 100-character line, 3.5px; 110 with a 22-character
+// button runs past the edge; a 25-character button breaks five words. Counted
+// by String.length, so a Hindi line counts its vowel signs and is never under-
+// counted. Over any of them the static tile stays, as the statement's does: a
+// cut-off word in a circle is worse than not showing the editor's.
+export const FEATURE_SERIF_MAX_WORDS = 5;
+/** The longest word of the lockup, in characters: a word is never broken. */
+export const FEATURE_SERIF_MAX_WORD = 16;
+export const FEATURE_SUB_MAX = 90;
+export const FEATURE_CTA_MAX = 22;
+
+/** The National Importance disc from Home's "National Importance" section
+ *  (§213): the first TEXT block is the serif lockup, the second the line under
+ *  it, the first LINK block the button (its label, and its page's route or its
+ *  address). A part with no block is not drawn, and no static text stands in;
+ *  with no lockup the tile is not drawn. */
+export function featureFrom(section: Section, tile: Tile<"feature">): TileFill<"feature"> | { keep: string } {
+  const [serif, sub] = blocksOf(section, "TEXT").map((b) => (b.text ? plainText(b.text).text.trim() : ""));
+  if (!serif) return { omit: "no lockup (first TEXT block)" };
+  const words = serif.split(/\s+/);
+  if (words.length > FEATURE_SERIF_MAX_WORDS) {
+    return { keep: `lockup is ${words.length} words, max ${FEATURE_SERIF_MAX_WORDS}` };
+  }
+  const longest = words.reduce((a, w) => (w.length > a.length ? w : a));
+  if (longest.length > FEATURE_SERIF_MAX_WORD) {
+    return { keep: `lockup word "${longest}" is ${longest.length} chars, max ${FEATURE_SERIF_MAX_WORD}` };
+  }
+  if (sub && sub.length > FEATURE_SUB_MAX) return { keep: `line is ${sub.length} chars, max ${FEATURE_SUB_MAX}` };
+
+  const notes: string[] = [];
+  let cta: { label: string; href: string; external?: boolean } | undefined;
+  const link = (section.blocks ?? []).find((b) => (b.blockType as string) === "LINK");
+  if (!sub) notes.push("no line (second TEXT block)");
+  if (!link) notes.push("no button (no LINK block)");
+  else {
+    // LINK is served but not in types.ts's block union (§59), so read loosely.
+    const url = (link as unknown as { url?: unknown }).url;
+    const slug = link.referencedItem?.slug;
+    const label = link.text?.trim();
+    const external = typeof url === "string" && /^https?:\/\//.test(url) ? url : slug ? externalOfCmsSlug(slug) : undefined;
+    const href = external ?? (slug ? pathOfCmsSlug(slug) : undefined);
+    if (!label) notes.push("no button (LINK has no label)");
+    else if (label.length > FEATURE_CTA_MAX) return { keep: `button is ${label.length} chars, max ${FEATURE_CTA_MAX}` };
+    else if (!href) notes.push(`no button (${slug ? `${slug} has no route` : "LINK links nothing"})`);
+    else cta = { label, href, ...(external ? { external: true } : {}) };
+  }
+
+  const { copy, put } = bag(section.id);
+  const filled: Tile<"feature"> = { id: tile.id, kind: "feature", serifKey: put("serif", serif) };
+  if (sub) filled.subKey = put("sub", sub);
+  if (cta) filled.cta = { labelKey: put("cta", cta.label), href: cta.href, ...(cta.external ? { external: true } : {}) };
+  return {
+    tile: filled,
+    copy,
+    notes: [sub ? `${words.length} words, line ${sub.length} chars` : `${words.length} words`, ...notes],
   };
 }
 

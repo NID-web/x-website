@@ -6,12 +6,12 @@
 // LIVE (§127): a unit the CMS feeds is the CMS's or nothing — the hero's still
 // and film, the news rows, the KMC shelf, the two portraits, the academic
 // calendar, the Director's quote, Research & Publications, Campuses, Study at
-// NID and the two workshop cards. The statement stays static until the CMS sends one that
-// fits the tile (60 characters across all its blocks, one block a line, §181):
-// it is Home's <h1>. National Importance has a
-// source (the nid-act document) whose title and heroText overflow the disc,
-// and stays static (§141). Faculty and Young Designers have no CMS source
-// yet. The static tiles are marked.
+// NID, National Importance and the two workshop cards. The statement and the
+// National Importance disc stay static until the CMS sends what fits the tile
+// (the statement: 60 characters across all its blocks, one block a line, §181;
+// it is Home's <h1>. The disc: Home's "National Importance" section within the
+// limits in home-adapters.ts, §213). Faculty and Young Designers have no CMS
+// source yet. The static tiles are marked.
 //
 // The backend's Home recipe (§138): the home document carries only the hero,
 // the Position Statement, the NID Film and SEO; every other tile is its own
@@ -57,6 +57,7 @@ import { isContentItems, isPublicContentResponse, type PublicContentResponse, ty
 import {
   academicFrom,
   directorFrom,
+  featureFrom,
   filmFrom,
   heroStill,
   kmcBooksFrom,
@@ -108,6 +109,8 @@ const SECTION_SOURCES: { staticId: string; structuredKey?: string; titles?: stri
   { staticId: "hero", titles: ["NID Film"] },
   // The Study tile's own names for its rows (§202).
   { staticId: "study", titles: ["Study at NID"] },
+  // The disc's lockup, line and button (§213).
+  { staticId: "national-importance", titles: ["National Importance"] },
 ];
 
 function findSection(sections: Section[], source: (typeof SECTION_SOURCES)[number]) {
@@ -249,7 +252,7 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
   // The tiles one CMS source fills whole (§138), by tile id. `keep`: the
   // source did not arrive (a LIVE build has already failed), so the static
   // tile stays.
-  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | TileFill<"mediaCard"> | TileFill<"linkList"> | { keep: string };
+  type Fill = TileFill<"portrait"> | TileFill<"calendar"> | TileFill<"quote"> | TileFill<"mediaCard"> | TileFill<"linkList"> | TileFill<"feature"> | { keep: string };
   const lists: Record<string, typeof alumniList> = { alumni: alumniList, pride: prideList };
   const pageDocs: Record<string, PageDocument> = { research: researchDoc, campuses: campusesDoc };
   // A media card's photo that does not serve is a refused photo: the card has
@@ -294,6 +297,10 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
             return [tile.id, { omit: `${fill.notes[0]} photo does not serve` }];
           }
           return [tile.id, fill];
+        }
+        if (tile.kind === "feature" && tile.id === "national-importance") {
+          const section = bySource.get(tile.id);
+          return [tile.id, section ? featureFrom(section, tile) : { keep: "no api section" }];
         }
         if (tile.kind === "calendar") {
           return [tile.id, calendarList ? academicFrom(calendarList.items, tile) : { keep: "list unavailable" }];
