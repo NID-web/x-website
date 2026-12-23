@@ -22,7 +22,7 @@ const LIST = "/public/content-items?contentType=discipline&limit=50";
 /** The card types a discipline record holds whose cards a page draws: the
  *  discipline page's faculty members, student works and labs, and every
  *  reader's faculty name (types probed 16 Dec 2026; campuses and programme are
- *  read by slug only). Their events expire every discipline record
+ *  read by slug only). Their events refresh every discipline record
  *  (STAGE-0-NOTES §191). */
 const DISCIPLINE_CARD_TAGS = ["person", "student_work", "lab_and_facilities", "academic_faculty"].map(cardsTag);
 

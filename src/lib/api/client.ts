@@ -29,7 +29,7 @@ import {
   strictBuild,
 } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
-import { CMS_TAG, PAGES_TAG, nowTags, tagsFor } from "@/lib/api/cms-tags";
+import { CMS_TAG, PAGES_TAG, tagsFor } from "@/lib/api/cms-tags";
 import { cmsLang, withLang } from "@/lib/api/lang";
 
 /** Per attempt, documents and media HEADs alike. Successes never come near it:
@@ -180,9 +180,9 @@ async function getUnlessResting(url: URL): ReturnType<typeof get> {
 // together do not return together. Only a success is cached (build-cache.ts),
 // and the last failure still ends a LIVE build.
 const MAX_IN_FLIGHT = 4;
-/** On a LIVE server a visitor waits on the render after a save (§191), and the
- *  Faculty page reads about 45 documents: 14.5s at four at a time, measured on
- *  production. The API's limit is 1000 a minute since December 2026. */
+/** On a LIVE server the render after a save waits on its documents (the
+ *  webhook opens it in the background, §209), and the Faculty page reads about
+ *  45 documents: 14.5s at four at a time, measured on production. The API's limit is 1000 a minute since December 2026. */
 const RUNTIME_MAX_IN_FLIGHT = 12;
 const MAX_ATTEMPTS = 5;
 const TRANSIENT_ATTEMPTS = 3;
@@ -334,15 +334,10 @@ export function cmsCached<T>(key: string[], tags: string[], load: () => Promise<
     report({ t: "isr", seconds: cmsCacheOn() ? seconds : null });
   }
   if (!cmsCacheOn() || seconds === null) return load();
-  const value = unstable_cache(load, ["cms", CACHE_KEY, ...key], {
+  return unstable_cache(load, ["cms", CACHE_KEY, ...key], {
     tags: [CMS_TAG, ...tags.filter((tag) => tag !== CMS_TAG)],
     revalidate: Math.max(seconds, atLeast),
   })();
-  const now = nowTags(tags);
-  if (!now.length) return value;
-  // The marker the webhook expires to re-render the page at once (nowTags).
-  const marker = unstable_cache(async () => 1, ["cms-now", CACHE_KEY, ...now], { tags: now, revalidate: seconds })();
-  return Promise.all([value, marker]).then(([v]) => v);
 }
 
 // The per-process memo, inside the cache. generateMetadata and the page both

@@ -10,8 +10,9 @@ type Params = { params: Promise<{ view: string }> };
 // these three; anything else is a 404 (viewOf). A static `by` segment
 // leaves /people/faculty/[slug] free for the member template.
 //
-// true, never false: with false, a page the webhook expires answers 404 on its
-// next visit instead of rendering again (measured, STAGE-0-NOTES §191).
+// true, never false: with false, a page that has no stored copy answers 404 on
+// its next visit instead of rendering (measured when the webhook expired pages,
+// STAGE-0-NOTES §191; it marks them stale since §209).
 export const dynamicParams = true;
 
 export function generateStaticParams() {

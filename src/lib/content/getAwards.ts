@@ -92,7 +92,7 @@ async function portraitOf(recipient: CardRef, stand: Set<string>, log: Log): Pro
 }
 
 /** An award record holds its recipient as a `person` card, whose name and
- *  portrait the row draws: a person's event expires the records
+ *  portrait the row draws: a person's event refreshes the records
  *  (STAGE-0-NOTES §191). This is the one reader of award records. */
 const AWARD_CARD_TAGS = [cardsTag("person")];
 

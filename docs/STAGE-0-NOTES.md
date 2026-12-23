@@ -13023,6 +13023,9 @@ checks.
 
 ## 191. An editor's save shows on the first load
 
+**Replaced by §209 (23 Dec 2026):** nothing is expired any more and the markers are gone; every tag is
+`"max"`, and the webhook opens the pages that show the change, so no visitor waits on the render.
+
 **Decided 16 Dec 2026 (Sohrab)**, the day before launch: NID's editors changed the Director's photo
 and the Faculty page kept the old one. The production log shows the backend's webhook arriving and
 accepted (11 calls in 30 minutes), so the fault was here, twice:
@@ -13621,3 +13624,70 @@ read only "Responsibilities" (§83) and logged the rest; 35 person records now s
 - **Not shown:** a section whose title says Hindi ("Profile (Hindi)", 2 records), which waits for a `hi`
   locale, and a section with no title or no text. Each is logged.
 - Responsibilities is unchanged: one post per block, the role line dropped.
+
+## 209. No visitor waits after a CMS save
+
+**Decided 16 Dec 2026 (Sohrab); replaces §191's markers.** Measured on production at 21:55 on 16 Dec,
+a few minutes after one save: the first visit to each page waited while it rendered again
+(`x-vercel-cache: REVALIDATED`): /en/research no answer in 35s, /hi/research 12.7s, /en/people and
+/hi/people 8.5s, most others 2–4s; the same pages once stored (`HIT`), under 1s. §198 was already
+live. The wait was §191's: the webhook expired the `cms:now:*` markers with `{ expire: 0 }`, and every
+save expired `cms:now:pages`, which is nearly every page.
+
+- **A visitor always gets the stored page at once.** The new one renders in the background.
+- **An editor sees the change within seconds**, because the webhook itself opens the pages that show
+  it. A reload straight after saving can still show the old page: accepted.
+
+### What changed
+
+- **Every tag is revalidated with `"max"`; nothing is expired.** The markers (`nowTags`, the empty
+  entry `cmsCached` read beside each response) did nothing once nothing expired them, and are gone.
+  `tagsForEvent` returns one list.
+- **After answering, the route opens the pages that show the change** (`after()`, `event-pages.ts`):
+  the record's own page (and `previousSlug`'s) from the route maps the code has (an article, a
+  faculty member, a lab, a discipline, else the slug table), the fixed pages that list its type
+  (`LISTED_ON`: `person` → Faculty, Staff, Senate, Director's Message; `news`, `event`, `workshop`
+  → News & Events; labs → Resources; disciplines → B.Des and M.Des), and Home, in every language the
+  build serves, on the request's own origin. No CMS lookup (§191, "Also rejected").
+- **First, the CMS check**, moved after the answer, so it now waits up to `CMS_TIMEOUT_MS` (10s; it was
+  3s, before the answer). When the CMS is not answering, no page is opened and one line says so.
+- **At most 2 pages at a time**, across every event the process is handling (one queue: a page already
+  waiting is not queued twice; one being opened is queued again, since its render may have read the
+  CMS before this save). 15s a page, 40s for one event's pages, `maxDuration = 60`. A failure is one
+  log line and never changes the answer, which the backend gets in milliseconds.
+- **One request a page is enough.** While a page renders, Next waits for a stale `unstable_cache`
+  entry to be fetched again (and keeps the stale value if that fails), so the render the webhook's
+  request starts stores the new page. Measured below: no second request.
+
+### Verified (23 Dec 2026)
+
+A LIVE build with `NEXT_PUBLIC_HINDI=on` (374 pages, en 187 · hi 187; every `[locale]` route `●`,
+`/api/revalidate` the one `ƒ`; STATIC 5), served by `next start`, the CMS behind a local proxy that
+delays every answer, changes one field of one document, answers 404 for a slug, or stops answering.
+`tsc` and `npm run lint` clean.
+
+| Case | Expected | Measured |
+|---|---|---|
+| 8s delay, `update` for About NID, then 10 other pages | every page under 1s | 10 of 10 served STALE at once, 3–35 ms; the webhook answered in 16 ms |
+| /en/about every 2s after that event | old at once, then new | old (STALE, ≤ 42 ms) through 25.6s, new (HIT) at 27.8s |
+| No visitor at all, the CMS answering at once | the webhook alone refreshes | the first visit, 15s later, HIT and new; a page it did not open (/en/careers) STALE |
+| 8s delay, `update` for a `person`, the Faculty page every 2s | the same | old through 42.6s, new at 44.7s; /hi/people/faculty and the member page, opened only by the webhook, new by 104s; every visit ≤ 12 ms |
+| `status` after an unpublish (the proxy 404s `icic`) | 404 soon; links go | 8s delay: STALE 200 (≤ 7 ms) until 132.5s, 404 at 134.7s; /en/research's two links to it gone on its first render after a visit (3.3s). Answering at once (`bamboo`): 404 at 4.8s |
+| CMS stops answering, an event, then visits | last good pages, under 1s | 12 of 12 pages 200 with their `<h1>`, 3–8 ms, at once and 30s later; one line: `pages not opened, the CMS is not answering (no answer in 10s)` |
+| 20 events in a minute, 8s delay | no pile-up; pages under 1s | 20 answers 200, ≤ 116 ms; 230 visits over 150s, slowest 22 ms, all 200; CMS connections flat at 12–15, 12–25 requests per 10s (the 12 slots); backlog gone 125s after the last event, pages new |
+
+### Known
+
+- **A render already running when the event arrives is stored as fresh, with what it read before.**
+  Next dates an entry by when it was written, not when its render began. That page shows the change
+  after `CMS_REVALIDATE_SECONDS`. Seen once, when a visit started a render 0s before the event; §191's
+  markers had the same race.
+- **The numbers above follow from the CMS's speed.** At 8s an answer the server gets 12 answers every
+  8s (`RUNTIME_MAX_IN_FLIGHT`). The Faculty page reads about 45 documents, and a `status` event makes
+  every page's render read the published index's 60 again, hence 135s; with an answering CMS, seconds.
+- A person who is not faculty has no page: the webhook's request for theirs is a 404 that asks the CMS
+  nothing (§133).
+- The origin is `request.url`'s: the host the backend called, or, behind a reverse proxy, whatever Host
+  and protocol it passes to `next start`.
+- Other pages that show a record (a person on a discipline page, a news item on About) refresh on
+  their next visit, served the stored page at once.

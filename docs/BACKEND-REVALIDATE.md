@@ -97,18 +97,20 @@ void revalidate({ event: "update", slug: "about-nid" });
 
 | Status | Meaning |
 |---|---|
-| `200 {"revalidated":["cms:doc:about-nid"]}` | Accepted. The list is what was marked for refresh. |
+| `200 {"revalidated":["cms:doc:about-nid",…],"opening":["/about","/"]}` | Accepted. `revalidated` is what was marked for refresh, `opening` the pages the website then opens so they render the change. The answer comes at once: the pages are opened after it, so they do not count against your 5 seconds. |
 | `400 {"error":"…"}` | The body is not one of the events above (the message says what is wrong: a missing `slug`, an unknown `event`, a slug with spaces…). Fix the call. |
 | `401 {"error":"unauthorised"}` | Missing or wrong secret. |
 | `503 {"error":"revalidation is not configured on this server"}` | The website server has no `CMS_REVALIDATE_SECRET` set. Tell the front-end team. |
 | `405` | Not a POST. |
 
-## Tell the editors: save, then reload once
+## Tell the editors: save, wait a few seconds, reload
 
-After a save, **the first visit to a page shows the change** (STAGE-0-NOTES §191). That visit waits
-while the page renders, a few seconds at most for the big lists; later visits are instant. An
-`update` for a record (a person, a lab…) also refreshes the pages that show its card, so no extra
-call is needed for them.
+After a save, **the website opens the pages that show the change** (the page itself, the pages that
+list that kind of record, and Home) and they render it in the background (STAGE-0-NOTES §209). A
+reload a few seconds later shows it; a reload straight after saving may still show the old page, and
+the big lists (Faculty) take longest. Visitors never wait: they get the stored page while the new one
+renders. An `update` for a record (a person, a lab…) also refreshes the other pages that show its
+card, from their second visit, so no extra call is needed for them.
 
 If the CMS fails before the page renders, visitors keep the last good page, and it refreshes within
 300 seconds of the CMS coming back. A changed **title** reaches menus and links on other pages
