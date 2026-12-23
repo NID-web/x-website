@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// Rejects a commit whose header is not a Conventional Commit (CLAUDE.md →
+// Commits, DEVELOPER-MANUAL §11). npm's `prepare` points git here
+// (scripts/install-git-hooks.mjs). Plain CommonJS with no dependency, so it
+// runs before node_modules exists and outside eslint's reach: keep it small.
+"use strict";
+const { readFileSync } = require("node:fs");
+
+const TYPES = ["feat", "fix", "perf", "refactor", "style", "docs", "test", "build", "ci", "chore", "revert"];
+const SCOPES = ["home", "cms", "nav", "people", "programmes", "i18n", "a11y", "tokens", "deps"];
+const MAX = 99; // "under 100 characters", counted in characters: § and … are one each
+const EXAMPLE = "feat(home): Study at NID rows from the CMS (§202)";
+
+// git hands the hook the message before its own clean-up, so comment lines
+// (an editor's template, a verbose diff) can still be in the file. The header
+// is the first line git will keep.
+const header =
+  readFileSync(process.argv[2], "utf8")
+    .split("\n")
+    .map((l) => l.replace(/\r$/, ""))
+    .find((l) => l.trim() !== "" && !l.startsWith("#")) ?? "";
+
+// An empty message is git's to refuse. Git's own merge messages and the
+// autosquash prefixes are allowed as they are.
+if (header === "" || /^Merge /.test(header) || /^(fixup|squash|amend)! /.test(header)) process.exit(0);
+
+function why() {
+  const m = /^([A-Za-z]+)(?:\(([^)]*)\))?(!)?: ?(.*)$/.exec(header);
+  if (!m) return "no type: start the header with <type>: or <type>(<scope>):";
+  const [, type, scope, , summary] = m;
+  if (!TYPES.includes(type)) {
+    return TYPES.includes(type.toLowerCase())
+      ? `the type is lowercase: "${type.toLowerCase()}", not "${type}"`
+      : `"${type}" is not a type; use one of ${TYPES.join(", ")}`;
+  }
+  if (scope !== undefined && !SCOPES.includes(scope)) {
+    return `"${scope}" is not a scope; use one of ${SCOPES.join(", ")}, or none`;
+  }
+  if (!/^[a-z]+(\([a-z0-9]+\))?!?: \S/.test(header)) {
+    return "one space after the colon, then the summary";
+  }
+  if (summary.endsWith(".")) return "no full stop at the end of the summary";
+  if ([...header].length > MAX) return `the header is ${[...header].length} characters; keep it under 100`;
+  return null;
+}
+
+const reason = why();
+if (reason) {
+  process.stderr.write(
+    [
+      `commit-msg: ${reason}`,
+      `  header:  ${header}`,
+      `  example: ${EXAMPLE}`,
+      "  the rule: CLAUDE.md → Commits",
+      "",
+    ].join("\n"),
+  );
+  process.exit(1);
+}
