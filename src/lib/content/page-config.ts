@@ -199,8 +199,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
   // About's shape (STAGE-0-NOTES §69). The document's two SPECIFIC sections
   // tied on orderIndex 1 until December 2026, so nothing here reads it: the
   // intro is the first SPECIFIC section no rule claims by title ("About", block
-  // 1; blocks 2–4 have no slot and are logged), and every slot keeps the
-  // fixture's order.
+  // 1; blocks 2–4 open the page under its own title, appendText, §212), and
+  // every slot keeps the fixture's order.
   // TODO(review): content — the hero renders hero[0], a workshop photo; the
   // board's hero is hero[1], the night film shoot. An editor swaps the two in
   // the CMS; the front end adds no rule for picking a hero.
@@ -216,6 +216,9 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       // slug with no route would stay out until it has one (§130).
       "section-programmes-list": { structuredKey: "static" },
     },
+    // About's paragraphs after the standfirst, and any section an editor adds,
+    // show (§212). Until then they were dropped and logged.
+    appendText: true,
   },
   // The programme pages (STAGE-0-NOTES §70): "About" block 1 the standfirst as
   // on /programmes. Five have no board; their fixtures are snapshots of these
@@ -230,11 +233,12 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     siblingBandFrom: "menu",
     sections: {
       // The CMS's own "Apply": its text the body, its portal LINK the filled
-      // button (§130). About block 2, the one-line admissions summary, has no
-      // slot and is logged. The board's Disciplines prose is unused — the cards
-      // are the records (DISCIPLINES in getPage.ts).
+      // button (§130). About block 2, the one-line admissions summary, opens
+      // the page under "About" (appendText, §212). The board's Disciplines
+      // prose is unused — the cards are the records (DISCIPLINES in getPage.ts).
       "section-bdes-apply": { textTitle: "Apply", linkBlocks: true },
     },
+    appendText: true,
   },
   // B.Des's successor on B.Des's layout (§142). No board and no slot of its own
   // for the CMS's sections: each renders under its own title in CMS order
@@ -259,6 +263,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
       // As B.Des: the CMS's "Apply", its portal LINK the filled button (§132).
       "section-mdes-apply": { textTitle: "Apply", linkBlocks: true },
     },
+    // As B.Des: About's paragraphs after the standfirst show (§212).
+    appendText: true,
   },
   "/programmes/phd": {
     slug: "doctorate",
@@ -360,6 +366,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     // sends no list of them.
     subPagesFrom: "menu",
     sections: {},
+    // About's paragraphs after the standfirst show (§212).
+    appendText: true,
   },
   // Study at NID's first child (STAGE-0-NOTES §74). Since December 2026 the CMS
   // sends the board's four sections under the board's titles, each whole; the
@@ -675,6 +683,8 @@ export const PAGE_CONFIG: Record<string, PageMergeConfig> = {
     slug: "sitemap",
     intro: "heroText",
     sections: {},
+    // Its "About" line shows (§212).
+    appendText: true,
   },
   // The first Regulatory page (STAGE-0-NOTES §86). The standfirst is heroText:
   // "About" is three narrative paragraphs with no summary among them, so it

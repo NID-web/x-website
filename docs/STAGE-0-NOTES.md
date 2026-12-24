@@ -13838,3 +13838,25 @@ read as two lists with a gap, and a repeated post showed twice.
 - **One list** for the section, in block order; a single post is a paragraph.
 - **A repeated post shows once**, compared without case or spacing (Kaushik's "Faculty, Design Foundation
   Studies" was in two blocks).
+
+## 212. Nothing an editor writes is dropped for want of a slot
+
+A check of all 220 published CMS pages against the live site (24 Dec 2026) found text the CMS sends and
+the site threw away, logged and nowhere else, the same kind of fault as §208 and §211:
+
+- **About's paragraphs after the standfirst.** Programmes (3), Study at NID (1) and B.Des (1) took
+  block 1 as the standfirst and dropped the rest; the Sitemap's one "About" line was dropped whole. These
+  four, and M.Des (one block today), now set `appendText`, as About NID does (§132): the blocks after the
+  standfirst open the page under "About", and any titled section an editor adds later shows under its own
+  title in CMS order. The Sitemap keeps those written sections above its generated lists (getSitemap.ts).
+- **A discipline's other sections.** A discipline page drew Overview, its labs, Faculty and Student Work
+  and dropped every other section ("Social Links", a written "Resources"), so text an editor put there
+  never appeared. Each now shows under its CMS title after Student Work (`extras`, getDiscipline.ts),
+  except a section titled for the Hindi page, as on a faculty page (§208). A block that is only the
+  editors' "Content need to be provided or added by NID" is filler and is skipped, so a section of nothing
+  else stays out: on 24 Dec 2026 that is all 56 of them, and no discipline page changes until a real one
+  is written.
+
+Not changed, by design: Hindi sections, a list with no items, photos refused by id (§77), records the
+front end withholds (§79, §104), people outside the Faculty page's list (§83), and a discipline with no
+campus (§109).
