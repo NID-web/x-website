@@ -128,6 +128,41 @@ Run `verify:a11y` (15–20 min: ~400 page loads, one by one) only when a change 
 
 ---
 
+## Commits
+
+Conventional Commits 1.0: `<type>(<optional scope>): <summary>`. Lowercase type, imperative
+summary, no full stop, header under 100 characters. Keep the `(§n)` at the end when a
+STAGE-0-NOTES section goes with it. `.githooks/commit-msg` rejects anything else (npm's
+`prepare` sets `core.hooksPath`; DEVELOPER-MANUAL §11).
+
+| Type | For |
+|---|---|
+| `feat` | something a visitor or editor can see or do that is new |
+| `fix` | a bug, or behaviour that was wrong |
+| `perf` | faster, same behaviour |
+| `refactor` | code changed, behaviour the same |
+| `style` | formatting only, no code meaning changed |
+| `docs` | docs and comments only |
+| `test` | tests and verify scripts |
+| `build` | dependencies, Next/Tailwind config, the build |
+| `ci` | deploy and CI settings |
+| `chore` | anything else (tooling, clean-up, generated files) |
+| `revert` | `revert: <header of the reverted commit>` |
+
+```
+feat(home): Study at NID rows from the CMS (§202)
+fix(nav): back links always name the page above (§209)
+chore: remove stale worktrees
+```
+
+- A breaking change (a changed backend contract, a removed route): `!` after the type, and a `BREAKING CHANGE:` footer.
+- Scopes are optional, only where they help, and only these: `home` `cms` `nav` `people` `programmes` `i18n` `a11y` `tokens` `deps`.
+- Git's own merge commits (`Merge pull request #…`, `Merge origin/main into …`) and `fixup!`/`squash!` stay as git writes them.
+- Branch names take the same types (`feat/…`, `fix/…`, `chore/…`); pull request titles take the same format.
+- Commits before 23 Dec 2026 are not rewritten; the six without a prefix stay as they are.
+
+---
+
 ## Fonts
 
 Primary (`futura-pt`, 300–800) and secondary (`bodoni-pt-variable`, 400–800 variable, roman +

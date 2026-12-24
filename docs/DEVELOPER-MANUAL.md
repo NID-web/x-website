@@ -153,7 +153,7 @@ Build downward. If you're reaching past a layer, something is missing in it.
 
 ```bash
 nvm use          # Node 24.19.0 (see .nvmrc)
-npm install
+npm install      # also turns on the commit-msg hook (§11, Commit messages)
 npm run dev      # http://localhost:3000/en
 ```
 
@@ -1273,6 +1273,55 @@ Plus, depending on what you touched:
 | fonts | `npm run verify:fonts` |
 | anything visual | `npm run screenshot`, or check at 1440 / 1024 / 768 / 390 by hand |
 
+### Commit messages
+
+Every commit header is a Conventional Commit (1.0):
+
+```
+<type>(<optional scope>): <summary>
+```
+
+- **type** is lowercase, from the table below.
+- **summary** is imperative ("show every section", not "showed" or "shows"), with no full stop.
+- The whole header is **under 100 characters**.
+- When a STAGE-0-NOTES section goes with the change, its number goes at the end: `(§209)`.
+
+| Type | For |
+|---|---|
+| `feat` | something a visitor or editor can see or do that is new |
+| `fix` | a bug, or behaviour that was wrong |
+| `perf` | faster, same behaviour |
+| `refactor` | code changed, behaviour the same |
+| `style` | formatting only, no code meaning changed |
+| `docs` | docs and comments only |
+| `test` | tests and verify scripts |
+| `build` | dependencies, Next/Tailwind config, the build |
+| `ci` | deploy and CI settings |
+| `chore` | anything else (tooling, clean-up, generated files) |
+| `revert` | `revert: <header of the reverted commit>` |
+
+Examples:
+
+```
+feat(home): Study at NID rows from the CMS (§202)
+fix(nav): back links always name the page above (§209)
+chore: remove stale worktrees
+```
+
+- **Scopes** are optional; use one only where it helps, and only from this list: `home`, `cms`, `nav`, `people`, `programmes`, `i18n`, `a11y`, `tokens`, `deps`. A new scope is a change to the list here, in `CLAUDE.md` and in the hook.
+- **A breaking change** (a changed backend contract, a removed route) puts `!` after the type or scope and explains itself in a `BREAKING CHANGE:` footer:
+  ```
+  feat(cms)!: read programmes from the v2 endpoint
+
+  BREAKING CHANGE: the build needs the CMS's /api/v2/programmes; v1 is no longer read.
+  ```
+- **Reverts:** `git revert` writes `Revert "…"`, which the hook rejects. Change the header to `revert: <the reverted commit's header>`.
+- **Allowed as git writes them:** merge commits (`Merge pull request #…`, `Merge origin/main into …`) and the autosquash prefixes `fixup!`, `squash!` and `amend!`.
+- **Branch names** take the same types: `feat/…`, `fix/…`, `chore/…`. **Pull request titles** take the same format as a commit header (a squash merge makes the title the commit).
+- Commits from before 23 Dec 2026 are not rewritten; the six without a prefix stay as they are.
+
+**The hook.** `.githooks/commit-msg` (plain Node, no dependency) checks the header and refuses the commit with the reason and an example. `npm install` / `npm ci` turn it on through the `prepare` script (`scripts/install-git-hooks.mjs`, which runs `git config core.hooksPath .githooks`), and skip that quietly where there is no `.git`, as on Vercel. The setting is per clone, so every worktree shares it. In a clone that has not run `npm install` since, run `git config core.hooksPath .githooks` once.
+
 **Also check by eye:**
 
 - [ ] Toggle to **dark** in the header. Still readable?
@@ -1287,6 +1336,7 @@ Plus, depending on what you touched:
 
 | What you see | What it means |
 |---|---|
+| `commit-msg: …` when you commit | The commit header is not a Conventional Commit. The line says what is wrong (type, scope, colon, full stop, length) and shows an example; §11 *Commit messages* has the rule. Fix the message and commit again. |
 | `Literal hex colours found outside src/styles/themes.css` | You wrote a `#hex` in a component. Use a layer-2 token (§C1). |
 | Route shows `ƒ` in the build output, or the summary says `renders on every request (ƒ)` | Something called `cookies()` / `headers()` / a dynamic API. The whole app just opted out of prerendering. `/api/revalidate` is the one route that is meant to be `ƒ`. |
 | I edited a page in the CMS and the site still shows the old version | The page you edited shows the change on its next load; other pages within seconds, in the background, and a page the webhook does not open on its second visit (§210). Still old on the edited page? The log line `CMS not answering: no answer in 3s` means the CMS was slow, and that page refreshed in the background instead. Without the webhook, wait about 10 minutes, then load twice. Still old? Check the server log for `[cms] revalidate:` (did the webhook arrive?) and `[cms] runtime:` (is the CMS failing?). In `next dev` there is no cache: a reload shows it. |
