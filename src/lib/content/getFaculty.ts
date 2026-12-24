@@ -19,7 +19,7 @@ import { hasTranslationOf } from "@/lib/api/lang";
 import { PAGES_TAG } from "@/lib/api/cms-tags";
 import { toMediaAsset } from "@/lib/api/media";
 import { disciplineDetail, isPublicContentResponse, personDetail } from "@/lib/api/types";
-import { joinBlocks, richParagraphs } from "@/lib/content/format";
+import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import { registerBuiltParams } from "@/lib/content/links";
 import { renderMemo } from "@/lib/content/render-memo";
 import { campusName, campusNames } from "@/lib/content/campus-names";
@@ -358,6 +358,28 @@ export async function facultyIndex(): Promise<string[]> {
   return slugs;
 }
 
+/** A member's posts from the Responsibilities blocks, as the editor wrote them
+ *  (STAGE-0-NOTES §211): a bulleted block gives one post per item, any other
+ *  block one per paragraph. Every post shows, the role line included, and the
+ *  same post twice shows once (case and spacing ignored). Until §211 a block
+ *  that equalled the role line was hidden, but the same line inside a list was
+ *  not, so the section looked random to the editors and could vanish. */
+function postLines(blocks: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return blocks
+    .flatMap((html) => {
+      const items = [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1]!);
+      return items.length ? items.map((item) => richParagraphs(item).text) : richParagraphs(html).text.split("\n\n");
+    })
+    .map((line) => line.trim())
+    .filter((line) => {
+      const key = plainText(line).text.replace(/\s+/g, " ").trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 /** A member page, with the portrait the template draws beside the key info.
  *  null for a slug not in the faculty list. */
 export const getFacultyMember = cache(
@@ -404,7 +426,7 @@ export const getFacultyMember = cache(
         notes.push(`hero ${ref.id} not shown (${media.rejected})`);
         return [];
       });
-      // "Responsibilities" is one post per TEXT block. Every other section
+      // "Responsibilities" is the posts, as written (§211). Every other section
       // shows under its own title (§208), except "Profile (Hindi)", which
       // waits for a `hi` locale, logged.
       // Found through its English twin on /hi (§189): the English page's request.
@@ -453,10 +475,7 @@ export const getFacultyMember = cache(
         : []),
     ];
 
-    // The posts beyond the role line, which is already the Designation row:
-    // only an exact match (after trimming) is dropped — never a near one.
-    const role = person.designation?.trim();
-    const posts = responsibilities.filter((line) => line.trim() !== role);
+    const posts = postLines(responsibilities);
 
     const pageId = `page-people-faculty-${slug}`;
     const sections: Section[] = [
@@ -486,8 +505,8 @@ export const getFacultyMember = cache(
         links: [],
         contacts: [],
       })),
-      // The CMS's posts, one paragraph each, unclamped: the longest runs to
-      // five lines. TODO(designer): the board has no Responsibilities section.
+      // The CMS's posts as one list, unclamped. TODO(designer): the board has
+      // no Responsibilities section.
       ...(posts.length
         ? [
             {
@@ -496,7 +515,7 @@ export const getFacultyMember = cache(
               order: 3,
               type: "text" as const,
               title: tKey("responsibilities"),
-              body: posts.join("\n\n"),
+              body: posts.length > 1 ? `<ul>${posts.map((p) => `<li>${p}</li>`).join("")}</ul>` : posts[0],
               items: [] as [],
               links: [],
               contacts: [],

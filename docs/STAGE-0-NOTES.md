@@ -13824,3 +13824,17 @@ delays every answer, changes one field of one document, answers 404 for a slug, 
   and protocol it passes to `next start`.
 - Other pages that show a record (a person on a discipline page, a news item on About) refresh on
   their next visit, served the stored page at once.
+
+## 211. Responsibilities shows what the editor wrote
+
+Asked for by NID (Piyush, 24 Dec 2026): Dhiman Sengupta's Responsibilities did not show, and Kaushik
+Chakraborty's showed some lines and hid others. §83 hid a block equal to the role line (the Designation
+row): Dhiman's only block was his role, so the section vanished; Kaushik's first block was hidden but the
+same line inside his bulleted block was not. Each block was also its own paragraph, so two list blocks
+read as two lists with a gap, and a repeated post showed twice.
+
+- **Every post shows**, the role line included. A bulleted block gives one post per item, any other block
+  one per paragraph (`postLines`, getFaculty.ts).
+- **One list** for the section, in block order; a single post is a paragraph.
+- **A repeated post shows once**, compared without case or spacing (Kaushik's "Faculty, Design Foundation
+  Studies" was in two blocks).
