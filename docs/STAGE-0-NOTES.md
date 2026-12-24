@@ -13927,3 +13927,13 @@ width (358, 309.3, 290, 330), every line 36–45px inside its edge in English an
 on /en "of" alone italic, on /hi no word italic; the button opens `/en/regulatory/nid-act` and
 `/hi/regulatory/nid-act`. The adapter with sections that leave out each block, run over each limit,
 or link an address, a page with no route or nothing: each as above.
+
+## 214. A faculty page follows the CMS's section order
+
+Asked for by NID (24 Dec 2026, Varun Shashni's page): the CMS lists Responsibilities first and Areas of
+Expertise second, and the page showed them the other way round. §208 placed Responsibilities after
+every other section, whatever the CMS said, so the CMS's up and down arrows did nothing for it.
+
+- **The record's sections show in CMS order** (`orderIndex`), Responsibilities among them where the
+  editors put it (getFaculty.ts). Bio stays first: it is a field, not a section.
+- Without a record (FIXTURE), or with no position for it, Responsibilities goes last, as before.

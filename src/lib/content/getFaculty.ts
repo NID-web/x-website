@@ -405,6 +405,9 @@ export const getFacultyMember = cache(
     let responsibilities: string[] = [];
     // Every other section the record sends ("Areas of Expertise"), in CMS order (§208).
     const extras: Array<{ id: number; title: string; body: string }> = [];
+    // Where Responsibilities sits among them: how many came before it (§214).
+    // Unset, it goes last (FIXTURE, or a record without one).
+    let responsibilitiesAt: number | undefined;
     let hero: MediaAsset[] = [];
     let translated: { hasTranslation?: boolean } = {};
     // The back link's parent (§186): the person record's.
@@ -431,9 +434,11 @@ export const getFacultyMember = cache(
       // waits for a `hi` locale, logged.
       // Found through its English twin on /hi (§189): the English page's request.
       const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), path);
-      for (const section of matched?.sections ?? []) {
+      // The sections in the editors' order, the CMS's up and down arrows (§214).
+      for (const section of [...(matched?.sections ?? [])].sort((a, b) => a.orderIndex - b.orderIndex)) {
         const title = (section.title ?? "").trim();
         if (matchTitle(section) === "Responsibilities") {
+          responsibilitiesAt = extras.length;
           responsibilities = [...(section.blocks ?? [])]
             .sort((a, b) => a.orderIndex - b.orderIndex)
             .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [b.text.trim()] : []));
@@ -478,6 +483,35 @@ export const getFacultyMember = cache(
     const posts = postLines(responsibilities);
 
     const pageId = `page-people-faculty-${slug}`;
+    // Bio first: it is a field, not a section. Then the record's sections in
+    // CMS order, Responsibilities among them where the editors put it (§214).
+    // Until §214 Responsibilities always came last, whatever the CMS said.
+    const written: Section[] = extras.map((extra) => ({
+      id: `section-member-cms-${extra.id}`,
+      page: pageId,
+      order: 2,
+      type: "text" as const,
+      title: extra.title,
+      body: extra.body,
+      items: [] as [],
+      links: [],
+      contacts: [],
+    }));
+    if (posts.length) {
+      // The CMS's posts as one list, unclamped. TODO(designer): the board has
+      // no Responsibilities section.
+      written.splice(responsibilitiesAt ?? written.length, 0, {
+        id: "section-member-responsibilities",
+        page: pageId,
+        order: 2,
+        type: "text",
+        title: tKey("responsibilities"),
+        body: posts.length > 1 ? `<ul>${posts.map((p) => `<li>${p}</li>`).join("")}</ul>` : posts[0]!,
+        items: [],
+        links: [],
+        contacts: [],
+      });
+    }
     const sections: Section[] = [
       ...(bio
         ? [
@@ -494,34 +528,7 @@ export const getFacultyMember = cache(
             },
           ]
         : []),
-      ...extras.map((extra) => ({
-        id: `section-member-cms-${extra.id}`,
-        page: pageId,
-        order: 2,
-        type: "text" as const,
-        title: extra.title,
-        body: extra.body,
-        items: [] as [],
-        links: [],
-        contacts: [],
-      })),
-      // The CMS's posts as one list, unclamped. TODO(designer): the board has
-      // no Responsibilities section.
-      ...(posts.length
-        ? [
-            {
-              id: "section-member-responsibilities",
-              page: pageId,
-              order: 3,
-              type: "text" as const,
-              title: tKey("responsibilities"),
-              body: posts.length > 1 ? `<ul>${posts.map((p) => `<li>${p}</li>`).join("")}</ul>` : posts[0],
-              items: [] as [],
-              links: [],
-              contacts: [],
-            },
-          ]
-        : []),
+      ...written.map((section, i) => ({ ...section, order: i + 2 })),
     ];
     const { response, audit } = gatePage({
       page: {
