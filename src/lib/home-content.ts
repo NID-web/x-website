@@ -3,8 +3,8 @@
  * whole page in FIXTURE; in LIVE getHome replaces the units the CMS feeds (the
  * hero, the news rows, the KMC shelf, the two portraits, the academic calendar,
  * the Director's quote, Research & Publications, Campuses, the two workshop
- * cards, a statement that fits) and the rest stay static, marked
- * (STAGE-0-NOTES §127, §134, §138, §141). A replaced tile keeps its id, href,
+ * cards, a statement and a National Importance disc that fit) and the rest stay
+ * static, marked (STAGE-0-NOTES §127, §134, §138, §141, §213). A replaced tile keeps its id, href,
  * overline and CTA from here: those are front-end structure. The workshop
  * cards are the exception: their href and overline are the CMS record's (§141).
  */

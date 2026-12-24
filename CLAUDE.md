@@ -156,7 +156,7 @@ chore: remove stale worktrees
 ```
 
 - A breaking change (a changed backend contract, a removed route): `!` after the type, and a `BREAKING CHANGE:` footer.
-- Scopes are optional, only where they help, and only these: `home` `cms` `nav` `people` `programmes` `i18n` `a11y` `tokens` `deps`.
+- Scopes are optional, only where they help: any lowercase word (letters, digits, hyphens), for example `home` `cms` `nav` `people` `programmes` `i18n` `a11y` `tokens` `deps`.
 - Git's own merge commits (`Merge pull request #…`, `Merge origin/main into …`) and `fixup!`/`squash!` stay as git writes them.
 - Branch names take the same types (`feat/…`, `fix/…`, `chore/…`); pull request titles take the same format.
 - Commits before 23 Dec 2026 are not rewritten; the six without a prefix stay as they are.

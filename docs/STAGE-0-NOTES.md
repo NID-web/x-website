@@ -9214,8 +9214,8 @@ Each is static in LIVE and marked, a backend ask, not an exception:
   `/programmes/ctl` until §194).
 - (`/about/news-events/archive`'s title was here until §185: it is an interface label;
   `/programmes/resources`' title, intro and five group headings until §195.)
-- Home: the 3 tiles with no CMS source that fits (faculty and young-designers have none;
-  national-importance's, the nid-act document, overflows the disc, §141; kmc was here until §134,
+- Home: the 2 tiles with no CMS source (faculty and young-designers; national-importance was
+  here until §213, its source now Home's own "National Importance" section; kmc until §134,
   alumni, pride, academic and director until §138, research, campuses, drawing-dialogues and
   shifting-paradigms until §141, and study until §197), and the statement until the CMS sends one of 60 characters or
   fewer, counted across all its blocks (§181).
@@ -10823,6 +10823,9 @@ Statutes", six words to the board's four), sub = `heroText` (129 characters to t
 So the tile stays as it is, marked, with no request and no adapter. It needs a title of four or
 five short words and a one-line summary, which is the editors' to write, or a designer's call on a
 different lockup.
+
+**Since §213** the disc is Home's own "National Importance" section (its words written for the
+disc, not the nid-act document's), within limits measured in the tile.
 
 ### What each tile says (11 Dec)
 
@@ -13860,3 +13863,67 @@ the site threw away, logged and nowhere else, the same kind of fault as §208 an
 Not changed, by design: Hindi sections, a list with no items, photos refused by id (§77), records the
 front end withholds (§79, §104), people outside the Faculty page's list (§83), and a discipline with no
 campus (§109).
+
+## 213. Home's National Importance disc from the CMS
+
+**Decided 23 Dec 2026 (Sohrab).** The disc ("Institute of National Importance", the line under it,
+"Read the Act") was the last Home tile with a CMS source left static (§141: the nid-act document's
+title and heroText overflow it). It now reads a section written for it, as the Study tile does
+(§202).
+
+- **Source:** a SPECIFIC section titled "National Importance" on the CMS Home document
+  (`SECTION_SOURCES`, getHome.ts), added 23 Dec 2026 as its fourth section: TEXT "Institute of
+  National Importance", TEXT "Passed unanimously by Parliament, a first for Indian design", LINK
+  "Read the Act" to `nid-act`, with Hindi for the title and all three blocks. `featureFrom`
+  (home-adapters.ts): the first TEXT block is the serif lockup, the second the line under it, the
+  first LINK block the button: its label, and its page's route (`pathOfCmsSlug`), a record that
+  stands for another site (`externalOfCmsSlug`), or its absolute `url`, as `linkBlockLinks` reads a
+  LINK. On /hi the section is found through its English title (`withMatchTitles`, §189) and shows
+  the Hindi text.
+- **A part with no block is not drawn.** No line without the second TEXT block, no button without a
+  usable LINK (no label, a page with no route, or nothing linked: each a note in Home's log line),
+  and no tile without the first TEXT block (`omit`, the tiles after it move up). No fixture or
+  message text fills in. No such section keeps the static tile, marked, as before.
+- **Over a limit the static tile stays**, marked, and Home's log line says why (`lockup is 6 words,
+  max 5`, `lockup word "…" is 19 chars, max 16`, `line is 91 chars, max 90`, `button is 29 chars,
+  max 22`), as the statement does (§181). Never a cut-off word.
+- **The Hindi lockup.** `SerifLockup` set every word equal to its own lowercase italic and grey. Devanagari
+  has no case, so every Hindi word passed and the whole /hi lockup was italic. Only a word with a
+  Latin letter that is all lowercase ("of") takes that style now; the static /hi tile had the same
+  bug and is fixed too.
+- The section is a source, so it is no longer logged as unused. STATIC 5 → 4. The static copy
+  (`nationalImportance.*`, `cta.readAct` in messages/*.json, the tile in home-content.ts) stays: the
+  FIXTURE build and the fallbacks above draw it.
+
+### The limits (measured 23 Dec 2026)
+
+`next dev` (LIVE), Playwright at 390, 1024, 1280 and 1440, strings written into the tile's own
+markup. A set fits when the disc stays square and no corner of any text line, or of the button's box
+with its underline, reaches the circle; the worst width counts. The board's strings leave 36px
+(1280) to 45px (390).
+
+| | Alone (others at the board's) | All at once |
+|---|---|---|
+| Lockup words (`FEATURE_SERIF_MAX_WORDS`) | 7; 8 grows the disc | **5** |
+| Longest lockup word (`FEATURE_SERIF_MAX_WORD`) | 24 letters | **16**, on the top and bottom lines |
+| Line under it (`FEATURE_SUB_MAX`) | 185 (four lines, 4px) | **90** |
+| Button label (`FEATURE_CTA_MAX`) | 48 | **22** |
+
+All four at their limits leave **4.6px** at the tightest width. The pairs that decided them: six words
+left room for a 45-character line once a word is 16 letters; a 100-character line left 3.5px, 110 with
+a 22-character button ran 2px past the edge; a 25-character button broke five words at every line
+length. The button is the tightest part: it sits lowest, where the circle is narrowest. Counted by
+`String.length`, so a Hindi string counts its vowel signs and viramas and reads longer than it looks:
+the Hindi lockup is 4 words (longest "राष्ट्रीय", 9), its line 71, its button 13.
+
+### Verification (23 Dec 2026)
+
+`npx tsc --noEmit` and `npm run lint` clean. LIVE build, Hindi on: exit 0, 374 pages (en 187 · hi
+187), every `[locale]` route `●`/`○`, `/api/revalidate` the one `ƒ`; STATIC 4 content boxes on 2
+pages (`/` 2: faculty and young-designers; `/about/directors-message` 2). Home's line:
+`national-importance(4 words, line 59 chars)`, and `(4 words, line 71 chars)` on /hi; no unused
+section. `next start`, Playwright, /en and /hi at 390, 1024, 1280 and 1440: the disc square at every
+width (358, 309.3, 290, 330), every line 36–45px inside its edge in English and 44–55px in Hindi;
+on /en "of" alone italic, on /hi no word italic; the button opens `/en/regulatory/nid-act` and
+`/hi/regulatory/nid-act`. The adapter with sections that leave out each block, run over each limit,
+or link an address, a page with no route or nothing: each as above.
