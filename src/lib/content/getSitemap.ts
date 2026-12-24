@@ -120,9 +120,12 @@ export async function withSitemapSections(
     links: [],
     contacts: group.id === last ? ([...page.contacts] as LabelValue[]) : [],
   }));
-  // The contacts now sit in their section; the template would otherwise look
-  // for a first text section to host them, and there is none.
-  return { ...response, page: { ...page, sections, contacts: [] } };
+  // The CMS's own written sections (its "About" line, appendText) open the
+  // page above the lists (§212); until then the lists replaced them.
+  const written = page.sections.filter((s) => s.id.startsWith("section-cms-"));
+  // The contacts now sit in their section, so the template does not look for a
+  // text section to host them.
+  return { ...response, page: { ...page, sections: [...written, ...sections], contacts: [] } };
 }
 
 /** The CMS's name for a CMS-owned page: its menu label, else its document's

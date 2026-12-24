@@ -25,7 +25,7 @@ import { campusName, campusNames } from "@/lib/content/campus-names";
 import type { EditorialSection, StudentWorkCard } from "@/lib/content/editorial";
 import { formatNumber } from "@/i18n/format";
 import { HINDI, routing } from "@/i18n/routing";
-import { joinBlocks, richParagraphs } from "@/lib/content/format";
+import { joinBlocks, plainText, richParagraphs } from "@/lib/content/format";
 import { disciplineRecord, programmeDisciplines, type ProgrammeLevel } from "@/lib/content/getDisciplines";
 import { facultyIndex } from "@/lib/content/getFaculty";
 import { labIndex } from "@/lib/content/getResources";
@@ -60,6 +60,10 @@ export function disciplinePath(slug: string, programme: UUID): string | undefine
   return level ? `${pathOf(programme)}/${disciplineBase(slug, level)}` : undefined;
 }
 
+/** The editors' stand-in for a section not yet written ("Content need to be
+ *  provided or added by NID"), matched on a whole block's plain text. */
+const FILLER = /^content needs? to be (provided|added)\b[^.]*\.?$/i;
+
 /** What one discipline page is made of, from the CMS or the demo fixture. */
 export interface DisciplineSource {
   slug: string;
@@ -79,6 +83,9 @@ export interface DisciplineSource {
   /** The labs the record lists under Resources, in its order (§183). */
   resources: DisciplineLab[];
   studentWork: { prose?: string; works: StudentWorkCard[] };
+  /** Every other written section with real words, under its CMS title, in
+   *  CMS order (STAGE-0-NOTES §212). */
+  extras?: { id: string; title: string; body: string }[];
   seoTitle?: string;
   seoDescription?: string;
   hasTranslation?: boolean;
@@ -184,8 +191,28 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
   const labSection = matched.sections.find(
     (s) => s.type === "STRUCTURED" && s.structuredContentType?.key === "lab_and_facilities",
   );
-  const unused = matched.sections.filter((s) => s !== about && s !== labSection);
-  if (unused.length) log.push(`unused sections: ${unused.map((s) => `"${s.title ?? ""}" (${s.type})`).join(", ")}`);
+  // Every other written section shows under its own title (§212), as on a
+  // faculty page (§208): until then this page dropped them, so an editor who
+  // filled in "Social Links" saw nothing change. The editors' "Content need to
+  // be provided or added by NID" is filler, not content: a section of nothing
+  // else stays out (all 56 sections on 24 Dec 2026), and so does one
+  // titled for the Hindi page, as on a faculty page.
+  const extras: { id: string; title: string; body: string }[] = [];
+  for (const s of matched.sections) {
+    if (s === about || s === labSection || s.type !== "SPECIFIC") continue;
+    const sectionTitle = (s.title ?? "").trim();
+    if (/hindi/i.test(matchTitle(s))) {
+      log.push(`section "${sectionTitle}" not shown (Hindi)`);
+      continue;
+    }
+    const texts = [...(s.blocks ?? [])]
+      .sort((a, b) => a.orderIndex - b.orderIndex)
+      .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [richParagraphs(b.text).text] : []))
+      .filter((t) => t && !FILLER.test(plainText(t).text.trim()));
+    const body = joinBlocks(texts).body;
+    if (sectionTitle && body) extras.push({ id: String(s.id), title: sectionTitle, body });
+    else log.push(`section "${sectionTitle}" not shown (${sectionTitle ? "no text" : "no title"})`);
+  }
   const resources = (labSection?.items ?? []).map((card): DisciplineLab => {
     const photo = toMediaAsset(card.thumbnail);
     if ("rejected" in photo) log.push(`lab ${card.slug}: photo dropped (${photo.rejected})`);
@@ -290,6 +317,7 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
     ...(resourcesTitle ? { resourcesTitle } : {}),
     resources,
     studentWork: { works: shown, ...(prose ? { prose } : {}) },
+    ...(extras.length ? { extras } : {}),
     ...(record.seo?.metaTitle ? { seoTitle: record.seo.metaTitle } : {}),
     ...(record.seo?.metaDescription ? { seoDescription: record.seo.metaDescription } : {}),
     ...hasTranslationOf(record),
@@ -388,6 +416,19 @@ export async function getDiscipline(level: ProgrammeLevel, base: string): Promis
       ...(source.studentWork.prose ? { body: source.studentWork.prose } : {}),
       // StudentWorkCard rides in the cards union as AwardEntry does (editorial.ts).
       items: source.studentWork.works as unknown as Extract<Section, { type: "cards" }>["items"],
+      links: [],
+      contacts: [],
+    });
+  }
+  for (const extra of source.extras ?? []) {
+    sections.push({
+      id: `section-discipline-cms-${extra.id}`,
+      page: pageId,
+      order: 4,
+      type: "text",
+      title: extra.title,
+      body: extra.body,
+      items: [],
       links: [],
       contacts: [],
     });
