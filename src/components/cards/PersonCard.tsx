@@ -122,13 +122,7 @@ export function PersonCard({
       {overline && person.designation ? (
         <div className="flex flex-col gap-0.5">
           <div className="py-2">
-            {/* A wrapping role has no gradient rule: the rule takes what is
-                left of the label's line, so beside the CMS's long role lines
-                it was a stub on some cards and nothing on others, and read as
-                a glitch (STAGE-0-NOTES §215). */}
-            <Overline wrap={wrapOverline} withRule={!wrapOverline}>
-              {person.designation}
-            </Overline>
+            <Overline wrap={wrapOverline}>{person.designation}</Overline>
           </div>
           {email ? [name("name"), email] : name()}
         </div>

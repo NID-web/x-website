@@ -13937,14 +13937,3 @@ every other section, whatever the CMS said, so the CMS's up and down arrows did 
 - **The record's sections show in CMS order** (`orderIndex`), Responsibilities among them where the
   editors put it (getFaculty.ts). Bio stays first: it is a field, not a section.
 - Without a record (FIXTURE), or with no position for it, Responsibilities goes last, as before.
-
-## 215. No gradient rule beside a person's wrapping role
-
-Reported by NID (24 Dec 2026, the faculty directory): a small coloured smear after some role lines
-("DISCIPLINE LEAD, ANIMATION FILM DESIGN", "HEAD, FACULTY OF INDUSTRIAL DESIGN") and not others. It was
-the overline's gradient rule (`Overline`, home/parts.tsx), which takes whatever is left of the label's
-line: a long role that ends near the edge left it a few pixels, its pale lead-in included; one that
-wraps left it none. The CMS's role lines are long, so the rule was never a rule on a people card.
-
-`PersonCard` draws the rule only where its overline does not wrap (`wrapOverline`, the people rails:
-the faculty directory, discipline, Senate and other people pages). A tile's one-line overline keeps it.
