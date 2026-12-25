@@ -359,17 +359,19 @@ export async function facultyIndex(): Promise<string[]> {
 }
 
 /** A member's posts from the Responsibilities blocks, as the editor wrote them
- *  (STAGE-0-NOTES §211): a bulleted block gives one post per item, any other
- *  block one per paragraph. Every post shows, the role line included, and the
- *  same post twice shows once (case and spacing ignored). Until §211 a block
- *  that equalled the role line was hidden, but the same line inside a list was
- *  not, so the section looked random to the editors and could vanish. */
+ *  (STAGE-0-NOTES §211): one per list item and one per paragraph, in order,
+ *  a line above or below a list in the same block included (§216). Every post
+ *  shows, the role line included, and the same post twice shows once (case and
+ *  spacing ignored). Until §211 a block that equalled the role line was hidden,
+ *  but the same line inside a list was not, so the section looked random to the
+ *  editors and could vanish. */
 function postLines(blocks: readonly string[]): string[] {
   const seen = new Set<string>();
   return blocks
-    .flatMap((html) => {
-      const items = [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1]!);
-      return items.length ? items.map((item) => richParagraphs(item).text) : richParagraphs(html).text.split("\n\n");
+    .flatMap((html) => richParagraphs(html).text.split("\n\n"))
+    .flatMap((part) => {
+      const items = [...part.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
+      return items.length ? items : [part];
     })
     .map((line) => line.trim())
     .filter((line) => {
