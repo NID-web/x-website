@@ -13937,3 +13937,12 @@ every other section, whatever the CMS said, so the CMS's up and down arrows did 
 - **The record's sections show in CMS order** (`orderIndex`), Responsibilities among them where the
   editors put it (getFaculty.ts). Bio stays first: it is a field, not a section.
 - Without a record (FIXTURE), or with no position for it, Responsibilities goes last, as before.
+
+## 216. A line beside a list in Responsibilities shows
+
+Reported by NID (Piyush, 25 Dec 2026, Andrea Noronha's page): she has five posts, and taking the bullet
+off the first made it vanish from the page. A block with any list in it gave only its list items
+(`postLines`, §211), so a plain line above or below the list in the same block was dropped.
+
+- **Every line shows, in the order written**, whether it is bulleted or not. The section is still one list
+  (§211), so a plain line reads as one more post.
