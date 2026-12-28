@@ -36,12 +36,12 @@ interface CentreSection {
 interface Centre {
   title: string;
   /** The standfirst: a copy of the CMS's heroText. */
-  intro: string;
+  intro?: string;
   /** public/research/<file>, the centre's own CMS hero-1 (1520 × 700). */
-  hero: { file: string; alt: string };
+  hero?: { file: string; alt: string };
   keyInfo?: Array<{ label: string; value: string }>;
-  email: string;
-  phone: string;
+  email?: string;
+  phone?: string;
   sections: CentreSection[];
 }
 
@@ -71,13 +71,13 @@ function centrePage(slug: ResearchCentre, c: Centre): PageResponse {
       template: "secondary",
       utility: "back",
       keyInfo: c.keyInfo ?? [],
-      hero: [mediaAsset(`/research/${c.hero.file}` as `/${string}`, c.hero.alt, 1520, 700)],
-      intro: c.intro,
+      hero: c.hero ? [mediaAsset(`/research/${c.hero.file}` as `/${string}`, c.hero.alt, 1520, 700)] : [],
+      ...(c.intro ? { intro: c.intro } : {}),
       sections,
       // Copies of the CMS's two contacts; LIVE, the CMS's replace them.
       contacts: [
-        { label: "Email", value: c.email },
-        { label: "Phone", value: c.phone },
+        ...(c.email ? [{ label: "Email", value: c.email }] : []),
+        ...(c.phone ? [{ label: "Phone", value: c.phone }] : []),
       ],
       seoTitle: c.title,
       publishedAt: PUBLISHED,
@@ -232,6 +232,11 @@ const CENTRES: Record<ResearchCentre, Centre> = {
         body: "The centre's primary objective is integrating modern technologies into handloom textile creation. By merging traditional craftsmanship with contemporary maker culture, the initiative aims to develop a new generation of weavers equipped with both heritage knowledge and technological expertise, while providing continuous design assistance to Karnataka's textile industry. SHIC operates as a collaborative resource platform uniting weavers with professionals spanning design, research, technology, and marketing, with a mission to restore handloom weaving's prestige as both a sustainable livelihood and vibrant cultural practice throughout Karnataka.",
       },
     ],
+  },
+  // An empty skeleton: the CMS and the board have placeholder copy only (§219).
+  "nation-building": {
+    title: "Design Research & Innovation Centre for Nation Building",
+    sections: [{ key: "about", title: "About", body: "" }],
   },
   // TODO(review): backend — the board's "IPR Catalogue (PDF)" and "Article on IPR
   // — Rupankan" CTAs have no file or URL anywhere; no CTA until they do.

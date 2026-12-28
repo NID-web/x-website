@@ -59,8 +59,8 @@ export function studyBand(path: string): DerivedPageContext["siblingBand"] {
 /** "More in Research & Publications": sitemap.json's eight children — the
  *  /research rail — minus `path` (§79). Read from the centre list, not the
  *  landing's fixture, which takes its tile photos from the centre fixtures: the
- *  other way round would be an import cycle. A withheld centre (Nation Building)
- *  stays an unlinked row (KEEP_UNBUILT_BAND). */
+ *  other way round would be an import cycle. A centre that is not published (Nation
+ *  Building, §219) stays an unlinked row (KEEP_UNBUILT_BAND). */
 export function researchBand(path: string): DerivedPageContext["siblingBand"] {
   return RESEARCH_CHILDREN.map((c) => ({ href: researchPath(c.slug), title: c.title }))
     .filter((link) => link.href !== path)

@@ -27,17 +27,16 @@ export const RESEARCH_CHILDREN = [
  *  gains it), its fixture entry, and — only when its CMS slug is not its route
  *  slug — one line in pages.ts's PATH_BY_CMS_SLUG. No route, template or
  *  component changes (DEVELOPER-MANUAL R1d).
- *  Nation Building is withheld: its CMS document and its board are placeholder
- *  copy ("PLACEHOLDER — …", "Content to be supplied by NID"), so it has no
- *  fixture entry, every link to it stays an unlinked row, and its URL is a 404.
- *  TODO(review): add it when real content lands; backend — a draft/published
- *  state, since the API serves the placeholder as published. */
+ *  Nation Building's CMS document is placeholder copy ("PLACEHOLDER — …"), so
+ *  published.ts treats it as not published until NID writes real text; then
+ *  the page and its links appear with no code change (§219). */
 export const BUILT_RESEARCH_CENTRES = [
   "natural-fiber",
   "icic",
   "bamboo",
   "railway",
   "handloom",
+  "nation-building",
   "ipr",
   "nid-press",
 ] as const;

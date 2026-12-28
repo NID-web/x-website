@@ -13988,3 +13988,20 @@ and for being published.
 - Only a page that is certainly missing counts: a route with no page, or one whose pages are a list in
   code. A list from the CMS (faculty, news) may not be registered when the menu is read, so its rows stay.
 - The static menu (FIXTURE) still publishes the whole sitemap.
+
+## 219. Nation Building goes live when NID writes it
+
+**Decided 29 Dec 2026 (Sohrab):** NID adds the page's content in the CMS and it goes live by itself, with
+no code change and no request to us. Until now it was withheld by hand (§79, §218).
+
+- **A page document whose every section is placeholder text is not published** (`withoutPlaceholders`,
+  published.ts): a text that starts with "PLACEHOLDER", the backend import's own mark. As for any
+  unpublished page (§127), its URL is a 404 and nothing links it. Of 262 published documents only
+  `nation-building` has any (29 Dec 2026).
+- **One section with real content publishes it.** A stand-in left in another block, the summary or the SEO
+  description is never shown.
+- Nation Building joins `BUILT_RESEARCH_CENTRES` with an empty fixture; every titled section the CMS sends
+  shows (`appendText`).
+- **Timing:** the page itself renders on the first load after the save (§210). Its menu row and other links
+  follow when the published index refreshes, within 30 minutes (`INDEX_SECONDS`), since an edit is an
+  `update` event; publishing or retitling it refreshes them at once.

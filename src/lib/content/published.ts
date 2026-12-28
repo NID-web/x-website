@@ -1,7 +1,8 @@
 // Which CMS-owned pages are published (STAGE-0-NOTES §127). A page document
 // that answers 404 is not published — the backend serves one only while it is
 // PUBLISHED, not deleted and not expired — and one with no title cannot render
-// its <h1>, so it is treated the same. Either way the page is a 404 (its
+// its <h1>, so it is treated the same; so is one whose every section is
+// placeholder text (§219). Either way the page is a 404 (its
 // page.tsx calls notFound()), nothing links it, the build summary lists it
 // under UNPUBLISHED, and the build does not fail. No fixture stands in.
 //
@@ -53,7 +54,7 @@ export function cmsPageSlug(route: string): string | undefined {
 
 export type PageDocument =
   | { api: PublicContentResponse }
-  | { unpublished: "404" | "no title" }
+  | { unpublished: "404" | "no title" | "placeholder" }
   /** FIXTURE, or `next dev` with a CMS that did not answer (a LIVE build has
    *  already failed): the caller keeps its fixture. */
   | { api: null };
@@ -64,7 +65,36 @@ export async function pageDocument(slug: string, lang?: string): Promise<PageDoc
   const doc = await cmsFetchPage(`/public/content/${slug}`, isPublicContentResponse, lang);
   if (doc === NOT_PUBLISHED) return { unpublished: "404" };
   if (doc && !doc.title?.trim()) return { unpublished: "no title" };
-  return { api: doc };
+  if (!doc) return { api: doc };
+  const written = withoutPlaceholders(doc);
+  return written ? { api: written } : { unpublished: "placeholder" };
+}
+
+/** Text the backend's import marked as a stand-in ("PLACEHOLDER — …"). */
+const isPlaceholder = (text: string | null | undefined) => /^\s*(?:<[^>]+>\s*)*PLACEHOLDER\b/.test(text ?? "");
+
+/** The document without its stand-in texts, or null when no section is left:
+ *  such a page is not published until someone writes real text in the CMS, and
+ *  is from then on, with no code change (Nation Building, §219). A stand-in
+ *  left in another field is never shown. A document with none is returned as
+ *  it is. */
+function withoutPlaceholders(doc: PublicContentResponse): PublicContentResponse | null {
+  const { seo } = doc;
+  const found =
+    [doc.heroText, seo?.metaDescription, seo?.ogDescription].some(isPlaceholder) ||
+    doc.sections.some((s) => s.blocks?.some((b) => isPlaceholder(b.text)));
+  if (!found) return doc;
+  const real = <T extends string | null>(text: T) => (isPlaceholder(text) ? null : text);
+  const sections = doc.sections
+    .map((s) => (s.blocks ? { ...s, blocks: s.blocks.filter((b) => !isPlaceholder(b.text)) } : s))
+    .filter((s) => s.blocks?.length || s.items?.length);
+  if (!sections.length) return null;
+  return {
+    ...doc,
+    heroText: real(doc.heroText),
+    seo: seo && { ...seo, metaDescription: real(seo.metaDescription), ogDescription: real(seo.ogDescription) },
+    sections,
+  };
 }
 
 /** [route, why it is not published] for every CMS-owned page that is not.

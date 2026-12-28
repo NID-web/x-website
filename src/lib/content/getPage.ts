@@ -305,8 +305,8 @@ const KEEP_UNBUILT = new Set(["/programmes", "/study", "/research", "/consulting
 // LIVE; their entries here are the FIXTURE build's, whose bands are still the
 // fixtures'.
 const KEEP_UNBUILT_BAND = new Set([
-  // Research & Publications' centres: a withheld one (Nation Building) stays an
-  // unlinked row in every centre's band (§79).
+  // Research & Publications' centres: one not published (Nation Building, §219)
+  // stays an unlinked row in every centre's band (§79).
   ...RESEARCH_CHILDREN.map((c) => researchPath(c.slug)),
   // Regulatory's three: each built one at a time, the others unlinked rows (§86).
   ...REGULATORY_CHILDREN.map((c) => c.path),

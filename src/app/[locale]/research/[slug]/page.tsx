@@ -8,8 +8,8 @@ import { BUILT_RESEARCH_CENTRES, researchPath } from "@/lib/content/research-cen
 type Params = { params: Promise<{ slug: string }> };
 
 // Exactly the centres research-centres.ts builds — the list links.ts registers
-// with the route gate (STAGE-0-NOTES §79). A withheld centre (Nation Building)
-// or any other slug is a 404 (isBuilt).
+// with the route gate (STAGE-0-NOTES §79). Any other slug is a 404 (isBuilt), as
+// is a centre with placeholder copy only (Nation Building, §219).
 //
 // true, never false: with false, a page the webhook expires (its own document
 // was edited, STAGE-0-NOTES §210) answers 404 on its next visit instead of

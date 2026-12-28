@@ -797,6 +797,7 @@ function researchCentreConfigs(): Record<string, PageMergeConfig> {
     // Engagement, Projects: the extras land between and after the board's two.
     railway: { about: "About", "focus-areas": "Focus Areas" },
     handloom: { about: "About", purpose: "Purpose" },
+    "nation-building": { about: "About" },
     ipr: { about: "About" },
     "nid-press": { about: "About" },
   };
