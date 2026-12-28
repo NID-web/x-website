@@ -247,5 +247,45 @@
     "circuit": "Circuit",
     "threshold": "Threshold",
     "confluence": "Confluence"
+  },
+  "Search": {
+    "dialog": "Search",
+    "placeholder": "Search programmes, campuses, disciplines or people",
+    "placeholderShort": "Programmes, campuses, people…",
+    "close": "Close search",
+    "tabs": "Result types",
+    "all": "All",
+    "programme": "Programmes",
+    "campus": "Campuses",
+    "discipline": "Disciplines",
+    "person": "People",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "searching": "Searching…",
+    "none": "Nothing matches “{query}”.",
+    "noneHint": "Try the name of a programme, campus, discipline or person.",
+    "error": "Search isn’t working right now. Please try again in a moment.",
+    "noneInTab": "No {type} match “{query}”."
+  },
+  "SearchResult": {
+    "type": {
+      "campus": "Campus",
+      "programme": "Programme",
+      "discipline": "Discipline",
+      "person": "Person"
+    },
+    "established": "Established {year}",
+    "seats": "{count, plural, one {# seat} other {# seats}}",
+    "programmeCount": "{count} {name}",
+    "doctoral": "Doctoral",
+    "programmeType": {
+      "BDES": "B.Des",
+      "MDES": "M.Des",
+      "PHD": "PhD",
+      "INTEGRATED_MASTERS": "Integrated Masters",
+      "FDP": "FDP",
+      "INDUSTRY": "Industry",
+      "INTERNATIONAL": "International"
+    },
+    "and": "and"
   }
 }

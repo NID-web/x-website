@@ -13946,3 +13946,28 @@ off the first made it vanish from the page. A block with any list in it gave onl
 
 - **Every line shows, in the order written**, whether it is bulleted or not. The section is still one list
   (§211), so a plain line reads as one more post.
+
+## 217. Site search
+
+**Built 28 Dec 2026**, from Aditya's Figma "Search — prototype" and the backend's `GET /public/search`
+(Sharmila, deployed 28 Dec; contract in the "Search: what the website needs from the backend" doc).
+
+- **Header order:** Search, the language switch (with Hindi), Accessibility, the menu. The search button
+  opens `SearchOverlay`: the bar slides in from the right over the whole header (`motion-safe`, instant
+  under reduced motion) and the search screen covers the page. × and Esc return focus to the button; a
+  followed result sends it to the new page's `<main>`, as the menu does. The rest of the page goes inert
+  (`silence-outside.ts`, now shared with `MainMenu`).
+- **Browser → `/api/search` → backend.** The second ƒ route. It asks `/public/search` once per query and
+  language (`cmsGetNow`: uncached, 5s timeout), keeps the answer 60s in memory and `s-maxage=60`.
+  Results update after a 250ms pause, from 2 characters; a newer query cancels the one in flight.
+  Enter opens the first linked result, only once the answer is the current query's (the list on screen
+  while the next loads is the previous query's).
+- **Links** come from `pathOfCmsSlug` (campuses, programmes) and `pagePath` (disciplines), and faculty and
+  discipline links only for slugs their indexes list (the per-render route gate does not work in a route
+  handler). A record with no page (staff, past directors) is shown unlinked, so the tab counts stay the API's.
+- **The second line** is written on the server from the record's data, in the page's language (messages
+  `SearchResult`, server-only, and `Campus`). The query's words are set in the heavy weight where they start
+  a word, as the backend matches them.
+- **`X-Site-Key`:** `SITE_SERVER_KEY` (server-only) is sent on every request to the API host: documents,
+  media HEADs, the webhook's check, next.config's probe. It exempts this server from the 1000-a-minute limit.
+- **Not in the design yet** (to confirm with Aditya): no-results, loading and error states, the slide, Hindi.

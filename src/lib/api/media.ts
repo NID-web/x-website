@@ -15,7 +15,7 @@ import type { MediaAsset } from "@/lib/content-model";
 import { IS_BUILD, logDetail, report, strictBuild } from "@/lib/api/build-mode";
 import { onceAcrossBuild } from "@/lib/api/build-cache";
 import { MEDIA_TAG } from "@/lib/api/cms-tags";
-import { CMS_TIMEOUT_MS, cmsBaseUrl, cmsCached, retrying, withCmsSlot } from "@/lib/api/client";
+import { CMS_TIMEOUT_MS, cmsBaseUrl, cmsCached, cmsHeaders, retrying, withCmsSlot } from "@/lib/api/client";
 import type { MediaRef } from "@/lib/api/types";
 
 export type MediaResult =
@@ -97,7 +97,7 @@ export function toMediaAsset(
 function head(url: URL): Promise<{ status: number; retryAfter?: string; location?: string; error?: string }> {
   const request = url.protocol === "http:" ? httpRequest : httpsRequest;
   return new Promise((resolve, reject) => {
-    const req = request(url, { method: "HEAD", signal: AbortSignal.timeout(CMS_TIMEOUT_MS) }, (res) => {
+    const req = request(url, { method: "HEAD", headers: cmsHeaders(url), signal: AbortSignal.timeout(CMS_TIMEOUT_MS) }, (res) => {
       res.resume();
       const retryAfter = res.headers["retry-after"];
       const location = res.headers.location;

@@ -14,7 +14,7 @@ import "../globals.css";
 import { STATIC_MARKERS, staticMarkProp } from "@/lib/static-markers";
 
 const HINDI_ONLY = new Set(["LanguageSwitch", "MainMenu", "Header", "ThemeName"]);
-const SERVER_ONLY = new Set(["Campus"]);
+const SERVER_ONLY = new Set(["Campus", "SearchResult"]);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
