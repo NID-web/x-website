@@ -34,6 +34,7 @@ import {
   type NavItem,
 } from "@/lib/api/types";
 import { toMediaAsset } from "@/lib/api/media";
+import { hasNoPage } from "@/lib/content/links";
 import { pathOfCmsSlug } from "@/lib/content/pages";
 import { externalOfCmsSlug } from "@/lib/external-sites";
 import { MENU_SECTIONS, type NavSection } from "@/lib/nav-content";
@@ -85,8 +86,9 @@ const byOrder = (a: NavItem, b: NavItem) => a.orderIndex - b.orderIndex;
 
 type RouteOf = (item: NavItem) => { href: string; external?: true } | undefined;
 
-/** A nav item's route; none for a page that is not published (§127), so it
- *  drops like an item with no route — and says why. Built per call from this
+/** A nav item's route; none for a page that is not published (§127) or that the
+ *  site does not build (a withheld research centre, §218), so it drops like an
+ *  item with no route — and says why. Built per call from this
  *  render's published index: a server regenerates pages one at a time, and a
  *  module-level copy would be the first one it ever read (§133). A record that
  *  stands for another site (Young Designers, §192) is that site's address,
@@ -97,7 +99,7 @@ const routesExcept =
     const external = externalOfCmsSlug(item.slug);
     if (external) return { href: external, external: true };
     const route = item.path ?? pathOfCmsSlug(item.slug);
-    return route && !unpublished.has(route) ? { href: route } : undefined;
+    return route && !unpublished.has(route) && !hasNoPage(route) ? { href: route } : undefined;
   };
 
 /** A nav item with no route and no children is neither a link nor a disclosure
@@ -179,7 +181,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   if (apiMenu.length) {
     menu = apiMenu;
     fromApi.push(`menu(${apiMenu.length} sections, paths from slugs)`);
-    if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json, or not published)`);
+    if (dropped.length) notes.push(`menu dropped ${dropped.join(",")} (no route in sitemap.json, no page, or not published)`);
     if (deeper.length) notes.push(`menu has no third level for ${deeper.join(",")}`);
     // The static sections are NOT merged into a CMS menu: a NavItem has no URL
     // field, so an external row (Alpavirama) could not be carried even if it
@@ -223,7 +225,7 @@ export const getSiteChrome = cache(async (locale: string): Promise<SiteChrome> =
   if (secondaryLinks) fromApi.push("footer.secondary(split from navigation.footer)");
   else none(home, "footer.secondary", "api empty");
   if (footerDropped.length) {
-    notes.push(`footer dropped ${footerDropped.join(",")} (no route in sitemap.json, or not published)`);
+    notes.push(`footer dropped ${footerDropped.join(",")} (no route in sitemap.json, no page, or not published)`);
   }
 
   // ── contacts: the API sends label/type/value, the href is ours ──────────

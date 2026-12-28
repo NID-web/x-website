@@ -141,10 +141,24 @@ export function isBuiltRoute(path: string): boolean {
   });
 }
 
-// THE route gate. Content links — cards, list rows, CTAs — go through it; the
-// header menu and footer do not, because they publish the sitemap ahead of the
-// build by design (they only turn prefetch off). A link withheld here relinks
-// itself the day its page.tsx lands and joins BUILT_ROUTES.
+/** Whether a locale-less site path certainly has no page: no route matches it,
+ *  or its route's pages are a list in code that lacks it (a withheld research
+ *  centre, §79). A route whose list comes from the CMS never counts: this
+ *  render may not have registered it. For the CMS's menu and footer (§218). */
+export function hasNoPage(path: string): boolean {
+  const segments = normalise(path.split(/[?#]/)[0] ?? "").split("/").filter(Boolean);
+  return !BUILT.some((route, r) => {
+    if (route.length !== segments.length) return false;
+    const params = STATIC_PARAMS.get(BUILT_ROUTES[r]!);
+    return route.every((part, i) => (/^\[.+\]$/.test(part) ? !params || params.has(segments[i]!) : part === segments[i]));
+  });
+}
+
+// THE route gate. Content links — cards, list rows, CTAs — go through it. The
+// CMS's header menu and footer use hasNoPage instead (getSiteChrome.ts, §218);
+// the static ones publish the sitemap ahead of the build by design (they only
+// turn prefetch off). A link withheld here relinks itself the day its page.tsx
+// lands and joins BUILT_ROUTES.
 export function builtHref(href: string | undefined): string | undefined {
   return href && isBuiltRoute(href) ? href : undefined;
 }
