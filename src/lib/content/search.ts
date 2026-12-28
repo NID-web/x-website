@@ -11,7 +11,9 @@
 // - the second line from the record's data, in the page's language (messages
 //   SearchResult and Campus, never sent to the browser).
 import { getTranslations } from "next-intl/server";
-import { cmsGetNow } from "@/lib/api/client";
+import { after } from "next/server";
+import { cmsCached, cmsGetNow } from "@/lib/api/client";
+import { PUBLISHED_TAG, typeTag } from "@/lib/api/cms-tags";
 import { withCmsLang } from "@/lib/api/lang";
 import { routing } from "@/i18n/routing";
 import { disciplineIndex } from "@/lib/content/getDiscipline";
@@ -67,22 +69,46 @@ interface Gates {
   disciplines: ReadonlySet<string>;
 }
 
-/** The faculty and discipline slugs that have pages. English: publication is
- *  per page, not per language, and both languages then share one cache entry.
- *  A failure leaves those results unlinked rather than failing the search. */
-async function gates(): Promise<Gates> {
-  try {
-    return await withCmsLang(routing.defaultLocale, async () => {
-      const [faculty, bdes, mdes] = await Promise.all([facultyIndex(), disciplineIndex("bdes"), disciplineIndex("mdes")]);
-      return { faculty: new Set(faculty), disciplines: new Set([...bdes, ...mdes].map((c) => c.slug)) };
-    });
-  } catch (err) {
-    console.warn(`[search] page indexes unavailable, faculty and discipline results unlinked: ${err instanceof Error ? err.message : err}`);
-    return { faculty: new Set(), disciplines: new Set() };
-  }
+/** The faculty and discipline slugs that have pages: one small entry in the
+ *  data cache, shared by every server instance. Read through the indexes
+ *  directly, a new instance rebuilt them on its first search (the published
+ *  index alone reads ~100 documents), and searches took 10-40s in production
+ *  (28 Dec 2026). English: publication is per page, not per language. */
+const loadGates = () =>
+  withCmsLang(routing.defaultLocale, async () => {
+    const [faculty, bdes, mdes] = await Promise.all([facultyIndex(), disciplineIndex("bdes"), disciplineIndex("mdes")]);
+    return { faculty, disciplines: [...bdes, ...mdes].map((c) => c.slug) };
+  });
+
+/** A visitor waits on the answer, not on the gates: past this, results go out
+ *  with what can be linked without them (gatesOrNull). */
+const GATES_WAIT_MS = 1500;
+
+/** The gates, or null when they are not ready within GATES_WAIT_MS or failed.
+ *  A slow load still finishes after the response (`after`), so the next
+ *  search finds it cached. */
+async function gatesOrNull(): Promise<Gates | null> {
+  const load = cmsCached(["search-gates"], [PUBLISHED_TAG, typeTag("person"), typeTag("discipline")], loadGates).then(
+    (g): Gates => ({ faculty: new Set(g.faculty), disciplines: new Set(g.disciplines) }),
+    (err): null => {
+      console.warn(`[search] page indexes unavailable: ${err instanceof Error ? err.message : err}`);
+      return null;
+    },
+  );
+  after(load);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), GATES_WAIT_MS);
+  });
+  const gates = await Promise.race([load, late]);
+  clearTimeout(timer);
+  return gates;
 }
 
-function hrefOf(type: SearchType, slug: string, g: Gates): string | undefined {
+/** Without gates, a discipline still links (every discipline the API returns
+ *  has a page; the route renders one published after the build), and a person
+ *  does not (only faculty have pages). */
+function hrefOf(type: SearchType, slug: string, g: Gates | null): string | undefined {
   switch (type) {
     case "campus":
     case "programme": {
@@ -90,9 +116,9 @@ function hrefOf(type: SearchType, slug: string, g: Gates): string | undefined {
       return path && isBuiltRoute(path) ? path : undefined;
     }
     case "discipline":
-      return g.disciplines.has(slug) ? pagePath({ slug, parent: PAGE_ID.disciplines }) : undefined;
+      return !g || g.disciplines.has(slug) ? pagePath({ slug, parent: PAGE_ID.disciplines }) : undefined;
     case "person":
-      return g.faculty.has(slug) ? facultyMemberPath(slug) : undefined;
+      return g?.faculty.has(slug) ? facultyMemberPath(slug) : undefined;
   }
 }
 
@@ -161,6 +187,9 @@ async function lineWriter(locale: string) {
 /** Searches the site. Throws SearchUnavailable when the API cannot answer. */
 export async function searchSite(query: string, locale: string): Promise<SearchAnswer> {
   const path = `/public/search?q=${encodeURIComponent(query)}&lang=${locale}&limit=200` as const;
+  // The gates and the messages load while the API answers.
+  const ready = Promise.all([gatesOrNull(), lineWriter(locale)]);
+  ready.catch(() => {});
   let res: Awaited<ReturnType<typeof cmsGetNow>>;
   try {
     res = await cmsGetNow(path, TIMEOUT_MS);
@@ -178,7 +207,7 @@ export async function searchSite(query: string, locale: string): Promise<SearchA
   if (!isApiAnswer(body)) throw new SearchUnavailable("response does not match the expected shape");
   const answer = body;
 
-  const [g, line] = await Promise.all([gates(), lineWriter(locale)]);
+  const [g, line] = await ready;
   const items = answer.items.flatMap((item): SearchHit[] => {
     const type = item.contentType.key;
     if (!isType(type)) return [];

@@ -13965,6 +13965,9 @@ off the first made it vanish from the page. A block with any list in it gave onl
 - **Links** come from `pathOfCmsSlug` (campuses, programmes) and `pagePath` (disciplines), and faculty and
   discipline links only for slugs their indexes list (the per-render route gate does not work in a route
   handler). A record with no page (staff, past directors) is shown unlinked, so the tab counts stay the API's.
+  Those slugs are one shared data-cache entry (`search-gates`), loaded while the API answers and awaited
+  at most 1.5s: read through the indexes on every new server instance, production searches took 10-40s
+  (28 Dec). Past 1.5s, disciplines still link and people go unlinked; the load finishes after the response.
 - **The second line** is written on the server from the record's data, in the page's language (messages
   `SearchResult`, server-only, and `Campus`). The query's words are set in the heavy weight where they start
   a word, as the backend matches them.
