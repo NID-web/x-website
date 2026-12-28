@@ -247,5 +247,45 @@
     "circuit": "सर्किट",
     "threshold": "थ्रेशोल्ड",
     "confluence": "कॉन्फ्लुएंस"
+  },
+  "Search": {
+    "dialog": "खोज",
+    "placeholder": "कार्यक्रम, परिसर, विषय या लोग खोजें",
+    "placeholderShort": "कार्यक्रम, परिसर, लोग…",
+    "close": "खोज बंद करें",
+    "tabs": "परिणामों के प्रकार",
+    "all": "सभी",
+    "programme": "कार्यक्रम",
+    "campus": "परिसर",
+    "discipline": "विषय",
+    "person": "लोग",
+    "count": "{count, plural, =0 {कोई परिणाम नहीं} one {# परिणाम} other {# परिणाम}}",
+    "searching": "खोज जारी है…",
+    "none": "“{query}” से कुछ नहीं मिला।",
+    "noneHint": "किसी कार्यक्रम, परिसर, विषय या व्यक्ति का नाम लिखकर देखें।",
+    "error": "खोज अभी काम नहीं कर रही है। कृपया थोड़ी देर में फिर कोशिश करें।",
+    "noneInTab": "“{query}” से कोई {type} नहीं मिला।"
+  },
+  "SearchResult": {
+    "type": {
+      "campus": "परिसर",
+      "programme": "कार्यक्रम",
+      "discipline": "विषय",
+      "person": "व्यक्ति"
+    },
+    "established": "स्थापना {year}",
+    "seats": "{count, plural, one {# सीट} other {# सीटें}}",
+    "programmeCount": "{count} {name}",
+    "doctoral": "डॉक्टरेट",
+    "programmeType": {
+      "BDES": "बी.डेस",
+      "MDES": "एम.डेस",
+      "PHD": "पीएच.डी.",
+      "INTEGRATED_MASTERS": "इंटीग्रेटेड मास्टर्स",
+      "FDP": "एफ़डीपी",
+      "INDUSTRY": "उद्योग",
+      "INTERNATIONAL": "अंतरराष्ट्रीय"
+    },
+    "and": "और"
   }
 }

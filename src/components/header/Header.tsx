@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import clsx from "clsx";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/spine/Wordmark";
@@ -8,6 +8,7 @@ import { IconButton } from "@/components/spine/IconButton";
 import { ThemeSwitcher } from "@/components/header/ThemeSwitcher";
 import { AccessibilityButton } from "@/components/header/AccessibilityButton";
 import { MainMenu } from "@/components/header/MainMenu";
+import { SearchOverlay } from "@/components/header/SearchOverlay";
 import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import { useHeaderLabel } from "@/components/header/labels";
 import { HINDI } from "@/i18n/routing";
@@ -17,15 +18,19 @@ import type { StaticMark } from "@/lib/static-markers";
 /**
  * Site header component.
  * Sticky header with bilingual/compact wordmark, theme switcher, the language
- * switch when the build has Hindi, and drawer navigation. No Apply button
- * (STAGE-0-NOTES §143).
+ * switch when the build has Hindi, search, and drawer navigation. No Apply
+ * button (STAGE-0-NOTES §143).
  */
 export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: StaticMark }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const label = useHeaderLabel();
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const searchId = useId();
+  const searchToggleRef = useRef<HTMLButtonElement>(null);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 0);
@@ -89,25 +94,28 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          {/* The language switch, when the build has Hindi (STAGE-0-NOTES
-              §136). The header has no Apply button (§143); with Hindi, Apply
-              is at the top of the menu drawer. Keep this fragment as the
-              frame's first child even when it renders nothing: removing the
+          {/* Search, the language switch (when the build has Hindi, STAGE-0-
+              NOTES §136), Accessibility, the menu. No Apply button (§143); with
+              Hindi, Apply is at the top of the menu drawer. Keep the language
+              fragment in its slot even when it renders nothing: removing the
               slot moves every control after it to a new index, so the
-              Accessibility panel's useId changes, and every page's HTML
-              with it. */}
-          <>
-            {HINDI && <LanguageSwitch />}
-          </>
-          <AccessibilityButton />
+              Accessibility panel's useId changes, and every page's HTML with
+              it. */}
           <IconButton
+            ref={searchToggleRef}
             icon="search"
             label={label("search")}
             size="header"
             tone="primary"
-            // Search index is Stage 5 — the control is present but inert.
-            onClick={() => {}}
+            expanded={searchOpen}
+            controls={searchId}
+            haspopup="dialog"
+            onClick={() => setSearchOpen(true)}
           />
+          <>
+            {HINDI && <LanguageSwitch />}
+          </>
+          <AccessibilityButton />
           <IconButton
             ref={menuToggleRef}
             icon={menuOpen ? "close" : "menu"}
@@ -128,6 +136,7 @@ export function Header({ menu, staticMark }: { menu: NavSection[]; staticMark?: 
         for its fixed-position descendants — nested here, the drawer would
         anchor to the 50/60px header band instead of the viewport. It stays
         mounted so it can slide out as well as in. */}
+    <SearchOverlay id={searchId} open={searchOpen} onClose={closeSearch} returnFocusTo={searchToggleRef} />
     <MainMenu
       id={menuId}
       open={menuOpen}

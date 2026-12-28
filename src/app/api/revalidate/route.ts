@@ -25,7 +25,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { routing } from "@/i18n/routing";
-import { CMS_TIMEOUT_MS, cmsBaseUrl } from "@/lib/api/client";
+import { CMS_TIMEOUT_MS, cmsBaseUrl, cmsHeaders } from "@/lib/api/client";
 import { nowTag, ownSlugs, parseEvent, tagsForEvent } from "@/lib/api/cms-tags";
 import { pagesForEvent } from "@/lib/content/event-pages";
 
@@ -61,7 +61,11 @@ async function cmsAnswers(slug: string): Promise<{ ok: true } | { ok: false; why
   if (!base) return { ok: false, why: "no CMS_API_URL (a FIXTURE build has nothing to refresh)" };
   const url = `${base.href.replace(/\/$/, "")}/public/content/${encodeURIComponent(slug)}?lang=${routing.defaultLocale}`;
   try {
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(CMS_TIMEOUT_MS) });
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: cmsHeaders(new URL(url)),
+      signal: AbortSignal.timeout(CMS_TIMEOUT_MS),
+    });
     await res.body?.cancel();
     return res.status === 200 || res.status === 404 ? { ok: true } : { ok: false, why: `HTTP ${res.status}` };
   } catch (err) {

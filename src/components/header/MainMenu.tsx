@@ -13,15 +13,13 @@ import { HINDI } from "@/i18n/routing";
 import { APPLY_HREF, type NavSection } from "@/lib/nav-content";
 import { PILL_LINK } from "@/components/header/pill";
 import { useHeaderLabel } from "@/components/header/labels";
+import { silenceOutside } from "@/components/header/silence-outside";
 import type { StaticMark } from "@/lib/static-markers";
 
 /**
  * Drawer navigation menu.
  * Displays expandable nav sections with links, a close action, and the brand strip.
  */
-
-// Never content, so never made inert: silencing them changes nothing.
-const NOT_CONTENT = new Set(["SCRIPT", "STYLE", "LINK", "TEMPLATE", "NOSCRIPT"]);
 
 function Section({
   section,
@@ -176,13 +174,9 @@ export function MainMenu({
     if (open) setExpanded([]);
   }
 
-  // Modal while open. The drawer covers the page and the header toggle, so
-  // everything outside it goes inert (out of the tab order and the
-  // accessibility tree) rather than letting Tab walk on into the page under
-  // the scrim, which it did. Inert goes on the drawer's siblings at every
-  // level up to <body>, so this holds whatever the layout wraps it in, and only
-  // what this effect silenced is restored, never something already inert for
-  // its own reason. On close, focus returns to the toggle that opened it.
+  // Modal while open: the drawer covers the page and the header toggle, so
+  // everything outside it goes inert (silence-outside.ts). On close, focus
+  // returns to the toggle that opened it.
   useEffect(() => {
     if (!open) return;
     restoreFocus.current = true;
@@ -190,19 +184,9 @@ export function MainMenu({
     // The same button whether it reads "Main menu" or "Close menu".
     const toggle = returnFocusTo.current;
     closeRef.current?.focus();
-    const silenced: Element[] = [];
-    for (let node: HTMLElement | null = rootRef.current; node?.parentElement; node = node.parentElement) {
-      if (node === document.body) break;
-      for (const sibling of node.parentElement.children) {
-        if (sibling === node || sibling.hasAttribute("inert") || NOT_CONTENT.has(sibling.tagName)) {
-          continue;
-        }
-        sibling.setAttribute("inert", "");
-        silenced.push(sibling);
-      }
-    }
+    const unsilence = silenceOutside(rootRef.current);
     return () => {
-      for (const element of silenced) element.removeAttribute("inert");
+      unsilence();
       if (restoreFocus.current) toggle?.focus();
       // After a link, focus goes to the page's <main>, as the skip link sends
       // it. Left alone it stayed on the followed link, now inert inside the

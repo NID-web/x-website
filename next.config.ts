@@ -35,7 +35,10 @@ async function deriveMediaHosts(): Promise<string[]> {
     // the build cache (STAGE-0-NOTES §71) makes that one request per build.
     const probe = `${cmsUrl.href.replace(/\/$/, "")}/public/content/home`;
     const res = await onceAcrossBuild(`GET ${probe}`, async () => {
+      const siteKey = process.env.SITE_SERVER_KEY?.trim();
       const r = await fetch(probe, {
+        // The rate-limit exemption, as on every request to the API (client.ts, cmsHeaders).
+        ...(siteKey ? { headers: { "X-Site-Key": siteKey } } : {}),
         signal: AbortSignal.timeout(10_000),
         // This one request is the config's own, not a page's: it must not land in
         // Next's build-time fetch cache and be served back to the next build.

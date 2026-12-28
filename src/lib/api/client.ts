@@ -49,6 +49,18 @@ export function cmsBaseUrl(): URL | null {
   }
 }
 
+/** Headers for a request to the CMS API. `X-Site-Key` (SITE_SERVER_KEY, set by
+ *  the backend) exempts this server from the API's 1000-a-minute limit per
+ *  address: every visitor's search and every page refresh reach the API from
+ *  here. Unset, requests still work, counted against the limit. Server-only:
+ *  never a NEXT_PUBLIC_ variable, and never sent to a host that is not the
+ *  API's (media.ts follows redirects to other hosts). */
+export function cmsHeaders(url: URL): Record<string, string> {
+  const key = process.env.SITE_SERVER_KEY?.trim();
+  const toApi = key && url.host === cmsBaseUrl()?.host;
+  return { Accept: "application/json", ...(toApi ? { "X-Site-Key": key } : {}) };
+}
+
 /** A CMS request that failed while `next start` refreshed a page. Thrown, not
  *  returned: Next then keeps the page's last good version (§133). */
 export class CmsUnavailable extends Error {
@@ -84,14 +96,14 @@ function fail(path: string, reason: string): null {
  *  route dynamic. A plain Node request is invisible to Next's implicit fetch
  *  cache; what is cached, and for how long, is decided once, in cmsCached
  *  below, under a key no earlier build shares (§133). */
-function get(url: URL): Promise<{ status: number; body: string; retryAfter?: string }> {
+function get(url: URL, timeoutMs = CMS_TIMEOUT_MS): Promise<{ status: number; body: string; retryAfter?: string }> {
   const request = url.protocol === "http:" ? httpRequest : httpsRequest;
   return new Promise((resolve, reject) => {
     const req = request(
       url,
       {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(CMS_TIMEOUT_MS),
+        headers: cmsHeaders(url),
+        signal: AbortSignal.timeout(timeoutMs),
       },
       (res) => {
         res.setEncoding("utf8");
@@ -435,6 +447,16 @@ const fetchPageCached = cache(async function fetchPageCached<T>(
     memoised(`page:${path}`, () => fetchDocument(path, guard, true)),
   );
 });
+
+/** One uncached GET for a visitor's request (site search, src/lib/content/
+ *  search.ts): no tagged cache, no build memo, no slot or retry, since a
+ *  visitor is waiting and the next keystroke asks again. Null without a CMS
+ *  (FIXTURE). Rejects on a network error or after `timeoutMs`. */
+export async function cmsGetNow(path: `/${string}`, timeoutMs: number): Promise<{ status: number; body: string } | null> {
+  const base = cmsBaseUrl();
+  if (!base) return null;
+  return get(new URL(`${base.href.replace(/\/$/, "")}${path}`), timeoutMs);
+}
 
 /** Sections and STRUCTURED items in a response, for the build summary. */
 function counts(body: unknown) {
