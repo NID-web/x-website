@@ -13974,3 +13974,17 @@ off the first made it vanish from the page. A block with any list in it gave onl
 - **`X-Site-Key`:** `SITE_SERVER_KEY` (server-only) is sent on every request to the API host: documents,
   media HEADs, the webhook's check, next.config's probe. It exempts this server from the 1000-a-minute limit.
 - **Not in the design yet** (to confirm with Aditya): no-results, loading and error states, the slide, Hindi.
+
+## 218. The menu links no page the site does not build
+
+Reported by NID (Charanraj, 26 Dec 2026): Research & Publications › "Design Research & Innovation Centre
+for Nation Building" opened "That page doesn't exist." The centre is withheld while its CMS text is a
+placeholder (§79), and every content link knows it, but the CMS's menu rows were checked only for a route
+and for being published.
+
+- **A menu or footer row from the CMS whose page is not built is dropped** (`hasNoPage`, links.ts), logged
+  with the others in the `[cms] chrome:` line. It returns by itself when the page is built: for Nation
+  Building, when NID's real text lands and it joins `BUILT_RESEARCH_CENTRES`.
+- Only a page that is certainly missing counts: a route with no page, or one whose pages are a list in
+  code. A list from the CMS (faculty, news) may not be registered when the menu is read, so its rows stay.
+- The static menu (FIXTURE) still publishes the whole sitemap.
