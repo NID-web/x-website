@@ -41,7 +41,7 @@ function centre(slug: string, title: string, hero: Page["hero"]): Page {
 
 // Each tile's photo is its centre page's own hero — the same object, so each
 // file in public/research/ has one owner (fixtures/research-centres.ts, §79). A
-// centre that does not build (Nation Building) has none: ThumbCard's empty box.
+// centre without one (Nation Building) has none: ThumbCard's empty box.
 // NID Press has no tile (below).
 const CENTRES: Page[] = RESEARCH_CHILDREN.filter((c) => c.slug !== "nid-press").map((c) =>
   centre(c.slug, c.title, RESEARCH_CENTRE_PAGES[c.slug as ResearchCentre]?.page.hero ?? []),

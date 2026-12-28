@@ -495,7 +495,7 @@ The centres are one route, `src/app/[locale]/research/[slug]/page.tsx`, on `Seco
 2. `src/lib/content/fixtures/research-centres.ts` — one entry in `CENTRES`: title, standfirst, hero file, contacts, sections. tsc fails until the list and the entries match. Copy the CMS's text; each section names the paragraphs of the CMS's "About" it is (`cms: [from, to]`) and `of` is that section's paragraph count.
 3. Only if its CMS slug is not its route slug: one line in `PATH_BY_CMS_SLUG` (`pages.ts`).
 
-No route file, template, component or `getPage` change. Registration with the route gate, `generateStaticParams`, the band, the merge config and the landing's tile photo all follow from the list. A centre withheld from the list (Nation Building today) stays an unlinked row everywhere and its URL is a 404.
+No route file, template, component or `getPage` change. Registration with the route gate, `generateStaticParams`, the band, the merge config and the landing's tile photo all follow from the list. A centre whose CMS document is placeholder text only (Nation Building today, STAGE-0-NOTES §219) is not published: its rows are unlinked or dropped and its URL is a 404, until NID writes real text.
 
 ### R1e — A Regulatory page
 
