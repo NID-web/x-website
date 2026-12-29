@@ -195,16 +195,11 @@ async function fromCms(slug: string, log: string[]): Promise<DisciplineSource | 
   // faculty page (§208): until then this page dropped them, so an editor who
   // filled in "Social Links" saw nothing change. The editors' "Content need to
   // be provided or added by NID" is filler, not content: a section of nothing
-  // else stays out (all 56 sections on 24 Dec 2026), and so does one
-  // titled for the Hindi page, as on a faculty page.
+  // else stays out (all 56 sections on 24 Dec 2026).
   const extras: { id: string; title: string; body: string }[] = [];
   for (const s of matched.sections) {
     if (s === about || s === labSection || s.type !== "SPECIFIC") continue;
     const sectionTitle = (s.title ?? "").trim();
-    if (/hindi/i.test(matchTitle(s))) {
-      log.push(`section "${sectionTitle}" not shown (Hindi)`);
-      continue;
-    }
     const texts = [...(s.blocks ?? [])]
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [richParagraphs(b.text).text] : []))

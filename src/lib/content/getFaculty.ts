@@ -432,8 +432,7 @@ export const getFacultyMember = cache(
         return [];
       });
       // "Responsibilities" is the posts, as written (§211). Every other section
-      // shows under its own title (§208), except "Profile (Hindi)", which
-      // waits for a `hi` locale, logged.
+      // shows under its own title, whatever that title says (§208, §220).
       // Found through its English twin on /hi (§189): the English page's request.
       const matched = await withMatchTitles(record, () => cmsFetch(`/public/content/${slug}`, isPublicContentResponse, "en"), path);
       // The sections in the editors' order, the CMS's up and down arrows (§214).
@@ -444,8 +443,6 @@ export const getFacultyMember = cache(
           responsibilities = [...(section.blocks ?? [])]
             .sort((a, b) => a.orderIndex - b.orderIndex)
             .flatMap((b) => (b.blockType === "TEXT" && b.text?.trim() ? [b.text.trim()] : []));
-        } else if (/hindi/i.test(matchTitle(section))) {
-          notes.push(`section "${title}" not shown`);
         } else {
           const texts = [...(section.blocks ?? [])]
             .sort((a, b) => a.orderIndex - b.orderIndex)
