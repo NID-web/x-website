@@ -13631,8 +13631,8 @@ read only "Responsibilities" (§83) and logged the rest; 35 person records now s
 - **Every section shows under its own title**, between the Bio and Responsibilities, in CMS order.
 - **A section of one short line per block is a bulleted list** (the topics); anything else keeps its
   paragraphs and markup (`joinBlocks`). A list written as one block of `<ul>` shows as written.
-- **Not shown:** a section whose title says Hindi ("Profile (Hindi)", 2 records), which waits for a `hi`
-  locale, and a section with no title or no text. Each is logged.
+- **Not shown:** a section with no title or no text, logged. (Until 29 Dec 2026 also one whose title
+  says Hindi; §220 ended that.)
 - Responsibilities is unchanged: one post per block, the role line dropped.
 
 ## 209. Back links always name the page above
@@ -13855,12 +13855,12 @@ the site threw away, logged and nowhere else, the same kind of fault as §208 an
 - **A discipline's other sections.** A discipline page drew Overview, its labs, Faculty and Student Work
   and dropped every other section ("Social Links", a written "Resources"), so text an editor put there
   never appeared. Each now shows under its CMS title after Student Work (`extras`, getDiscipline.ts),
-  except a section titled for the Hindi page, as on a faculty page (§208). A block that is only the
+  whatever that title says (§220). A block that is only the
   editors' "Content need to be provided or added by NID" is filler and is skipped, so a section of nothing
   else stays out: on 24 Dec 2026 that is all 56 of them, and no discipline page changes until a real one
   is written.
 
-Not changed, by design: Hindi sections, a list with no items, photos refused by id (§77), records the
+Not changed, by design: a list with no items, photos refused by id (§77), records the
 front end withholds (§79, §104), people outside the Faculty page's list (§83), and a discipline with no
 campus (§109).
 
@@ -14005,3 +14005,17 @@ no code change and no request to us. Until now it was withheld by hand (§79, §
 - **Timing:** the page itself renders on the first load after the save (§210). Its menu row and other links
   follow when the published index refreshes, within 30 minutes (`INDEX_SECONDS`), since an edit is an
   `update` event; publishing or retitling it refreshes them at once.
+
+## 220. A section is never hidden for its name
+
+Reported by NID (Piyush, Dec 2026): only two of Mamata Rao's three sections showed. The third, titled
+"Profile (Hindi)", holds six English publications, and §208 and §212 hid any section whose title says Hindi.
+
+**Decided 29 Dec 2026 (Sohrab):** faculty and discipline pages show a section whatever its title says. A
+name is the editor's; it does not tell us what the section holds.
+
+- Of the 64 listed faculty and 32 disciplines, in English and Hindi, two change (29 Dec 2026), both under
+  the title "Profile (Hindi)": `mamata-n-rao`, the publications, and `ahsam-kr`, a biography in Hindi.
+- **Ahsam KR's Hindi biography therefore shows on the English page too.** The CMS keeps Hindi in the box
+  beside each English field, so moving it to the Bio's Hindi box shows it on /hi alone. That is an
+  editor's change, not a rule here.
